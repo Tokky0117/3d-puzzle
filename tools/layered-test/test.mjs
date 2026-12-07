@@ -1,0 +1,7 @@
+import {makeEngine,stages} from './engine.mjs';
+function runTests(makeEngine,stages){let E=makeEngine(),count=0;const assert=(v,m)=>{if(!v)throw Error(m);count++};for(const st of stages){let s=E.initial(st),r=E.solve(s);assert(r.status==="solved",st.name);let t=s;for(const a of r.path){let x=E.act(t,a);assert(!!x,"replay valid");t=x.state;}assert(t.clear&&t.moves===r.path.length,"clear and moves");assert(E.key(s)===E.key(E.initial(st))&&s.moves===0,"immutable initial");}
+let s=E.initial(stages[2]);assert(E.act(s,{kind:"rotate",z:1,d:1})===null,"unreached rotation");assert(E.act(s,{kind:"move",z:2,i:0,d:0})===null,"unreached move");
+let a={n:3,layers:[{holes:[[1,2]],blocks:[]},{holes:[[1,2]],blocks:[]},{holes:[[0,0]],blocks:[]}],ball:{z:0,p:[1,2]},reached:0,moves:0,clear:false};let f=E.settle(a);assert(a.ball.z===2&&a.reached===2&&f.filter(x=>x.kind==="fall").length===2,"continuous fall and reached");
+let b={n:3,layers:[{holes:[[1,1]],blocks:[]},{holes:[[0,0]],blocks:[{fixed:true,cells:[[1,1]]}]}],ball:{z:0,p:[1,1]},reached:0,moves:0,clear:false};E.settle(b);assert(b.ball.z===0&&b.ball.p[1]===2,"blocked fall allows slide");
+let c={n:3,layers:[{holes:[[0,0]],blocks:[{fixed:false,cells:[[0,1],[1,1]]}]}],ball:{z:0,p:[2,2]},reached:0,moves:0,clear:false};assert(E.act(c,{kind:"move",z:0,i:0,d:1})!==null,"self-overlap allowed");assert(E.act(c,{kind:"move",z:0,i:0,d:3})===null,"boundary");c.ball.p=[2,1];assert(E.act(c,{kind:"move",z:0,i:0,d:1})===null,"ball collision");return count;}
+console.log('Assertions passed:',runTests(makeEngine,stages));
