@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D積み木・視認性テスト</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#243044;font:14px system-ui,sans-serif}main{max-width:800px;margin:auto;padding:12px}h2{font-size:17px;margin:0 0 8px}.row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:7px 0}button,select{font:inherit;border:1px solid #c7cfd9;background:white;color:#243044;border-radius:8px;padding:8px 10px;cursor:pointer}button.active{background:#304d72;color:white;border-color:#304d72}label{display:flex;align-items:center;gap:5px}input[type=range]{width:100px;accent-color:#304d72}canvas{display:block;width:100%;height:clamp(300px,65vw,490px);background:#eef2f7;border:1px solid #cbd5e1;border-radius:12px;touch-action:none}small{color:#58677a}#info{font-size:12px;color:#58677a;min-height:18px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+</style></head><body><main>
+<h2>5×5×3｜視認性テスト</h2>
+<div class="row" id="modes"><button data-mode="solid" class="active">通常</button><button data-mode="ghost">透過</button><button data-mode="cut">断面</button><button data-mode="slice">1階層</button><button data-mode="explode">階層分離</button></div>
+<canvas id="view" aria-label="回転できる3D積み木空間"></canvas>
+<div class="row"><button data-view="iso">斜め</button><button data-view="top">上面</button><button data-view="front">正面</button><button data-view="side">側面</button><label>拡大<input id="zoom" type="range" min=".65" max="1.65" step=".05" value="1"></label></div>
+<div class="row"><label>階層軸<select id="axis"><option value="2">Z</option><option value="0">X</option><option value="1">Y</option></select></label><label>階層<input id="layer" type="range" min="0" max="2" step="1" value="1"><span id="layerText"></span></label><label><input id="xray" type="checkbox" checked>ボール透過強調</label><button id="clear">選択解除</button></div>
+<div class="legend"><span><i class="dot" style="background:#637083"></i>固定</span><span><i class="dot" style="background:#d87a43"></i>可動（色分け）</span><span><i class="dot" style="background:#ffd43b;border-radius:50%"></i>ボール</span><span style="color:#08865f">□ ゴール</span><span style="color:#985f19">□ スタート（閉鎖）</span></div>
+<p id="info"></p><small>ドラッグで視点回転、タップで積み木を選択（他を透過）。階層はマイナス側から数えます。ゲーム操作ではなく表示比較専用です。</small>
+</main><script>
+const D=[5,5,3], C=D.map(n=>(n-1)/2), ball=[2,2,1];
+const pieces=[
+['F1','#637083',[[2,2,0],[2,3,0],[1,3,0],[1,3,1]]],
+['F2','#83909d',[[3,2,1],[3,2,2],[3,3,2],[4,3,2]]],
+['A','#d66b57',[[0,0,0],[1,0,0],[2,0,0],[2,0,1]]],
+['B','#4389cd',[[0,1,1],[0,2,1],[0,3,1],[0,3,2]]],
+['C','#c6a341',[[1,1,2],[2,1,2],[3,1,2],[3,1,1]]],
+['D','#4d9d76',[[4,0,0],[4,1,0],[4,2,0],[4,2,1]]],
+['E','#9670c4',[[1,2,1],[1,2,2],[1,1,1]]],
+['F','#42a9b5',[[2,4,0],[2,4,1],[3,4,1],[4,4,1]]],
+['G','#e2934b',[[3,0,2],[4,0,2],[4,0,1]]],
+['H','#ce7ea9',[[0,4,0],[0,4,1],[1,4,1],[1,4,2]]],
+['I','#759a42',[[1,1,0],[2,1,0],[3,1,0],[3,0,0]]]
+];
+const cells=pieces.flatMap(([id,color,ps])=>ps.map(p=>({id,color,p})));
+const key=p=>p.join(','), occupied=new Map(cells.map(c=>[key(c.p),c]));
+if(occupied.size!==cells.length||occupied.has(key(ball))||cells.some(c=>c.p.some((v,i)=>v<0||v>=D[i])))throw Error('invalid test geometry');
+const $=s=>document.querySelector(s), cv=$('#view'), ctx=cv.getContext('2d');
+let az=.9,el=.57,mode='solid',axis=2,layer=1,zoom=1,selected=null,hits=[];
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,s)=>a.map(v=>v*s);
+const normals=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function face(p,n){let a=n.findIndex(v=>v!==0),b=(a+1)%3,c=(a+2)%3;return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{let q=add(p,mul(n,.5));q[b]+=u*.5;q[c]+=v*.5;return q;});}
+function visible(p){return mode==='cut'?p[axis]<=layer:mode==='slice'?p[axis]===layer:true;}
+function shade(h,f){return '#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');}
+function draw(){
+const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+const cam=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],right=[-Math.sin(az),Math.cos(az),0],up=[-Math.sin(el)*Math.cos(az),-Math.sin(el)*Math.sin(az),Math.cos(el)];
+const gap=mode==='explode'?.8:0, shift=p=>{let q=p.map((v,i)=>v-C[i]);q[axis]*=1+gap;return q;};
+const corners=[];for(let i=0;i<8;i++)corners.push(D.map((n,a)=>i&(1<<a)?n-.5:-.5));
+const cornersW=corners.map(shift), spans=b=>Math.max(...cornersW.map(p=>dot(p,b)))-Math.min(...cornersW.map(p=>dot(p,b)));
+const s=zoom*Math.min((w-42)/Math.max(spans(right),1),(h-45)/Math.max(spans(up),1));
+const proj=p=>[w/2+dot(p,right)*s,h/2-dot(p,up)*s],depth=p=>dot(p,cam);
+const line=(a,b,color,width=1,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);};
+const poly=ps=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();};
+for(let i=0;i<8;i++)for(let a=0;a<3;a++)if(!(i&(1<<a)))line(proj(cornersW[i]),proj(cornersW[i|(1<<a)]),'#93a2b6',1,[4,3]);
+for(let i=0;i<=D[0];i++)line(proj(shift([i-.5,-.5,-.5])),proj(shift([i-.5,D[1]-.5,-.5])),'#c4cedb',.7);
+for(let i=0;i<=D[1];i++)line(proj(shift([-.5,i-.5,-.5])),proj(shift([D[0]-.5,i-.5,-.5])),'#c4cedb',.7);
+let items=[];for(const cell of cells){if(!visible(cell.p))continue;let center=shift(cell.p);for(const n of normals){if(dot(n,cam)<=.00001)continue;let near=occupied.get(key(add(cell.p,n)));if(near&&near.id===cell.id&&visible(near.p)&&!(gap&&n[axis]))continue;
+let vs=face(center,n).map(proj);items.push({type:'face',cell,vs,z:depth(add(center,mul(n,.5))),n});}}
+let bp=shift(ball);if(visible(ball))items.push({type:'ball',z:depth(bp)+.25});
+items.sort((a,b)=>a.z-b.z);hits=[];
+function sphere(xray){let [x,y]=proj(bp),r=Math.max(5,s*.28);ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);let g=ctx.createRadialGradient(x-r*.3,y-r*.35,1,x,y,r);g.addColorStop(0,'#fff7a3');g.addColorStop(.65,'#ffd43b');g.addColorStop(1,'#d39413');ctx.fillStyle=g;ctx.globalAlpha=xray?.92:1;ctx.fill();ctx.strokeStyle='#8b5c05';ctx.lineWidth=1.5;ctx.stroke();if(xray){ctx.beginPath();ctx.setLineDash([3,3]);ctx.arc(x,y,r+4,0,Math.PI*2);ctx.strokeStyle='#af780a';ctx.stroke();}ctx.restore();}
+for(const f of items){if(f.type==='ball'){sphere(false);continue;}let faded=(selected&&selected!==f.cell.id)||(mode==='ghost'&&selected!==f.cell.id);poly(f.vs);ctx.globalAlpha=faded?.17:.96;ctx.fillStyle=shade(f.cell.color,f.n[2]===1?1:f.n[0]!==0?.84:.93);ctx.fill();ctx.globalAlpha=faded?.55:1;ctx.strokeStyle=selected===f.cell.id?'#162f53':faded?shade(f.cell.color,.75):'rgba(34,48,66,.58)';ctx.lineWidth=selected===f.cell.id?2:.85;ctx.stroke();ctx.globalAlpha=1;hits.push(f);}
+for(const [p,n,color,label] of [[[2,2,2],[0,0,1],'#b47b2c','S'],[[4,1,2],[1,0,0],'#08865f','G']]){if(!visible(p))continue;let vs=face(shift(p),n).map(proj);poly(vs);ctx.fillStyle=color+'22';ctx.fill();ctx.setLineDash(label==='S'?[4,3]:[]);ctx.strokeStyle=color;ctx.lineWidth=2.3;ctx.stroke();ctx.setLineDash([]);let xy=proj(add(shift(p),mul(n,.52)));ctx.fillStyle=color;ctx.font='bold 13px system-ui';ctx.fillText(label,xy[0]+3,xy[1]-4);}
+if($('#xray').checked&&visible(ball))sphere(true);
+const origin=[35,h-34];for(const [i,col,name] of [[0,'#b75d56','X'],[1,'#399365','Y'],[2,'#477ac4','Z']]){let v=normals[i*2],end=[origin[0]+dot(v,right)*23,origin[1]-dot(v,up)*23];line(origin,end,col,2);ctx.fillStyle=col;ctx.font='bold 11px system-ui';ctx.fillText(name,end[0]+3,end[1]-3);}
+$('#layerText').textContent=(layer+1)+'/'+D[axis];$('#layer').disabled=!['cut','slice'].includes(mode);$('#info').textContent=(selected?'選択: '+selected+'（'+(selected.startsWith('F')&&selected.length===2?'固定':'可動')+'）｜':'')+'物体 '+cells.length+' / 75マス｜主重力 −Z・副重力 +X（仮の表示方向）'+(!visible(ball)?'｜ボールは表示範囲外':'');
+}
+function inside(p,vs){let sign=0;for(let i=0;i<vs.length;i++){let a=vs[i],b=vs[(i+1)%vs.length],z=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(Math.abs(z)<.001)continue;if(sign&&Math.sign(z)!==sign)return false;sign=Math.sign(z);}return !!sign;}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));draw();});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[az,el]=({iso:[.9,.57],top:[Math.PI/2,Math.PI/2],front:[-Math.PI/2,0],side:[0,0]})[b.dataset.view];draw();});
+$('#axis').onchange=e=>{axis=+e.target.value;layer=Math.min(layer,D[axis]-1);$('#layer').max=D[axis]-1;$('#layer').value=layer;draw();};$('#layer').oninput=e=>{layer=+e.target.value;draw();};$('#zoom').oninput=e=>{zoom=+e.target.value;draw();};$('#xray').onchange=draw;$('#clear').onclick=()=>{selected=null;draw();};
+const pointers=new Map();let moved=false,pinch=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pointers.size)moved=false;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){let [a,b]=pointers.values();pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true;}};
+cv.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId),p=[e.clientX,e.clientY],dx=p[0]-old[0],dy=p[1]-old[1];pointers.set(e.pointerId,p);if(pointers.size===2){let [a,b]=pointers.values(),n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0)zoom=Math.max(.65,Math.min(1.65,zoom*n/pinch));pinch=n;$('#zoom').value=zoom;moved=true;draw();}else if(Math.abs(dx)+Math.abs(dy)>1){az-=dx*.009;el=Math.max(-Math.PI/2,Math.min(Math.PI/2,el+dy*.009));moved=true;draw();}};
+cv.onpointerup=e=>{if(!moved&&pointers.size===1){let r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top],f=[...hits].reverse().find(f=>inside(p,f.vs));selected=f&&f.cell.id!==selected?f.cell.id:null;draw();}pointers.delete(e.pointerId);};cv.onpointercancel=e=>pointers.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.65,zoom*Math.exp(-e.deltaY*.001)));$('#zoom').value=zoom;draw();},{passive:false});
+new ResizeObserver(draw).observe(cv);draw();
+</script></body></html>
