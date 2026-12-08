@@ -7,11 +7,11 @@ button,select{font:inherit;color:inherit;background:#faf7ef;border:1px solid #c5
 button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-items:center;min-width:0}#moves,#gravity{white-space:nowrap}#layers{flex:1}
 #boardwrap{min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden}
 #boardarea{position:relative;width:1px;height:1px;touch-action:none}#board{width:100%;height:100%;display:block;touch-action:none}
-.turn{position:absolute;bottom:1%;width:17%;height:17%;min-height:0;background:transparent;border:0;padding:0;touch-action:none;color:#58766d}
-.turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}#ccw{left:0}#cw{right:0}
+.turn{position:absolute;bottom:0;left:8%;width:84%;height:17%;min-height:0;background:transparent;border:0;padding:0;touch-action:none;color:#58766d}
+.turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
 #controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 06</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↑</span></div><div id="boardwrap"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="ccw" aria-label="左回転：矢印方向にドラッグ"><svg viewBox="0 0 64 64" aria-hidden="true"><g ><path d="M11 15 Q13 45 47 47" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M36 37 L49 47 L36 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button><button class="turn" id="cw" aria-label="右回転：矢印方向にドラッグ"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(64 0) scale(-1 1)"><path d="M11 15 Q13 45 47 47" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M36 37 L49 47 L36 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button></div></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
+</style></head><body><main><header><h1>多層積み木パズル｜試作 07</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↑</span></div><div id="boardwrap"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
 function makeEngine(){
  const clone=s=>JSON.parse(JSON.stringify(s)), same=(a,b)=>a[0]===b[0]&&a[1]===b[1], dirs=[[0,-1],[1,0],[0,1],[-1,0]], inside=(s,p)=>p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n), occupied=(layer,p,except=-1)=>layer.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))), hole=(l,p)=>l.holes.some(c=>same(c,p));
  function validate(s){if(!Number.isInteger(s.n)||s.n<2||!s.layers.length||s.ball.z!==0)throw Error("bad stage");for(const [z,l] of s.layers.entries()){if(!l.holes.length||(z===s.layers.length-1&&l.holes.length!==1)||l.holes.some(p=>!inside(s,p))||new Set(l.holes.map(String)).size!==l.holes.length)throw Error("bad holes");const all=l.blocks.flatMap(b=>b.cells);if(all.some(p=>!inside(s,p))||new Set(all.map(String)).size!==all.length)throw Error("bad blocks");for(const b of l.blocks){if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block")}}if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");}
@@ -24,10 +24,21 @@ function makeEngine(){
  return {initial,act,solve,actions,clone,key,occupied,hole,settle};
 }
 const stages=[{"name":"01｜回転","n":4,"start":[0,3],"layers":[{"holes":[[3,0]],"blocks":[]}]},{"name":"02｜積み木と隠れた穴","n":4,"start":[1,3],"layers":[{"holes":[[1,1]],"blocks":[{"fixed":false,"cells":[[1,1],[2,1]]},{"fixed":true,"cells":[[0,2],[0,3]]}]}]},{"name":"03｜階層連動","n":4,"start":[1,3],"layers":[{"holes":[[1,0]],"blocks":[{"fixed":false,"cells":[[2,1],[2,2]]}]},{"holes":[[1,0]],"blocks":[{"fixed":true,"cells":[[3,1],[3,2]]}]},{"holes":[[3,3]],"blocks":[{"fixed":false,"cells":[[3,3]]},{"fixed":true,"cells":[[0,2],[0,3]]}]}]},{"name":"04｜6×6表示検証","n":6,"start":[0,5],"layers":[{"holes":[[5,0]],"blocks":[{"fixed":true,"cells":[[1,1],[2,1],[2,2]]},{"fixed":false,"cells":[[4,4],[5,4]]}]}]},{"name":"05｜8×8表示検証","n":8,"start":[0,7],"layers":[{"holes":[[7,0]],"blocks":[{"fixed":true,"cells":[[1,1],[2,1],[2,2]]},{"fixed":false,"cells":[[6,6],[7,6]]}]}]}];
+function wallShape(n,angle=0,cutaway=true){
+ const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2,span=n*(Math.abs(c)+Math.abs(s));
+ const rot=([x,y])=>[half+(x-half)*c-(y-half)*s,half+(x-half)*s+(y-half)*c];
+ const inner=[[0,0],[n,0],[n,n],[0,n]].map(rot);
+ const outer=[[-thickness,-thickness],[n+thickness,-thickness],[n+thickness,n+thickness],[-thickness,n+thickness]].map(rot);
+ const heights=inner.map(p=>cutaway?.2+.8*Math.max(0,Math.min(1,(p[1]-half)/span+.5)):1);
+ return {inner,outer,heights,thickness,floorDepth};
+}
+function bowAngle(dx){return Math.max(-Math.PI/2,Math.min(Math.PI/2,-dx*Math.PI/140));}
 function makeView(n){
- const angle=Math.PI/6,c=Math.cos(angle),s=Math.sin(angle),D=3.4*n,center=[160,143],pitch=1.12;
- const max=Math.max(...[0,Math.PI/4,Math.PI/2,3*Math.PI/4].flatMap(a=>[-n/2,n/2].flatMap(x=>[-n/2,n/2].flatMap(y=>[-pitch,1].map(z=>{const u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a),k=D/(D-v*s-z*c);return Math.max(Math.abs(u*k),Math.abs((v*c-z*s)*k));})))));
- const scale=136/max;
+ if(!Number.isInteger(n)||n<2)throw Error("Invalid board size");
+ const angle=Math.PI/6,c=Math.cos(angle),s=Math.sin(angle),D=3.4*n,center=[160,136],pitch=1.12;
+ // Conservative bound of the entire rotating outer square, including the rim.
+ const rad=(n/2+.12)*Math.SQRT2,minW=D-rad*s-c;
+ const scale=126/Math.max(rad*D/minW,(rad*c+s)*D/minW);
  function point(x,y,z=0){const u=n/2-x,v=n/2-y,k=D/(D-v*s-z*c);return [center[0]+u*k*scale,center[1]+(v*c-z*s)*k*scale];}
  function inverse(px,py,z=0){const X=(px-center[0])/scale,Y=(py-center[1])/scale,v=(Y*(D-z*c)+D*z*s)/(D*c+Y*s),u=X*(D-v*s-z*c)/D;return [n/2-u,n/2-v];}
  return {n,D,c,s,scale,center,pitch,point,inverse};
@@ -50,9 +61,21 @@ function geometry(){
  for(const f of fps){const xs=[f.x,f.x+B,f.x+1-B,f.x+1],ys=[f.y,f.y+B,f.y+1-B,f.y+1];for(let j=0;j<3;j++)for(let i=0;i<3;i++){let p=f.pts;for(const [ax,v,sg] of [[0,xs[i],1],[0,xs[i+1],-1],[1,ys[j],1],[1,ys[j+1],-1]])p=clip(p,ax,v,sg);if(p.length<3)continue;const center=[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];for(let k=0;k<p.length;k++){let a=p[k],b=p[(k+1)%p.length];tri(m,[...center,1-z(center)],[...a,1-z(a)],[...b,1-z(b)],col);tri(m,[...center,z(center)],[...b,z(b)],[...a,z(a)],col);}}
  for(const [a,b] of f.edges)face(m,[[...a,B],[...b,B],[...b,1-B],[...a,1-B]],col);}
  return m;}
+ function rim(n,angle=0,cutaway=true){
+ const m=[],q=wallShape(n,angle,cutaway),inside=color('#c2b8a6'),outside=color('#b5aa97'),top=color('#d8d0c1'),base=color('#aaa08e');
+ const pt=(p,z)=>[p[0],p[1],z];
+ for(let i=0;i<4;i++){const j=(i+1)%4,a=q.inner[i],b=q.inner[j],u=q.outer[i],v=q.outer[j],ha=q.heights[i],hb=q.heights[j],z=-q.floorDepth;
+   // The four mitered corner pairs are shared exactly by adjacent walls.
+   face(m,[pt(b,0),pt(a,0),pt(a,ha),pt(b,hb)],inside);
+   face(m,[pt(u,z),pt(v,z),pt(v,hb),pt(u,ha)],outside);
+   face(m,[pt(a,ha),pt(u,ha),pt(v,hb),pt(b,hb)],top);
+   face(m,[pt(b,z),pt(v,z),pt(u,z),pt(a,z)],base);
+ }
+ return m;
+}
  function floor(n,holes,last){const mesh=[],mask=[],set=new Set(holes.map(String)),top=color('#e4dfd4'),wall=color('#bcb2a1'),inner=color(last?'#518b74':'#aba08e');const thickness=.12;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const quad=[[x,y,0],[x+1,y,0],[x+1,y+1,0],[x,y+1,0]];if(!set.has(x+','+y)){face(mesh,quad,top);continue;}const cx=x+.5,cy=y+.5,ring=circle(cx,cy,0,.5),outer=ring.map(p=>{let dx=p[0]-cx,dy=p[1]-cy,k=.5/Math.max(Math.abs(dx),Math.abs(dy));return [cx+dx*k,cy+dy*k,0];});for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length,a=ring[i],b=ring[j];face(mesh,[outer[i],outer[j],b,a],top);face(mesh,[b,a,[a[0],a[1],-thickness],[b[0],b[1],-thickness]],inner);tri(mask,[cx,cy,0],a,b,color('#ffffff'));}}
- const q=[[0,0,0],[n,0,0],[n,n,0],[0,n,0]];for(let i=0;i<4;i++){let a=q[i],b=q[(i+1)%4];face(mesh,[[a[0],a[1],-P],[b[0],b[1],-P],b,a],wall);}
+ // The old depth-only side sheet is replaced by the solid rim.
  // Thin recessed grid grooves, deliberately subordinate to the objects.
  const grid=color('#c7c0b3');for(let i=1;i<n;i++){const t=.006;face(mesh,[[i-t,0,.001],[i+t,0,.001],[i+t,n,.001],[i-t,n,.001]],grid);face(mesh,[[0,i-t,.001],[n,i-t,.001],[n,i+t,.001],[0,i+t,.001]],grid);}
  return {mesh,mask};}
@@ -61,8 +84,9 @@ function geometry(){
  const ball=state.ball;
  if(ball.z===z&&!state.clear){let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;const isHole=holes.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1]);if(!isHole)y+=.18;else if(state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1])))zz-=.12;if(preview.ball&&(preview.ballZ??view)===z){[x,y,zz]=preview.ball;}sphere(mesh,x,y,zz,R,color('#dfad6c'));if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}}
  for(const m of [mesh,mask,shadow])transform(m,n,angle,0,0,offset);
+ const walls=rim(n,angle,isActive);transform(walls,n,0,0,0,offset);for(const v of walls)mesh.push(v);
  return {mesh,mask,shadow,holes:holes.length};}
- return {B,R,P,block,floor,layer,transform,sphere};
+ return {B,R,P,block,floor,layer,transform,sphere,rim};
 }
 function createRenderer(canvas){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,stencil:true,depth:true,premultipliedAlpha:false});
@@ -95,7 +119,7 @@ function dragMath(){
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
 let idx=0,s=E.initial(stages[0]),view=0,history=[],busy=false,gesture=null,preview={},message='',renderer;
 function draw(){if(renderer)renderer.draw(s,view,preview);}
-function sync(){const locked=view>s.reached;$('#moves').textContent=s.moves+'手';const select=$('#layers');select.replaceChildren();s.layers.forEach((_,z)=>{let o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');select.append(o);});select.value=String(view);select.disabled=busy||!!gesture;$('#stage').disabled=busy||!!gesture;$('#ccw').disabled=$('#cw').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':'積み木をドラッグ／曲線矢印をドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
+function sync(){const locked=view>s.reached;$('#moves').textContent=s.moves+'手';const select=$('#layers');select.replaceChildren();s.layers.forEach((_,z)=>{let o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');select.append(o);});select.value=String(view);select.disabled=busy||!!gesture;$('#stage').disabled=busy||!!gesture;$('#turn').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
 function render(){sync();draw();}
 function resize(){let wrap=$('#boardwrap'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
 function screen(e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*320/b.height];}
@@ -103,10 +127,10 @@ function pick(point){const p=makeView(s.n),l=s.layers[view],top=p.inverse(...poi
  for(const [i,block] of l.blocks.entries())for(const [x,y] of block.cells){let lo=0,hi=1;for(const [v,d,min] of [[a[0],b[0]-a[0],x],[a[1],b[1]-a[1],y]]){if(Math.abs(d)<1e-9){if(v<min||v>min+1){lo=1;hi=0;break;}}else{let t1=(min-v)/d,t2=(min+1-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));}}if(lo<=hi&&hi>=0&&lo<=1&&1-hi<best){best=1-hi;candidate=i;}}return candidate;}
 function start(e,kind,sign){if(busy||gesture||s.clear||view>s.reached||!renderer||e.button!==0)return;const p=makeView(s.n),pt=screen(e),i=kind==='move'?pick(pt):-1;if(kind==='move'&&(i<0||s.layers[view].blocks[i].fixed))return;
  e.preventDefault();const target=e.currentTarget;target.setPointerCapture(e.pointerId);
- gesture={id:e.pointerId,target,kind,sign,i,start:p.inverse(...pt,kind==='move'?1:0),allowed:kind==='move'?DM.dirs.map((_,d)=>!!E.act(s,{kind:'move',z:view,i,d})):null,angle:0,progress:0,d:0,dx:0,dy:0};
+ gesture={id:e.pointerId,target,kind,sign,i,startScreenX:pt[0],start:p.inverse(...pt,kind==='move'?1:0),allowed:kind==='move'?DM.dirs.map((_,d)=>!!E.act(s,{kind:'move',z:view,i,d})):null,angle:0,progress:0,d:0,dx:0,dy:0};
  if(kind==='move')preview={i,dx:0,dy:0};sync();draw();}
 function update(e){if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();let g=gesture,p=makeView(s.n),end=p.inverse(...screen(e),g.kind==='move'?1:0);
- if(g.kind==='rotate'){g.angle=DM.rotation(g.start,end,s.n/2,g.sign);preview={angle:g.angle};}else{Object.assign(g,DM.translation(g.start,end,g.allowed));preview={i:g.i,dx:g.dx,dy:g.dy};}draw();}
+ if(g.kind==='rotate'){g.angle=bowAngle(screen(e)[0]-g.startScreenX);g.sign=Math.sign(g.angle);preview={angle:g.angle};}else{Object.assign(g,DM.translation(g.start,end,g.allowed));preview={i:g.i,dx:g.dx,dy:g.dy};}draw();}
 function motionMath(){
  const clamp=t=>Math.max(0,Math.min(1,t)),smooth=t=>{t=clamp(t);return t*t*(3-2*t);},lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  function rotate(p,n,a){const x=p[0]-n/2,y=p[1]-n/2,c=Math.cos(a),s=Math.sin(a);return [n/2+x*c-y*s,n/2+x*s+y*c,p[2]];}
@@ -167,7 +191,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
  }
  }finally{preview={};busy=false;message='';render();}
 }
-for(const [el,kind,sign] of [[canvas,'move',0],[$('#ccw'),'rotate',-1],[$('#cw'),'rotate',1]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
+for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
 function restart(){if(busy||gesture)return;s=E.initial(stages[idx]);view=0;history=[];preview={};message='';render();}
 stages.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name;$('#stage').append(o);});
 $('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#layers').onchange=e=>{if(busy||gesture)return;view=+e.target.value;preview={};render();};$('#undo').onclick=()=>{if(!busy&&!gesture&&history.length){s=history.pop();preview={};render();}};$('#reset').onclick=restart;
