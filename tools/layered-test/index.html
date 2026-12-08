@@ -1,29 +1,17 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><meta name="theme-color" content="#243044"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="積み木パズル"><title>多層積み木パズル 試作</title><style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;background:#efebe3;color:#403c35;font:14px system-ui,sans-serif}
-main{height:100%;height:100dvh;max-width:540px;margin:auto;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:7px;overflow:hidden}
-header{display:grid;gap:5px;min-width:0}h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.02em}
-button,select{font:inherit;color:inherit;background:#faf7ef;border:1px solid #c5bdb0;border-radius:8px;padding:7px 5px;min-width:0;min-height:40px;touch-action:manipulation}
-button:disabled{opacity:.34}
-#stage{width:100%;min-height:36px}
-#meta{display:flex;align-items:center;gap:8px;min-width:0}
-#moves{white-space:nowrap;min-width:42px;font-variant-numeric:tabular-nums}#gravity{white-space:nowrap;font-size:12px}
-#layers{flex:1;min-width:0;min-height:36px}
-#boardwrap{min-height:0;min-width:0;overflow:hidden;display:grid;place-items:center}
-#board{display:block;width:100%;height:100%;min-height:0;touch-action:none;background:transparent;border-radius:12px}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#move{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#move button{font-size:20px}
-footer{min-width:0;display:grid;gap:3px}
-#status,#result,#pwa-status{margin:0;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
-#status{min-height:1.35em;color:#616862}#result{font-weight:700;color:#3d7967}#result:empty{display:none}
-#pwa-status{color:#737970;font-size:10px;min-height:1.35em}
-.legend{display:flex;gap:9px;flex-wrap:wrap;font-size:10px;color:#565b58;line-height:1.3}
-.legend span{white-space:nowrap}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
-@media (max-height:620px) and (orientation:portrait){main{gap:4px}h1{font-size:14px}button,select{min-height:34px;padding:4px}#stage,#layers{min-height:30px}#move button{font-size:16px}.legend{display:none}}
-@media (orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:5px 12px}#boardwrap{grid-column:1;grid-row:1/6}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}#move{grid-column:2;grid-row:4}footer{grid-column:2;grid-row:5;align-content:start}button,select{min-height:34px;padding:4px}h1{font-size:14px}#move button{font-size:16px}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 04</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><svg id="board" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" aria-label="積み木盤面"></svg></div><div class="row" id="controls"><button id="ccw" aria-label="左へ90度回転">↶ 90°</button><button id="cw" aria-label="右へ90度回転">↷ 90°</button><button id="undo">戻す</button><button id="reset">リセット</button></div><div id="move"><button data-d="0" aria-label="上へ移動">↑</button><button data-d="3" aria-label="左へ移動">←</button><button data-d="1" aria-label="右へ移動">→</button><button data-d="2" aria-label="下へ移動">↓</button></div><footer><div class="legend"><span><i class="swatch" style="background:#dfad6c;border-radius:50%"></i>ボール</span><span><i class="swatch" style="background:#719c91"></i>可動</span><span><i class="swatch" style="background:#c5bcaa"></i>固定</span><span><i class="swatch" style="background:#343a3b;border-radius:50%"></i>穴</span><span><i class="swatch" style="background:#4c8170;border-radius:50%"></i>ゴール</span></div><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:#efebe3;color:#403c35;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+main{height:100%;height:100dvh;max-width:620px;margin:auto;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;overflow:hidden}
+header{display:grid;gap:5px;min-width:0}h1{font-size:16px;margin:0}
+button,select{font:inherit;color:inherit;background:#faf7ef;border:1px solid #c5bdb0;border-radius:9px;min-height:42px;min-width:0;padding:7px;touch-action:manipulation}
+button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-items:center;min-width:0}#moves,#gravity{white-space:nowrap}#layers{flex:1}
+#boardwrap{min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden}
+#boardarea{position:relative;width:1px;height:1px;touch-action:none}#board{width:100%;height:100%;display:block;touch-action:none}
+.turn{position:absolute;bottom:1%;width:17%;height:17%;min-height:0;background:transparent;border:0;padding:0;touch-action:none;color:#58766d}
+.turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}#ccw{left:0}#cw{right:0}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#pwa-status{color:#777}
+@media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
+</style></head><body><main><header><h1>多層積み木パズル｜試作 05</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↑</span></div><div id="boardwrap"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="ccw" aria-label="左回転：矢印方向にドラッグ"><svg viewBox="0 0 64 64" aria-hidden="true"><g ><path d="M11 15 Q13 45 47 47" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M36 37 L49 47 L36 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button><button class="turn" id="cw" aria-label="右回転：矢印方向にドラッグ"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(64 0) scale(-1 1)"><path d="M11 15 Q13 45 47 47" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M36 37 L49 47 L36 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button></div></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
 function makeEngine(){
  const clone=s=>JSON.parse(JSON.stringify(s)), same=(a,b)=>a[0]===b[0]&&a[1]===b[1], dirs=[[0,-1],[1,0],[0,1],[-1,0]], inside=(s,p)=>p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n), occupied=(layer,p,except=-1)=>layer.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))), hole=(l,p)=>l.holes.some(c=>same(c,p));
  function validate(s){if(!Number.isInteger(s.n)||s.n<2||!s.layers.length||s.ball.z!==0)throw Error("bad stage");for(const [z,l] of s.layers.entries()){if(!l.holes.length||(z===s.layers.length-1&&l.holes.length!==1)||l.holes.some(p=>!inside(s,p))||new Set(l.holes.map(String)).size!==l.holes.length)throw Error("bad holes");const all=l.blocks.flatMap(b=>b.cells);if(all.some(p=>!inside(s,p))||new Set(all.map(String)).size!==all.length)throw Error("bad blocks");for(const b of l.blocks){if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block")}}if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");}
@@ -36,93 +24,106 @@ function makeEngine(){
  return {initial,act,solve,actions,clone,key,occupied,hole,settle};
 }
 const stages=[{"name":"01｜回転","n":4,"start":[0,3],"layers":[{"holes":[[3,0]],"blocks":[]}]},{"name":"02｜積み木と隠れた穴","n":4,"start":[1,3],"layers":[{"holes":[[1,1]],"blocks":[{"fixed":false,"cells":[[1,1],[2,1]]},{"fixed":true,"cells":[[0,2],[0,3]]}]}]},{"name":"03｜階層連動","n":4,"start":[1,3],"layers":[{"holes":[[1,0]],"blocks":[{"fixed":false,"cells":[[2,1],[2,2]]}]},{"holes":[[1,0]],"blocks":[{"fixed":true,"cells":[[3,1],[3,2]]}]},{"holes":[[3,3]],"blocks":[{"fixed":false,"cells":[[3,3]]},{"fixed":true,"cells":[[0,2],[0,3]]}]}]},{"name":"04｜6×6表示検証","n":6,"start":[0,5],"layers":[{"holes":[[5,0]],"blocks":[{"fixed":true,"cells":[[1,1],[2,1],[2,2]]},{"fixed":false,"cells":[[4,4],[5,4]]}]}]},{"name":"05｜8×8表示検証","n":8,"start":[0,7],"layers":[{"holes":[[7,0]],"blocks":[{"fixed":true,"cells":[[1,1],[2,1],[2,2]]},{"fixed":false,"cells":[[6,6],[7,6]]}]}]}];
-const E=makeEngine(),$=s=>document.querySelector(s),ns="http://www.w3.org/2000/svg";
-let idx=0,s=E.initial(stages[0]),view=0,selected=-1,history=[],busy=false,message="";
-const opt=(tag,attrs,parent)=>{let e=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e;};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function makeProjection(n){
- if(!Number.isInteger(n)||n<1)throw Error("Invalid board size");
- const angle=15*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle),distance=3.4*n;
- const height=1,depth=1;
- // All dimensions use the same cell-sized world units and the same pinhole camera.
- function raw(x,y,z=0){const v=y-n/2,forward=v*sin+z*cos,k=distance/(distance-forward);return [(x-n/2)*k,(v*cos-z*sin)*k];}
- const corners=[0,n].flatMap(x=>[0,n].flatMap(y=>[-depth,height].map(z=>raw(x,y,z))));
- const minX=Math.min(...corners.map(p=>p[0])),maxX=Math.max(...corners.map(p=>p[0])),minY=Math.min(...corners.map(p=>p[1])),maxY=Math.max(...corners.map(p=>p[1]));
- const scale=Math.min(296/(maxX-minX),296/(maxY-minY));
- function point(x,y,z=0){const [u,v]=raw(x,y,z);return [160+(u-(minX+maxX)/2)*scale,160+(v-(minY+maxY)/2)*scale];}
- function polygon(points){return points.map(p=>point(...p).map(v=>v.toFixed(3)).join(",")).join(" ");}
- function radius(x,y,z,r){return scale*r*distance/(distance-((y-n/2)*sin+z*cos));}
- function ring(x,y,z,r){return polygon(Array.from({length:64},(_,i)=>{const a=i*Math.PI/32;return [x+r*Math.cos(a),y+r*Math.sin(a),z]}));}
- return {point,polygon,radius,ring,height,depth};
+function makeView(n){
+ const angle=Math.PI/6,c=Math.cos(angle),s=Math.sin(angle),D=3.4*n,center=[160,143],pitch=1.12;
+ const max=Math.max(...[0,Math.PI/4,Math.PI/2,3*Math.PI/4].flatMap(a=>[-n/2,n/2].flatMap(x=>[-n/2,n/2].flatMap(y=>[-pitch,1].map(z=>{const u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a),k=D/(D-v*s-z*c);return Math.max(Math.abs(u*k),Math.abs((v*c-z*s)*k));})))));
+ const scale=136/max;
+ function point(x,y,z=0){const u=n/2-x,v=n/2-y,k=D/(D-v*s-z*c);return [center[0]+u*k*scale,center[1]+(v*c-z*s)*k*scale];}
+ function inverse(px,py,z=0){const X=(px-center[0])/scale,Y=(py-center[1])/scale,v=(Y*(D-z*c)+D*z*s)/(D*c+Y*s),u=X*(D-v*s-z*c)/D;return [n/2-u,n/2-v];}
+ return {n,D,c,s,scale,center,pitch,point,inverse};
 }
-function render(){const board=$('#board'),n=s.n,l=s.layers[view],locked=view>s.reached;board.replaceChildren();$('#moves').textContent=s.moves+'手';$('#layers').replaceChildren();
-s.layers.forEach((_,z)=>{const o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');$('#layers').append(o);});$('#layers').value=String(view);$('#layers').disabled=busy;$('#layers').onchange=()=>{if(busy)return;view=Number($('#layers').value);selected=-1;message='';render();};
-const proj=makeProjection(n),poly=(pts,attrs,parent=board)=>opt('polygon',{points:proj.polygon(pts),...attrs},parent),path3=(pts)=>'M'+proj.polygon(pts).replaceAll(' ',' L')+' Z',line=(a,b,attrs,parent=board)=>{const p=proj.point(...a),q=proj.point(...b);opt('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],...attrs},parent);},rect3=(z)=>[[0,0,z],[n,0,z],[n,n,z],[0,n,z]];
-const defs=opt('defs',{},board);
-function gradient(id,type,attrs,stops){const g=opt(type,{id,...attrs},defs);stops.forEach(([offset,color,opacity])=>opt('stop',{offset,'stop-color':color,'stop-opacity':opacity??1},g));return 'url(#'+id+')';}
-const floorFill=gradient('floor-matte','linearGradient',{x1:'10%',y1:'0%',x2:'90%',y2:'100%'},[['0%','#faf7ee'],['100%','#e4dfd4']]);
-const frontFill=gradient('base-front','linearGradient',{x1:'0%',y1:'0%',x2:'0%',y2:'100%'},[['0%','#c8c0b0'],['100%','#ada495']]);
-const ballFill=gradient('ball-matte','radialGradient',{cx:'29%',cy:'23%',r:'83%'},[['0%','#f5d7a6'],['55%','#dfad6c'],['100%','#a87a43']]);
-const blur=opt('filter',{id:'soft-shadow',x:'-30%',y:'-60%',width:'160%',height:'220%'},defs);opt('feGaussianBlur',{stdDeviation:2.8},blur);
-const ambient=opt('filter',{id:'contact-shadow',x:'-20%',y:'-40%',width:'140%',height:'180%'},defs);opt('feGaussianBlur',{stdDeviation:Math.max(.55,Math.min(1.6,6/n))},ambient);
-const shadowPts=rect3(-proj.depth).map(p=>proj.point(...p)).map(([x,y])=>[x+1,y+3]);
-opt('polygon',{points:shadowPts.map(p=>p.join(',')).join(' '),fill:'#564b3c',opacity:.17,filter:'url(#soft-shadow)'},board);
-// A single solid platform, with the same projected unit depth as the blocks.
-poly([[0,n,-proj.depth],[n,n,-proj.depth],[n,n,0],[0,n,0]],{fill:frontFill});
-const floorPath=path3(rect3(0));
-const visibleHoles=l.holes.filter(p=>!E.occupied(l,p));
-const ring3=(x,y,z,radius)=>Array.from({length:64},(_,i)=>{const a=i*Math.PI/32;return [x+radius*Math.cos(a),y+radius*Math.sin(a),z];});
-const apertures=visibleHoles.map(([x,y])=>({x:x+.5,y:y+.5,pts:ring3(x+.5,y+.5,0,.5)}));
-const topPath=floorPath+apertures.map(h=>path3(h.pts)).join('');
-// A true cut-out in the top surface. Interior shading is illustrative, not another logical obstacle.
-for(const [j,hole] of apertures.entries()){
- const clipId='hole-clip-'+j,clip=opt('clipPath',{id:clipId},defs);
- poly(hole.pts,{},clip);
- const well=opt('g',{'clip-path':'url(#'+clipId+')'},board);
- poly(hole.pts,{fill:view===s.layers.length-1?'#345c50':'#343a3b'},well);
- const camX=n/2,camY=n/2+3.4*n*Math.sin(Math.PI/12);
- for(let i=0;i<hole.pts.length;i++){const a=hole.pts[i],b=hole.pts[(i+1)%hole.pts.length],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
-   const dot=(hole.x-mx)*(camX-mx)+(hole.y-my)*(camY-my);
-   if(dot<=0)continue;
-   const shade=Math.round(113+19*(my-hole.y));
-   poly([a,b,[b[0],b[1],-.46],[a[0],a[1],-.46]],{fill:view===s.layers.length-1?'#668b78':'rgb('+shade+','+(shade-4)+','+(shade-11)+')',stroke:'none'},well);
+function geometry(){
+ const B=.045,R=.32,P=1.12,TAU=Math.PI*2;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),color=(hex,a=1)=>[parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255,a];
+ const norm=v=>{const q=Math.hypot(...v)||1;return v.map(x=>x/q)},sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function tri(m,a,b,c,col,ns){let normal=norm(cross(sub(b,a),sub(c,a)));for(const [i,p] of [a,b,c].entries())m.push(...p,...(ns?ns[i]:normal),...col);}
+ function face(m,pts,col){for(let i=1;i<pts.length-1;i++)tri(m,pts[0],pts[i],pts[i+1],col);}
+ function transform(m,n,angle=0,dx=0,dy=0,dz=0){const c=Math.cos(angle),s=Math.sin(angle);for(let i=0;i<m.length;i+=10){let x=m[i]-n/2,y=m[i+1]-n/2,nx=m[i+3],ny=m[i+4];m[i]=n/2+x*c-y*s+dx;m[i+1]=n/2+x*s+y*c+dy;m[i+2]+=dz;m[i+3]=nx*c-ny*s;m[i+4]=nx*s+ny*c;}return m;}
+ function circle(x,y,z,r,segments=48){return Array.from({length:segments},(_,i)=>{let a=TAU*i/segments;return [x+r*Math.cos(a),y+r*Math.sin(a),z]});}
+ function disc(m,x,y,z,r,col){let pts=circle(x,y,z,r);for(let i=0;i<pts.length;i++)tri(m,[x,y,z],pts[i],pts[(i+1)%pts.length],col);}
+ function sphere(m,x,y,z,r,col){const N=32,M=20;const v=(i,j)=>{let a=TAU*i/N,b=Math.PI*j/M;let normal=[Math.sin(b)*Math.cos(a),Math.sin(b)*Math.sin(a),Math.cos(b)];return [[x+r*normal[0],y+r*normal[1],z+r*normal[2]],normal];};for(let j=0;j<M;j++)for(let i=0;i<N;i++){let [a,na]=v(i,j),[b,nb]=v(i+1,j),[c,nc]=v(i+1,j+1),[d,nd]=v(i,j+1);tri(m,a,b,c,col,[na,nb,nc]);tri(m,a,c,d,col,[na,nc,nd]);}}
+ function footprint(x,y,has){let corners=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],exposed=[!has(x,y-1),!has(x+1,y),!has(x,y+1),!has(x-1,y)],pts=[];for(let i=0;i<4;i++){const q=corners[i],prev=corners[(i+3)%4],next=corners[(i+1)%4];if(exposed[i]&&exposed[(i+3)%4]){pts.push([q[0]+B*(prev[0]-q[0]),q[1]+B*(prev[1]-q[1])],[q[0]+B*(next[0]-q[0]),q[1]+B*(next[1]-q[1])]);}else pts.push(q);}
+ let edges=[];for(let i=0;i<pts.length;i++){let a=pts[i],b=pts[(i+1)%pts.length];let ext=a[1]===b[1]?(a[1]===y?exposed[0]:exposed[2]):a[0]===b[0]?(a[0]===x?exposed[3]:exposed[1]):true;if(ext)edges.push([a,b]);}return {x,y,pts,edges};}
+ function clip(poly,axis,val,sign){let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=sign*(a[axis]-val),db=sign*(b[axis]-val);if(da>=-1e-9)out.push(a);if((da>1e-9&&db< -1e-9)||(da< -1e-9&&db>1e-9)){let t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}return out;}
+ function distance(p,a,b){let dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+ function block(cells,fixed,selected=false){let m=[],set=new Set(cells.map(String)),has=(x,y)=>set.has(x+','+y),fps=cells.map(([x,y])=>footprint(x,y,has)),edges=fps.flatMap(f=>f.edges),col=color(fixed?'#bdb3a1':selected?'#7eafa2':'#719c91');const z=(p)=>B-Math.min(B,...edges.map(([a,b])=>distance(p,a,b)));
+ for(const f of fps){const xs=[f.x,f.x+B,f.x+1-B,f.x+1],ys=[f.y,f.y+B,f.y+1-B,f.y+1];for(let j=0;j<3;j++)for(let i=0;i<3;i++){let p=f.pts;for(const [ax,v,sg] of [[0,xs[i],1],[0,xs[i+1],-1],[1,ys[j],1],[1,ys[j+1],-1]])p=clip(p,ax,v,sg);if(p.length<3)continue;const center=[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];for(let k=0;k<p.length;k++){let a=p[k],b=p[(k+1)%p.length];tri(m,[...center,1-z(center)],[...a,1-z(a)],[...b,1-z(b)],col);tri(m,[...center,z(center)],[...b,z(b)],[...a,z(a)],col);}}
+ for(const [a,b] of f.edges)face(m,[[...a,B],[...b,B],[...b,1-B],[...a,1-B]],col);}
+ return m;}
+ function floor(n,holes,last){const mesh=[],mask=[],set=new Set(holes.map(String)),top=color('#e4dfd4'),wall=color('#bcb2a1'),inner=color(last?'#518b74':'#aba08e');const thickness=.12;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const quad=[[x,y,0],[x+1,y,0],[x+1,y+1,0],[x,y+1,0]];if(!set.has(x+','+y)){face(mesh,quad,top);continue;}const cx=x+.5,cy=y+.5,ring=circle(cx,cy,0,.5),outer=ring.map(p=>{let dx=p[0]-cx,dy=p[1]-cy,k=.5/Math.max(Math.abs(dx),Math.abs(dy));return [cx+dx*k,cy+dy*k,0];});for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length,a=ring[i],b=ring[j];face(mesh,[outer[i],outer[j],b,a],top);face(mesh,[b,a,[a[0],a[1],-thickness],[b[0],b[1],-thickness]],inner);tri(mask,[cx,cy,0],a,b,color('#ffffff'));}}
+ const q=[[0,0,0],[n,0,0],[n,n,0],[0,n,0]];for(let i=0;i<4;i++){let a=q[i],b=q[(i+1)%4];face(mesh,[[a[0],a[1],-P],[b[0],b[1],-P],b,a],wall);}
+ // Thin recessed grid grooves, deliberately subordinate to the objects.
+ const grid=color('#c7c0b3');for(let i=1;i<n;i++){const t=.006;face(mesh,[[i-t,0,.001],[i+t,0,.001],[i+t,n,.001],[i-t,n,.001]],grid);face(mesh,[[0,i-t,.001],[n,i-t,.001],[n,i+t,.001],[0,i+t,.001]],grid);}
+ return {mesh,mask};}
+ function layer(state,z,view,preview={}){const n=state.n,l=state.layers[z],offset=-(z-view)*P,isActive=z===view,angle=isActive?preview.angle||0:0,occ=(p)=>l.blocks.some(b=>b.cells.some(c=>c[0]===p[0]&&c[1]===p[1])),holes=l.holes.filter(p=>!occ(p)),{mesh,mask}=floor(n,holes,z===state.layers.length-1),shadow=[];
+ for(const [i,b] of l.blocks.entries()){let part=block(b.cells,b.fixed,isActive&&preview.i===i),move=isActive&&preview.i===i?[preview.dx||0,preview.dy||0]:[0,0];transform(part,n,0,...move);for(let k=0;k<part.length;k++)mesh.push(part[k]);for(const [x,y] of b.cells){let cx=x+.5+move[0],cy=y+.5+move[1];if(!holes.some(([hx,hy])=>hx===Math.floor(cx)&&hy===Math.floor(cy)))disc(shadow,cx-.04,cy-.035,.004,.43,color('#645746',.12));}}
+ const ball=state.ball;
+ if(ball.z===z&&!state.clear){let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;const isHole=holes.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1]);if(!isHole)y+=.18;else if(state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1])))zz-=.12;if(isActive&&preview.ball){[x,y,zz]=preview.ball;}sphere(mesh,x,y,zz,R,color('#dfad6c'));if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}}
+ for(const m of [mesh,mask,shadow])transform(m,n,angle,0,0,offset);
+ return {mesh,mask,shadow,holes:holes.length};}
+ return {B,R,P,block,floor,layer,transform,sphere};
+}
+function createRenderer(canvas){
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:true,stencil:true,depth:true,premultipliedAlpha:false});
+ if(!gl||!gl.getContextAttributes().stencil)throw Error('3D描画に対応していない環境です');
+ const vertex='attribute vec3 p;attribute vec3 normal;attribute vec4 color;uniform vec2 trig;uniform float n;uniform float D;uniform float focal;uniform float cy;uniform vec2 planes;varying mediump vec3 N;varying mediump vec4 C;void main(){float u=n*.5-p.x;float v=n*.5-p.y;float w=D-v*trig.y-p.z*trig.x;float Y=v*trig.x-p.z*trig.y;float a=(planes.y+planes.x)/(planes.y-planes.x);float b=2.0*planes.y*planes.x/(planes.y-planes.x);gl_Position=vec4(u*focal,-Y*focal+cy*w,a*w-b,w);N=normal;C=color;}';
+ const frag='precision mediump float;varying mediump vec3 N;varying mediump vec4 C;uniform float unlit;void main(){vec3 l=normalize(vec3(.44,.58,.88));float diffuse=max(dot(normalize(N),l),0.0);float k=mix(.60+.43*diffuse,1.0,unlit);gl_FragColor=vec4(C.rgb*k,C.a);}';
+ function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
+ let program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(const [name,count,off] of [['p',3,0],['normal',3,12],['color',4,24]]){let a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,count,gl.FLOAT,false,40,off);}
+ const U=Object.fromEntries(['trig','n','D','focal','cy','planes','unlit'].map(k=>[k,gl.getUniformLocation(program,k)])),G=geometry();
+ function drawMesh(m,flat=false){if(!m.length)return;gl.uniform1f(U.unlit,flat?1:0);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,m.length/10);}
+ function draw(state,view,preview={}){
+ const size=Math.max(1,Math.round(canvas.clientWidth*Math.min(2,window.devicePixelRatio||1)));if(canvas.width!==size||canvas.height!==size){canvas.width=size;canvas.height=size;}
+ gl.viewport(0,0,size,size);gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ const p=makeView(state.n);gl.uniform2f(U.trig,p.c,p.s);gl.uniform1f(U.n,state.n);gl.uniform1f(U.D,p.D);gl.uniform1f(U.focal,p.D*p.scale/160);gl.uniform1f(U.cy,1-p.center[1]/160);gl.uniform2f(U.planes,Math.max(.1,p.D-2*state.n-3),p.D+2*state.n+G.P*state.layers.length+4);
+ gl.colorMask(true,true,true,true);gl.depthMask(true);gl.stencilMask(255);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.STENCIL_TEST);gl.disable(gl.BLEND);
+ for(let z=view;z<state.layers.length&&z-view<255;z++){const depth=z-view,L=G.layer(state,z,view,preview);gl.stencilFunc(gl.EQUAL,depth,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);gl.stencilMask(0);drawMesh(L.mesh);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawMesh(L.shadow,true);gl.depthMask(true);gl.disable(gl.BLEND);
+ if(!L.holes||z===state.layers.length-1)break;
+ gl.stencilMask(255);gl.stencilFunc(gl.EQUAL,depth,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.colorMask(false,false,false,false);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);drawMesh(L.mask,true);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
+ gl.disable(gl.STENCIL_TEST);gl.stencilMask(255);gl.colorMask(true,true,true,true);gl.depthMask(true);
  }
+ return {draw};
 }
-opt('path',{d:topPath,'fill-rule':'evenodd',fill:floorFill},board);
-const floorClip=opt('clipPath',{id:'floor-clip'},defs);opt('path',{d:topPath,'fill-rule':'evenodd','clip-rule':'evenodd'},floorClip);
-const floorDetails=opt('g',{'clip-path':'url(#floor-clip)'},board);
-for(let i=1;i<n;i++){
- line([i,0,0],[i,n,0],{stroke:'#bdb8ad','stroke-width':.55,opacity:.64},floorDetails);
- line([0,i,0],[n,i,0],{stroke:'#bdb8ad','stroke-width':.55,opacity:.64},floorDetails);
+function dragMath(){
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+ function rotation(start,end,center,sign){const a=Math.atan2(start[1]-center,start[0]-center),b=Math.atan2(end[1]-center,end[0]-center),delta=Math.atan2(Math.sin(b-a),Math.cos(b-a));return sign*clamp(sign*delta*1.7,0,Math.PI/2);}
+ function translation(start,end,allowed){let x=end[0]-start[0],y=end[1]-start[1];let d=Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0);const progress=allowed[d]?clamp(x*dirs[d][0]+y*dirs[d][1],0,1):0;return {d,progress,dx:dirs[d][0]*progress,dy:dirs[d][1]*progress};}
+ return {rotation,translation,dirs,commitRotate:a=>Math.abs(a)>=Math.PI/4,commitMove:p=>p>=.5};
 }
-const contact=opt('g',{'clip-path':'url(#floor-clip)',opacity:.24,filter:'url(#contact-shadow)','pointer-events':'none'},board);
-for(const b of l.blocks)for(const [x,y] of b.cells)poly([[x+.04,y+.04,0],[Math.min(n,x+1.045),y+.04,0],[Math.min(n,x+1.045),Math.min(n,y+1.065),0],[x+.04,Math.min(n,y+1.065),0]],{fill:'#62584a'},contact);
-if(s.ball.z===view&&!s.clear){const [x,y]=s.ball.p;poly(ring3(x+.5,y+.58,0,.27),{fill:'#6b5840'},contact);}
-const sprites=l.blocks.flatMap((b,i)=>b.cells.map(([x,y])=>({x,y,b,i})));
-if(s.ball.z===view&&!s.clear)sprites.push({x:s.ball.p[0],y:s.ball.p[1],ball:true});
-sprites.sort((a,b)=>a.y-b.y||Math.abs(b.x+.5-n/2)-Math.abs(a.x+.5-n/2));
-for(const {x,y,b,i,ball} of sprites){
- if(ball){const [cx,cy]=proj.point(x+.5,y+.58,.28),radius=proj.radius(x+.5,y+.58,.28,.28);opt('circle',{cx,cy,r:radius,fill:ballFill,stroke:'#a98556','stroke-width':.35},board);continue;}
- const g=opt('g',{role:'button','aria-label':(b.fixed?'固定':'可動')+'積み木 '+(i+1),'data-block':i},board),z=proj.height,bevel=.045;
- const palette=b.fixed?['#c5bcaa','#a79e8c','#b3aa98','#d1c9ba','#958b7b']:i===selected?['#80ada1','#537e75','#689589','#a3c6bb','#42756a']:['#719c91','#52796f','#628a80','#97b8ab','#4c7168'];
- const [top,front,side,edgeLight,edgeDark]=palette;
- const has=(a,b0)=>b.cells.some(c=>c[0]===a&&c[1]===b0);
- const exposed=[!has(x,y-1),!has(x+1,y),!has(x,y+1),!has(x-1,y)];
- const low=[[x,y,z-bevel],[x+1,y,z-bevel],[x+1,y+1,z-bevel],[x,y+1,z-bevel]];
- const high=[[x+(exposed[3]?bevel:0),y+(exposed[0]?bevel:0),z],[x+1-(exposed[1]?bevel:0),y+(exposed[0]?bevel:0),z],[x+1-(exposed[1]?bevel:0),y+1-(exposed[2]?bevel:0),z],[x+(exposed[3]?bevel:0),y+1-(exposed[2]?bevel:0),z]];
- const face=(pts,fill)=>poly(pts,{fill,stroke:'none'},g);
- if(exposed[2])face([[x,y+1,0],[x+1,y+1,0],low[2],low[3]],front);
- if(exposed[1]&&x+1<=n/2)face([[x+1,y,0],[x+1,y+1,0],low[2],low[1]],side);
- if(exposed[3]&&x>=n/2)face([[x,y,0],[x,y+1,0],low[3],low[0]],side);
- // Shared cell edges stay flat: the entire polyomino reads as one piece.
- face(high,top);
- for(let k=0;k<4;k++)if(exposed[k]){const j=(k+1)%4;face([low[k],low[j],high[j],high[k]],k===0||k===3?edgeLight:edgeDark);if(i===selected)line(high[k],high[j],{stroke:'#e0f0e5','stroke-width':1.05,'stroke-linecap':'round'},g);}
- g.addEventListener('click',()=>{if(busy||locked||b.fixed||s.clear)return;selected=selected===i?-1:i;message='';render();});
+const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
+let idx=0,s=E.initial(stages[0]),view=0,history=[],busy=false,gesture=null,preview={},message='',renderer;
+function draw(){if(renderer)renderer.draw(s,view,preview);}
+function sync(){const locked=view>s.reached;$('#moves').textContent=s.moves+'手';const select=$('#layers');select.replaceChildren();s.layers.forEach((_,z)=>{let o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');select.append(o);});select.value=String(view);select.disabled=busy||!!gesture;$('#stage').disabled=busy||!!gesture;$('#ccw').disabled=$('#cw').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':'積み木をドラッグ／曲線矢印をドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
+function render(){sync();draw();}
+function resize(){let wrap=$('#boardwrap'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
+function screen(e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*320/b.height];}
+function pick(point){const p=makeView(s.n),l=s.layers[view],top=p.inverse(...point,1);let candidate=-1,best=Infinity;const a=p.inverse(...point,0),b=top;
+ for(const [i,block] of l.blocks.entries())for(const [x,y] of block.cells){let lo=0,hi=1;for(const [v,d,min] of [[a[0],b[0]-a[0],x],[a[1],b[1]-a[1],y]]){if(Math.abs(d)<1e-9){if(v<min||v>min+1){lo=1;hi=0;break;}}else{let t1=(min-v)/d,t2=(min+1-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));}}if(lo<=hi&&hi>=0&&lo<=1&&1-hi<best){best=1-hi;candidate=i;}}return candidate;}
+function start(e,kind,sign){if(busy||gesture||s.clear||view>s.reached||!renderer||e.button!==0)return;const p=makeView(s.n),pt=screen(e),i=kind==='move'?pick(pt):-1;if(kind==='move'&&(i<0||s.layers[view].blocks[i].fixed))return;
+ e.preventDefault();const target=e.currentTarget;target.setPointerCapture(e.pointerId);
+ gesture={id:e.pointerId,target,kind,sign,i,start:p.inverse(...pt,kind==='move'?1:0),allowed:kind==='move'?DM.dirs.map((_,d)=>!!E.act(s,{kind:'move',z:view,i,d})):null,angle:0,progress:0,d:0,dx:0,dy:0};
+ if(kind==='move')preview={i,dx:0,dy:0};sync();draw();}
+function update(e){if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();let g=gesture,p=makeView(s.n),end=p.inverse(...screen(e),g.kind==='move'?1:0);
+ if(g.kind==='rotate'){g.angle=DM.rotation(g.start,end,s.n/2,g.sign);preview={angle:g.angle};}else{Object.assign(g,DM.translation(g.start,end,g.allowed));preview={i:g.i,dx:g.dx,dy:g.dy};}draw();}
+function tween(ms,callback){return new Promise(resolve=>{let start;function f(now){if(start===undefined)start=now;let t=Math.min(1,(now-start)/ms),u=t*t*(3-2*t);callback(u);draw();if(t<1)requestAnimationFrame(f);else resolve();}requestAnimationFrame(f);});}
+function ballPos(state){let [x,y]=state.ball.p,l=state.layers[state.ball.z],hole=E.hole(l,[x,y]);let zz=G.R;if(hole&&state.layers[state.ball.z+1]&&E.occupied(state.layers[state.ball.z+1],[x,y]))zz-=.12;return [x+.5,y+.5+(hole?0:.18),zz];}
+async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)return;if(!cancel)update(e);const g=gesture;gesture=null;busy=true;sync();
+ const commit=!cancel&&(g.kind==='rotate'?DM.commitRotate(g.angle):DM.commitMove(g.progress));let a=g.kind==='rotate'?{kind:'rotate',z:view,d:g.sign}:{kind:'move',z:view,i:g.i,d:g.d};const result=commit?E.act(s,a):null;
+ try{if(g.kind==='rotate'){let end=result?g.sign*Math.PI/2:0;await tween(result?Math.max(240,700*Math.abs(end-g.angle)/(Math.PI/2)):240,t=>preview={angle:g.angle+(end-g.angle)*t});}else{let end=result?1:0,[dx,dy]=DM.dirs[g.d];await tween(result?Math.max(160,330*Math.abs(end-g.progress)):180,t=>{let k=g.progress+(end-g.progress)*t;preview={i:g.i,dx:dx*k,dy:dy*k};});}
+ preview={};if(!result)return;history.push(E.clone(s));s=result.frames[0].state;render();
+ for(const f of result.frames.slice(1)){let from=ballPos(s),to=ballPos(f.state);if(f.kind==='slide'){await tween(260,t=>preview={ball:from.map((v,i)=>v+(to[i]-v)*t)});s=f.state;preview={};render();}
+ else if(f.kind==='fall'||f.kind==='goal'){message=f.kind==='fall'?'下の階層へ落下':'ゴールへ落下';sync();await tween(680,t=>preview={ball:[from[0],from[1],from[2]-G.P*t]});s=f.state;if(f.kind==='fall')view=s.ball.z;preview={};render();}}
+ s=result.state;
+ }finally{preview={};busy=false;message='';render();}
 }
-$('#ccw').disabled=$('#cw').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!history.length;$('#reset').disabled=busy;$('#stage').disabled=busy;document.querySelectorAll('[data-d]').forEach(b=>b.disabled=busy||locked||s.clear||selected<0||!E.act(s,{kind:'move',z:view,i:selected,d:+b.dataset.d}));$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':selected>=0?'積み木を選択中：矢印で移動':'積み木をタップして選択、または階層を回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
-async function perform(a){if(busy)return;let r=E.act(s,a);if(!r){message='移動できません';render();return;}history.push(E.clone(s));busy=true;message='';let oldz=s.ball.z;for(const f of r.frames){s=f.state;if(s.ball.z!==oldz){view=s.ball.z;selected=-1;oldz=s.ball.z;}if(f.kind==='fall'||f.kind==='goal')message=f.kind==='fall'?'下の階層へ落下':'ゴールへ落下';else message='';render();await wait(f.kind==='fall'||f.kind==='goal'?650:f.kind==='slide'?160:200);}s=r.state;busy=false;message='';render();}
-function restart(){s=E.initial(stages[idx]);view=0;selected=-1;history=[];message='';render();}
-stages.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name;$('#stage').append(o);});$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#ccw').onclick=()=>perform({kind:'rotate',z:view,d:-1});$('#cw').onclick=()=>perform({kind:'rotate',z:view,d:1});document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>perform({kind:'move',z:view,i:selected,d:+b.dataset.d}));$('#undo').onclick=()=>{if(!busy&&history.length){s=history.pop();selected=-1;message='';render();}};$('#reset').onclick=restart;render();
+for(const [el,kind,sign] of [[canvas,'move',0],[$('#ccw'),'rotate',-1],[$('#cw'),'rotate',1]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
+function restart(){if(busy||gesture)return;s=E.initial(stages[idx]);view=0;history=[];preview={};message='';render();}
+stages.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name;$('#stage').append(o);});
+$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#layers').onchange=e=>{if(busy||gesture)return;view=+e.target.value;preview={};render();};$('#undo').onclick=()=>{if(!busy&&!gesture&&history.length){s=history.pop();preview={};render();}};$('#reset').onclick=restart;
+try{renderer=createRenderer(canvas);new ResizeObserver(resize).observe($('#boardwrap'));resize();render();}catch(e){message='3D描画を開始できません：'+e.message;busy=true;sync();}
+
 </script><script>
 (function(){
  const status=document.getElementById('pwa-status');
