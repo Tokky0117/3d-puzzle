@@ -9,21 +9,10 @@ button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-i
 #boardarea{position:relative;width:1px;height:1px;touch-action:none}#board{width:100%;height:100%;display:block;touch-action:none}
 .turn{position:absolute;bottom:0;left:8%;width:84%;height:17%;min-height:0;background:transparent;border:0;padding:0;touch-action:none;color:#58766d}
 .turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
-#controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#pwa-status{color:#777}
+#controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 07</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↑</span></div><div id="boardwrap"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
-function makeEngine(){
- const clone=s=>JSON.parse(JSON.stringify(s)), same=(a,b)=>a[0]===b[0]&&a[1]===b[1], dirs=[[0,-1],[1,0],[0,1],[-1,0]], inside=(s,p)=>p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n), occupied=(layer,p,except=-1)=>layer.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))), hole=(l,p)=>l.holes.some(c=>same(c,p));
- function validate(s){if(!Number.isInteger(s.n)||s.n<2||!s.layers.length||s.ball.z!==0)throw Error("bad stage");for(const [z,l] of s.layers.entries()){if(!l.holes.length||(z===s.layers.length-1&&l.holes.length!==1)||l.holes.some(p=>!inside(s,p))||new Set(l.holes.map(String)).size!==l.holes.length)throw Error("bad holes");const all=l.blocks.flatMap(b=>b.cells);if(all.some(p=>!inside(s,p))||new Set(all.map(String)).size!==all.length)throw Error("bad blocks");for(const b of l.blocks){if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block")}}if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");}
- function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},reached:0,moves:0,clear:false};validate(s);if(settle(clone(s)).length)throw Error("unstable start");return s;}
- function settle(s){let events=[];while(!s.clear){const {z,p}=s.ball,l=s.layers[z];if(hole(l,p)){if(z===s.layers.length-1){s.clear=true;events.push({kind:"goal",state:clone(s)});break;}if(!occupied(s.layers[z+1],p)){s.ball.z++;s.reached=Math.max(s.reached,s.ball.z);events.push({kind:"fall",state:clone(s)});continue;}}let q=[p[0],p[1]+1];if(!inside(s,q)||occupied(l,q))break;s.ball.p=q;events.push({kind:"slide",state:clone(s)});}return events;}
- function act(s,a){if(s.clear||!Number.isInteger(a.z)||a.z<0||a.z>s.reached||a.z>=s.layers.length)return null;let t=clone(s),l=t.layers[a.z];if(a.kind==="rotate"&&(a.d===1||a.d===-1)){const rot=([x,y])=>a.d===1?[t.n-1-y,x]:[y,t.n-1-x];l.holes=l.holes.map(rot);l.blocks.forEach(b=>b.cells=b.cells.map(rot));if(t.ball.z===a.z)t.ball.p=rot(t.ball.p);}else if(a.kind==="move"&&Number.isInteger(a.i)&&Number.isInteger(a.d)&&dirs[a.d]){let b=l.blocks[a.i];if(!b||b.fixed)return null;let [dx,dy]=dirs[a.d],next=b.cells.map(([x,y])=>[x+dx,y+dy]);if(next.some(p=>!inside(t,p)||occupied(l,p,a.i)||(t.ball.z===a.z&&same(t.ball.p,p))))return null;b.cells=next;}else return null;t.moves++;const frames=[{kind:a.kind,state:clone(t)},...settle(t)];return {state:t,frames};}
- function actions(s){let a=[];for(let z=0;z<=s.reached;z++){for(const d of [-1,1])a.push({kind:"rotate",z,d});s.layers[z].blocks.forEach((b,i)=>{if(!b.fixed)for(let d=0;d<4;d++)a.push({kind:"move",z,i,d});});}return a;}
- function key(s){return JSON.stringify([s.ball,s.reached,s.clear,s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>b.cells.map(String).sort())])]);}
- function solve(start,cap=50000){let queue=[{s:clone(start),prev:-1,a:null}],seen=new Set([key(start)]);for(let i=0;i<queue.length;i++){let e=queue[i];if(e.s.clear){let path=[];while(e.prev>=0){path.unshift(e.a);e=queue[e.prev];}return {status:"solved",path,visited:seen.size};}for(const a of actions(e.s)){let r=act(e.s,a);if(!r)continue;let k=key(r.state);if(seen.has(k))continue;if(seen.size>=cap)return {status:"limit",visited:seen.size};seen.add(k);queue.push({s:r.state,prev:i,a});}}return {status:"unsolvable",visited:seen.size};}
- return {initial,act,solve,actions,clone,key,occupied,hole,settle};
-}
-const stages=[{"name":"01｜回転","n":4,"start":[0,3],"layers":[{"holes":[[3,0]],"blocks":[]}]},{"name":"02｜積み木と隠れた穴","n":4,"start":[1,3],"layers":[{"holes":[[1,1]],"blocks":[{"fixed":false,"cells":[[1,1],[2,1]]},{"fixed":true,"cells":[[0,2],[0,3]]}]}]},{"name":"03｜階層連動","n":4,"start":[1,3],"layers":[{"holes":[[1,0]],"blocks":[{"fixed":false,"cells":[[2,1],[2,2]]}]},{"holes":[[1,0]],"blocks":[{"fixed":true,"cells":[[3,1],[3,2]]}]},{"holes":[[3,3]],"blocks":[{"fixed":false,"cells":[[3,3]]},{"fixed":true,"cells":[[0,2],[0,3]]}]}]},{"name":"04｜6×6表示検証","n":6,"start":[0,5],"layers":[{"holes":[[5,0]],"blocks":[{"fixed":true,"cells":[[1,1],[2,1],[2,2]]},{"fixed":false,"cells":[[4,4],[5,4]]}]}]},{"name":"05｜8×8表示検証","n":8,"start":[0,7],"layers":[{"holes":[[7,0]],"blocks":[{"fixed":true,"cells":[[1,1],[2,1],[2,2]]},{"fixed":false,"cells":[[6,6],[7,6]]}]}]}];
+</style></head><body><main><header><h1>多層積み木パズル｜試作 08</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↑</span></div><div id="boardwrap"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" hidden>水球投入</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
+import {makeEngine,stages} from "./engine.mjs";
 function wallShape(n,angle=0,cutaway=true){
  const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2,span=n*(Math.abs(c)+Math.abs(s));
  const rot=([x,y])=>[half+(x-half)*c-(y-half)*s,half+(x-half)*s+(y-half)*c];
@@ -81,8 +70,11 @@ function geometry(){
  return {mesh,mask};}
  function layer(state,z,view,preview={}){const n=state.n,l=state.layers[z],offset=-(z-view)*P,isActive=z===view,angle=isActive?preview.angle||0:0,occ=(p)=>l.blocks.some(b=>b.cells.some(c=>c[0]===p[0]&&c[1]===p[1])),holes=l.holes.filter(p=>!occ(p)),{mesh,mask}=floor(n,holes,z===state.layers.length-1),shadow=[];
  for(const [i,b] of l.blocks.entries()){let part=block(b.cells,b.fixed,isActive&&preview.i===i),move=isActive&&preview.i===i?[preview.dx||0,preview.dy||0]:[0,0];transform(part,n,0,...move);for(let k=0;k<part.length;k++)mesh.push(part[k]);for(const [x,y] of b.cells){let cx=x+.5+move[0],cy=y+.5+move[1];if(!holes.some(([hx,hy])=>hx===Math.floor(cx)&&hy===Math.floor(cy)))disc(shadow,cx-.04,cy-.035,.004,.43,color('#645746',.12));}}
+ const waters=preview.waters||state.waters||[];
+ for(const w of waters){if(w.z!==z)continue;const x=w.draw?w.draw[0]:w.p[0]+.5,y=w.draw?w.draw[1]:w.p[1]+.5,zz=w.draw?w.draw[2]:.26;
+ const part=[];sphere(part,x,y,zz,.43,color('#65a9cf'));for(let k=0;k<part.length;k+=10){part[k+2]=zz+(part[k+2]-zz)*.60;part[k+5]/=.60;const nn=Math.hypot(part[k+3],part[k+4],part[k+5])||1;for(let j=3;j<=5;j++)part[k+j]/=nn;}for(const v of part)mesh.push(v);}
  const ball=state.ball;
- if(ball.z===z&&!state.clear){let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;const isHole=holes.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1]);if(!isHole)y+=.18;else if(state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1])))zz-=.12;if(preview.ball&&(preview.ballZ??view)===z){[x,y,zz]=preview.ball;}sphere(mesh,x,y,zz,R,color('#dfad6c'));if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}}
+ if(ball.z===z&&!state.clear){let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;const isHole=holes.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1]);if(!isHole)y+=.18;else if(state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1])))zz-=.12;if((state.waters||[]).some(w=>w.z===z&&w.p[0]===ball.p[0]&&w.p[1]===ball.p[1])){zz=.83;y=ball.p[1]+.5;}if(preview.ball&&(preview.ballZ??view)===z){[x,y,zz]=preview.ball;}sphere(mesh,x,y,zz,R,color('#dfad6c'));if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}}
  for(const m of [mesh,mask,shadow])transform(m,n,angle,0,0,offset);
  const walls=rim(n,angle,isActive);transform(walls,n,0,0,0,offset);for(const v of walls)mesh.push(v);
  return {mesh,mask,shadow,holes:holes.length};}
@@ -117,15 +109,15 @@ function dragMath(){
  return {rotation,translation,dirs,commitRotate:a=>Math.abs(a)>=Math.PI/4,commitMove:p=>p>=.5};
 }
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
-let idx=0,s=E.initial(stages[0]),view=0,history=[],busy=false,gesture=null,preview={},message='',renderer;
+let idx=0,s=E.initial(stages[0]),view=0,history=[],busy=false,gesture=null,preview={},message='',renderer,waterMode=false;
 function draw(){if(renderer)renderer.draw(s,view,preview);}
-function sync(){const locked=view>s.reached;$('#moves').textContent=s.moves+'手';const select=$('#layers');select.replaceChildren();s.layers.forEach((_,z)=>{let o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');select.append(o);});select.value=String(view);select.disabled=busy||!!gesture;$('#stage').disabled=busy||!!gesture;$('#turn').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
+function sync(){const locked=view>s.reached;const wb=$('#water');wb.hidden=!s.waterEnabled;wb.disabled=busy||!!gesture||s.clear||view!==0;wb.setAttribute('aria-pressed',String(waterMode));$('#moves').textContent=s.moves+'手';const select=$('#layers');select.replaceChildren();s.layers.forEach((_,z)=>{let o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');select.append(o);});select.value=String(view);select.disabled=busy||!!gesture;$('#stage').disabled=busy||!!gesture;$('#turn').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':waterMode?'投入する穴をタップ':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
 function render(){sync();draw();}
 function resize(){let wrap=$('#boardwrap'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
 function screen(e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*320/b.height];}
 function pick(point){const p=makeView(s.n),l=s.layers[view],top=p.inverse(...point,1);let candidate=-1,best=Infinity;const a=p.inverse(...point,0),b=top;
  for(const [i,block] of l.blocks.entries())for(const [x,y] of block.cells){let lo=0,hi=1;for(const [v,d,min] of [[a[0],b[0]-a[0],x],[a[1],b[1]-a[1],y]]){if(Math.abs(d)<1e-9){if(v<min||v>min+1){lo=1;hi=0;break;}}else{let t1=(min-v)/d,t2=(min+1-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));}}if(lo<=hi&&hi>=0&&lo<=1&&1-hi<best){best=1-hi;candidate=i;}}return candidate;}
-function start(e,kind,sign){if(busy||gesture||s.clear||view>s.reached||!renderer||e.button!==0)return;const p=makeView(s.n),pt=screen(e),i=kind==='move'?pick(pt):-1;if(kind==='move'&&(i<0||s.layers[view].blocks[i].fixed))return;
+function start(e,kind,sign){if(busy||gesture||s.clear||view>s.reached||!renderer||e.button!==0)return;const p=makeView(s.n),pt=screen(e);if(waterMode&&kind==='move'&&view===0){e.preventDefault();const q=p.inverse(...pt,0),cell=q.map(Math.floor);if(Math.hypot(q[0]-cell[0]-.5,q[1]-cell[1]-.5)<=.5&&E.legal(s,{kind:'insert',z:0,p:cell})){waterMode=false;insertWater(cell);}else{message='空いている穴を指定してください';sync();}return;}const i=kind==='move'?pick(pt):-1;if(kind==='move'&&(i<0||s.layers[view].blocks[i].fixed))return;
  e.preventDefault();const target=e.currentTarget;target.setPointerCapture(e.pointerId);
  gesture={id:e.pointerId,target,kind,sign,i,startScreenX:pt[0],start:p.inverse(...pt,kind==='move'?1:0),allowed:kind==='move'?DM.dirs.map((_,d)=>!!E.act(s,{kind:'move',z:view,i,d})):null,angle:0,progress:0,d:0,dx:0,dy:0};
  if(kind==='move')preview={i,dx:0,dy:0};sync();draw();}
@@ -142,8 +134,35 @@ function motionMath(){
 }
 const M=motionMath();
 function tween(ms,callback,ease=M.smooth){return new Promise(resolve=>{let start;function f(now){if(start===undefined)start=now;let t=Math.min(1,(now-start)/ms);callback(ease(t));draw();if(t<1)requestAnimationFrame(f);else resolve();}requestAnimationFrame(f);});}
-function ballPos(state,center=false){let [x,y]=state.ball.p,l=state.layers[state.ball.z],hole=E.hole(l,[x,y]);let zz=G.R;if(hole&&state.layers[state.ball.z+1]&&E.occupied(state.layers[state.ball.z+1],[x,y]))zz-=.12;return [x+.5,y+.5+(hole||center?0:.18),zz];}
+function ballPos(state,center=false){let [x,y]=state.ball.p,l=state.layers[state.ball.z],hole=E.hole(l,[x,y]);let zz=G.R;if(hole&&state.layers[state.ball.z+1]&&E.occupied(state.layers[state.ball.z+1],[x,y]))zz-=.12;if(E.waterAt(state,state.ball.z,[x,y]))return [x+.5,y+.5,.83];return [x+.5,y+.5+(hole||center?0:.18),zz];}
 function showBall(pos,z,extra={}){preview={...extra,ball:pos,ballZ:z};}
+
+function waterPos(w){return [w.p[0]+.5,w.p[1]+.5,.26];}
+async function animateWet(result,start){
+ // One shared timeline per simultaneous step. The engine alone determines outcomes.
+ const frames=result.frames.slice(1);
+ for(let i=0;i<frames.length;){
+   let f=frames[i],j=i+1,kind=f.kind;
+   // Combine only horizontal runs with identical moving objects, no intervening fall.
+   const signature=f=>[!!f.ballMove,...f.waterMoves.map(w=>w.id).sort((a,b)=>a-b)].join(',');
+   if(kind==='slide'||kind==='water-slide')while(j<frames.length&&frames[j].kind===kind&&signature(frames[j])===signature(f))j++;
+   const end=frames[j-1].state,old=s,from=ballPos(old),next=end.clear?[from[0],from[1],-G.P-G.R]:ballPos(end);
+   const z0=old.ball.z,z1=end.ball.z,ballMoves=frames.slice(i,j).some(x=>x.ballMove);
+   const target=[next[0],next[1],next[2]-(z1-z0)*G.P];
+   const targetWaters=new Map(end.waters.map(w=>[w.id,w])),duration=kind.includes('fall')||kind==='goal'||kind==='rise'?680:260*(j-i);
+   message=kind==='rise'?'浮上中…':kind==='goal'?'ゴールへ落下':'自動移動中…';sync();
+   await tween(duration,t=>{
+     const waters=old.waters.map(w=>{const to=targetWaters.get(w.id),a=waterPos(w),b=to?waterPos(to):[a[0],a[1],a[2]-G.P];if(to)b[2]-=(to.z-w.z)*G.P;return {...w,draw:M.lerp(a,b,t)};});
+     preview={waters};if(!old.clear){preview.ball=ballMoves||from.some((v,k)=>v!==target[k])?M.lerp(from,target,t):from;preview.ballZ=z0;}
+   },kind==='slide'||kind==='water-slide'?t=>M.roll(t,true):M.smooth);
+   s=end;if(z0!==z1)view=z1;preview={};render();i=j;
+ }
+ s=result.state;
+}
+async function insertWater(p){if(busy||gesture)return;const q=E.tryAct(s,{kind:'insert',z:0,p});if(q.status!=='ok'){message=q.status==='cycle'?'自動移動が循環するため無効':'投入できません';render();return;}
+ history.push(E.clone(s));busy=true;message='';s=q.frames[0].state;render();try{await animateWet(q,s);}finally{preview={};busy=false;message='';render();}}
+$('#water').onclick=()=>{if(busy||gesture||view!==0)return;waterMode=!waterMode;message='';sync();};
+
 async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)return;if(!cancel)update(e);const g=gesture;gesture=null;busy=true;sync();
  const commit=!cancel&&(g.kind==='rotate'?DM.commitRotate(g.angle):DM.commitMove(g.progress));let a=g.kind==='rotate'?{kind:'rotate',z:view,d:g.sign}:{kind:'move',z:view,i:g.i,d:g.d};const result=commit?E.act(s,a):null;
  try{
@@ -161,6 +180,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
    await tween(160,t=>showBall(M.lerp(current,center,M.smooth(t)),originalZ,{angle:M.jolt(t,g.sign)}),t=>t);
    current=center;showBall(current,s.ball.z);
  }else{showBall(current,s.ball.z);render();}
+ if(s.waterEnabled&&(s.waters.length||result.frames.some(f=>f.waterMoves?.length||f.kind==='rise'))){await animateWet(result,s);return;}
  for(const group of groups){
    const endFrame=group.frames[group.frames.length-1],z=s.ball.z;
    if(group.kind==='slide'){
@@ -192,9 +212,9 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
  }finally{preview={};busy=false;message='';render();}
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
-function restart(){if(busy||gesture)return;s=E.initial(stages[idx]);view=0;history=[];preview={};message='';render();}
+function restart(){if(busy||gesture)return;waterMode=false;s=E.initial(stages[idx]);view=0;history=[];preview={};message='';render();}
 stages.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name;$('#stage').append(o);});
-$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#layers').onchange=e=>{if(busy||gesture)return;view=+e.target.value;preview={};render();};$('#undo').onclick=()=>{if(!busy&&!gesture&&history.length){s=history.pop();preview={};render();}};$('#reset').onclick=restart;
+$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#layers').onchange=e=>{if(busy||gesture)return;view=+e.target.value;waterMode=false;message='';preview={};render();};$('#undo').onclick=()=>{if(!busy&&!gesture&&history.length){s=history.pop();waterMode=false;message='';preview={};render();}};$('#reset').onclick=restart;
 try{renderer=createRenderer(canvas);new ResizeObserver(resize).observe($('#boardwrap'));resize();render();}catch(e){message='3D描画を開始できません：'+e.message;busy=true;sync();}
 
 </script><script>
