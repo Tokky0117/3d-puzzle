@@ -1,17 +1,17 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><meta name="theme-color" content="#243044"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="積み木パズル"><title>多層積み木パズル 試作</title><style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;background:#eae8e2;color:#343a3c;font:14px system-ui,sans-serif}
+body{position:fixed;inset:0;background:#efebe3;color:#403c35;font:14px system-ui,sans-serif}
 main{height:100%;height:100dvh;max-width:540px;margin:auto;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:7px;overflow:hidden}
 header{display:grid;gap:5px;min-width:0}h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.02em}
-button,select{font:inherit;color:inherit;background:#f6f5f0;border:1px solid #b8bbb6;border-radius:8px;padding:7px 5px;min-width:0;min-height:40px;touch-action:manipulation}
+button,select{font:inherit;color:inherit;background:#faf7ef;border:1px solid #c5bdb0;border-radius:8px;padding:7px 5px;min-width:0;min-height:40px;touch-action:manipulation}
 button:disabled{opacity:.34}
 #stage{width:100%;min-height:36px}
 #meta{display:flex;align-items:center;gap:8px;min-width:0}
 #moves{white-space:nowrap;min-width:42px;font-variant-numeric:tabular-nums}#gravity{white-space:nowrap;font-size:12px}
 #layers{flex:1;min-width:0;min-height:36px}
 #boardwrap{min-height:0;min-width:0;overflow:hidden;display:grid;place-items:center}
-#board{display:block;width:100%;height:100%;min-height:0;touch-action:none;background:#f4f2ec;border-radius:12px}
+#board{display:block;width:100%;height:100%;min-height:0;touch-action:none;background:transparent;border-radius:12px}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #move{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #move button{font-size:20px}
@@ -23,7 +23,7 @@ footer{min-width:0;display:grid;gap:3px}
 .legend span{white-space:nowrap}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
 @media (max-height:620px) and (orientation:portrait){main{gap:4px}h1{font-size:14px}button,select{min-height:34px;padding:4px}#stage,#layers{min-height:30px}#move button{font-size:16px}.legend{display:none}}
 @media (orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:5px 12px}#boardwrap{grid-column:1;grid-row:1/6}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}#move{grid-column:2;grid-row:4}footer{grid-column:2;grid-row:5;align-content:start}button,select{min-height:34px;padding:4px}h1{font-size:14px}#move button{font-size:16px}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 03</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><svg id="board" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" aria-label="積み木盤面"></svg></div><div class="row" id="controls"><button id="ccw" aria-label="左へ90度回転">↶ 90°</button><button id="cw" aria-label="右へ90度回転">↷ 90°</button><button id="undo">戻す</button><button id="reset">リセット</button></div><div id="move"><button data-d="0" aria-label="上へ移動">↑</button><button data-d="3" aria-label="左へ移動">←</button><button data-d="1" aria-label="右へ移動">→</button><button data-d="2" aria-label="下へ移動">↓</button></div><footer><div class="legend"><span><i class="swatch" style="background:#c7a879;border-radius:50%"></i>ボール</span><span><i class="swatch" style="background:#75959a"></i>可動</span><span><i class="swatch" style="background:#97938a"></i>固定</span><span><i class="swatch" style="background:#3d4445;border-radius:50%"></i>穴</span><span><i class="swatch" style="background:#4c8170;border-radius:50%"></i>ゴール</span></div><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
+</style></head><body><main><header><h1>多層積み木パズル｜試作 04</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><svg id="board" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" aria-label="積み木盤面"></svg></div><div class="row" id="controls"><button id="ccw" aria-label="左へ90度回転">↶ 90°</button><button id="cw" aria-label="右へ90度回転">↷ 90°</button><button id="undo">戻す</button><button id="reset">リセット</button></div><div id="move"><button data-d="0" aria-label="上へ移動">↑</button><button data-d="3" aria-label="左へ移動">←</button><button data-d="1" aria-label="右へ移動">→</button><button data-d="2" aria-label="下へ移動">↓</button></div><footer><div class="legend"><span><i class="swatch" style="background:#dfad6c;border-radius:50%"></i>ボール</span><span><i class="swatch" style="background:#719c91"></i>可動</span><span><i class="swatch" style="background:#c5bcaa"></i>固定</span><span><i class="swatch" style="background:#343a3b;border-radius:50%"></i>穴</span><span><i class="swatch" style="background:#4c8170;border-radius:50%"></i>ゴール</span></div><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script>
 function makeEngine(){
  const clone=s=>JSON.parse(JSON.stringify(s)), same=(a,b)=>a[0]===b[0]&&a[1]===b[1], dirs=[[0,-1],[1,0],[0,1],[-1,0]], inside=(s,p)=>p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n), occupied=(layer,p,except=-1)=>layer.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))), hole=(l,p)=>l.holes.some(c=>same(c,p));
  function validate(s){if(!Number.isInteger(s.n)||s.n<2||!s.layers.length||s.ball.z!==0)throw Error("bad stage");for(const [z,l] of s.layers.entries()){if(!l.holes.length||(z===s.layers.length-1&&l.holes.length!==1)||l.holes.some(p=>!inside(s,p))||new Set(l.holes.map(String)).size!==l.holes.length)throw Error("bad holes");const all=l.blocks.flatMap(b=>b.cells);if(all.some(p=>!inside(s,p))||new Set(all.map(String)).size!==all.length)throw Error("bad blocks");for(const b of l.blocks){if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block")}}if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");}
@@ -57,29 +57,66 @@ function makeProjection(n){
 }
 function render(){const board=$('#board'),n=s.n,l=s.layers[view],locked=view>s.reached;board.replaceChildren();$('#moves').textContent=s.moves+'手';$('#layers').replaceChildren();
 s.layers.forEach((_,z)=>{const o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');$('#layers').append(o);});$('#layers').value=String(view);$('#layers').disabled=busy;$('#layers').onchange=()=>{if(busy)return;view=Number($('#layers').value);selected=-1;message='';render();};
-const proj=makeProjection(n),poly=(pts,attrs,parent=board)=>opt('polygon',{points:proj.polygon(pts),...attrs},parent),line=(a,b,attrs,parent=board)=>{const p=proj.point(...a),q=proj.point(...b);opt('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],...attrs},parent);},outline=(z,attrs)=>poly([[0,0,z],[n,0,z],[n,n,z],[0,n,z]],attrs);
-const edge={stroke:'#a2aba9','stroke-width':.85,fill:'none','stroke-linejoin':'round'};
-outline(-proj.depth,{...edge,fill:'#dfE5e1','fill-opacity':.42});
-for(const [x,y] of [[0,0],[n,0],[n,n],[0,n]])line([x,y,-proj.depth],[x,y,0],edge);
-outline(0,{fill:'#f5f3eb',stroke:'#8b9694','stroke-width':1.2});
-for(let i=1;i<n;i++){line([i,0,0],[i,n,0],{stroke:'#c9ccc3','stroke-width':.7});line([0,i,0],[n,i,0],{stroke:'#c9ccc3','stroke-width':.7});}
-for(const [x,y] of l.holes){if(E.occupied(l,[x,y]))continue;opt('polygon',{points:proj.ring(x+.5,y+.5,0,.5),fill:view===s.layers.length-1?'#4c8170':'#3d4445'},board);}
+const proj=makeProjection(n),poly=(pts,attrs,parent=board)=>opt('polygon',{points:proj.polygon(pts),...attrs},parent),path3=(pts)=>'M'+proj.polygon(pts).replaceAll(' ',' L')+' Z',line=(a,b,attrs,parent=board)=>{const p=proj.point(...a),q=proj.point(...b);opt('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],...attrs},parent);},rect3=(z)=>[[0,0,z],[n,0,z],[n,n,z],[0,n,z]];
+const defs=opt('defs',{},board);
+function gradient(id,type,attrs,stops){const g=opt(type,{id,...attrs},defs);stops.forEach(([offset,color,opacity])=>opt('stop',{offset,'stop-color':color,'stop-opacity':opacity??1},g));return 'url(#'+id+')';}
+const floorFill=gradient('floor-matte','linearGradient',{x1:'10%',y1:'0%',x2:'90%',y2:'100%'},[['0%','#faf7ee'],['100%','#e4dfd4']]);
+const frontFill=gradient('base-front','linearGradient',{x1:'0%',y1:'0%',x2:'0%',y2:'100%'},[['0%','#c8c0b0'],['100%','#ada495']]);
+const ballFill=gradient('ball-matte','radialGradient',{cx:'29%',cy:'23%',r:'83%'},[['0%','#f5d7a6'],['55%','#dfad6c'],['100%','#a87a43']]);
+const blur=opt('filter',{id:'soft-shadow',x:'-30%',y:'-60%',width:'160%',height:'220%'},defs);opt('feGaussianBlur',{stdDeviation:2.8},blur);
+const ambient=opt('filter',{id:'contact-shadow',x:'-20%',y:'-40%',width:'140%',height:'180%'},defs);opt('feGaussianBlur',{stdDeviation:Math.max(.55,Math.min(1.6,6/n))},ambient);
+const shadowPts=rect3(-proj.depth).map(p=>proj.point(...p)).map(([x,y])=>[x+1,y+3]);
+opt('polygon',{points:shadowPts.map(p=>p.join(',')).join(' '),fill:'#564b3c',opacity:.17,filter:'url(#soft-shadow)'},board);
+// A single solid platform, with the same projected unit depth as the blocks.
+poly([[0,n,-proj.depth],[n,n,-proj.depth],[n,n,0],[0,n,0]],{fill:frontFill});
+const floorPath=path3(rect3(0));
+const visibleHoles=l.holes.filter(p=>!E.occupied(l,p));
+const ring3=(x,y,z,radius)=>Array.from({length:64},(_,i)=>{const a=i*Math.PI/32;return [x+radius*Math.cos(a),y+radius*Math.sin(a),z];});
+const apertures=visibleHoles.map(([x,y])=>({x:x+.5,y:y+.5,pts:ring3(x+.5,y+.5,0,.5)}));
+const topPath=floorPath+apertures.map(h=>path3(h.pts)).join('');
+// A true cut-out in the top surface. Interior shading is illustrative, not another logical obstacle.
+for(const [j,hole] of apertures.entries()){
+ const clipId='hole-clip-'+j,clip=opt('clipPath',{id:clipId},defs);
+ poly(hole.pts,{},clip);
+ const well=opt('g',{'clip-path':'url(#'+clipId+')'},board);
+ poly(hole.pts,{fill:view===s.layers.length-1?'#345c50':'#343a3b'},well);
+ const camX=n/2,camY=n/2+3.4*n*Math.sin(Math.PI/12);
+ for(let i=0;i<hole.pts.length;i++){const a=hole.pts[i],b=hole.pts[(i+1)%hole.pts.length],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+   const dot=(hole.x-mx)*(camX-mx)+(hole.y-my)*(camY-my);
+   if(dot<=0)continue;
+   const shade=Math.round(113+19*(my-hole.y));
+   poly([a,b,[b[0],b[1],-.46],[a[0],a[1],-.46]],{fill:view===s.layers.length-1?'#668b78':'rgb('+shade+','+(shade-4)+','+(shade-11)+')',stroke:'none'},well);
+ }
+}
+opt('path',{d:topPath,'fill-rule':'evenodd',fill:floorFill},board);
+const floorClip=opt('clipPath',{id:'floor-clip'},defs);opt('path',{d:topPath,'fill-rule':'evenodd','clip-rule':'evenodd'},floorClip);
+const floorDetails=opt('g',{'clip-path':'url(#floor-clip)'},board);
+for(let i=1;i<n;i++){
+ line([i,0,0],[i,n,0],{stroke:'#bdb8ad','stroke-width':.55,opacity:.64},floorDetails);
+ line([0,i,0],[n,i,0],{stroke:'#bdb8ad','stroke-width':.55,opacity:.64},floorDetails);
+}
+const contact=opt('g',{'clip-path':'url(#floor-clip)',opacity:.24,filter:'url(#contact-shadow)','pointer-events':'none'},board);
+for(const b of l.blocks)for(const [x,y] of b.cells)poly([[x+.04,y+.04,0],[Math.min(n,x+1.045),y+.04,0],[Math.min(n,x+1.045),Math.min(n,y+1.065),0],[x+.04,Math.min(n,y+1.065),0]],{fill:'#62584a'},contact);
+if(s.ball.z===view&&!s.clear){const [x,y]=s.ball.p;poly(ring3(x+.5,y+.58,0,.27),{fill:'#6b5840'},contact);}
 const sprites=l.blocks.flatMap((b,i)=>b.cells.map(([x,y])=>({x,y,b,i})));
 if(s.ball.z===view&&!s.clear)sprites.push({x:s.ball.p[0],y:s.ball.p[1],ball:true});
 sprites.sort((a,b)=>a.y-b.y||Math.abs(b.x+.5-n/2)-Math.abs(a.x+.5-n/2));
 for(const {x,y,b,i,ball} of sprites){
- if(ball){const [cx,cy]=proj.point(x+.5,y+.58,.28),radius=proj.radius(x+.5,y+.58,.28,.28);const defs=opt('defs',{},board),grad=opt('radialGradient',{id:'ball-matte',cx:'32%',cy:'28%',r:'74%'},defs);opt('stop',{offset:'0%','stop-color':'#e0c99d'},grad);opt('stop',{offset:'66%','stop-color':'#c6a777'},grad);opt('stop',{offset:'100%','stop-color':'#9d8158'},grad);opt('circle',{cx,cy,r:radius,fill:'url(#ball-matte)',stroke:'#8f7857','stroke-width':.65},board);continue;}
- const g=opt('g',{role:'button','aria-label':(b.fixed?'固定':'可動')+'積み木 '+(i+1)},board),z=proj.height;
- const palette=b.fixed?['#a7a398','#858278','#918d82','#727268']:i===selected?['#73999d','#52777e','#61858b','#3e666c']:['#88a4a5','#68878b','#78979a','#58777a'];
- const [top,front,side,ink]=palette;
+ if(ball){const [cx,cy]=proj.point(x+.5,y+.58,.28),radius=proj.radius(x+.5,y+.58,.28,.28);opt('circle',{cx,cy,r:radius,fill:ballFill,stroke:'#a98556','stroke-width':.35},board);continue;}
+ const g=opt('g',{role:'button','aria-label':(b.fixed?'固定':'可動')+'積み木 '+(i+1),'data-block':i},board),z=proj.height,bevel=.045;
+ const palette=b.fixed?['#c5bcaa','#a79e8c','#b3aa98','#d1c9ba','#958b7b']:i===selected?['#80ada1','#537e75','#689589','#a3c6bb','#42756a']:['#719c91','#52796f','#628a80','#97b8ab','#4c7168'];
+ const [top,front,side,edgeLight,edgeDark]=palette;
  const has=(a,b0)=>b.cells.some(c=>c[0]===a&&c[1]===b0);
+ const exposed=[!has(x,y-1),!has(x+1,y),!has(x,y+1),!has(x-1,y)];
+ const low=[[x,y,z-bevel],[x+1,y,z-bevel],[x+1,y+1,z-bevel],[x,y+1,z-bevel]];
+ const high=[[x+(exposed[3]?bevel:0),y+(exposed[0]?bevel:0),z],[x+1-(exposed[1]?bevel:0),y+(exposed[0]?bevel:0),z],[x+1-(exposed[1]?bevel:0),y+1-(exposed[2]?bevel:0),z],[x+(exposed[3]?bevel:0),y+1-(exposed[2]?bevel:0),z]];
  const face=(pts,fill)=>poly(pts,{fill,stroke:'none'},g);
- if(!has(x,y+1))face([[x,y+1,0],[x+1,y+1,0],[x+1,y+1,z],[x,y+1,z]],front);
- if(x+1<=n/2&&!has(x+1,y))face([[x+1,y,0],[x+1,y+1,0],[x+1,y+1,z],[x+1,y,z]],side);
- if(x>=n/2&&!has(x-1,y))face([[x,y,0],[x,y+1,0],[x,y+1,z],[x,y,z]],side);
- const topPts=[[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]];
- face(topPts,top);
- for(const [dx,dy,a,c] of [[0,-1,0,1],[1,0,1,2],[0,1,2,3],[-1,0,3,0]])if(!has(x+dx,y+dy))line(topPts[a],topPts[c],{stroke:ink,'stroke-width':i===selected?1.8:.55,'stroke-linecap':'round'},g);
+ if(exposed[2])face([[x,y+1,0],[x+1,y+1,0],low[2],low[3]],front);
+ if(exposed[1]&&x+1<=n/2)face([[x+1,y,0],[x+1,y+1,0],low[2],low[1]],side);
+ if(exposed[3]&&x>=n/2)face([[x,y,0],[x,y+1,0],low[3],low[0]],side);
+ // Shared cell edges stay flat: the entire polyomino reads as one piece.
+ face(high,top);
+ for(let k=0;k<4;k++)if(exposed[k]){const j=(k+1)%4;face([low[k],low[j],high[j],high[k]],k===0||k===3?edgeLight:edgeDark);if(i===selected)line(high[k],high[j],{stroke:'#e0f0e5','stroke-width':1.05,'stroke-linecap':'round'},g);}
  g.addEventListener('click',()=>{if(busy||locked||b.fixed||s.clear)return;selected=selected===i?-1:i;message='';render();});
 }
 $('#ccw').disabled=$('#cw').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!history.length;$('#reset').disabled=busy;$('#stage').disabled=busy;document.querySelectorAll('[data-d]').forEach(b=>b.disabled=busy||locked||s.clear||selected<0||!E.act(s,{kind:'move',z:view,i:selected,d:+b.dataset.d}));$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':selected>=0?'積み木を選択中：矢印で移動':'積み木をタップして選択、または階層を回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
