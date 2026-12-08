@@ -1,6 +1,6 @@
 // Increment the version whenever any application shell file changes.
 const PREFIX = 'layered-test:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const INDEX = new URL('index.html', self.registration.scope).href;
 const SHELL = ['index.html', 'manifest.webmanifest', 'icon.svg'].map(p => new URL(p, self.registration.scope).href);
 self.addEventListener('install', event => {
