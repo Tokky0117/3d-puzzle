@@ -48,6 +48,22 @@
       "attempts": 250,
       "cap": 4500,
       "count": 1
+    },
+    {
+      "seed": 3827,
+      "n": 3,
+      "depth": 3,
+      "holesPerLayer": 1,
+      "blocksPerLayer": 2,
+      "minMoves": 6,
+      "maxMoves": 10,
+      "required": [
+        "move",
+        "fall"
+      ],
+      "attempts": 100,
+      "cap": 5000,
+      "count": 1
     }
   ],
   "batches": [
@@ -505,6 +521,267 @@
             "moves": 7
           },
           "fingerprint": "[3,true,\"0,2\",[[[\"0,0\"],[\"[false,[\\\"2,2\\\"]]\",\"[true,[\\\"1,1\\\"]]\"]],[[\"0,2\"],[\"[false,[\\\"2,1\\\"]]\",\"[true,[\\\"1,2\\\"]]\"]]]]"
+        }
+      ]
+    },
+    {
+      "options": {
+        "seed": 3827,
+        "n": 3,
+        "depth": 3,
+        "waterEnabled": false,
+        "holesPerLayer": 1,
+        "blocksPerLayer": 2,
+        "maxBlockSize": 2,
+        "minMoves": 6,
+        "maxMoves": 10,
+        "required": [
+          "move",
+          "fall"
+        ],
+        "attempts": 100,
+        "cap": 5000,
+        "count": 1,
+        "requireWaterAdvantage": false
+      },
+      "stats": {
+        "attempted": 16,
+        "invalid": 0,
+        "duplicate": 0,
+        "unsolvable": 7,
+        "limit": 3,
+        "moveRange": 4,
+        "holes": 0,
+        "mechanic": 1,
+        "waterAdvantage": 0,
+        "accepted": 1
+      },
+      "accepted": [
+        {
+          "stage": {
+            "name": "生成候補",
+            "n": 3,
+            "start": [
+              1,
+              2
+            ],
+            "layers": [
+              {
+                "holes": [
+                  [
+                    2,
+                    1
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "holes": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "holes": [
+                  [
+                    2,
+                    0
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": true,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "waterEnabled": false
+          },
+          "shortest": 6,
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            }
+          ],
+          "visited": 1350,
+          "audit": {
+            "clear": true,
+            "counts": {
+              "rotate": 5,
+              "move": 1,
+              "insert": 0,
+              "fall": 3,
+              "rise": 0,
+              "slide": 3
+            },
+            "holeCount": 3,
+            "ballHoles": [
+              "0:0",
+              "1:0",
+              "2:0"
+            ],
+            "waterHoles": [],
+            "supportedHoles": [],
+            "unusedByBall": [],
+            "allHolesUsed": true,
+            "trajectory": [
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    1,
+                    1
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    1,
+                    2
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "fall",
+                "ball": {
+                  "z": 1,
+                  "p": [
+                    1,
+                    2
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 1,
+                  "p": [
+                    2,
+                    2
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "fall",
+                "ball": {
+                  "z": 2,
+                  "p": [
+                    2,
+                    0
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "goal",
+                "ball": {
+                  "z": 2,
+                  "p": [
+                    2,
+                    0
+                  ]
+                },
+                "waters": 0
+              }
+            ]
+          },
+          "withoutWater": null,
+          "fingerprint": "[3,false,\"1,2\",[[[\"0,1\"],[\"[false,[\\\"0,1\\\",\\\"1,1\\\"]]\",\"[false,[\\\"2,2\\\"]]\"]],[[\"2,2\"],[\"[false,[\\\"0,2\\\"]]\",\"[false,[\\\"1,0\\\",\\\"2,0\\\"]]\"]],[[\"0,0\"],[\"[true,[\\\"0,1\\\",\\\"0,2\\\"]]\"]]]]"
         }
       ]
     }
