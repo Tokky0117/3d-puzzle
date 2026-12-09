@@ -1,0 +1,23 @@
+name: PC solver tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [prototype]
+    paths:
+      - 'tools/pc-solver/**'
+      - 'tools/layered-test/engine.mjs'
+      - '.github/workflows/pc-solver.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify JavaScript reference fixtures
+        run: node tools/pc-solver/verify-fixtures.mjs
+      - name: Compile and test Rust
+        run: cargo test --release --manifest-path tools/pc-solver/Cargo.toml -- --nocapture
+      - name: Dense 5x5 benchmark
+        run: cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- solve tools/pc-solver/dense-5x5.json 1000000
