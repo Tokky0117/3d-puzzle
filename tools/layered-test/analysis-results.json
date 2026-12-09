@@ -47,7 +47,20 @@
         "z": 0,
         "d": 1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 6,
+      "components": {
+        "moves": 4,
+        "choicePressure": 2,
+        "layers": 0,
+        "block": 0,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "導入"
+    }
   },
   {
     "name": "02｜積み木と隠れた穴",
@@ -104,7 +117,20 @@
         "i": 0,
         "d": 2
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 10,
+      "components": {
+        "moves": 6,
+        "choicePressure": 2,
+        "layers": 0,
+        "block": 2,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "初級"
+    }
   },
   {
     "name": "03｜階層連動",
@@ -182,7 +208,20 @@
         "i": 0,
         "d": 1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 21,
+      "components": {
+        "moves": 14,
+        "choicePressure": 1,
+        "layers": 4,
+        "block": 2,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "中級"
+    }
   },
   {
     "name": "04｜6×6表示検証",
@@ -237,7 +276,20 @@
         "z": 0,
         "d": -1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 8,
+      "components": {
+        "moves": 6,
+        "choicePressure": 2,
+        "layers": 0,
+        "block": 0,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "導入"
+    }
   },
   {
     "name": "05｜8×8表示検証",
@@ -292,7 +344,20 @@
         "z": 0,
         "d": -1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 8,
+      "components": {
+        "moves": 6,
+        "choicePressure": 2,
+        "layers": 0,
+        "block": 0,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "導入"
+    }
   },
   {
     "name": "06｜水球・浮上検証",
@@ -358,7 +423,20 @@
         "z": 0,
         "d": -1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 18,
+      "components": {
+        "moves": 8,
+        "choicePressure": 3,
+        "layers": 2,
+        "block": 2,
+        "water": 3,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "中級"
+    }
   },
   {
     "name": "07｜自動生成・積み木",
@@ -426,7 +504,20 @@
         "z": 0,
         "d": 1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 14,
+      "components": {
+        "moves": 10,
+        "choicePressure": 2,
+        "layers": 0,
+        "block": 2,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "初級"
+    }
   },
   {
     "name": "08｜自動生成・多層",
@@ -498,7 +589,20 @@
         "z": 1,
         "d": -1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 19,
+      "components": {
+        "moves": 12,
+        "choicePressure": 1,
+        "layers": 4,
+        "block": 2,
+        "water": 0,
+        "rise": 0,
+        "multipleHoles": 0
+      },
+      "tier": "中級"
+    }
   },
   {
     "name": "09｜自動生成・水球",
@@ -563,6 +667,97 @@
         "z": 0,
         "d": -1
       }
-    ]
+    ],
+    "difficulty": {
+      "score": 19,
+      "components": {
+        "moves": 8,
+        "choicePressure": 3,
+        "layers": 2,
+        "block": 0,
+        "water": 3,
+        "rise": 3,
+        "multipleHoles": 0
+      },
+      "tier": "中級"
+    }
+  },
+  {
+    "name": "10｜自動生成・複数穴と浮上",
+    "states": 4500,
+    "edges": 23978,
+    "complete": false,
+    "cycles": 0,
+    "shortest": 4,
+    "shortestExact": true,
+    "shortestPaths": "6",
+    "optimalFirstActions": 1,
+    "initialActions": 9,
+    "optimalDecisionStates": 5,
+    "forcedOptimalStates": 2,
+    "averageOptimalBranch": 1.6,
+    "mandatoryShortest": [
+      "rotate",
+      "insert",
+      "rise",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "unknown",
+      "move": "not-required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "unknown"
+    },
+    "nonterminal": 4355,
+    "solvable": 3890,
+    "dead": 0,
+    "unknown": 465,
+    "deadRate": null,
+    "auditedPaths": 6,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 6,
+      "supportedLimit": 6,
+      "strict": 6
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "insert",
+        "z": 0,
+        "p": [
+          0,
+          1
+        ]
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      }
+    ],
+    "difficulty": {
+      "score": 22,
+      "components": {
+        "moves": 8,
+        "choicePressure": 4,
+        "layers": 2,
+        "block": 0,
+        "water": 3,
+        "rise": 3,
+        "multipleHoles": 2
+      },
+      "tier": "中級"
+    }
   }
 ]
