@@ -1,0 +1,512 @@
+{
+  "configs": [
+    {
+      "seed": 20261209,
+      "n": 3,
+      "depth": 1,
+      "blocksPerLayer": 3,
+      "minMoves": 4,
+      "maxMoves": 7,
+      "required": [
+        "move"
+      ],
+      "attempts": 150,
+      "cap": 2500,
+      "count": 1
+    },
+    {
+      "seed": 3827,
+      "n": 3,
+      "depth": 2,
+      "holesPerLayer": 2,
+      "blocksPerLayer": 2,
+      "minMoves": 5,
+      "maxMoves": 10,
+      "required": [
+        "move",
+        "fall"
+      ],
+      "attempts": 180,
+      "cap": 3500,
+      "count": 1
+    },
+    {
+      "seed": 1741,
+      "n": 3,
+      "depth": 2,
+      "holesPerLayer": 1,
+      "waterEnabled": true,
+      "blocksPerLayer": 2,
+      "maxBlockSize": 1,
+      "minMoves": 4,
+      "maxMoves": 8,
+      "required": [
+        "insert",
+        "rise"
+      ],
+      "requireWaterAdvantage": true,
+      "attempts": 250,
+      "cap": 4500,
+      "count": 1
+    }
+  ],
+  "batches": [
+    {
+      "options": {
+        "seed": 20261209,
+        "n": 3,
+        "depth": 1,
+        "waterEnabled": false,
+        "holesPerLayer": 1,
+        "blocksPerLayer": 3,
+        "maxBlockSize": 2,
+        "minMoves": 4,
+        "maxMoves": 7,
+        "required": [
+          "move"
+        ],
+        "attempts": 150,
+        "cap": 2500,
+        "count": 1,
+        "requireWaterAdvantage": false
+      },
+      "stats": {
+        "attempted": 3,
+        "invalid": 0,
+        "duplicate": 0,
+        "unsolvable": 1,
+        "limit": 0,
+        "moveRange": 1,
+        "holes": 0,
+        "mechanic": 0,
+        "waterAdvantage": 0,
+        "accepted": 1
+      },
+      "accepted": [
+        {
+          "stage": {
+            "name": "生成候補",
+            "n": 3,
+            "start": [
+              2,
+              2
+            ],
+            "layers": [
+              {
+                "holes": [
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "waterEnabled": false
+          },
+          "shortest": 5,
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "visited": 363,
+          "audit": {
+            "clear": true,
+            "counts": {
+              "rotate": 3,
+              "move": 2,
+              "insert": 0,
+              "fall": 1,
+              "rise": 0,
+              "slide": 3
+            },
+            "holeCount": 1,
+            "ballHoles": [
+              "0:0"
+            ],
+            "waterHoles": [],
+            "supportedHoles": [],
+            "unusedByBall": [],
+            "allHolesUsed": true,
+            "trajectory": [
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    1
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    2
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    1
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "goal",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    1
+                  ]
+                },
+                "waters": 0
+              }
+            ]
+          },
+          "withoutWater": null,
+          "fingerprint": "[3,false,\"0,2\",[[[\"1,0\"],[\"[false,[\\\"0,1\\\",\\\"1,1\\\"]]\",\"[false,[\\\"2,0\\\"]]\",\"[false,[\\\"2,1\\\"]]\"]]]]"
+        }
+      ]
+    },
+    {
+      "options": {
+        "seed": 3827,
+        "n": 3,
+        "depth": 2,
+        "waterEnabled": false,
+        "holesPerLayer": 2,
+        "blocksPerLayer": 2,
+        "maxBlockSize": 2,
+        "minMoves": 5,
+        "maxMoves": 10,
+        "required": [
+          "move",
+          "fall"
+        ],
+        "attempts": 180,
+        "cap": 3500,
+        "count": 1,
+        "requireWaterAdvantage": false
+      },
+      "stats": {
+        "attempted": 180,
+        "invalid": 25,
+        "duplicate": 0,
+        "unsolvable": 23,
+        "limit": 4,
+        "moveRange": 75,
+        "holes": 53,
+        "mechanic": 0,
+        "waterAdvantage": 0,
+        "accepted": 0
+      },
+      "accepted": []
+    },
+    {
+      "options": {
+        "seed": 1741,
+        "n": 3,
+        "depth": 2,
+        "waterEnabled": true,
+        "holesPerLayer": 1,
+        "blocksPerLayer": 2,
+        "maxBlockSize": 1,
+        "minMoves": 4,
+        "maxMoves": 8,
+        "required": [
+          "insert",
+          "rise"
+        ],
+        "attempts": 250,
+        "cap": 4500,
+        "count": 1,
+        "requireWaterAdvantage": true
+      },
+      "stats": {
+        "attempted": 17,
+        "invalid": 2,
+        "duplicate": 0,
+        "unsolvable": 0,
+        "limit": 3,
+        "moveRange": 3,
+        "holes": 0,
+        "mechanic": 7,
+        "waterAdvantage": 1,
+        "accepted": 1
+      },
+      "accepted": [
+        {
+          "stage": {
+            "name": "生成候補",
+            "n": 3,
+            "start": [
+              2,
+              2
+            ],
+            "layers": [
+              {
+                "holes": [
+                  [
+                    2,
+                    0
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": true,
+                    "cells": [
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "holes": [
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": true,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "waterEnabled": true
+          },
+          "shortest": 4,
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "insert",
+              "z": 0,
+              "p": [
+                0,
+                2
+              ]
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "visited": 263,
+          "audit": {
+            "clear": true,
+            "counts": {
+              "rotate": 3,
+              "move": 0,
+              "insert": 1,
+              "fall": 3,
+              "rise": 1,
+              "slide": 2
+            },
+            "holeCount": 2,
+            "ballHoles": [
+              "0:0",
+              "1:0"
+            ],
+            "waterHoles": [
+              "0:0"
+            ],
+            "supportedHoles": [],
+            "unusedByBall": [],
+            "allHolesUsed": true,
+            "trajectory": [
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    1
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "slide",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    2
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "fall",
+                "ball": {
+                  "z": 1,
+                  "p": [
+                    0,
+                    2
+                  ]
+                },
+                "waters": 0
+              },
+              {
+                "kind": "water-fall",
+                "ball": {
+                  "z": 1,
+                  "p": [
+                    0,
+                    2
+                  ]
+                },
+                "waters": 1
+              },
+              {
+                "kind": "rise",
+                "ball": {
+                  "z": 0,
+                  "p": [
+                    0,
+                    2
+                  ]
+                },
+                "waters": 1
+              },
+              {
+                "kind": "fall",
+                "ball": {
+                  "z": 1,
+                  "p": [
+                    2,
+                    2
+                  ]
+                },
+                "waters": 1
+              },
+              {
+                "kind": "goal",
+                "ball": {
+                  "z": 1,
+                  "p": [
+                    2,
+                    2
+                  ]
+                },
+                "waters": 1
+              }
+            ]
+          },
+          "withoutWater": {
+            "status": "solved",
+            "moves": 7
+          },
+          "fingerprint": "[3,true,\"0,2\",[[[\"0,0\"],[\"[false,[\\\"2,2\\\"]]\",\"[true,[\\\"1,1\\\"]]\"]],[[\"0,2\"],[\"[false,[\\\"2,1\\\"]]\",\"[true,[\\\"1,2\\\"]]\"]]]]"
+        }
+      ]
+    }
+  ]
+}
