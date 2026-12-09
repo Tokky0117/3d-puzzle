@@ -600,6 +600,77 @@ const stages=[
       }
     ],
     "waterEnabled": true
+  },
+  {
+    "name": "10｜自動生成・複数穴と浮上",
+    "n": 3,
+    "start": [
+      2,
+      2
+    ],
+    "layers": [
+      {
+        "holes": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": false,
+            "cells": [
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          {
+            "fixed": false,
+            "cells": [
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "holes": [
+          [
+            2,
+            2
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": true,
+            "cells": [
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "fixed": true,
+            "cells": [
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "waterEnabled": true
   }
 ];
 export {makeEngine,stages};
