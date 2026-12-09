@@ -1,4 +1,4 @@
-# 多層2D試作 09
+# 多層2D試作 10
 
 基本ゲームルール Ver.0.39の自動移動ルールを対象とした、依存ライブラリ不要の試作。ESモジュールを使用するためHTTP(S)またはlocalhostから開く。PWAはHTTPSまたはlocalhostから起動する。engine.mjsは共通ルール・幅優先探索、test.mjsはテスト。Node.jsで `node tools/layered-test/test.mjs` を実行できる。HTMLとNodeのソルバーは同じengine.mjsを直接使用する。
 
@@ -65,3 +65,9 @@
 - `generator.mjs` はシード付き生成、最短解、物理的な穴ID追跡、手数・ギミック・左右鏡像の選別を行う。生成サンプルをPWAに追加。水球あり複数穴の例外、全最短解の比較、詰み・難易度評価は未完了。
 - `node tools/layered-test/generate.mjs '{"seed":42,"n":3,"depth":2,"count":2}'` で生成。`node tools/layered-test/generator-test.mjs` で生成結果検証。`node tools/layered-test/exhaustive-test.mjs` で状態検証（追加ステージも含む）。
 - 既存6問と描画・操作は維持。端末実機未検証。
+
+## 試作10：品質評価と複数穴
+- analyzer.mjsで最短操作列、最短解の必須操作・イベント、逆探索による詰みと不明状態を分析。quality.mjsで全最短解の穴利用、必須ギミック、暫定難易度、必要に応じ完全探索・詰み率で選別。
+- 10｜複数穴と浮上を追加。3×3・2層・3穴、最短4手・6操作列、全最短解で3穴利用かつ浮上必須。水球なし5手。既存9問のルール・描画維持。
+- node tools/layered-test/quality-test.mjs （60項目） / node tools/layered-test/generate-quality.mjs '{"generatorOptions":{"seed":42,"count":3},"qualityOptions":{"requiredShortest":["move"]}}'
+- 評価結果: analysis-results.json / quality-report.md。探索上限がある問題の全状態の詰み率、例外穴、難易度の実機校正は未確定。
