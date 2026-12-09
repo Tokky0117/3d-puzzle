@@ -1,0 +1,568 @@
+[
+  {
+    "name": "01｜回転",
+    "states": 8,
+    "edges": 12,
+    "complete": true,
+    "cycles": 0,
+    "shortest": 2,
+    "shortestExact": true,
+    "shortestPaths": "1",
+    "optimalFirstActions": 1,
+    "initialActions": 2,
+    "optimalDecisionStates": 2,
+    "forcedOptimalStates": 2,
+    "averageOptimalBranch": 1,
+    "mandatoryShortest": [
+      "rotate",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "required",
+      "move": "not-required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "required"
+    },
+    "nonterminal": 6,
+    "solvable": 6,
+    "dead": 0,
+    "unknown": 0,
+    "deadRate": 0,
+    "auditedPaths": 1,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 1,
+      "supportedLimit": 1,
+      "strict": 1
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      }
+    ]
+  },
+  {
+    "name": "02｜積み木と隠れた穴",
+    "states": 178,
+    "edges": 687,
+    "complete": true,
+    "cycles": 0,
+    "shortest": 3,
+    "shortestExact": true,
+    "shortestPaths": "6",
+    "optimalFirstActions": 3,
+    "initialActions": 6,
+    "optimalDecisionStates": 7,
+    "forcedOptimalStates": 4,
+    "averageOptimalBranch": 1.7142857142857142,
+    "mandatoryShortest": [
+      "rotate",
+      "move",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "required",
+      "move": "required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "required"
+    },
+    "nonterminal": 160,
+    "solvable": 160,
+    "dead": 0,
+    "unknown": 0,
+    "deadRate": 0,
+    "auditedPaths": 6,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 6,
+      "supportedLimit": 6,
+      "strict": 6
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "move",
+        "z": 0,
+        "i": 0,
+        "d": 2
+      }
+    ]
+  },
+  {
+    "name": "03｜階層連動",
+    "states": 6000,
+    "edges": 41318,
+    "complete": false,
+    "cycles": 0,
+    "shortest": 7,
+    "shortestExact": true,
+    "shortestPaths": "8",
+    "optimalFirstActions": 4,
+    "initialActions": 6,
+    "optimalDecisionStates": 22,
+    "forcedOptimalStates": 19,
+    "averageOptimalBranch": 1.2272727272727273,
+    "mandatoryShortest": [
+      "rotate",
+      "move",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "unknown",
+      "move": "unknown",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "unknown"
+    },
+    "nonterminal": 5459,
+    "solvable": 5459,
+    "dead": 0,
+    "unknown": 0,
+    "deadRate": null,
+    "auditedPaths": 8,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 8,
+      "supportedLimit": 8,
+      "strict": 8
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "move",
+        "z": 0,
+        "i": 0,
+        "d": 2
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 2,
+        "d": 1
+      },
+      {
+        "kind": "move",
+        "z": 2,
+        "i": 0,
+        "d": 1
+      }
+    ]
+  },
+  {
+    "name": "04｜6×6表示検証",
+    "states": 803,
+    "edges": 3547,
+    "complete": true,
+    "cycles": 0,
+    "shortest": 3,
+    "shortestExact": true,
+    "shortestPaths": "4",
+    "optimalFirstActions": 3,
+    "initialActions": 5,
+    "optimalDecisionStates": 7,
+    "forcedOptimalStates": 5,
+    "averageOptimalBranch": 1.4285714285714286,
+    "mandatoryShortest": [
+      "rotate",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "required",
+      "move": "not-required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "required"
+    },
+    "nonterminal": 758,
+    "solvable": 758,
+    "dead": 0,
+    "unknown": 0,
+    "deadRate": 0,
+    "auditedPaths": 4,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 4,
+      "supportedLimit": 4,
+      "strict": 4
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      }
+    ]
+  },
+  {
+    "name": "05｜8×8表示検証",
+    "states": 2062,
+    "edges": 10168,
+    "complete": true,
+    "cycles": 0,
+    "shortest": 3,
+    "shortestExact": true,
+    "shortestPaths": "4",
+    "optimalFirstActions": 3,
+    "initialActions": 5,
+    "optimalDecisionStates": 7,
+    "forcedOptimalStates": 5,
+    "averageOptimalBranch": 1.4285714285714286,
+    "mandatoryShortest": [
+      "rotate",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "required",
+      "move": "not-required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "required"
+    },
+    "nonterminal": 1964,
+    "solvable": 1964,
+    "dead": 0,
+    "unknown": 0,
+    "deadRate": 0,
+    "auditedPaths": 4,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 4,
+      "supportedLimit": 4,
+      "strict": 4
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      }
+    ]
+  },
+  {
+    "name": "06｜水球・浮上検証",
+    "states": 3500,
+    "edges": 18587,
+    "complete": false,
+    "cycles": 0,
+    "shortest": 4,
+    "shortestExact": true,
+    "shortestPaths": "5",
+    "optimalFirstActions": 2,
+    "initialActions": 8,
+    "optimalDecisionStates": 7,
+    "forcedOptimalStates": 4,
+    "averageOptimalBranch": 1.4285714285714286,
+    "mandatoryShortest": [
+      "rotate",
+      "move",
+      "insert",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "unknown",
+      "move": "unknown",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "unknown"
+    },
+    "nonterminal": 3414,
+    "solvable": 3234,
+    "dead": 0,
+    "unknown": 180,
+    "deadRate": null,
+    "auditedPaths": 5,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 5,
+      "supportedLimit": 5,
+      "strict": 5
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "move",
+        "z": 0,
+        "i": 0,
+        "d": 3
+      },
+      {
+        "kind": "insert",
+        "z": 0,
+        "p": [
+          2,
+          2
+        ]
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      }
+    ]
+  },
+  {
+    "name": "07｜自動生成・積み木",
+    "states": 3200,
+    "edges": 17360,
+    "complete": true,
+    "cycles": 0,
+    "shortest": 5,
+    "shortestExact": true,
+    "shortestPaths": "6",
+    "optimalFirstActions": 2,
+    "initialActions": 5,
+    "optimalDecisionStates": 9,
+    "forcedOptimalStates": 5,
+    "averageOptimalBranch": 1.4444444444444444,
+    "mandatoryShortest": [
+      "rotate",
+      "move",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "required",
+      "move": "required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "required"
+    },
+    "nonterminal": 3000,
+    "solvable": 3000,
+    "dead": 0,
+    "unknown": 0,
+    "deadRate": 0,
+    "auditedPaths": 6,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 6,
+      "supportedLimit": 6,
+      "strict": 6
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "move",
+        "z": 0,
+        "i": 1,
+        "d": 0
+      },
+      {
+        "kind": "move",
+        "z": 0,
+        "i": 0,
+        "d": 1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      }
+    ]
+  },
+  {
+    "name": "08｜自動生成・多層",
+    "states": 6000,
+    "edges": 42014,
+    "complete": false,
+    "cycles": 0,
+    "shortest": 6,
+    "shortestExact": true,
+    "shortestPaths": "15",
+    "optimalFirstActions": 4,
+    "initialActions": 5,
+    "optimalDecisionStates": 23,
+    "forcedOptimalStates": 16,
+    "averageOptimalBranch": 1.434782608695652,
+    "mandatoryShortest": [
+      "rotate",
+      "move",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "unknown",
+      "move": "unknown",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "unknown"
+    },
+    "nonterminal": 5897,
+    "solvable": 5878,
+    "dead": 0,
+    "unknown": 19,
+    "deadRate": null,
+    "auditedPaths": 15,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 15,
+      "supportedLimit": 15,
+      "strict": 15
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "move",
+        "z": 0,
+        "i": 0,
+        "d": 2
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 1,
+        "d": -1
+      },
+      {
+        "kind": "rotate",
+        "z": 1,
+        "d": -1
+      }
+    ]
+  },
+  {
+    "name": "09｜自動生成・水球",
+    "states": 3500,
+    "edges": 17133,
+    "complete": false,
+    "cycles": 0,
+    "shortest": 4,
+    "shortestExact": true,
+    "shortestPaths": "2",
+    "optimalFirstActions": 1,
+    "initialActions": 5,
+    "optimalDecisionStates": 4,
+    "forcedOptimalStates": 3,
+    "averageOptimalBranch": 1.25,
+    "mandatoryShortest": [
+      "rotate",
+      "insert",
+      "rise",
+      "fall"
+    ],
+    "necessity": {
+      "rotate": "unknown",
+      "move": "not-required",
+      "insert": "not-required",
+      "rise": "not-required",
+      "fall": "unknown"
+    },
+    "nonterminal": 3333,
+    "solvable": 3194,
+    "dead": 0,
+    "unknown": 139,
+    "deadRate": null,
+    "auditedPaths": 2,
+    "pathAuditComplete": true,
+    "auditCounts": {
+      "allHoles": 2,
+      "supportedLimit": 2,
+      "strict": 2
+    },
+    "strictExample": [
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": 1
+      },
+      {
+        "kind": "insert",
+        "z": 0,
+        "p": [
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "rotate",
+        "z": 0,
+        "d": -1
+      }
+    ]
+  }
+]
