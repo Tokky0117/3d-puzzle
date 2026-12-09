@@ -1,4 +1,4 @@
-# 多層2D試作 08
+# 多層2D試作 09
 
 基本ゲームルール Ver.0.39の自動移動ルールを対象とした、依存ライブラリ不要の試作。ESモジュールを使用するためHTTP(S)またはlocalhostから開く。PWAはHTTPSまたはlocalhostから起動する。engine.mjsは共通ルール・幅優先探索、test.mjsはテスト。Node.jsで `node tools/layered-test/test.mjs` を実行できる。HTMLとNodeのソルバーは同じengine.mjsを直接使用する。
 
@@ -59,3 +59,9 @@
 - 06の最短手数4、浮上を含む。旧5問の最短手数2/3/7/3/3を維持。数値・経路検証57項目合格。06は生成器完成ではなく検証用の仮問題。穴利用条件、難易度、循環時の正式処置は未確定。
 - 水球は青い扁平球の仮表示。水球ありの自動移動演出は同時更新の簡易補間。水球なしのモーションは維持。iPhone実機、WebGL描画、公開反映は未確認。
 - テスト: node tools/layered-test/water-test.mjs
+
+## 試作09：網羅検証・自動生成初版
+- 試作08の6問を対象に34268配置・48326操作を検証。独立判定との不一致なし。終了性の根拠・採用基準は `generation-report.md` を参照。
+- `generator.mjs` はシード付き生成、最短解、物理的な穴ID追跡、手数・ギミック・左右鏡像の選別を行う。生成サンプルをPWAに追加。水球あり複数穴の例外、全最短解の比較、詰み・難易度評価は未完了。
+- `node tools/layered-test/generate.mjs '{"seed":42,"n":3,"depth":2,"count":2}'` で生成。`node tools/layered-test/generator-test.mjs` で生成結果検証。`node tools/layered-test/exhaustive-test.mjs` で状態検証（追加ステージも含む）。
+- 既存6問と描画・操作は維持。端末実機未検証。
