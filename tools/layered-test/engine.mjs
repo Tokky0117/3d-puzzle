@@ -383,6 +383,223 @@ const stages=[
       }
     ],
     "waterEnabled": true
+  },
+  {
+    "name": "07｜自動生成・積み木",
+    "n": 3,
+    "start": [
+      2,
+      2
+    ],
+    "layers": [
+      {
+        "holes": [
+          [
+            1,
+            0
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": false,
+            "cells": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          {
+            "fixed": false,
+            "cells": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "fixed": false,
+            "cells": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "waterEnabled": false
+  },
+  {
+    "name": "08｜自動生成・多層",
+    "n": 3,
+    "start": [
+      1,
+      2
+    ],
+    "layers": [
+      {
+        "holes": [
+          [
+            2,
+            1
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": false,
+            "cells": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          {
+            "fixed": false,
+            "cells": [
+              [
+                0,
+                2
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "holes": [
+          [
+            0,
+            2
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": false,
+            "cells": [
+              [
+                2,
+                2
+              ]
+            ]
+          },
+          {
+            "fixed": false,
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "holes": [
+          [
+            2,
+            0
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": true,
+            "cells": [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "waterEnabled": false
+  },
+  {
+    "name": "09｜自動生成・水球",
+    "n": 3,
+    "start": [
+      2,
+      2
+    ],
+    "layers": [
+      {
+        "holes": [
+          [
+            2,
+            0
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": false,
+            "cells": [
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "fixed": true,
+            "cells": [
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "holes": [
+          [
+            2,
+            2
+          ]
+        ],
+        "blocks": [
+          {
+            "fixed": false,
+            "cells": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "fixed": true,
+            "cells": [
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "waterEnabled": true
   }
 ];
 export {makeEngine,stages};
