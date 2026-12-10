@@ -21,3 +21,8 @@ jobs:
         run: cargo test --release --manifest-path tools/pc-solver/Cargo.toml -- --nocapture
       - name: Dense 5x5 benchmark
         run: cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- solve tools/pc-solver/dense-5x5.json 1000000
+      - name: Dense benchmark matrix
+        run: |
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example dense_bench -- 100000 > benchmark.json
+          cat benchmark.json
+          node tools/pc-solver/verify-benchmark.mjs benchmark.json
