@@ -4,14 +4,24 @@ body{position:fixed;inset:0;background:#efebe3;color:#403c35;font:14px system-ui
 main{height:100%;height:100dvh;max-width:620px;margin:auto;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;overflow:hidden}
 header{display:grid;gap:5px;min-width:0}h1{font-size:16px;margin:0}
 button,select{font:inherit;color:inherit;background:#faf7ef;border:1px solid #c5bdb0;border-radius:9px;min-height:42px;min-width:0;padding:7px;touch-action:manipulation}
-button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-items:center;min-width:0}#moves,#gravity{white-space:nowrap}#layers{flex:1}
-#boardwrap{min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden}
+button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-items:center;min-width:0}#moves,#gravity{white-space:nowrap}#layers{flex:1;text-align:center;font-size:13px}
+#boardwrap{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;overflow:hidden}
+#boardpane{min-height:0;min-width:0;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+#stacknav{display:flex;flex-direction:column;align-items:stretch;width:60px;max-height:100%;overflow:auto;padding:8px 3px 3px 5px;gap:0;align-self:center}
+#stacknav[hidden]{display:none}
+.stack-layer{position:relative;flex:none;width:100%;min-height:42px;height:42px;border-radius:2px;border:1px solid #958875;border-bottom:3px solid #91836e;background:linear-gradient(#dfd5c3 0 13%,#c2b39c 13% 100%);color:#403c35;padding:2px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:12px;white-space:nowrap}
+.stack-layer:first-child{border-radius:5px 5px 2px 2px}.stack-layer:last-child{border-radius:2px 2px 5px 5px}
+.stack-layer[aria-pressed=true]{background:linear-gradient(#b1cfc4 0 13%,#709b8b 13% 100%);border-color:#466c60;color:#172d26;font-weight:700}
+.stack-layer[data-locked=true]{color:#635d53;background:linear-gradient(#eee9df 0 13%,#d1c9bc 13% 100%)}
+.stack-layer[data-locked=true][aria-pressed=true]{outline:2px solid #527c6c;outline-offset:-3px;color:#403c35}
+.stack-layer .ball-marker{color:#a75c12;font-size:13px;text-shadow:0 0 1px #fff1d1}
+.stack-layer:disabled{opacity:.65}
 #boardarea{position:relative;width:1px;height:1px;touch-action:none}#board{width:100%;height:100%;display:block;touch-action:none}
 .turn{position:absolute;bottom:0;left:8%;width:84%;height:17%;min-height:0;background:transparent;border:0;padding:0;touch-action:none;color:#58766d}
 .turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
 #controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 13</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><select id="layers" aria-label="表示階層"></select><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" hidden>水球投入</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
+</style></head><body><main><header><h1>多層積み木パズル｜試作 14</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="階層切替" hidden></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" hidden>水球投入</button></div><footer><p id="status"></p><p id="result"></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
 import {makeEngine,stages} from "./engine.mjs";
 function wallShape(n,angle=0,cutaway=true){
  const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2,span=n*(Math.abs(c)+Math.abs(s));
@@ -22,13 +32,18 @@ function wallShape(n,angle=0,cutaway=true){
  return {inner,outer,heights,thickness,floorDepth};
 }
 function bowAngle(dx){return Math.max(-Math.PI/2,Math.min(Math.PI/2,-dx*Math.PI/140));}
-function makeView(n){
+function makeView(n,below=0){
  if(!Number.isInteger(n)||n<2)throw Error("Invalid board size");
- const angle=Math.PI/12,c=Math.cos(angle),s=Math.sin(angle),D=3.4*n,center=[160,136],pitch=1.12;
- // Trial 13: 15-degree view from the board normal, with +y gravity toward the viewer.
- // Conservative bound of the entire rotating outer square, including the rim.
+ const angle=40*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),D=3.4*n,center=[160,136],pitch=1.12;
+ // Trial 14: fit the rotating active board and the visible front faces below it.
+ // Board-local gravity remains +y; this is a camera change, not a physics change.
  const rad=(n/2+.12)*Math.SQRT2,minW=D-rad*s-c;
- const scale=126/Math.max(rad*D/minW,(rad*c+s)*D/minW);
+ const rawY=(v,z)=>(v*c-z*s)*D/(D-v*s-z*c);
+ const ys=[];for(const v of [-rad,rad])for(const z of [-.12,1])ys.push(rawY(v,z));
+ if(below>0)ys.push(rawY(n/2+.12,-below*pitch-.12));
+ const lo=Math.min(...ys),hi=Math.max(...ys);
+ const scale=Math.min(126/(rad*D/minW),248/(hi-lo));
+ center[1]=Math.max(10-lo*scale,Math.min(258-hi*scale,136));
  function point(x,y,z=0){const u=x-n/2,v=y-n/2,k=D/(D-v*s-z*c);return [center[0]+u*k*scale,center[1]+(v*c-z*s)*k*scale];}
  function inverse(px,py,z=0){const X=(px-center[0])/scale,Y=(py-center[1])/scale,v=(Y*(D-z*c)+D*z*s)/(D*c+Y*s),u=X*(D-v*s-z*c)/D;return [n/2+u,n/2+v];}
  return {n,D,c,s,scale,center,pitch,point,inverse};
@@ -79,7 +94,11 @@ function geometry(){
  for(const m of [mesh,mask,shadow])transform(m,n,angle,0,0,offset);
  const walls=rim(n,angle,isActive);transform(walls,n,0,0,0,offset);for(const v of walls)mesh.push(v);
  return {mesh,mask,shadow,holes:holes.length};}
- return {B,R,P,block,floor,layer,transform,sphere,rim};
+ // The lower layers expose only their actual front exterior, not their interiors.
+ function frontSide(n,depth){const m=[],x0=-.12,x1=n+.12,y=n+.12,z=-depth*P;
+  const band=(a,b,col)=>face(m,[[x1,y,z+a],[x0,y,z+a],[x0,y,z+b],[x1,y,z+b]],color(col));
+  band(-.12,0,'#aaa08e');band(0,1,'#b5aa97');return m;}
+ return {B,R,P,block,floor,layer,transform,sphere,rim,frontSide};
 }
 function createRenderer(canvas){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,stencil:true,depth:true,premultipliedAlpha:false});
@@ -94,12 +113,15 @@ function createRenderer(canvas){
  function draw(state,view,preview={}){
  const size=Math.max(1,Math.round(canvas.clientWidth*Math.min(2,window.devicePixelRatio||1)));if(canvas.width!==size||canvas.height!==size){canvas.width=size;canvas.height=size;}
  gl.viewport(0,0,size,size);gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
- const p=makeView(state.n);gl.uniform2f(U.trig,p.c,p.s);gl.uniform1f(U.n,state.n);gl.uniform1f(U.D,p.D);gl.uniform1f(U.focal,p.D*p.scale/160);gl.uniform1f(U.cy,1-p.center[1]/160);gl.uniform2f(U.planes,Math.max(.1,p.D-2*state.n-3),p.D+2*state.n+G.P*state.layers.length+4);
+ const p=makeView(state.n,state.layers.length-1-view);gl.uniform2f(U.trig,p.c,p.s);gl.uniform1f(U.n,state.n);gl.uniform1f(U.D,p.D);gl.uniform1f(U.focal,p.D*p.scale/160);gl.uniform1f(U.cy,1-p.center[1]/160);gl.uniform2f(U.planes,Math.max(.1,p.D-2*state.n-3),p.D+2*state.n+G.P*state.layers.length+4);
  gl.colorMask(true,true,true,true);gl.depthMask(true);gl.stencilMask(255);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.STENCIL_TEST);gl.disable(gl.BLEND);
  for(let z=view;z<state.layers.length&&z-view<255;z++){const depth=z-view,L=G.layer(state,z,view,preview);gl.stencilFunc(gl.EQUAL,depth,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);gl.stencilMask(0);drawMesh(L.mesh);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawMesh(L.shadow,true);gl.depthMask(true);gl.disable(gl.BLEND);
  if(!L.holes||z===state.layers.length-1)break;
  gl.stencilMask(255);gl.stencilFunc(gl.EQUAL,depth,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.colorMask(false,false,false,false);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);drawMesh(L.mask,true);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
+ // Render the real lower front walls with the same depth buffer and perspective.
+ // Stencil masking remains in force for all lower interior geometry above.
  gl.disable(gl.STENCIL_TEST);gl.stencilMask(255);gl.colorMask(true,true,true,true);gl.depthMask(true);
+ for(let z=view+1;z<state.layers.length;z++)drawMesh(G.frontSide(state.n,z-view));
  }
  return {draw};
 }
@@ -112,17 +134,21 @@ function dragMath(){
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
 let idx=10,s=E.initial(stages[10]),view=0,history=[],busy=false,gesture=null,preview={},message='',renderer,waterMode=false;
 function draw(){if(renderer)renderer.draw(s,view,preview);}
-function sync(){const locked=view>s.reached;const wb=$('#water');wb.hidden=!s.waterEnabled;wb.disabled=busy||!!gesture||s.clear||view!==0;wb.setAttribute('aria-pressed',String(waterMode));$('#moves').textContent=s.moves+'手';const select=$('#layers');select.replaceChildren();s.layers.forEach((_,z)=>{let o=document.createElement('option');o.value=z;o.textContent=(z+1)+'層'+(z===s.ball.z&&!s.clear?' ●':'')+(z>s.reached?'（閲覧）':'');select.append(o);});select.value=String(view);select.disabled=busy||!!gesture;$('#stage').disabled=busy||!!gesture;$('#turn').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':waterMode?'投入する穴をタップ':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
+function selectLayer(z){if(busy||gesture||!Number.isInteger(z)||z<0||z>=s.layers.length)return;view=z;waterMode=false;message='';preview={};render();}
+function syncStack(){const nav=$('#stacknav');nav.hidden=s.layers.length===1;$('#layers').textContent=(view+1)+' / '+s.layers.length+'層'+(view>s.reached?'（閲覧）':'');
+ if(nav.children.length!==s.layers.length){nav.replaceChildren();s.layers.forEach((_,z)=>{const b=document.createElement('button');b.type='button';b.className='stack-layer';b.onclick=()=>selectLayer(z);nav.append(b);});}
+ [...nav.children].forEach((b,z)=>{const locked=z>s.reached,ball=z===s.ball.z&&!s.clear;b.dataset.locked=String(locked);b.setAttribute('aria-pressed',String(z===view));b.setAttribute('aria-label',(z+1)+'層'+(ball?'、ボール所在':'')+(locked?'、閲覧専用':''));b.disabled=busy||!!gesture;b.replaceChildren(document.createTextNode((z+1)+'層'));if(ball){const marker=document.createElement('span');marker.className='ball-marker';marker.textContent='●';marker.setAttribute('aria-hidden','true');b.append(marker);} });}
+function sync(){const locked=view>s.reached;const wb=$('#water');wb.hidden=!s.waterEnabled;wb.disabled=busy||!!gesture||s.clear||view!==0;wb.setAttribute('aria-pressed',String(waterMode));$('#moves').textContent=s.moves+'手';syncStack();$('#stage').disabled=busy||!!gesture;$('#turn').disabled=busy||locked||s.clear;$('#undo').disabled=busy||!!gesture||!history.length;$('#reset').disabled=busy||!!gesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボール到達後に操作可能':waterMode?'投入する穴をタップ':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');$('#result').textContent=s.clear?'クリア！ '+s.moves+'手':'';}
 function render(){sync();draw();}
-function resize(){let wrap=$('#boardwrap'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
+function resize(){let wrap=$('#boardpane'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
 function screen(e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*320/b.width,(e.clientY-b.top)*320/b.height];}
-function pick(point){const p=makeView(s.n),l=s.layers[view],top=p.inverse(...point,1);let candidate=-1,best=Infinity;const a=p.inverse(...point,0),b=top;
+function pick(point){const p=makeView(s.n,s.layers.length-1-view),l=s.layers[view],top=p.inverse(...point,1);let candidate=-1,best=Infinity;const a=p.inverse(...point,0),b=top;
  for(const [i,block] of l.blocks.entries())for(const [x,y] of block.cells){let lo=0,hi=1;for(const [v,d,min] of [[a[0],b[0]-a[0],x],[a[1],b[1]-a[1],y]]){if(Math.abs(d)<1e-9){if(v<min||v>min+1){lo=1;hi=0;break;}}else{let t1=(min-v)/d,t2=(min+1-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));}}if(lo<=hi&&hi>=0&&lo<=1&&1-hi<best){best=1-hi;candidate=i;}}return candidate;}
-function start(e,kind,sign){if(busy||gesture||s.clear||view>s.reached||!renderer||e.button!==0)return;const p=makeView(s.n),pt=screen(e);if(waterMode&&kind==='move'&&view===0){e.preventDefault();const q=p.inverse(...pt,0),cell=q.map(Math.floor);if(Math.hypot(q[0]-cell[0]-.5,q[1]-cell[1]-.5)<=.5&&E.legal(s,{kind:'insert',z:0,p:cell})){waterMode=false;insertWater(cell);}else{message='空いている穴を指定してください';sync();}return;}const i=kind==='move'?pick(pt):-1;if(kind==='move'&&(i<0||s.layers[view].blocks[i].fixed))return;
+function start(e,kind,sign){if(busy||gesture||s.clear||view>s.reached||!renderer||e.button!==0)return;const p=makeView(s.n,s.layers.length-1-view),pt=screen(e);if(waterMode&&kind==='move'&&view===0){e.preventDefault();const q=p.inverse(...pt,0),cell=q.map(Math.floor);if(Math.hypot(q[0]-cell[0]-.5,q[1]-cell[1]-.5)<=.5&&E.legal(s,{kind:'insert',z:0,p:cell})){waterMode=false;insertWater(cell);}else{message='空いている穴を指定してください';sync();}return;}const i=kind==='move'?pick(pt):-1;if(kind==='move'&&(i<0||s.layers[view].blocks[i].fixed))return;
  e.preventDefault();const target=e.currentTarget;target.setPointerCapture(e.pointerId);
  gesture={id:e.pointerId,target,kind,sign,i,startScreenX:pt[0],start:p.inverse(...pt,kind==='move'?1:0),allowed:kind==='move'?DM.dirs.map((_,d)=>!!E.act(s,{kind:'move',z:view,i,d})):null,angle:0,progress:0,d:0,dx:0,dy:0};
  if(kind==='move')preview={i,dx:0,dy:0};sync();draw();}
-function update(e){if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();let g=gesture,p=makeView(s.n),end=p.inverse(...screen(e),g.kind==='move'?1:0);
+function update(e){if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();let g=gesture,p=makeView(s.n,s.layers.length-1-view),end=p.inverse(...screen(e),g.kind==='move'?1:0);
  if(g.kind==='rotate'){g.angle=bowAngle(screen(e)[0]-g.startScreenX);g.sign=Math.sign(g.angle);preview={angle:g.angle};}else{Object.assign(g,DM.translation(g.start,end,g.allowed));preview={i:g.i,dx:g.dx,dy:g.dy};}draw();}
 function motionMath(){
  const clamp=t=>Math.max(0,Math.min(1,t)),smooth=t=>{t=clamp(t);return t*t*(3-2*t);},lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -216,8 +242,8 @@ for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addE
 function restart(){if(busy||gesture)return;waterMode=false;s=E.initial(stages[idx]);view=0;history=[];preview={};message='';render();}
 stages.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name;$('#stage').append(o);});
 $('#stage').value=String(idx);
-$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#layers').onchange=e=>{if(busy||gesture)return;view=+e.target.value;waterMode=false;message='';preview={};render();};$('#undo').onclick=()=>{if(!busy&&!gesture&&history.length){s=history.pop();waterMode=false;message='';preview={};render();}};$('#reset').onclick=restart;
-try{renderer=createRenderer(canvas);new ResizeObserver(resize).observe($('#boardwrap'));resize();render();}catch(e){message='3D描画を開始できません：'+e.message;busy=true;sync();}
+$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#undo').onclick=()=>{if(!busy&&!gesture&&history.length){s=history.pop();waterMode=false;message='';preview={};render();}};$('#reset').onclick=restart;
+try{renderer=createRenderer(canvas);new ResizeObserver(resize).observe($('#boardpane'));resize();render();}catch(e){message='3D描画を開始できません：'+e.message;busy=true;sync();}
 
 </script><script>
 (function(){
