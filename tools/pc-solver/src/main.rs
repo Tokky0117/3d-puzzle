@@ -1,14 +1,14 @@
-use puzzle_pc::{solve,State,Stage,dense_candidate,Action};
+use puzzle_pc::{solve,solve_astar,State,Stage,dense_candidate,Action};
 use serde_json::json;
 use std::{env,fs,time::Instant};
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
     match a.get(1).map(String::as_str){
-        Some("solve")=>{
+        Some("solve")|Some("astar")=>{
             let path=a.get(2).ok_or("solve STAGE.json [CAP]")?;
             let cap=a.get(3).map(|s|s.parse::<usize>()).transpose()?.unwrap_or(1_000_000);
             let stage:Stage=serde_json::from_str(&fs::read_to_string(path)?)?;
-            let now=Instant::now();let r=solve(State::new(&stage)?,cap);
+            let now=Instant::now();let root=State::new(&stage)?;let r=if a[1]=="astar"{solve_astar(root,cap)}else{solve(root,cap)};
             println!("{}",serde_json::to_string_pretty(&json!({"stage":stage.name,"result":r,"elapsed_ms":now.elapsed().as_millis()}))?);
         }
         Some("generate")=>{
@@ -30,7 +30,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }
             println!("{}",json!({"status":"no-candidate","attempted":attempts,"limited":limited,"unsolvable":unsolvable,"rejected":rejected,"elapsed_ms":now.elapsed().as_millis()}));
         }
-        _=>return Err("Usage: puzzle-pc solve STAGE.json [CAP] | generate N PERCENT SEED ATTEMPTS CAP MIN_MOVES".into()),
+        _=>return Err("Usage: puzzle-pc solve|astar STAGE.json [CAP] | generate N PERCENT SEED ATTEMPTS CAP MIN_MOVES".into()),
     }Ok(())
 }
 fn main(){if let Err(e)=run(){eprintln!("{e}");std::process::exit(1);}}
