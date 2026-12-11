@@ -41,3 +41,14 @@ jobs:
           done
           cat search-results.jsonl
           node tools/pc-solver/verify-search.mjs search-results.jsonl
+      - name: A-star and dense two-layer benchmark
+        run: |
+          BIN=tools/pc-solver/target/release/examples/search_compare
+          : > astar-results.jsonl
+          for args in "6 80 43" "8 80 43" "8 80 46" "8 80 47" "8 80 49" "8 90 46" "8 90 47" "8 90 49"; do
+            /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" astar $args 1000000 >> astar-results.jsonl
+          done
+          cat astar-results.jsonl
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- astar tools/pc-solver/dense-2layer.json 1000000 > multilayer-result.json
+          cat multilayer-result.json
+          node tools/pc-solver/verify-astar.mjs astar-results.jsonl multilayer-result.json
