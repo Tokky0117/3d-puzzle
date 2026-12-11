@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashSet, HashMap, VecDeque};
 
 pub type Point = [usize; 2];
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -212,7 +212,8 @@ impl State {
 }
 #[derive(Debug,Serialize)]
 pub struct Solution{pub status:&'static str,pub path:Vec<Action>,pub visited:usize,pub expanded:usize}
-pub fn solve(root:State,cap:usize)->Solution{
+// Original implementation retained for controlled benchmarks and regression checks.
+pub fn solve_baseline(root:State,cap:usize)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     struct Node{state:State,parent:usize,action:Option<Action>}
     let mut seen=HashSet::new();seen.insert(root.key());
@@ -236,6 +237,103 @@ pub fn solve(root:State,cap:usize)->Solution{
     }
     Solution{status:"unsolvable",path:vec![],visited:seen.len(),expanded:i}
 }
+
+// Per-search dictionary: every distinct piece mask reachable by a translation or rotation
+// of an initial piece receives a unique u16 ID. No probabilistic hash-only merging.
+struct KeyCodec { ids:HashMap<u64,u16>, wet:bool }
+impl KeyCodec {
+    fn new(root:&State)->Self{
+        let n=root.n;
+        let mut masks=HashSet::new();
+        for l in &root.layers{for p in &l.pieces{
+            let mut m=p.mask;
+            for _ in 0..4{
+                let ps=points(n,m);
+                let min_x=ps.iter().map(|p|p[0]).min().unwrap();
+                let min_y=ps.iter().map(|p|p[1]).min().unwrap();
+                let max_x=ps.iter().map(|p|p[0]).max().unwrap()-min_x;
+                let max_y=ps.iter().map(|p|p[1]).max().unwrap()-min_y;
+                let norm:Vec<_>=ps.iter().map(|p|[p[0]-min_x,p[1]-min_y]).collect();
+                for y in 0..n-max_y{for x in 0..n-max_x{
+                    let mut q=0u64;
+                    for p in &norm{q|=bit(n,[p[0]+x,p[1]+y]).unwrap();}
+                    masks.insert(q);
+                }}
+                m=rotated(n,m,1);
+            }
+        }}
+        let mut masks:Vec<_>=masks.into_iter().collect();masks.sort_unstable();
+        // Arbitrary multi-layer catalogs may exceed 65536 masks. Fall back rather than truncate.
+        let ids=if masks.len()<=u16::MAX as usize+1{
+            masks.into_iter().enumerate().map(|(i,m)|(m,i as u16)).collect()
+        }else{HashMap::new()};
+        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=0)}
+    }
+    fn key(&self,s:&State)->Box<[u16]>{
+        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|4+if self.wet{4}else{0}+l.pieces.len()).sum::<usize>());
+        v.extend([s.bz as u16,s.bp.trailing_zeros()as u16,s.reached as u16,s.clear as u16]);
+        for l in &s.layers{
+            for k in 0..4{v.push((l.holes>>(16*k))as u16);}
+            if self.wet{for k in 0..4{v.push((l.water>>(16*k))as u16);}}
+            // Counts of fixed and movable blocks per layer cannot change within one search.
+            for fixed in [true,false]{
+                let start=v.len();
+                v.extend(l.pieces.iter().filter(|p|p.fixed==fixed).map(|p|self.ids[&p.mask]));
+                v[start..].sort_unstable();
+            }
+        }
+        v.into_boxed_slice()
+    }
+}
+fn pack_move(a:Action)->u32{
+    match a{
+        Action::Rotate{z,d}=>((z as u32)<<8)|if d==1{1}else{0},
+        Action::Move{z,i,d}=> (1<<16)|((z as u32)<<8)|((i as u32)<<2)|d as u32,
+        Action::Insert{z,p}=> (2<<16)|((z as u32)<<8)|((p[1]as u32)<<3)|p[0]as u32,
+    }
+}
+fn unpack_move(v:u32)->Action{
+    let z=((v>>8)&255)as usize;
+    match v>>16{
+        0=>Action::Rotate{z,d:if v&1==1{1}else{-1}},
+        1=>Action::Move{z,i:((v>>2)&63)as usize,d:(v&3)as usize},
+        2=>Action::Insert{z,p:[(v&7)as usize,((v>>3)&7)as usize]},
+        _=>unreachable!()
+    }
+}
+pub fn solve(root:State,cap:usize)->Solution{
+    if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
+    let codec=KeyCodec::new(&root);
+    if codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty())||cap>u32::MAX as usize{
+        return solve_baseline(root,cap);
+    }
+    // Only the frontier retains full states; expanded states are dropped immediately.
+    // An 8-byte record suffices for each discovered state's parent and replay action.
+    let mut history:Vec<[u32;2]>=vec![[0,0]];
+    let mut seen=HashSet::new();seen.insert(codec.key(&root));
+    let mut queue=VecDeque::from([(0u32,root)]);
+    let mut expanded=0;
+    while let Some((i,state))=queue.pop_front(){
+        if state.clear{
+            let mut path=Vec::new();let mut j=i;
+            while j!=0{let [parent,a]=history[j as usize];path.push(unpack_move(a));j=parent;}
+            path.reverse();return Solution{status:"solved",path,visited:seen.len(),expanded};
+        }
+        let mut limited=false;
+        for a in state.actions(){
+            let next=state.apply(a).unwrap();let k=codec.key(&next);
+            if seen.contains(&k){continue;}
+            if seen.len()>=cap{limited=true;continue;}
+            seen.insert(k);
+            let j=history.len()as u32;
+            history.push([i,pack_move(a)]);queue.push_back((j,next));
+        }
+        expanded+=1;
+        if limited{return Solution{status:"limit",path:vec![],visited:seen.len(),expanded};}
+    }
+    Solution{status:"unsolvable",path:vec![],visited:seen.len(),expanded}
+}
+
 #[derive(Clone,Debug,Deserialize)]
 pub struct Shape { pub id:String,pub cells:Vec<Point> }
 pub fn shapes()->Result<Vec<Shape>,String>{
