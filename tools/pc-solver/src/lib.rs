@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
-use std::collections::{HashSet, HashMap, VecDeque};
+use std::collections::{HashSet, HashMap, VecDeque, BinaryHeap};
+use std::cmp::Reverse;
 
 pub type Point = [usize; 2];
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -334,6 +335,102 @@ pub fn solve(root:State,cap:usize)->Solution{
     Solution{status:"unsolvable",path:vec![],visited:seen.len(),expanded}
 }
 
+
+// Dry puzzles: the ball never rises, and previous layers can no longer influence it.
+// The estimate is a lower bound, not a prediction of the actual remaining moves.
+fn dry_bound(s:&State)->Option<usize>{
+    if s.clear{return Some(0);}
+    let l=&s.layers[s.bz];let n=s.n;
+    let fixed=l.pieces.iter().filter(|p|p.fixed).fold(0,|m,p|m|p.mask);
+    let movable:Vec<u64>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
+    let free=all(n)&!l.occupied();
+    let left_col=left(n);let right_col=left_col<<(n-1);
+    let neighbors=|m:u64|((m&!left_col)>>1)|((m&!right_col)<<1)|(m>>n)|(m<<n);
+    // Flood free cells; entering any movable piece costs one relaxed block move.
+    // Every piece is edge-connected, so once entered, all its cells are reachable for free.
+    // Fixed pieces cannot be crossed. This relaxation ignores blocking of moved pieces
+    // and allows arbitrary stops and motion directions.
+    let mut reached=s.bp;
+    let mut cost=0usize;
+    let mut best=usize::MAX;
+    let bp=s.bp.trailing_zeros()as usize;let bx=bp%n;let by=bp/n;
+    loop{
+        loop{let next=reached|(neighbors(reached)&free);if next==reached{break;}reached=next;}
+        for [x,y] in points(n,reached&l.holes){
+            // Local layer coordinates are fixed at the current orientation.
+            // To move toward -y requires >=2 quarter turns; a nonzero x displacement >=1.
+            let turns=if y<by{2}else if x!=bx{1}else{0};
+            best=best.min(cost+turns);
+        }
+        if cost>=best{break;}
+        let adjacent=neighbors(reached)&!fixed;
+        let mut next=reached;
+        for &m in &movable{if adjacent&m!=0{next|=m;}}
+        if next==reached{break;}
+        reached=next;cost+=1;
+    }
+    if best==usize::MAX{None}else{Some(best.max(1))}
+}
+impl KeyCodec {
+    fn dry_key(&self,s:&State)->Box<[u16]>{
+        // Current and untouched future layers only. Future layers are retained explicitly
+        // to make the equivalence clear; earlier layers are irrelevant in dry puzzles.
+        let mut v=vec![s.bz as u16,s.bp.trailing_zeros()as u16,s.clear as u16];
+        for l in &s.layers[s.bz..]{
+            for k in 0..4{v.push((l.holes>>(16*k))as u16);}
+            for fixed in [true,false]{
+                let start=v.len();
+                v.extend(l.pieces.iter().filter(|p|p.fixed==fixed).map(|p|self.ids[&p.mask]));
+                v[start..].sort_unstable();
+            }
+        }v.into_boxed_slice()
+    }
+}
+pub fn solve_astar(root:State,cap:usize)->Solution{
+    if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
+    let codec=KeyCodec::new(&root);
+    // The dry bound and ignoring past layers are not sound in the presence of rising water.
+    if codec.wet||(codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()))||cap>u32::MAX as usize{
+        return solve(root,cap);
+    }
+    let Some(h)=dry_bound(&root)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
+    struct Node{state:State,g:usize}
+    let mut best:HashMap<Box<[u16]>,(usize,u32)>=HashMap::new();
+    best.insert(codec.dry_key(&root),(0,0));
+    let mut history:Vec<[u32;2]>=vec![[0,0]];
+    let mut open:BinaryHeap<Reverse<(usize,usize,u32)>>=BinaryHeap::new();
+    let mut nodes:HashMap<u32,Node>=HashMap::new();
+    open.push(Reverse((h,h,0)));nodes.insert(0,Node{state:root,g:0});
+    let mut expanded=0;
+    while let Some(Reverse((_,_,i)))=open.pop(){
+        let Some(Node{state,g})=nodes.remove(&i)else{continue;};
+        if best.get(&codec.dry_key(&state))!=Some(&(g,i)){continue;}
+        if state.clear{
+            let mut path=Vec::new();let mut j=i;
+            while j!=0{let [parent,a]=history[j as usize];path.push(unpack_move(a));j=parent;}
+            path.reverse();return Solution{status:"solved",path,visited:best.len(),expanded};
+        }
+        expanded+=1;
+        // Dry ball can never return to an earlier layer; its actions cannot help the goal.
+        for a in state.actions(){
+            let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
+            if z!=state.bz{continue;}
+            let next=state.apply(a).unwrap();let k=codec.dry_key(&next);
+            let ng=g+1;
+            if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
+            let Some(nh)=dry_bound(&next)else{continue;};
+            // Limit the number of history records, including reopened nodes, to bound memory.
+            // Never claim a shortest path or unsolvability after discarding a viable successor.
+            if history.len()>=cap{return Solution{status:"limit",path:vec![],visited:best.len(),expanded};}
+            let j=history.len()as u32;
+            if let Some((_,old))=best.insert(k,(ng,j)){nodes.remove(&old);}
+            history.push([i,pack_move(a)]);
+            nodes.insert(j,Node{state:next,g:ng});open.push(Reverse((ng+nh,nh,j)));
+        }
+    }
+    Solution{status:"unsolvable",path:vec![],visited:best.len(),expanded}
+}
+
 #[derive(Clone,Debug,Deserialize)]
 pub struct Shape { pub id:String,pub cells:Vec<Point> }
 pub fn shapes()->Result<Vec<Shape>,String>{
@@ -351,10 +448,13 @@ pub fn orientations(shape:&Shape)->Vec<Vec<Point>>{
     }out
 }
 pub fn dense_candidate(n:usize,percent:usize,seed:u64)->Result<Stage,String>{
+    dense_candidate_at(n,percent,seed,None)
+}
+pub fn dense_candidate_at(n:usize,percent:usize,seed:u64,arrival:Option<Point>)->Result<Stage,String>{
     if !(2..=8).contains(&n)||!(50..=95).contains(&percent){return Err("size 2..8, occupancy 50..95".into());}
     let mut rng=seed;
     let mut rnd=|max:usize|{rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1);((rng>>32)as usize)%max};
-    let start=[rnd(n),n-1];let mut used=bit(n,start).unwrap();
+    let default_start=[rnd(n),n-1];let start=arrival.unwrap_or(default_start);let mut used=bit(n,start).ok_or("arrival outside board")?;
     let catalog=shapes()?;let mut placements=Vec::new();
     for sh in &catalog{for q in orientations(sh){
         for y in 0..n{for x in 0..n{
