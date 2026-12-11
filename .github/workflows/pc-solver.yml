@@ -26,3 +26,18 @@ jobs:
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example dense_bench -- 100000 > benchmark.json
           cat benchmark.json
           node tools/pc-solver/verify-benchmark.mjs benchmark.json
+      - name: Compact BFS memory and million-state benchmark
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example search_compare
+          BIN=tools/pc-solver/target/release/examples/search_compare
+          : > search-results.jsonl
+          for mode in baseline compact; do
+            for args in "6 80 43" "8 80 43" "8 90 46"; do
+              /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" "$mode" $args 100000 >> search-results.jsonl
+            done
+          done
+          for args in "8 80 43" "8 80 46" "8 80 47" "8 80 49" "8 90 46" "8 90 47" "8 90 49"; do
+            /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" compact $args 1000000 >> search-results.jsonl
+          done
+          cat search-results.jsonl
+          node tools/pc-solver/verify-search.mjs search-results.jsonl
