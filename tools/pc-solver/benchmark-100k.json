@@ -1,0 +1,2419 @@
+{
+  "cap": 100000,
+  "groups": [
+    {
+      "best": {
+        "block_moves": 15,
+        "path": [
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 3,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 2,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 0,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          }
+        ],
+        "seed": 45,
+        "shortest": 20,
+        "stage": {
+          "layers": [
+            {
+              "blocks": [
+                {
+                  "cells": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      2,
+                      3
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      4,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      1,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                }
+              ],
+              "holes": [
+                [
+                  3,
+                  1
+                ]
+              ]
+            }
+          ],
+          "n": 5,
+          "name": "dense-5-80-45",
+          "start": [
+            3,
+            4
+          ],
+          "waterEnabled": false
+        }
+      },
+      "limit": 0,
+      "n": 5,
+      "rows": [
+        {
+          "block_moves": null,
+          "elapsed_us": 3953,
+          "expanded": 1066,
+          "occupied": 20,
+          "pieces": 8,
+          "seed": 42,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 1066
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 301,
+          "expanded": 84,
+          "occupied": 20,
+          "pieces": 7,
+          "seed": 43,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 84
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 160,
+          "expanded": 52,
+          "occupied": 20,
+          "pieces": 7,
+          "seed": 44,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 52
+        },
+        {
+          "block_moves": 15,
+          "elapsed_us": 8684,
+          "expanded": 2480,
+          "occupied": 20,
+          "pieces": 8,
+          "seed": 45,
+          "shortest": 20,
+          "status": "solved",
+          "visited": 3024
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 245,
+          "expanded": 72,
+          "occupied": 20,
+          "pieces": 8,
+          "seed": 46,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 72
+        },
+        {
+          "block_moves": 11,
+          "elapsed_us": 4253,
+          "expanded": 1091,
+          "occupied": 20,
+          "pieces": 8,
+          "seed": 47,
+          "shortest": 14,
+          "status": "solved",
+          "visited": 1238
+        },
+        {
+          "block_moves": 1,
+          "elapsed_us": 70,
+          "expanded": 10,
+          "occupied": 20,
+          "pieces": 11,
+          "seed": 48,
+          "shortest": 2,
+          "status": "solved",
+          "visited": 41
+        },
+        {
+          "block_moves": 10,
+          "elapsed_us": 1970,
+          "expanded": 525,
+          "occupied": 20,
+          "pieces": 8,
+          "seed": 49,
+          "shortest": 12,
+          "status": "solved",
+          "visited": 537
+        }
+      ],
+      "solved": 4,
+      "target_percent": 80,
+      "unsolvable": 4
+    },
+    {
+      "best": {
+        "block_moves": 25,
+        "path": [
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 3,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 10,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 0,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 3,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 7,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 3,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 10,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 2,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 4,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 0,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 0,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          }
+        ],
+        "seed": 43,
+        "shortest": 31,
+        "stage": {
+          "layers": [
+            {
+              "blocks": [
+                {
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      3,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      4,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      4
+                    ],
+                    [
+                      2,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      5,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      2,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      2,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      0,
+                      4
+                    ],
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      0
+                    ],
+                    [
+                      5,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      4,
+                      4
+                    ],
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                }
+              ],
+              "holes": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "n": 6,
+          "name": "dense-6-80-43",
+          "start": [
+            3,
+            5
+          ],
+          "waterEnabled": false
+        }
+      },
+      "limit": 0,
+      "n": 6,
+      "rows": [
+        {
+          "block_moves": 8,
+          "elapsed_us": 2069,
+          "expanded": 567,
+          "occupied": 28,
+          "pieces": 9,
+          "seed": 42,
+          "shortest": 11,
+          "status": "solved",
+          "visited": 708
+        },
+        {
+          "block_moves": 25,
+          "elapsed_us": 305223,
+          "expanded": 57767,
+          "occupied": 28,
+          "pieces": 11,
+          "seed": 43,
+          "shortest": 31,
+          "status": "solved",
+          "visited": 75821
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 2792,
+          "expanded": 683,
+          "occupied": 28,
+          "pieces": 10,
+          "seed": 44,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 683
+        },
+        {
+          "block_moves": 0,
+          "elapsed_us": 116,
+          "expanded": 16,
+          "occupied": 28,
+          "pieces": 12,
+          "seed": 45,
+          "shortest": 2,
+          "status": "solved",
+          "visited": 76
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 16,
+          "expanded": 6,
+          "occupied": 28,
+          "pieces": 7,
+          "seed": 46,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 6
+        },
+        {
+          "block_moves": 2,
+          "elapsed_us": 2473,
+          "expanded": 365,
+          "occupied": 28,
+          "pieces": 15,
+          "seed": 47,
+          "shortest": 4,
+          "status": "solved",
+          "visited": 1089
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 6266,
+          "expanded": 1624,
+          "occupied": 28,
+          "pieces": 11,
+          "seed": 48,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 1624
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 3225,
+          "expanded": 834,
+          "occupied": 28,
+          "pieces": 10,
+          "seed": 49,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 834
+        }
+      ],
+      "solved": 4,
+      "target_percent": 80,
+      "unsolvable": 4
+    },
+    {
+      "best": {
+        "block_moves": 17,
+        "path": [
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 4,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 13,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 11,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 4,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 12,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 10,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 2,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 4,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 13,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 12,
+            "kind": "move",
+            "z": 0
+          }
+        ],
+        "seed": 45,
+        "shortest": 22,
+        "stage": {
+          "layers": [
+            {
+              "blocks": [
+                {
+                  "cells": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      2,
+                      4
+                    ],
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      3,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      4,
+                      0
+                    ],
+                    [
+                      4,
+                      1
+                    ],
+                    [
+                      5,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      2,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      4,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      0,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      2
+                    ],
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      5,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      0,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      4,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                }
+              ],
+              "holes": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            }
+          ],
+          "n": 6,
+          "name": "dense-6-90-45",
+          "start": [
+            4,
+            5
+          ],
+          "waterEnabled": false
+        }
+      },
+      "limit": 0,
+      "n": 6,
+      "rows": [
+        {
+          "block_moves": null,
+          "elapsed_us": 246,
+          "expanded": 62,
+          "occupied": 32,
+          "pieces": 13,
+          "seed": 42,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 62
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 481,
+          "expanded": 104,
+          "occupied": 32,
+          "pieces": 16,
+          "seed": 43,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 104
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 62,
+          "expanded": 16,
+          "occupied": 32,
+          "pieces": 13,
+          "seed": 44,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 16
+        },
+        {
+          "block_moves": 17,
+          "elapsed_us": 5331,
+          "expanded": 1386,
+          "occupied": 32,
+          "pieces": 14,
+          "seed": 45,
+          "shortest": 22,
+          "status": "solved",
+          "visited": 1516
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 15,
+          "expanded": 4,
+          "occupied": 32,
+          "pieces": 11,
+          "seed": 46,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 4
+        },
+        {
+          "block_moves": 4,
+          "elapsed_us": 1496,
+          "expanded": 243,
+          "occupied": 32,
+          "pieces": 17,
+          "seed": 47,
+          "shortest": 6,
+          "status": "solved",
+          "visited": 411
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 490,
+          "expanded": 120,
+          "occupied": 32,
+          "pieces": 15,
+          "seed": 48,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 120
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 85,
+          "expanded": 24,
+          "occupied": 32,
+          "pieces": 12,
+          "seed": 49,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 24
+        }
+      ],
+      "solved": 2,
+      "target_percent": 90,
+      "unsolvable": 6
+    },
+    {
+      "best": {
+        "block_moves": 11,
+        "path": [
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 12,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 12,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 4,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 9,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 16,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 19,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 6,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 0,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 3,
+            "kind": "move",
+            "z": 0
+          }
+        ],
+        "seed": 48,
+        "shortest": 12,
+        "stage": {
+          "layers": [
+            {
+              "blocks": [
+                {
+                  "cells": [
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      3,
+                      5
+                    ],
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      4,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      5,
+                      5
+                    ],
+                    [
+                      6,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      5,
+                      2
+                    ],
+                    [
+                      6,
+                      1
+                    ],
+                    [
+                      6,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      6
+                    ],
+                    [
+                      4,
+                      6
+                    ],
+                    [
+                      4,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      6,
+                      5
+                    ],
+                    [
+                      7,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      2,
+                      5
+                    ],
+                    [
+                      2,
+                      6
+                    ],
+                    [
+                      2,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      7,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      0
+                    ],
+                    [
+                      5,
+                      0
+                    ],
+                    [
+                      6,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      0,
+                      4
+                    ],
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      6,
+                      6
+                    ],
+                    [
+                      7,
+                      6
+                    ],
+                    [
+                      7,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      7,
+                      3
+                    ],
+                    [
+                      7,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      6,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      4,
+                      1
+                    ],
+                    [
+                      5,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      7
+                    ],
+                    [
+                      1,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      6
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      2,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                }
+              ],
+              "holes": [
+                [
+                  2,
+                  7
+                ]
+              ]
+            }
+          ],
+          "n": 8,
+          "name": "dense-8-80-48",
+          "start": [
+            6,
+            7
+          ],
+          "waterEnabled": false
+        }
+      },
+      "limit": 4,
+      "n": 8,
+      "rows": [
+        {
+          "block_moves": 4,
+          "elapsed_us": 2736,
+          "expanded": 448,
+          "occupied": 51,
+          "pieces": 17,
+          "seed": 42,
+          "shortest": 6,
+          "status": "solved",
+          "visited": 677
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 552077,
+          "expanded": 46841,
+          "occupied": 51,
+          "pieces": 20,
+          "seed": 43,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        },
+        {
+          "block_moves": 0,
+          "elapsed_us": 33,
+          "expanded": 2,
+          "occupied": 51,
+          "pieces": 19,
+          "seed": 44,
+          "shortest": 1,
+          "status": "solved",
+          "visited": 18
+        },
+        {
+          "block_moves": 1,
+          "elapsed_us": 227,
+          "expanded": 19,
+          "occupied": 51,
+          "pieces": 19,
+          "seed": 45,
+          "shortest": 2,
+          "status": "solved",
+          "visited": 139
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 591218,
+          "expanded": 62471,
+          "occupied": 51,
+          "pieces": 19,
+          "seed": 46,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 457208,
+          "expanded": 37691,
+          "occupied": 51,
+          "pieces": 21,
+          "seed": 47,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        },
+        {
+          "block_moves": 11,
+          "elapsed_us": 480137,
+          "expanded": 51185,
+          "occupied": 51,
+          "pieces": 20,
+          "seed": 48,
+          "shortest": 12,
+          "status": "solved",
+          "visited": 71185
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 519502,
+          "expanded": 50377,
+          "occupied": 51,
+          "pieces": 19,
+          "seed": 49,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        }
+      ],
+      "solved": 4,
+      "target_percent": 80,
+      "unsolvable": 0
+    },
+    {
+      "best": {
+        "block_moves": 24,
+        "path": [
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 13,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 12,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 21,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 2,
+            "i": 22,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 24,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 9,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 4,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 13,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 12,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 19,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 3,
+            "i": 21,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 8,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 15,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 2,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 0,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 14,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 1,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 18,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 5,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "i": 10,
+            "kind": "move",
+            "z": 0
+          }
+        ],
+        "seed": 48,
+        "shortest": 25,
+        "stage": {
+          "layers": [
+            {
+              "blocks": [
+                {
+                  "cells": [
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      3,
+                      5
+                    ],
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      4,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      5,
+                      5
+                    ],
+                    [
+                      6,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      5,
+                      2
+                    ],
+                    [
+                      6,
+                      1
+                    ],
+                    [
+                      6,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      6
+                    ],
+                    [
+                      4,
+                      6
+                    ],
+                    [
+                      4,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      6,
+                      5
+                    ],
+                    [
+                      7,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      2,
+                      5
+                    ],
+                    [
+                      2,
+                      6
+                    ],
+                    [
+                      2,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      7,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      0
+                    ],
+                    [
+                      5,
+                      0
+                    ],
+                    [
+                      6,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      0,
+                      4
+                    ],
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      6,
+                      6
+                    ],
+                    [
+                      7,
+                      6
+                    ],
+                    [
+                      7,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      7,
+                      3
+                    ],
+                    [
+                      7,
+                      4
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      6,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      4,
+                      1
+                    ],
+                    [
+                      5,
+                      1
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      7
+                    ],
+                    [
+                      1,
+                      7
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      3
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      5,
+                      6
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      6
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      7,
+                      2
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      0,
+                      5
+                    ]
+                  ],
+                  "fixed": false
+                },
+                {
+                  "cells": [
+                    [
+                      7,
+                      0
+                    ]
+                  ],
+                  "fixed": false
+                }
+              ],
+              "holes": [
+                [
+                  7,
+                  7
+                ]
+              ]
+            }
+          ],
+          "n": 8,
+          "name": "dense-8-90-48",
+          "start": [
+            6,
+            7
+          ],
+          "waterEnabled": false
+        }
+      },
+      "limit": 3,
+      "n": 8,
+      "rows": [
+        {
+          "block_moves": null,
+          "elapsed_us": 13806,
+          "expanded": 2334,
+          "occupied": 57,
+          "pieces": 23,
+          "seed": 42,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 2334
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 13586,
+          "expanded": 1776,
+          "occupied": 57,
+          "pieces": 25,
+          "seed": 43,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 1776
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 9653,
+          "expanded": 1443,
+          "occupied": 57,
+          "pieces": 24,
+          "seed": 44,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 1443
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 1009,
+          "expanded": 176,
+          "occupied": 57,
+          "pieces": 22,
+          "seed": 45,
+          "shortest": null,
+          "status": "unsolvable",
+          "visited": 176
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 694416,
+          "expanded": 81924,
+          "occupied": 57,
+          "pieces": 23,
+          "seed": 46,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 619314,
+          "expanded": 73521,
+          "occupied": 57,
+          "pieces": 24,
+          "seed": 47,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        },
+        {
+          "block_moves": 24,
+          "elapsed_us": 289554,
+          "expanded": 36029,
+          "occupied": 57,
+          "pieces": 26,
+          "seed": 48,
+          "shortest": 25,
+          "status": "solved",
+          "visited": 47514
+        },
+        {
+          "block_moves": null,
+          "elapsed_us": 698419,
+          "expanded": 81726,
+          "occupied": 57,
+          "pieces": 24,
+          "seed": 49,
+          "shortest": null,
+          "status": "limit",
+          "visited": 100000
+        }
+      ],
+      "solved": 1,
+      "target_percent": 90,
+      "unsolvable": 4
+    }
+  ]
+}
