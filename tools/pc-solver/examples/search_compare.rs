@@ -1,4 +1,4 @@
-use puzzle_pc::{dense_candidate,solve,solve_baseline,State,Action};
+use puzzle_pc::{dense_candidate,solve,solve_baseline,solve_astar,State,Action};
 use serde_json::json;
 use std::time::Instant;
 fn main()->Result<(),Box<dyn std::error::Error>>{
@@ -11,7 +11,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
  let stage=dense_candidate(n,percent,seed)?;
  let root=State::new(&stage)?;
  let now=Instant::now();
- let result=match mode.as_str(){"baseline"=>solve_baseline(root.clone(),cap),"compact"=>solve(root.clone(),cap),_=>return Err("unknown mode".into())};
+ let result=match mode.as_str(){"baseline"=>solve_baseline(root.clone(),cap),"compact"=>solve(root.clone(),cap),"astar"=>solve_astar(root.clone(),cap),_=>return Err("unknown mode".into())};
  let elapsed_us=now.elapsed().as_micros();
  if result.status=="solved"{let mut s=root;for &a in &result.path{s=s.apply(a).expect("invalid path");}assert_eq!(s.snapshot()["clear"],true);}
  let shortest=if result.status=="solved"{Some(result.path.len())}else{None};
