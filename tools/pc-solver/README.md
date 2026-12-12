@@ -392,3 +392,7 @@ cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- generate-multi
 - CI 48936180020の追加証明2ジョブ成功。25手版は独立A*再証明477901状態、厳格982075状態、水球・浮上全解必須、JS再生成功。層内通過マス3/2/9、積み木移動6/1/6。wet-twelve-regression-v126.json、wet-twelve-coverage-v126.jsonに保存。
 - 最上層拡張版由来id14は最短27手確定、通常1037586状態、乾式128状態unsolvable、浮上禁止緩和unsolvable、厳格1180829状態pass、最下層6移動・新外周1マス、水球1・浮上1、96.11秒、最大RSS376404KiB。current-policy-twelve-top-38120.json / wet-twelve-top-retry-v126.jsonに保存。基本testは確認時点で実行中。
 - 証明済み13問を試作の独立カタログtrial-stages.mjsへ収録（既存15問保持）。PCの証明・解答は配布しない。正式な難易度・星閾値・解禁は未実装。試遊カタログの検証は新CIで実施し、公開・main反映は行わない。
+
+## 試作 v1.28：試遊カタログの評価
+- CI 48936880520全件成功、13問の試遊カタログ検証完了。星評価と段階的必要手数表示を試作20に追加。正式倍率・丸め・難易度係数は未決定。
+- difficulty-profile.mjs catalogue を追加。保存済み乾式一意入口証明または水球全条件合格報告と同一盤面の13問を計測。最短手数、準備手数、分岐数、階層移動、水球などから既存の暫定Lvを算出。最短性は保存済み証明に基づき、再生だけで新たに証明したとはみなさない。出力は暫定値、正式Lvではない。CI計測後に試作画面へ反映する。
