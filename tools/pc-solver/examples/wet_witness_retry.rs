@@ -29,9 +29,9 @@ fn replay(stage:&Stage,path:&[Action],core:usize)->Result<(usize,usize,usize,usi
 }
 fn main()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
-    if !(7..=8).contains(&a.len()){return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze|depth|depth-freeze CAP STRICT_CAP MIN [PRIOR_REPORT.json]".into());}
+    if !(7..=8).contains(&a.len()){return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze|window-freeze-all|depth|depth-freeze CAP STRICT_CAP MIN [PRIOR_REPORT.json]".into());}
     let src:Value=serde_json::from_str(&fs::read_to_string(&a[1])?)?;
-    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"|"window"|"depth"=>false,"freeze"|"window-freeze"|"depth-freeze"=>true,_=>return Err("invalid mode".into())};
+    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"|"window"|"depth"=>false,"freeze"|"window-freeze"|"window-freeze-all"|"depth-freeze"=>true,_=>return Err("invalid mode".into())};
     let window=a[3].starts_with("window");
     let depth=a[3].starts_with("depth");
     let cap:usize=a[4].parse()?;let strict_cap:usize=a[5].parse()?;let min:usize=a[6].parse()?;
@@ -45,12 +45,18 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     let z=stage.layers.len()-1;
     let source_counts=replay(&stage,&path,core)?;
     let mut frozen=0;
+    let mut frozen_by_layer=vec![0;stage.layers.len()];
+    let freeze_all=a[3]=="window-freeze-all";
     if freeze{
-        let moved:HashSet<_>=path.iter().filter_map(|a|match *a{Action::Move{z:zz,i,..} if zz==z=>Some(i),_=>None}).collect();
-        for (i,b) in stage.layers[z].blocks.iter_mut().enumerate(){
-            if !b.fixed&&!moved.contains(&i){b.fixed=true;frozen+=1;}
+        // This changes the puzzle, not the legal-action set of the old one.
+        // The known witness remains legal; every optimum is reproved.
+        for zz in (if freeze_all{0}else{z})..stage.layers.len(){
+            let moved:HashSet<_>=path.iter().filter_map(|a|match *a{Action::Move{z,i,..} if z==zz=>Some(i),_=>None}).collect();
+            for (i,b) in stage.layers[zz].blocks.iter_mut().enumerate(){
+                if !b.fixed&&!moved.contains(&i){b.fixed=true;frozen+=1;frozen_by_layer[zz]+=1;}
+            }
         }
-        stage.name.push_str("-freeze-unused");
+        stage.name.push_str(if freeze_all{"-freeze-all-unused"}else{"-freeze-unused"});
     }
     if replay(&stage,&path,core)?!=source_counts{return Err("seed path changed".into());}
     let mut first_min=0;
@@ -109,6 +115,6 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
             "strict_audit":strict,"relaxation":relax,"water_inserts":w,"rises":r,
             "bottom_moves":m,"bottom_outer_cells":outer,"generation_eligible":eligible})
     };
-    let mut out=out;out["window_proof"]=window_proof;out["mode"]=json!(a[3]);out["elapsed_ms"]=json!(start.elapsed().as_millis());
+    let mut out=out;out["window_proof"]=window_proof;out["mode"]=json!(a[3]);out["frozen_by_layer"]=json!(frozen_by_layer);out["elapsed_ms"]=json!(start.elapsed().as_millis());
     println!("{}",serde_json::to_string_pretty(&out)?);Ok(())
 }
