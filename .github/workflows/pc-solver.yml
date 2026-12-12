@@ -1049,6 +1049,7 @@ jobs:
           retention-days: 14
 
   wet-depth-proof:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1083,4 +1084,56 @@ jobs:
         with:
           name: wet-depth-${{ matrix.seed }}
           path: depth-proof.json
+          retention-days: 14
+
+  wet-compressed-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 38105
+            cap: 6000000
+          - seed: 38118
+            cap: 4000000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test lossless hole orbit compression
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml hole_orbit_compression_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Retry ten-cell shortest proof
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/wet-10-landing-38100.json ${{ matrix.seed }} window-freeze ${{ matrix.cap }} 6000000 24) > compressed-proof.json
+          node tools/pc-solver/verify-wet.mjs compressed-proof.json
+          cat compressed-proof.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-compressed-${{ matrix.seed }}
+          path: compressed-proof.json
+          retention-days: 14
+
+  wet-compression-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        seed: [38014, 22015]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify existing shortest and necessity proofs
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml hole_orbit_compression_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate prove-witness tools/pc-solver/current-policy-${{ matrix.seed }}.json 3000000 3000000) > regression.json
+          node tools/pc-solver/verify-wet.mjs regression.json
+          node -e 'const p=require("./regression.json"),old=require("./tools/pc-solver/current-policy-${{ matrix.seed }}.json");if(p.status!=="candidate"||p.shortest!==old.shortest)throw Error("regression");'
+          cat regression.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-compression-regression-${{ matrix.seed }}
+          path: regression.json
           retention-days: 14
