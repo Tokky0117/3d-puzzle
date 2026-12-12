@@ -1,0 +1,22 @@
+{
+  "attempted": 24,
+  "core_size": 10,
+  "dry_limit": 0,
+  "dry_solved": 0,
+  "elapsed_ms": 415640,
+  "freeze_unused": true,
+  "full_limit": 0,
+  "hole_trials": 118,
+  "local_fail": 91,
+  "pending": [],
+  "prefix_fail": 0,
+  "quality_fail": 0,
+  "quality_limit": 0,
+  "replay_fail": 0,
+  "rise_limit": 0,
+  "rise_solved": 0,
+  "short": 27,
+  "status": "no-candidate",
+  "unused_outer": 0,
+  "witness_only": []
+}
