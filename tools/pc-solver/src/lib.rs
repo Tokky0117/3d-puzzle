@@ -2,6 +2,54 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, HashMap, VecDeque, BinaryHeap};
 use std::cmp::Reverse;
 
+// Three little-endian 64-bit words, enough for all 144 cells of a 12x12 board.
+// Logical masks are always restricted to valid board cells. Shift across word boundaries.
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Hash,PartialOrd,Ord)]
+struct Mask([u64;3]);
+impl Mask {
+    const ZERO:Self=Self([0;3]);
+    const ONE:Self=Self([1,0,0]);
+    const FULL:Self=Self([u64::MAX;3]);
+    fn from_usize(v:usize)->Self{Self([v as u64,0,0])}
+    fn count_ones(self)->u32{self.0.iter().map(|x|x.count_ones()).sum()}
+    fn trailing_zeros(self)->usize{
+        for (i,w) in self.0.iter().enumerate(){if *w!=0{return i*64+w.trailing_zeros()as usize;}}
+        192
+    }
+    fn low(n:usize)->Self{!(Self::FULL<<n)}
+    fn word16(self,k:usize)->u16{(self.0[k/4]>>(16*(k%4)))as u16}
+}
+impl std::ops::BitOr for Mask{type Output=Self;fn bitor(self,r:Self)->Self{Self([self.0[0]|r.0[0],self.0[1]|r.0[1],self.0[2]|r.0[2]])}}
+impl std::ops::BitAnd for Mask{type Output=Self;fn bitand(self,r:Self)->Self{Self([self.0[0]&r.0[0],self.0[1]&r.0[1],self.0[2]&r.0[2]])}}
+impl std::ops::Not for Mask{type Output=Self;fn not(self)->Self{Self([!self.0[0],!self.0[1],!self.0[2]])}}
+impl std::ops::BitOrAssign for Mask{fn bitor_assign(&mut self,r:Self){*self=*self|r;}}
+impl std::ops::BitAndAssign for Mask{fn bitand_assign(&mut self,r:Self){*self=*self&r;}}
+impl std::ops::Shl<usize> for Mask{
+    type Output=Self;
+    fn shl(self,s:usize)->Self{
+        if s>=192{return Self::ZERO;}
+        let q=s/64;let r=s%64;let mut out=[0;3];
+        for i in q..3{
+            out[i]=self.0[i-q]<<r;
+            if r!=0&&i>q{out[i]|=self.0[i-q-1]>>(64-r);}
+        }
+        Self(out)
+    }
+}
+impl std::ops::Shr<usize> for Mask{
+    type Output=Self;
+    fn shr(self,s:usize)->Self{
+        if s>=192{return Self::ZERO;}
+        let q=s/64;let r=s%64;let mut out=[0;3];
+        for i in 0..3-q{
+            out[i]=self.0[i+q]>>r;
+            if r!=0&&i+q+1<3{out[i]|=self.0[i+q+1]<<(64-r);}
+        }
+        Self(out)
+    }
+}
+impl std::ops::ShlAssign<usize> for Mask{fn shl_assign(&mut self,s:usize){*self=*self<<s;}}
+
 pub type Point = [usize; 2];
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Block { pub fixed: bool, pub cells: Vec<Point> }
@@ -20,45 +68,45 @@ pub enum Action {
     Insert { z: usize, p: Point },
 }
 #[derive(Clone, Debug)]
-struct Piece { mask: u64, fixed: bool }
+struct Piece { mask: Mask, fixed: bool }
 #[derive(Clone, Debug)]
-struct BoardLayer { holes: u64, pieces: Vec<Piece>, water: u64 }
+struct BoardLayer { holes: Mask, pieces: Vec<Piece>, water: Mask }
 impl BoardLayer {
-    fn occupied(&self) -> u64 { self.pieces.iter().fold(0, |m,p| m|p.mask) }
+    fn occupied(&self) -> Mask { self.pieces.iter().fold(Mask::ZERO, |m,p| m|p.mask) }
 }
 #[derive(Clone, Debug)]
 pub struct State {
     n: usize, water_enabled: bool, layers: Vec<BoardLayer>,
-    bz: usize, bp: u64, reached: usize, clear: bool,
+    bz: usize, bp: Mask, reached: usize, clear: bool,
 }
-fn bit(n:usize, p:Point) -> Option<u64> {
-    if p[0]<n && p[1]<n { Some(1u64 << (p[1]*n+p[0])) } else { None }
+fn bit(n:usize, p:Point) -> Option<Mask> {
+    if p[0]<n && p[1]<n { Some(Mask::ONE << (p[1]*n+p[0])) } else { None }
 }
-fn mask(n:usize, ps:&[Point]) -> Result<u64,String> {
-    let mut m=0;
+fn mask(n:usize, ps:&[Point]) -> Result<Mask,String> {
+    let mut m=Mask::ZERO;
     for &p in ps { let b=bit(n,p).ok_or("point outside board")?;
-        if m&b!=0 { return Err("duplicate point".into()); } m|=b; }
+        if m&b!=Mask::ZERO { return Err("duplicate point".into()); } m|=b; }
     Ok(m)
 }
-fn points(n:usize, mut m:u64) -> Vec<Point> {
+fn points(n:usize, mut m:Mask) -> Vec<Point> {
     let mut out=Vec::new();
-    while m!=0 { let i=m.trailing_zeros() as usize; m&=m-1; out.push([i%n,i/n]); } out
+    while m!=Mask::ZERO { let i=m.trailing_zeros(); m.0[i/64]&=m.0[i/64]-1; out.push([i%n,i/n]); } out
 }
-fn all(n:usize)->u64 { if n==8 { u64::MAX } else { (1u64<<(n*n))-1 } }
-fn left(n:usize)->u64 { (0..n).fold(0,|m,y|m|(1u64<<(y*n))) }
-fn shifted(n:usize,m:u64,d:usize)->Option<u64> {
-    let l=left(n); let r=l<<(n-1); let top=(1u64<<n)-1; let bottom=top<<(n*(n-1));
-    match d { 0 if m&top==0=>Some(m>>n), 1 if m&r==0=>Some(m<<1),
-        2 if m&bottom==0=>Some(m<<n), 3 if m&l==0=>Some(m>>1), _=>None }
+fn all(n:usize)->Mask { Mask::low(n*n) }
+fn left(n:usize)->Mask { (0..n).fold(Mask::ZERO,|m,y|m|(Mask::ONE<<(y*n))) }
+fn shifted(n:usize,m:Mask,d:usize)->Option<Mask> {
+    let l=left(n); let r=l<<(n-1); let top=Mask::low(n); let bottom=top<<(n*(n-1));
+    match d { 0 if m&top==Mask::ZERO=>Some(m>>n), 1 if m&r==Mask::ZERO=>Some(m<<1),
+        2 if m&bottom==Mask::ZERO=>Some(m<<n), 3 if m&l==Mask::ZERO=>Some(m>>1), _=>None }
 }
-fn rotated(n:usize,m:u64,d:i8)->u64 {
-    points(n,m).into_iter().fold(0,|a,[x,y]| {
+fn rotated(n:usize,m:Mask,d:i8)->Mask {
+    points(n,m).into_iter().fold(Mask::ZERO,|a,[x,y]| {
         let p=if d==1 {[n-1-y,x]} else {[y,n-1-x]}; a|bit(n,p).unwrap()
     })
 }
-fn connected(n:usize,m:u64)->bool {
-    if m==0 { return false; }
-    let mut seen=1u64<<m.trailing_zeros();
+fn connected(n:usize,m:Mask)->bool {
+    if m==Mask::ZERO { return false; }
+    let mut seen=Mask::ONE<<m.trailing_zeros();
     loop {
         let l=left(n); let r=l<<(n-1);
         let next=(seen|((seen&!l)>>1)|((seen&!r)<<1)|(seen>>n)|(seen<<n))&m;
@@ -68,25 +116,25 @@ fn connected(n:usize,m:u64)->bool {
 impl State {
     pub fn new(stage:&Stage)->Result<Self,String> {
         let n=stage.n;
-        if !(2..=8).contains(&n)||stage.layers.is_empty()||stage.layers.len()>255 {
-            return Err("supported size: 2..8, layers: 1..255".into());
+        if !(2..=12).contains(&n)||stage.layers.is_empty()||stage.layers.len()>5 {
+            return Err("supported size: 2..12, layers: 1..5".into());
         }
         let mut layers=Vec::new();
         for (z,l) in stage.layers.iter().enumerate() {
             let holes=mask(n,&l.holes)?;
-            if holes==0||(z+1==stage.layers.len()&&holes.count_ones()!=1) {
+            if holes==Mask::ZERO||(z+1==stage.layers.len()&&holes.count_ones()!=1) {
                 return Err("invalid holes".into());
             }
-            let mut pieces=Vec::new(); let mut occ=0;
+            let mut pieces=Vec::new(); let mut occ=Mask::ZERO;
             for b in &l.blocks {
                 let m=mask(n,&b.cells)?;
-                if !connected(n,m)||occ&m!=0 { return Err("invalid block".into()); }
+                if !connected(n,m)||occ&m!=Mask::ZERO { return Err("invalid block".into()); }
                 occ|=m; pieces.push(Piece{mask:m,fixed:b.fixed});
             }
-            layers.push(BoardLayer{holes,pieces,water:0});
+            layers.push(BoardLayer{holes,pieces,water:Mask::ZERO});
         }
         let bp=bit(n,stage.start).ok_or("bad start")?;
-        if layers[0].occupied()&bp!=0 { return Err("blocked start".into()); }
+        if layers[0].occupied()&bp!=Mask::ZERO { return Err("blocked start".into()); }
         let s=Self{n,water_enabled:stage.water_enabled,layers,bz:0,bp,reached:0,clear:false};
         let mut t=s.clone();
         if t.settle(|_,_|{})!=0 { return Err("unstable start".into()); }
@@ -94,15 +142,15 @@ impl State {
     }
     // Fixed and movable pieces remain distinct; identical unordered piece configurations merge.
     // Original piece order is retained in the actual state for replayable JS action indices.
-    fn key(&self)->Vec<u64> {
-        let mut out=vec![self.n as u64,self.layers.len() as u64,self.water_enabled as u64,
-            self.bz as u64,self.bp,self.reached as u64,self.clear as u64];
+    fn key(&self)->Vec<Mask> {
+        let mut out=vec![Mask::from_usize(self.n),Mask::from_usize(self.layers.len()),Mask::from_usize(self.water_enabled as usize),
+            Mask::from_usize(self.bz),self.bp,Mask::from_usize(self.reached),Mask::from_usize(self.clear as usize)];
         for l in &self.layers {
-            out.extend([l.holes,l.water,l.pieces.len() as u64]);
+            out.extend([l.holes,l.water,Mask::from_usize(l.pieces.len())]);
             let mut fixed:Vec<_>=l.pieces.iter().filter(|p|p.fixed).map(|p|p.mask).collect();
             let mut movable:Vec<_>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
             fixed.sort_unstable(); movable.sort_unstable();
-            out.push(fixed.len() as u64);out.extend(fixed);out.extend(movable);
+            out.push(Mask::from_usize(fixed.len()));out.extend(fixed);out.extend(movable);
         } out
     }
     pub fn snapshot(&self)->serde_json::Value {
@@ -125,11 +173,11 @@ impl State {
             Action::Move{i,d,..}=>{
                 let Some(p)=l.pieces.get(i) else{return false;};
                 if p.fixed{return false;}
-                let other=(l.occupied()&!p.mask)|l.water|if self.bz==z{self.bp}else{0};
-                shifted(self.n,p.mask,d).is_some_and(|m|m&other==0)
+                let other=(l.occupied()&!p.mask)|l.water|if self.bz==z{self.bp}else{Mask::ZERO};
+                shifted(self.n,p.mask,d).is_some_and(|m|m&other==Mask::ZERO)
             },
             Action::Insert{p,..}=>self.water_enabled&&z==0&&bit(self.n,p)
-                .is_some_and(|m|l.holes&m!=0&&(l.occupied()|l.water)&m==0),
+                .is_some_and(|m|l.holes&m!=Mask::ZERO&&(l.occupied()|l.water)&m==Mask::ZERO),
         }
     }
     pub fn actions(&self)->Vec<Action> {
@@ -161,7 +209,7 @@ impl State {
     fn step(&mut self,fall:bool)->Option<&'static str>{
         let len=self.layers.len();let n=self.n;
         let occ:Vec<_>=self.layers.iter().map(BoardLayer::occupied).collect();
-        let mut wm=vec![0u64;len];
+        let mut wm=vec![Mask::ZERO;len];
         if fall{
             for z in (0..len).rev(){
                 let l=&self.layers[z];
@@ -169,7 +217,7 @@ impl State {
                 if z+1<len{wm[z]&=!(occ[z+1]|(self.layers[z+1].water&!wm[z+1]));}
             }
         }else{
-            let bottom=((1u64<<n)-1)<<(n*(n-1));
+            let bottom=Mask::low(n)<<(n*(n-1));
             for z in 0..len{
                 let l=&self.layers[z];let mut m=l.water&!bottom&!(occ[z]>>n);
                 loop{let q=m&!((l.water&!m)>>n);if q==m{break;}m=q;}
@@ -178,12 +226,12 @@ impl State {
         }
         let z=self.bz;let p=self.bp;
         let ball=if fall{
-            self.layers[z].holes&p!=0&&(self.layers[z].water&!wm[z]&p)==0
-                &&(z+1==len||(occ[z+1]|(self.layers[z+1].water&!wm[z+1]))&p==0)
-        }else{shifted(n,p,2).is_some_and(|q|q&occ[z]==0)};
-        if !ball&&wm.iter().all(|&m|m==0){return None;}
+            self.layers[z].holes&p!=Mask::ZERO&&(self.layers[z].water&!wm[z]&p)==Mask::ZERO
+                &&(z+1==len||(occ[z+1]|(self.layers[z+1].water&!wm[z+1]))&p==Mask::ZERO)
+        }else{shifted(n,p,2).is_some_and(|q|q&occ[z]==Mask::ZERO)};
+        if !ball&&wm.iter().all(|&m|m==Mask::ZERO){return None;}
         for j in 0..len{
-            let incoming=if fall{if j==0{0}else{wm[j-1]}}else{wm[j]<<n};
+            let incoming=if fall{if j==0{Mask::ZERO}else{wm[j-1]}}else{wm[j]<<n};
             self.layers[j].water=(self.layers[j].water&!wm[j])|incoming;
         }
         if ball{
@@ -195,8 +243,8 @@ impl State {
     }
     fn rise(&mut self)->bool{
         let z=self.bz;let p=self.bp;
-        if z>0&&self.layers[z].water&p!=0&&self.layers[z-1].holes&p!=0
-            &&self.layers[z-1].occupied()&p==0{self.bz-=1;true}else{false}
+        if z>0&&self.layers[z].water&p!=Mask::ZERO&&self.layers[z-1].holes&p!=Mask::ZERO
+            &&self.layers[z-1].occupied()&p==Mask::ZERO{self.bz-=1;true}else{false}
     }
     fn settle<F:FnMut(&Self,&str)>(&mut self,mut trace:F)->usize{
         let mut count=0;
@@ -241,7 +289,7 @@ pub fn solve_baseline(root:State,cap:usize)->Solution{
 
 // Per-search dictionary: every distinct piece mask reachable by a translation or rotation
 // of an initial piece receives a unique u16 ID. No probabilistic hash-only merging.
-struct KeyCodec { ids:HashMap<u64,u16>, wet:bool }
+struct KeyCodec { ids:HashMap<Mask,u16>, wet:bool }
 impl KeyCodec {
     fn new(root:&State)->Self{
         let n=root.n;
@@ -256,7 +304,7 @@ impl KeyCodec {
                 let max_y=ps.iter().map(|p|p[1]).max().unwrap()-min_y;
                 let norm:Vec<_>=ps.iter().map(|p|[p[0]-min_x,p[1]-min_y]).collect();
                 for y in 0..n-max_y{for x in 0..n-max_x{
-                    let mut q=0u64;
+                    let mut q=Mask::ZERO;
                     for p in &norm{q|=bit(n,[p[0]+x,p[1]+y]).unwrap();}
                     masks.insert(q);
                 }}
@@ -268,14 +316,15 @@ impl KeyCodec {
         let ids=if masks.len()<=u16::MAX as usize+1{
             masks.into_iter().enumerate().map(|(i,m)|(m,i as u16)).collect()
         }else{HashMap::new()};
-        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=0)}
+        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=Mask::ZERO)}
     }
     fn key(&self,s:&State)->Box<[u16]>{
-        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|4+if self.wet{4}else{0}+l.pieces.len()).sum::<usize>());
+        let words=(s.n*s.n+15)/16;
+        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|words+if self.wet{words}else{0}+l.pieces.len()).sum::<usize>());
         v.extend([s.bz as u16,s.bp.trailing_zeros()as u16,s.reached as u16,s.clear as u16]);
         for l in &s.layers{
-            for k in 0..4{v.push((l.holes>>(16*k))as u16);}
-            if self.wet{for k in 0..4{v.push((l.water>>(16*k))as u16);}}
+            for k in 0..words{v.push(l.holes.word16(k));}
+            if self.wet{for k in 0..words{v.push(l.water.word16(k));}}
             // Counts of fixed and movable blocks per layer cannot change within one search.
             for fixed in [true,false]{
                 let start=v.len();
@@ -286,19 +335,21 @@ impl KeyCodec {
         v.into_boxed_slice()
     }
 }
+// 10 payload bits (8-bit piece index + 2-bit direction, or two 4-bit coordinates),
+// 8 layer bits, then action kind. A 144-cell board has at most 144 pieces.
 fn pack_move(a:Action)->u32{
     match a{
-        Action::Rotate{z,d}=>((z as u32)<<8)|if d==1{1}else{0},
-        Action::Move{z,i,d}=> (1<<16)|((z as u32)<<8)|((i as u32)<<2)|d as u32,
-        Action::Insert{z,p}=> (2<<16)|((z as u32)<<8)|((p[1]as u32)<<3)|p[0]as u32,
+        Action::Rotate{z,d}=>((z as u32)<<10)|if d==1{1}else{0},
+        Action::Move{z,i,d}=> (1<<18)|((z as u32)<<10)|((i as u32)<<2)|d as u32,
+        Action::Insert{z,p}=> (2<<18)|((z as u32)<<10)|((p[1]as u32)<<4)|p[0]as u32,
     }
 }
 fn unpack_move(v:u32)->Action{
-    let z=((v>>8)&255)as usize;
-    match v>>16{
+    let z=((v>>10)&255)as usize;
+    match v>>18{
         0=>Action::Rotate{z,d:if v&1==1{1}else{-1}},
-        1=>Action::Move{z,i:((v>>2)&63)as usize,d:(v&3)as usize},
-        2=>Action::Insert{z,p:[(v&7)as usize,((v>>3)&7)as usize]},
+        1=>Action::Move{z,i:((v>>2)&255)as usize,d:(v&3)as usize},
+        2=>Action::Insert{z,p:[(v&15)as usize,((v>>4)&15)as usize]},
         _=>unreachable!()
     }
 }
@@ -341,11 +392,11 @@ pub fn solve(root:State,cap:usize)->Solution{
 fn dry_bound(s:&State)->Option<usize>{
     if s.clear{return Some(0);}
     let l=&s.layers[s.bz];let n=s.n;
-    let fixed=l.pieces.iter().filter(|p|p.fixed).fold(0,|m,p|m|p.mask);
-    let movable:Vec<u64>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
+    let fixed=l.pieces.iter().filter(|p|p.fixed).fold(Mask::ZERO,|m,p|m|p.mask);
+    let movable:Vec<Mask>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
     let free=all(n)&!l.occupied();
     let left_col=left(n);let right_col=left_col<<(n-1);
-    let neighbors=|m:u64|((m&!left_col)>>1)|((m&!right_col)<<1)|(m>>n)|(m<<n);
+    let neighbors=|m:Mask|((m&!left_col)>>1)|((m&!right_col)<<1)|(m>>n)|(m<<n);
     // Flood free cells; entering any movable piece costs one relaxed block move.
     // Every piece is edge-connected, so once entered, all its cells are reachable for free.
     // Fixed pieces cannot be crossed. This relaxation ignores blocking of moved pieces
@@ -365,7 +416,7 @@ fn dry_bound(s:&State)->Option<usize>{
         if cost>=best{break;}
         let adjacent=neighbors(reached)&!fixed;
         let mut next=reached;
-        for &m in &movable{if adjacent&m!=0{next|=m;}}
+        for &m in &movable{if adjacent&m!=Mask::ZERO{next|=m;}}
         if next==reached{break;}
         reached=next;cost+=1;
     }
@@ -375,9 +426,10 @@ impl KeyCodec {
     fn dry_key(&self,s:&State)->Box<[u16]>{
         // Current and untouched future layers only. Future layers are retained explicitly
         // to make the equivalence clear; earlier layers are irrelevant in dry puzzles.
+        let words=(s.n*s.n+15)/16;
         let mut v=vec![s.bz as u16,s.bp.trailing_zeros()as u16,s.clear as u16];
         for l in &s.layers[s.bz..]{
-            for k in 0..4{v.push((l.holes>>(16*k))as u16);}
+            for k in 0..words{v.push(l.holes.word16(k));}
             for fixed in [true,false]{
                 let start=v.len();
                 v.extend(l.pieces.iter().filter(|p|p.fixed==fixed).map(|p|self.ids[&p.mask]));
@@ -451,7 +503,7 @@ pub fn dense_candidate(n:usize,percent:usize,seed:u64)->Result<Stage,String>{
     dense_candidate_at(n,percent,seed,None)
 }
 pub fn dense_candidate_at(n:usize,percent:usize,seed:u64,arrival:Option<Point>)->Result<Stage,String>{
-    if !(2..=8).contains(&n)||!(50..=95).contains(&percent){return Err("size 2..8, occupancy 50..95".into());}
+    if !(2..=12).contains(&n)||!(50..=95).contains(&percent){return Err("size 2..12, occupancy 50..95".into());}
     let mut rng=seed;
     let mut rnd=|max:usize|{rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1);((rng>>32)as usize)%max};
     let default_start=[rnd(n),n-1];let start=arrival.unwrap_or(default_start);let mut used=bit(n,start).ok_or("arrival outside board")?;
@@ -465,11 +517,68 @@ pub fn dense_candidate_at(n:usize,percent:usize,seed:u64,arrival:Option<Point>)-
     let target=(n*n*percent/100).min(n*n-2);let mut blocks=Vec::new();
     while used.count_ones()as usize-1<target{
         let remaining=target+1-used.count_ones()as usize;
-        let options:Vec<_>=placements.iter().filter(|(m,_)|*m&used==0&&m.count_ones()as usize<=remaining).collect();
+        let options:Vec<_>=placements.iter().filter(|(m,_)|*m&used==Mask::ZERO&&m.count_ones()as usize<=remaining).collect();
         if options.is_empty(){return Err("packing failed".into());}
         let (m,c)=options[rnd(options.len())];used|=*m;blocks.push(Block{fixed:false,cells:c.clone()});
     }
     let holes:Vec<_>=points(n,all(n)&!bit(n,start).unwrap());
     let goal=holes[rnd(holes.len())];
     Ok(Stage{name:format!("dense-{n}-{percent}-{seed}"),n,start,layers:vec![Layer{holes:vec![goal],blocks}],water_enabled:false})
+}
+
+#[cfg(test)]
+mod wide_internal_tests {
+    use super::*;
+    #[test]
+    fn action_packing_wide_coordinates_and_indices(){
+        for z in [0,1,254]{
+            for i in [0,63,64,99,120,143]{
+                for d in 0..4{
+                    let a=Action::Move{z,i,d};
+                    assert_eq!(serde_json::to_value(a).unwrap(),serde_json::to_value(unpack_move(pack_move(a))).unwrap());
+                }
+            }
+            for p in [[0,0],[7,7],[8,9],[10,10],[11,11]]{
+                let a=Action::Insert{z,p};
+                assert_eq!(serde_json::to_value(a).unwrap(),serde_json::to_value(unpack_move(pack_move(a))).unwrap());
+            }
+            for d in [-1,1]{
+                let a=Action::Rotate{z,d};
+                assert_eq!(serde_json::to_value(a).unwrap(),serde_json::to_value(unpack_move(pack_move(a))).unwrap());
+            }
+        }
+    }
+    #[test]
+    fn wide_masks_and_keys_preserve_upper_bits(){
+        for i in [0,63,64,127,128,143,191]{
+            let m=Mask::ONE<<i;
+            assert_eq!(m.trailing_zeros(),i);
+            assert_eq!(m>>i,Mask::ONE);
+            assert_eq!(m.count_ones(),1);
+        }
+        assert_eq!((Mask::ONE<<63)<<1,Mask::ONE<<64);
+        assert_eq!((Mask::ONE<<127)<<1,Mask::ONE<<128);
+        assert_eq!((Mask::ONE<<128)>>1,Mask::ONE<<127);
+        assert_eq!((Mask::ONE<<64)>>1,Mask::ONE<<63);
+        for n in [8,10,11,12]{
+            let high=bit(n,[n-1,n-1]).unwrap();
+            assert_eq!(all(n).count_ones() as usize,n*n);
+            assert_eq!(points(n,high),vec![[n-1,n-1]]);
+            assert_eq!(rotated(n,high,-1),bit(n,[n-1,0]).unwrap());
+            assert_eq!(shifted(n,high,1),None);
+            assert_eq!(shifted(n,high,2),None);
+            assert_eq!(shifted(n,high,0),bit(n,[n-1,n-2]));
+            assert_eq!(shifted(n,high,3),bit(n,[n-2,n-1]));
+        }
+        let stage=Stage{name:"key".into(),n:12,start:[11,11],layers:vec![
+            Layer{holes:vec![[0,11]],blocks:vec![]}
+        ],water_enabled:true};
+        let s=State::new(&stage).unwrap();
+        let c=KeyCodec::new(&s);
+        let mut t=s.clone();t.layers[0].holes=bit(12,[1,11]).unwrap();
+        assert_ne!(c.key(&s),c.key(&t));
+        assert_ne!(c.dry_key(&s),c.dry_key(&t));
+        t=s.clone();t.layers[0].water=bit(12,[10,11]).unwrap();
+        assert_ne!(c.key(&s),c.key(&t));
+    }
 }

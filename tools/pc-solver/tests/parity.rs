@@ -50,7 +50,7 @@ fn catalog_and_packing(){
     assert_eq!(variants.len(),28);
     let unique:std::collections::HashSet<_>=variants.iter().collect();
     assert_eq!(unique.len(),28);
-    for (n,p) in [(5,80),(6,85),(8,90)]{
+    for (n,p) in [(5,80),(6,85),(8,90),(10,80),(11,90),(12,90)]{
         let s=dense_candidate(n,p,123).unwrap();
         let filled:usize=s.layers[0].blocks.iter().map(|b|b.cells.len()).sum();
         assert_eq!(filled,(n*n*p/100).min(n*n-2));

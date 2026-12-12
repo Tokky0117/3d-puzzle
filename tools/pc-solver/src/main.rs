@@ -4,9 +4,9 @@ use std::{env,fs,time::Instant};
 
 fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize, cap:usize, min:usize)
     ->Result<serde_json::Value,String>{
-    if !(2..=8).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&percent)
+    if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&percent)
         ||attempts==0||cap==0||min==0 {
-        return Err("size 2..8, layers 2..5, occupancy 50..95; attempts, cap and min must be positive".into());
+        return Err("size 2..12, layers 2..5, occupancy 50..95; attempts, cap and min must be positive".into());
     }
     let mut stage=Stage{name:format!("dense-{n}-{depth}layer-{percent}-{seed}"),
         n,start:[0,0],layers:Vec::new(),water_enabled:false};

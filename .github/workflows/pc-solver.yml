@@ -19,6 +19,17 @@ jobs:
         run: node tools/pc-solver/verify-fixtures.mjs
       - name: Compile and test Rust
         run: cargo test --release --manifest-path tools/pc-solver/Cargo.toml -- --nocapture
+      - name: Wide board JS/Rust frame parity
+        run: |
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wide_parity > wide-parity.json
+          node tools/pc-solver/verify-wide.mjs wide-parity.json
+      - name: Wide dense benchmark (bounded)
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example search_compare
+          BIN=tools/pc-solver/target/release/examples/search_compare
+          for args in "10 80 42" "10 80 43" "11 80 42" "12 80 42"; do
+            /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" astar $args 100000
+          done
       - name: Dense 5x5 benchmark
         run: cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- solve tools/pc-solver/dense-5x5.json 1000000
       - name: Dense benchmark matrix
