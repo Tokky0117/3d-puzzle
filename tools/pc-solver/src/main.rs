@@ -139,6 +139,16 @@ fn generate_multi_mode(n:usize, depth:usize, percent:usize, seed:u64, attempts:u
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
     match a.get(1).map(String::as_str){
+        Some("ice-solve")=>{
+            let path=a.get(2).ok_or("ice-solve STAGE.json [CAP] [no-break]")?;
+            let cap=a.get(3).map(|s|s.parse::<usize>()).transpose()?.unwrap_or(100_000);
+            if a.len()>5||a.get(4).is_some_and(|v|v!="no-break"){return Err("ice-solve STAGE.json [CAP] [no-break]".into());}
+            let stage:puzzle_pc::ice::IceStage=serde_json::from_str(&fs::read_to_string(path)?)?;
+            let now=Instant::now();
+            let root=puzzle_pc::ice::IceState::new(&stage)?;
+            let r=puzzle_pc::ice::solve_ice(root,cap,a.get(4).is_none());
+            println!("{}",serde_json::to_string_pretty(&json!({"stage":stage.name,"result":r,"allow_break":a.get(4).is_none(),"elapsed_ms":now.elapsed().as_millis()}))?);
+        }
         Some("solve")|Some("astar")=>{
             let path=a.get(2).ok_or("solve STAGE.json [CAP]")?;
             let cap=a.get(3).map(|s|s.parse::<usize>()).transpose()?.unwrap_or(1_000_000);
@@ -174,7 +184,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             report["elapsed_ms"]=json!(now.elapsed().as_millis());
             println!("{}",serde_json::to_string_pretty(&report)?);
         }
-        _=>return Err("Usage: puzzle-pc solve|astar STAGE.json [CAP] | generate N PERCENT SEED ATTEMPTS CAP MIN_MOVES | generate-multi N LAYERS PERCENT SEED ATTEMPTS CAP MIN_MOVES_PER_LAYER".into()),
+        _=>return Err("Usage: puzzle-pc ice-solve STAGE.json [CAP] [no-break] | solve|astar STAGE.json [CAP] | generate N PERCENT SEED ATTEMPTS CAP MIN_MOVES | generate-multi N LAYERS PERCENT SEED ATTEMPTS CAP MIN_MOVES_PER_LAYER".into()),
     }Ok(())
 }
 fn main(){if let Err(e)=run(){eprintln!("{e}");std::process::exit(1);}}
