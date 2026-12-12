@@ -3,7 +3,10 @@ on:
   push:
     branches: [special-scale-work]
     paths:
-      - 'tools/pc-solver/**'
+      - 'tools/pc-solver/src/**'
+      - 'tools/pc-solver/examples/**'
+      - 'tools/pc-solver/verify-initial-water-generation.mjs'
+      - 'tools/pc-solver/verify-variable-hole-audit.mjs'
       - '.github/workflows/special-scale.yml'
   workflow_dispatch:
 permissions:
@@ -16,18 +19,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: fresh-four-two
-            args: strict-fresh 4 2 71000 384 10000 8 1
-          - name: fresh-four-three
-            args: strict-fresh 4 3 72000 384 10000 10 1
-          - name: expand-five-water
-            args: expand water 73000 64 15000 8 4 tools/pc-solver/strict-water-2-fresh-v1.json tools/pc-solver/strict-water-3-repair-v1.json tools/pc-solver/strict-water-3-two-fresh-v2.json
-          - name: expand-five-compound
-            args: expand ice 74000 64 15000 10 4 tools/pc-solver/strict-water-2-compound-v1.json tools/pc-solver/strict-water-3-compound-v1.json
+          - name: expand-six-water
+            args: expand water 75000 64 20000 10 5 tools/pc-solver/special-scale-fresh-four-two-v1.json
+          - name: expand-seven-water
+            args: expand water 76000 64 20000 10 5 tools/pc-solver/special-scale-expand-five-water-v1.json
+          - name: compound-four
+            args: compound 96 20000 10 tools/pc-solver/special-scale-fresh-four-two-v1.json
+          - name: compound-five
+            args: compound 160 20000 10 tools/pc-solver/special-scale-expand-five-water-v1.json
+          - name: expand-five-compound-retry
+            args: expand ice 74000 64 30000 10 4 tools/pc-solver/strict-water-2-compound-v1.json tools/pc-solver/strict-water-3-compound-v1.json
     steps:
       - uses: actions/checkout@v4
       - name: Build and test generator
-        run: cargo test --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml --lib horizon_proof_tests
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate
+          node tools/pc-solver/verify-initial-water-generation.mjs tools/pc-solver/special-scale-fresh-four-two-v1.json
+          node tools/pc-solver/verify-initial-water-generation.mjs tools/pc-solver/special-scale-expand-five-water-v1.json
       - name: Generate bounded larger boards and record resource use
         run: |
           mkdir -p /tmp/special-scale
