@@ -1,4 +1,4 @@
-use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_astar_with_witness_window,solve_depth_with_witness_window,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
+use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_astar_with_witness_window_hint,solve_depth_with_witness_window,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant,collections::HashSet};
 
@@ -29,7 +29,7 @@ fn replay(stage:&Stage,path:&[Action],core:usize)->Result<(usize,usize,usize,usi
 }
 fn main()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
-    if a.len()!=7{return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze|depth|depth-freeze CAP STRICT_CAP MIN".into());}
+    if !(7..=8).contains(&a.len()){return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze|depth|depth-freeze CAP STRICT_CAP MIN [PRIOR_REPORT.json]".into());}
     let src:Value=serde_json::from_str(&fs::read_to_string(&a[1])?)?;
     let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"|"window"|"depth"=>false,"freeze"|"window-freeze"|"depth-freeze"=>true,_=>return Err("invalid mode".into())};
     let window=a[3].starts_with("window");
@@ -53,6 +53,25 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         stage.name.push_str("-freeze-unused");
     }
     if replay(&stage,&path,core)?!=source_counts{return Err("seed path changed".into());}
+    let mut first_min=0;
+    if let Some(file)=a.get(7){
+        if !window{return Err("prior report is supported for A-star windows only".into());}
+        let prior:Value=serde_json::from_str(&fs::read_to_string(file)?)?;
+        let stage_value=serde_json::to_value(&stage)?;
+        for r in prior["reports"].as_array().ok_or("missing prior reports")?{
+            if r["seed"].as_u64()!=Some(seed)||r["mode"]!=json!(a[3]){continue;}
+            let Some(c)=r["witness_only"].as_array().and_then(|v|v.first())else{continue;};
+            if c["stage"]!=stage_value{continue;}
+            if let Some(probes)=r["window_proof"]["probes"].as_array(){
+                for p in probes{
+                    if p["status"]=="unsolvable"{
+                        if let Some(m)=p["max_moves"].as_u64(){first_min=first_min.max((m as usize).saturating_add(1));}
+                    }
+                }
+            }
+        }
+        if first_min==0{return Err("no matching prior exclusion for this exact stage".into());}
+    }
     let start=Instant::now();
     let root=State::new(&stage)?;
     let (full,window_proof)=if depth{
@@ -60,8 +79,8 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         let report=json!({"lower_bound":p.lower_bound,"upper_bound":p.solution.path.len(),"probes":p.probes,"table_cap":500_000,"work_cap":cap});
         (p.solution,report)
     }else if window{
-        let p=solve_astar_with_witness_window(root.clone(),cap,&path);
-        let report=json!({"lower_bound":p.lower_bound,"probes":p.probes});
+        let p=solve_astar_with_witness_window_hint(root.clone(),cap,&path,first_min);
+        let report=json!({"lower_bound":p.lower_bound,"probes":p.probes,"first_min_hint":first_min});
         (p.solution,report)
     }else{(solve_astar_with_witness(root.clone(),cap,&path),Value::Null)};
     let out=if full.status!="solved"{
