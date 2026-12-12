@@ -162,3 +162,9 @@
 - GameFactory f571d160752a37f95cbc4e9f23ce6f1dd4b6077f の core.mjs を vendor/gamefactory に版固定で同梱。出典とGit blob SHAを origin.json に記録。外部URLやGameFactoryの実行時依存なし。
 - ドラッグ方向・移動量、補間、回転、加減速を共通関数へ置換。ゲーム固有の閾値、反動、フレーム連結、描画・物理・保存は変更しない。PWAキャッシュv26。
 - motion-test.mjsは実際に使うアダプターを読み込み、旧式との比較と既存ステージ経路を確認する。CI・実機・正式採用は未確認。prototype/mainは検証結果確認まで変更しない。
+
+## GameFactory連携・第2段階（保存I/O）
+- 第1段階 CI 48955381756 全工程成功。大盤面の旧motionテストは既存stageWitnessへ揃えた。
+- 星・手数解禁、発見穴、Undo/地点セーブの保存I/Oを同梱GameFactory coreのcreateJsonStorageへ集約。ゲーム固有のキー・version:1・レコード・復元・破損時のavailable判定を維持する。旧データの変換や自動削除なし。
+- gamefactory-storage.mjsは既存の空値・破損ポリシーを保持するゲーム側薄いアダプター。PWAキャッシュv27。通常中断復帰は未実装のまま。
+- 旧保存形式の読込、保存拒否後の回復、PWA参照を追加テスト。新CI・実機は未確認。
