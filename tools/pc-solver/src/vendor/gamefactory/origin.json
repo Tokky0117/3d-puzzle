@@ -4,5 +4,13 @@
   "version": "0.1.0-experimental",
   "source": "libraries/rust/v0.1/search.rs",
   "local": "search.rs",
-  "gitBlobSha": "77084558095027ca7f5c6d1e295562bbef2ae9b5"
+  "gitBlobSha": "77084558095027ca7f5c6d1e295562bbef2ae9b5",
+  "additional": [
+    {
+      "source": "libraries/rust/v0.1/generation.rs",
+      "commit": "c000a072a1c2c9841584b95742bfea3729c8b001",
+      "gitBlobSha": "33899273f12a86f110a2a2e7013814b257f954ea",
+      "local": "generation.rs"
+    }
+  ]
 }
