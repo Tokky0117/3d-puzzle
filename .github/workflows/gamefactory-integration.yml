@@ -103,32 +103,44 @@ jobs:
             cat "/tmp/$mode-bench.txt" "/tmp/$mode-time.txt"
           done
           node -e 'const fs=require("fs"),assert=require("assert/strict");const read=m=>JSON.parse(fs.readFileSync("/tmp/"+m+"-bench.txt","utf8").split("\n").find(l=>l.startsWith("GF_BENCH ")).slice(9));const old=read("old"),next=read("new");assert.deepEqual(next.result,old.result);console.log(JSON.stringify({oldMedianMs:old.median_ms,newMedianMs:next.median_ms,ratio:next.median_ms/old.median_ms,oldProcess:fs.readFileSync("/tmp/old-time.txt","utf8").trim(),newProcess:fs.readFileSync("/tmp/new-time.txt","utf8").trim(),result:next.result}));'
-  initial-water-generation:
+  strict-water-compound:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: fresh-2-layer-one
-            args: fresh 3 2 65000 1024 6000 4 1
-          - name: fresh-3-layer-one
-            args: fresh 3 3 66000 1024 6000 5 1
-          - name: fresh-3-layer-two
-            args: fresh 3 3 67000 1024 6000 5 2
+          - depth: 2
+            seed: 68000
+            min: 4
+          - depth: 3
+            seed: 69000
+            min: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Generate and verify bounded fixed-water candidates
+      - name: Repair old candidates and generate one-hole-per-layer mazes
         run: |
-          mkdir -p /tmp/initial-water
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- ${{ matrix.args }} > /tmp/initial-water/report.json
-          node tools/pc-solver/verify-initial-water-generation.mjs /tmp/initial-water/report.json
-          cat /tmp/initial-water/report.json
+          mkdir -p /tmp/strict-water
+          SRC=tools/pc-solver/initial-water-fresh-${{ matrix.depth }}-layer-one.json
+          node tools/pc-solver/verify-initial-water-generation.mjs "$SRC"
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- repair 64 10000 ${{ matrix.min }} "$SRC" > /tmp/strict-water/repair.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- strict-fresh 3 ${{ matrix.depth }} ${{ matrix.seed }} 1024 6000 ${{ matrix.min }} 1 > /tmp/strict-water/fresh.json
+      - name: Generate ice compounds only from strict water candidates
+        run: |
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- compound 160 10000 5 /tmp/strict-water/repair.json /tmp/strict-water/fresh.json > /tmp/strict-water/compound.json
+          for mode in repair fresh compound; do
+            node tools/pc-solver/verify-initial-water-generation.mjs "/tmp/strict-water/$mode.json"
+            cat "/tmp/strict-water/$mode.json"
+          done
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example variable_hole_audit -- 60000 /tmp/strict-water/repair.json /tmp/strict-water/fresh.json /tmp/strict-water/compound.json > /tmp/strict-water/audit.json
+          node -e 'const r=require("/tmp/strict-water/audit.json");if(r.rows.some(x=>x.status!=="pass"))throw Error("strict audit replay failed")'
+          node tools/pc-solver/verify-variable-hole-audit.mjs /tmp/strict-water/audit.json
+          cat /tmp/strict-water/audit.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: initial-water-${{ matrix.name }}
-          path: /tmp/initial-water
+          name: strict-water-${{ matrix.depth }}-layer
+          path: /tmp/strict-water
           if-no-files-found: ignore
   variable-hole-audit:
     runs-on: ubuntu-latest
