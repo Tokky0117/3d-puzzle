@@ -9,6 +9,26 @@ fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize,
 
 fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize, cap:usize, min:usize, fixed_percent:usize)
     ->Result<serde_json::Value,String>{
+    generate_multi_mode(n,depth,percent,seed,attempts,cap,min,fixed_percent,false)
+}
+
+// In dry puzzles an unreached layer cannot be operated. If all rotated upper
+// hole positions other than the witness entrance are occupied in the untouched
+// lower layer, every solution must enter that layer at the same coordinates.
+fn unique_entry(n:usize, upper:&puzzle_pc::Layer, lower:&puzzle_pc::Layer, entry:Point)->bool{
+    let mut possible=Vec::new();
+    for &hole in &upper.holes{
+        let mut p=hole;
+        for _ in 0..4{
+            if !lower.blocks.iter().any(|b|b.cells.contains(&p))&&!possible.contains(&p){possible.push(p);}
+            p=[n-1-p[1],p[0]];
+        }
+    }
+    possible==vec![entry]
+}
+
+fn generate_multi_mode(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize, cap:usize, min:usize, fixed_percent:usize, unique:bool)
+    ->Result<serde_json::Value,String>{
     if fixed_percent>100{return Err("fixed piece percentage 0..100".into());}
     if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&percent)
         ||attempts==0||cap==0||min==0 {
@@ -22,7 +42,7 @@ fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:
     let mut next_seed=seed;
     for z in 0..depth {
         let mut accepted=false;
-        let(mut unstable,mut limited,mut unsolvable,mut rejected)=(0,0,0,0);
+        let(mut unstable,mut limited,mut unsolvable,mut rejected,mut entry_rejected)=(0,0,0,0,0);
         for trial in 0..attempts {
             let candidate_seed=next_seed;
             next_seed=next_seed.wrapping_add(1);
@@ -37,6 +57,9 @@ fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:
             }
             let fixed_count=blocks.len()*fixed_percent/100;
             for &i in &order[..fixed_count]{blocks[i].fixed=true;}
+            if unique&&z>0&&!unique_entry(n,&stage.layers[z-1],&candidate.layers[0],arrival.unwrap()){
+                entry_rejected+=1;continue;
+            }
             let root=match State::new(&candidate){
                 Ok(s)=>s,
                 Err(e) if e=="unstable start"=>{unstable+=1;continue;},
@@ -69,7 +92,7 @@ fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:
                 "occupied_cells":occupied,"pieces":candidate.layers[0].blocks.len(),"fixed_pieces":fixed_count,
                 "local_shortest":sol.path.len(),"block_moves":moves,"visited":sol.visited,
                 "attempted":trial+1,"unstable":unstable,"limited":limited,
-                "unsolvable":unsolvable,"rejected":rejected}));
+                "unsolvable":unsolvable,"rejected":rejected,"entry_rejected":entry_rejected}));
             stage.layers.extend(candidate.layers);
             arrival=Some(exit);
             accepted=true;
@@ -77,11 +100,15 @@ fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:
         }
         if !accepted{
             return Ok(json!({"status":"no-candidate","failed_layer":z,"completed_layers":reports,
-                "attempted":attempts,"fixed_percent":fixed_percent,"unstable":unstable,"limited":limited,
-                "unsolvable":unsolvable,"rejected":rejected}));
+                "attempted":attempts,"fixed_percent":fixed_percent,"unique_entry":unique,"unstable":unstable,"limited":limited,
+                "unsolvable":unsolvable,"rejected":rejected,"entry_rejected":entry_rejected}));
         }
     }
-    // Local shortest paths are a witness, not proof of a global shortest path.
+    // Ordinarily local shortest paths are only a witness. For unique-entry dry
+    // stages, their sum is also a lower bound: before reaching a layer it is
+    // untouched, its entrance is fixed and stable; ignoring lower blockage can
+    // only allow the isolated local puzzle to clear earlier, never later.
+    // A combined replay of exactly that length attains the lower bound.
     // Replay on the actual combined board and check every layer boundary.
     let mut state=State::new(&stage)?;
     let mut index=0;
@@ -103,8 +130,10 @@ fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:
             }
         }else if after["clear"]!=true{return Err("combined witness did not clear".into());}
     }
+    let exact=if unique{Some(witness.len())}else{None};
     Ok(json!({"status":"candidate","stage":stage,"witness":witness,
-        "verifiedMoves":witness.len(),"shortest":null,"fixed_percent":fixed_percent,"layers":reports}))
+        "verifiedMoves":witness.len(),"shortest":exact,"proof":if unique{Some("dry-unique-entry-v1")}else{None},
+        "fixed_percent":fixed_percent,"layers":reports}))
 }
 
 fn run()->Result<(),Box<dyn std::error::Error>>{
@@ -138,10 +167,10 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
         }
 
         Some("generate-multi")=>{
-            if a.len()!=9&&a.len()!=10{return Err("generate-multi N LAYERS PERCENT SEED ATTEMPTS CAP MIN_MOVES_PER_LAYER [FIXED_PERCENT]".into());}
+            if !(9..=11).contains(&a.len())||a.get(10).is_some_and(|v|v!="unique-entry"){return Err("generate-multi N LAYERS PERCENT SEED ATTEMPTS CAP MIN_MOVES_PER_LAYER [FIXED_PERCENT] [unique-entry]".into());}
             let now=Instant::now();
-            let mut report=generate_multi_fixed(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,
-                a[6].parse()?,a[7].parse()?,a[8].parse()?,a.get(9).map(|v|v.parse::<usize>()).transpose()?.unwrap_or(0))?;
+            let mut report=generate_multi_mode(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,
+                a[6].parse()?,a[7].parse()?,a[8].parse()?,a.get(9).map(|v|v.parse::<usize>()).transpose()?.unwrap_or(0),a.len()==11)?;
             report["elapsed_ms"]=json!(now.elapsed().as_millis());
             println!("{}",serde_json::to_string_pretty(&report)?);
         }
@@ -174,6 +203,26 @@ mod tests{
         let path:Vec<Action>=serde_json::from_value(r["witness"].clone()).unwrap();
         for a in path{state=state.apply(a).unwrap();}
         assert_eq!(state.snapshot()["clear"],true);
+    }
+    #[test]
+    fn unique_entry_certificate_matches_global_bfs(){
+        // Independent exact BFS on small generated boards checks the proof.
+        let mut accepted=0;
+        for seed in [42,100,200,300]{
+            let r=generate_multi_mode(4,3,75,seed,256,20_000,2,25,true).unwrap();
+            if r["status"]!="candidate"{continue;}
+            let stage:Stage=serde_json::from_value(r["stage"].clone()).unwrap();
+            let exact=r["shortest"].as_u64().unwrap() as usize;
+            assert_eq!(r["proof"],"dry-unique-entry-v1");
+            let global=solve_astar(State::new(&stage).unwrap(),200_000);
+            assert_eq!(global.status,"solved");
+            assert_eq!(global.path.len(),exact);
+            let bfs=solve(State::new(&stage).unwrap(),200_000);
+            if bfs.status=="solved"{assert_eq!(bfs.path.len(),exact);}
+            else{assert_eq!(bfs.status,"limit");}
+            accepted+=1;
+        }
+        assert!(accepted>0);
     }
     #[test]
     fn multi_three_and_five_layers(){
