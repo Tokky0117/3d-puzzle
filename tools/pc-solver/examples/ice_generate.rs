@@ -3,7 +3,7 @@ use puzzle_pc::{Action,dense_candidate,ice::{IceStage,IceState,IceBlock,IceLayer
 use serde_json::{json,Value};
 use std::{fs,env};
 fn convert(s:puzzle_pc::Stage)->IceStage{
- IceStage{name:s.name,n:s.n,start:s.start,water_enabled:s.water_enabled,layers:s.layers.into_iter().map(|l|IceLayer{holes:l.holes,blocks:l.blocks.into_iter().map(|b|IceBlock{fixed:b.fixed,cells:b.cells,ice:false}).collect()}).collect()}
+ IceStage{name:s.name,n:s.n,start:s.start,water_enabled:s.water_enabled,initial_waters:None,layers:s.layers.into_iter().map(|l|IceLayer{holes:l.holes,blocks:l.blocks.into_iter().map(|b|IceBlock{fixed:b.fixed,cells:b.cells,ice:false}).collect()}).collect()}
 }
 fn check(stage:&IceStage,cap:usize,min:usize,wet:bool,stats:&mut Value)->Option<Value>{
  let bump=|s:&mut Value,k:&str|s[k]=json!(s[k].as_u64().unwrap_or(0)+1);
@@ -51,6 +51,7 @@ fn main(){
  }else if mode=="wet"{
   let source:Value=serde_json::from_str(&fs::read_to_string(&args[2]).unwrap()).unwrap();
   let base:IceStage=serde_json::from_value(source["stage"].clone()).unwrap();
+  assert!(base.water_enabled&&base.initial_waters.is_none(),"legacy insertion generator only");
   let attempts:usize=args[3].parse().unwrap();let cap:usize=args[4].parse().unwrap();let min:usize=args[5].parse().unwrap();
   // First try replacing existing fixed/ordinary singleton obstacles.
   // Re-prove the full combined rules; prior wet certificates do not transfer.
