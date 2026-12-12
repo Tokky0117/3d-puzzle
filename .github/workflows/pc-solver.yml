@@ -1299,6 +1299,7 @@ jobs:
           retention-days: 14
 
   wet-twelve-bottom-ring:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1319,4 +1320,48 @@ jobs:
         with:
           name: wet-bottom-ring-${{ matrix.source }}
           path: bottom-ring.json
+          retention-days: 14
+
+  wet-twelve-certificates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile independent certificate and profile checks
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate --example wet_top_corridor
+      - name: Revalidate certified twelve-cell puzzle and measure coverage
+        run: |
+          tools/pc-solver/target/release/examples/wet_generate prove-witness tools/pc-solver/current-policy-twelve-38120.json 3000000 3000000 > twelve-regression.json
+          cat twelve-regression.json
+          node tools/pc-solver/verify-wet.mjs twelve-regression.json
+          node -e 'const p=require("./twelve-regression.json");if(p.status!=="candidate"||p.shortest!==25)throw Error("twelve-cell certificate regression");'
+          tools/pc-solver/target/release/examples/wet_top_corridor profile tools/pc-solver/current-policy-twelve-38120.json > twelve-coverage.json
+          cat twelve-coverage.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: twelve-certificates
+          path: |
+            twelve-regression.json
+            twelve-coverage.json
+          retention-days: 14
+
+  wet-twelve-top-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile witness window retry
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Prove exterior top and bottom variant
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/wet-bottom-ring-top-38120-v125.json 14 window 3000000 3000000 25) > twelve-top-retry.json
+          node tools/pc-solver/verify-wet.mjs twelve-top-retry.json
+          cat twelve-top-retry.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: twelve-top-retry
+          path: twelve-top-retry.json
           retention-days: 14
