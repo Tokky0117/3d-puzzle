@@ -1,4 +1,5 @@
 import {makeEngine,stages} from './engine.mjs';
+import {stageWitness} from './test-stage-witness.mjs';
 import {motionMath,dragMath} from "./gamefactory-motion.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -9,7 +10,7 @@ function testMotion(motionMath,makeEngine,stages){
  for(const n of [4,6,8])for(const sign of [-1,1]){const p=[1.5,2.68,.32],v=M.rotate(p,n,sign*Math.PI/2);const target=sign===1?[n-2.68,1.5,.32]:[2.68,n-1.5,.32];ok(v.every((x,i)=>close(x,target[i])),"rotated offset preserved");}
  const frames=[{kind:"slide",state:{ball:{z:0}}},{kind:"slide",state:{ball:{z:0}}},{kind:"fall",state:{ball:{z:1}}},{kind:"slide",state:{ball:{z:1}}},{kind:"slide",state:{ball:{z:1}}},{kind:"goal",state:{ball:{z:1}}}];
  const groups=M.runs(frames);ok(groups.length===4&&groups[0].frames.length===2&&groups[2].frames.length===2,"runs grouped");ok(groups.flatMap(g=>g.frames).every((f,i)=>f===frames[i]),"order preserved");ok(groups[0].next==="fall"&&groups[2].next==="goal","fall boundaries");
- let multi=0;for(const st of stages){let s=E.initial(st),sol=E.solve(s);ok(sol.status==="solved","solution unchanged");for(const a of sol.path){const r=E.act(s,a);const gs=M.runs(r.frames.slice(1));ok(gs.flatMap(g=>g.frames).every((f,i)=>f===r.frames[i+1]),"actual frame sequence");multi+=gs.filter(g=>g.frames.length>1).length;s=r.state;}ok(s.clear,"replay");}ok(multi>0,"actual multi-cell runs");
+ let multi=0;for(const st of stages){let s=E.initial(st),sol=stageWitness(E,st);ok(sol.status==="solved","stored or bounded witness: "+st.name+" "+sol.status);for(const a of sol.path){const r=E.act(s,a);const gs=M.runs(r.frames.slice(1));ok(gs.flatMap(g=>g.frames).every((f,i)=>f===r.frames[i+1]),"actual frame sequence");multi+=gs.filter(g=>g.frames.length>1).length;s=r.state;}ok(s.clear,"replay");}ok(multi>0,"actual multi-cell runs");
  return count;
 }
 console.log('Motion assertions passed:',testMotion(motionMath,makeEngine,stages));
