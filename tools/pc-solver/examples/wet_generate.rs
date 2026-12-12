@@ -263,7 +263,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
     if snap["clear"]!=true{return Err("source witness must clear".into());}
     let arrival:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?;
     let(mut prefix_fail,mut local_fail,mut replay_fail,mut short,mut dry_solved,mut dry_limit,mut full_limit,mut rise_limit,mut rise_solved,mut quality_fail,mut quality_limit)=(0,0,0,0,0,0,0,0,0,0,0);
-    let mut witness_only=Vec::new();let mut pending=Vec::new();let mut unused_outer=0;
+    let mut witness_only=Vec::new();let mut pending=Vec::new();let mut unused_outer=0;let mut hole_trials=0;
     for i in 0..attempts{
         let seed=seed.wrapping_add(i as u64);
         let mut rng=seed^0xa0761d6478bd642f;
@@ -272,33 +272,54 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
         let mut layer=dense_candidate_at(n,pct,seed,Some(arrival))?.layers.remove(0);
         for b in &mut layer.blocks{b.fixed=next(&mut rng,3)==0;}
         stage.layers.push(layer);
-        let root=match State::new(&stage){Ok(s)=>s,Err(_)=>{prefix_fail+=1;continue;}};
-        let mut s=root.clone();let mut ok=true;
-        for &a in prefix{if let Some(t)=s.apply(a){s=t;}else{ok=false;break;}}
-        let snap=s.snapshot();
-        if !ok||snap["clear"]==true||snap["ball"]["z"].as_u64()!=Some(z as u64){prefix_fail+=1;continue;}
-        let local=Stage{name:"suffix-hint".into(),n,
-            start:serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?,
-            layers:vec![serde_json::from_value(snap["layers"][z].clone()).map_err(|e|e.to_string())?],water_enabled:false};
-        let local_root=match State::new(&local){Ok(t)=>t,Err(_)=>{local_fail+=1;continue;}};
-        let suffix=solve_astar(local_root,100_000);
-        if suffix.status!="solved"{local_fail+=1;continue;}
-        let mut witness=prefix.to_vec();
-        witness.extend(suffix.path.into_iter().map(|a|match a{
-            Action::Move{i,d,..}=>Action::Move{z,i,d},Action::Rotate{d,..}=>Action::Rotate{z,d},Action::Insert{..}=>unreachable!()
-        }));
-        let candidate_solution=Solution{status:"solved",path:witness.clone(),visited:0,expanded:0};
-        let (water,rises)=match replay(&stage,&candidate_solution,false){
-            Ok((w,r)) if w>0&&r>0=>(w,r),_=>{replay_fail+=1;continue;}
-        };
-        if witness.len()<min{short+=1;continue;}
+        // Reuse the same packing for several exit holes on a large floor.
+        // A local solution is only a hint; pick the longest verified one,
+        // and perform the same full-state proof as before.
+        let original_hole=stage.layers[z].holes[0];
+        let mut holes=vec![original_hole];
+        if core_size.is_some(){
+            let mut options:Vec<_>=(0..n*n).map(|i|[i%n,i/n])
+                .filter(|&p|p!=arrival&&p!=original_hole).collect();
+            for j in (1..options.len()).rev(){let k=next(&mut rng,j+1);options.swap(j,k);}
+            options.sort_by_key(|p|std::cmp::Reverse(p[0].abs_diff(arrival[0])+p[1].abs_diff(arrival[1])));
+            holes.extend(options.into_iter().take(3));
+        }
+        let mut best:Option<(Stage,State,Vec<Action>,usize,usize)>=None;
+        for hole in holes{
+            hole_trials+=1;
+            stage.layers[z].holes=vec![hole];
+            let root=match State::new(&stage){Ok(s)=>s,Err(_)=>{prefix_fail+=1;continue;}};
+            let mut s=root.clone();let mut ok=true;
+            for &a in prefix{if let Some(t)=s.apply(a){s=t;}else{ok=false;break;}}
+            let snap=s.snapshot();
+            if !ok||snap["clear"]==true||snap["ball"]["z"].as_u64()!=Some(z as u64){prefix_fail+=1;continue;}
+            let local=Stage{name:"suffix-hint".into(),n,
+                start:serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?,
+                layers:vec![serde_json::from_value(snap["layers"][z].clone()).map_err(|e|e.to_string())?],water_enabled:false};
+            let local_root=match State::new(&local){Ok(t)=>t,Err(_)=>{local_fail+=1;continue;}};
+            let suffix=solve_astar(local_root,if core_size.is_some(){300_000}else{100_000});
+            if suffix.status!="solved"{local_fail+=1;continue;}
+            let mut witness=prefix.to_vec();
+            witness.extend(suffix.path.into_iter().map(|a|match a{
+                Action::Move{i,d,..}=>Action::Move{z,i,d},Action::Rotate{d,..}=>Action::Rotate{z,d},Action::Insert{..}=>unreachable!()
+            }));
+            let candidate_solution=Solution{status:"solved",path:witness.clone(),visited:0,expanded:0};
+            let (water,rises)=match replay(&stage,&candidate_solution,false){
+                Ok((w,r)) if w>0&&r>0=>(w,r),_=>{replay_fail+=1;continue;}
+            };
+            if witness.len()<min{short+=1;continue;}
+            if best.as_ref().is_none_or(|b|witness.len()>b.2.len()){
+                best=Some((stage.clone(),root,witness,water,rises));
+            }
+        }
+        let Some((stage,root,witness,water,rises))=best else{continue;};
         let mut dry=stage.clone();dry.water_enabled=false;
         let d=solve_astar(State::new(&dry)?,cap);
         match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;continue;},"unsolvable"=>{},_=>unreachable!()}
         let full=solve_astar_with_witness(root.clone(),cap,&witness);
         if full.status!="solved"{
             full_limit+=1;
-            witness_only.push(json!({"stage":stage,"witness":witness,"verifiedMoves":candidate_solution.path.len(),"shortest":null,
+            witness_only.push(json!({"stage":stage,"witness":witness,"verifiedMoves":witness.len(),"shortest":null,
                 "normal":result(&full),"without_water":result(&d),"seed":seed,"water_inserts":water,"rises":rises}));
             continue;
         }
@@ -335,7 +356,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
             "rise_necessity":if restricted.status=="unsolvable"{"all_solutions"}else{"unknown"},
             "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),
             "without_rise":result(&restricted),"strict_audit":strict,"seed":seed,"source":base.name,
-            "initial_witness_moves":witness.len(),"core_size":core_size});
+            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(started.elapsed().as_millis());
             out["witness_only"]=json!(witness_only);out["pending"]=json!(pending);return Ok(out);
@@ -345,7 +366,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
     Ok(json!({"status":"no-candidate","attempted":attempts,"prefix_fail":prefix_fail,"local_fail":local_fail,
         "replay_fail":replay_fail,"short":short,"dry_solved":dry_solved,"dry_limit":dry_limit,"full_limit":full_limit,
         "rise_limit":rise_limit,"rise_solved":rise_solved,"quality_fail":quality_fail,"quality_limit":quality_limit,
-        "witness_only":witness_only,"pending":pending,"unused_outer":unused_outer,"elapsed_ms":started.elapsed().as_millis()}))
+        "witness_only":witness_only,"pending":pending,"unused_outer":unused_outer,"hole_trials":hole_trials,"elapsed_ms":started.elapsed().as_millis()}))
 }
 // A deliberately limited construction benchmark: preserve the small wet
 // core with fixed outer cells, then add a genuinely larger dense floor.
@@ -398,6 +419,29 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
             extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n))?
         },
+        Some("prove-witness") if a.len()==5=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let witness:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            let cap:usize=a[3].parse()?;let proof_cap:usize=a[4].parse()?;
+            let root=State::new(&stage)?;
+            replay(&stage,&Solution{status:"solved",path:witness.clone(),visited:0,expanded:0},false)?;
+            let full=solve_astar_with_witness(root.clone(),cap,&witness);
+            if full.status!="solved"{
+                json!({"status":"no-candidate","normal":result(&full),"witness_only":[src]})
+            }else{
+                let mut dry=stage.clone();dry.water_enabled=false;
+                let d=solve_astar(State::new(&dry)?,proof_cap);
+                let restricted=solve_without_rise(root.clone(),proof_cap);
+                let strict=audit_shortest_strict(root,full.path.len(),cap);
+                let (water,rises)=replay(&stage,&full,false)?;
+                let proven=d.status=="unsolvable"&&restricted.status=="unsolvable"&&strict.status=="pass";
+                json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"seed":src["seed"],"shortest":full.path.len(),
+                    "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),
+                    "water_necessity":necessity(&full,&d),"rise_necessity":necessity(&full,&restricted),
+                    "witness":full.path,"water_inserts":water,"rises":rises,"strict_audit":strict})
+            }
+        },
         Some("strict-audit") if a.len()==4=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
@@ -418,7 +462,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())

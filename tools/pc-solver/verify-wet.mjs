@@ -26,7 +26,7 @@ function check(stage,report){
   console.log(stage.name,path.length,'moves',water,'water',rises,'rises',report.water_necessity,report.rise_necessity);
 }
 if(data.rows){for(const row of data.rows){assert.equal(row.report.status,'solved');check(row.stage,row.report);}}
-else if(data.status==='candidate'){check(data.stage,data);}
+else if(data.status==='candidate'||data.status==='pending'){check(data.stage,data);}
 else{assert.equal(data.status,'no-candidate');console.log('no candidate within bounds');}
 
 for(const p of data.pending??[]){

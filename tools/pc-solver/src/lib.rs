@@ -99,10 +99,15 @@ fn shifted(n:usize,m:Mask,d:usize)->Option<Mask> {
     match d { 0 if m&top==Mask::ZERO=>Some(m>>n), 1 if m&r==Mask::ZERO=>Some(m<<1),
         2 if m&bottom==Mask::ZERO=>Some(m<<n), 3 if m&l==Mask::ZERO=>Some(m>>1), _=>None }
 }
-fn rotated(n:usize,m:Mask,d:i8)->Mask {
-    points(n,m).into_iter().fold(Mask::ZERO,|a,[x,y]| {
-        let p=if d==1 {[n-1-y,x]} else {[y,n-1-x]}; a|bit(n,p).unwrap()
-    })
+fn rotated(n:usize,mut m:Mask,d:i8)->Mask {
+    let mut out=Mask::ZERO;
+    while m!=Mask::ZERO{
+        let i=m.trailing_zeros();m.0[i/64]&=m.0[i/64]-1;
+        let x=i%n;let y=i/n;
+        let j=if d==1{x*n+n-1-y}else{(n-1-x)*n+y};
+        out|=Mask::ONE<<j;
+    }
+    out
 }
 fn connected(n:usize,m:Mask)->bool {
     if m==Mask::ZERO { return false; }
@@ -222,10 +227,9 @@ impl State {
         trace(&s,kind);s.settle(trace);s
     }
     // One simultaneous step. Water dependencies resolve in the forward direction before ball support.
-    fn step(&mut self,fall:bool)->Option<&'static str>{
+    fn step(&mut self,fall:bool,occ:&[Mask;5])->Option<&'static str>{
         let len=self.layers.len();let n=self.n;
-        let occ:Vec<_>=self.layers.iter().map(BoardLayer::occupied).collect();
-        let mut wm=vec![Mask::ZERO;len];
+        let mut wm=[Mask::ZERO;5];
         if fall{
             for z in (0..len).rev(){
                 let l=&self.layers[z];
@@ -263,14 +267,18 @@ impl State {
             &&self.layers[z-1].occupied()&p==Mask::ZERO{self.bz-=1;true}else{false}
     }
     fn settle<F:FnMut(&Self,&str)>(&mut self,mut trace:F)->usize{
+        // Blocks do not move during settling. Compute their occupancy once,
+        // not once per fall/slide frame, and use stack storage for <=5 layers.
+        let mut occ=[Mask::ZERO;5];
+        for (z,l) in self.layers.iter().enumerate(){occ[z]=l.occupied();}
         let mut count=0;
         // Water z/y and ball y are monotone between player actions. Rise is a separate phase.
         'outer:loop{
-            while !self.clear{if let Some(k)=self.step(true){count+=1;trace(self,k);}else{break;}}
+            while !self.clear{if let Some(k)=self.step(true,&occ){count+=1;trace(self,k);}else{break;}}
             if self.clear{break;}
-            if let Some(k)=self.step(false){count+=1;trace(self,k);continue 'outer;}
+            if let Some(k)=self.step(false,&occ){count+=1;trace(self,k);continue 'outer;}
             while self.rise(){count+=1;trace(self,"rise");}
-            if let Some(k)=self.step(false){count+=1;trace(self,k);continue 'outer;}
+            if let Some(k)=self.step(false,&occ){count+=1;trace(self,k);continue 'outer;}
             break;
         }count
     }
@@ -448,6 +456,11 @@ pub fn solve(root:State,cap:usize)->Solution{
 // Dry puzzles: the ball never rises, and previous layers can no longer influence it.
 // The estimate is a lower bound, not a prediction of the actual remaining moves.
 fn dry_bound(s:&State)->Option<usize>{
+    dry_local_bound(s).map(|h|if s.clear{0}else{h.max(1)})
+}
+// Raw local cost; the minimum-one floor must be applied to the total,
+// not separately before summing different layers' costs.
+fn dry_local_bound(s:&State)->Option<usize>{
     if s.clear{return Some(0);}
     let l=&s.layers[s.bz];let n=s.n;
     let fixed=l.pieces.iter().filter(|p|p.fixed).fold(Mask::ZERO,|m,p|m|p.mask);
@@ -478,7 +491,7 @@ fn dry_bound(s:&State)->Option<usize>{
         if next==reached{break;}
         reached=next;cost+=1;
     }
-    if best==usize::MAX{None}else{Some(best.max(1))}
+    if best==usize::MAX{None}else{Some(best)}
 }
 // Wet puzzles keep all layers, all water and the reached history. The following
 // relaxation is only a lower bound, NOT a decomposition of the search state.
@@ -516,6 +529,11 @@ fn wet_bound(s:&State)->Option<usize>{
     if s.clear{return Some(0);}
     let mut total=0;
     for z in s.bz..s.layers.len(){
+        if z==0&&s.bz==0{
+            // Before the first fall from the top floor no rise is possible.
+            total+=dry_local_bound(s)?;
+            continue;
+        }
         let mut entries=if z==s.bz{s.bp}else{Mask::ZERO};
         if z>0{
             let mut h=s.layers[z-1].holes;
@@ -536,14 +554,14 @@ fn wet_bound(s:&State)->Option<usize>{
 #[cfg(test)]
 fn no_rise_bound(s:&State)->Option<usize>{
     if s.clear{return Some(0);}
-    let mut total=dry_bound(s)?;
+    let mut total=dry_local_bound(s)?;
     for z in s.bz+1..s.layers.len(){
         let mut h=s.layers[z-1].holes;
         let mut entries=Mask::ZERO;
         for _ in 0..4{entries|=h;h=rotated(s.n,h,1);}
         total+=wet_layer_bound(s.n,&s.layers[z],entries)?;
     }
-    Some(total)
+    Some(total.max(1))
 }
 
 // Bounded exact memoization of per-layer relaxed costs. Geometry-only keys
@@ -575,7 +593,7 @@ impl WetBoundCache{
         let mut total=0;
         for z in s.bz..s.layers.len(){
             let local=z==s.bz;
-            let dry=local&&forbid_rise;
+            let dry=local&&(forbid_rise||z==0);
             // Distinguish future-layer entry orbit, current ball plus orbit, and
             // no-rise current-layer bound. The ball index fits in 0..144.
             let marker=if !local{u16::MAX}else if dry{256+s.bp.trailing_zeros() as u16}else{s.bp.trailing_zeros() as u16};
@@ -588,7 +606,7 @@ impl WetBoundCache{
                 self.hits+=1;v
             }else{
                 self.misses+=1;
-                let v=if dry{dry_bound(s)}else{
+                let v=if dry{dry_local_bound(s)}else{
                     let entries=self.entry_orbits[z]|if local{s.bp}else{Mask::ZERO};
                     wet_layer_bound(s.n,&s.layers[z],entries)
                 };

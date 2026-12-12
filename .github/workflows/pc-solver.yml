@@ -385,17 +385,17 @@ jobs:
         include:
           - n: 6
             percent: 75
-            seed: 17000
+            seed: 20000
             cap: 2000000
             min: 17
           - n: 6
             percent: 80
-            seed: 18000
+            seed: 21000
             cap: 5000000
             min: 18
           - n: 8
             percent: 80
-            seed: 19000
+            seed: 22000
             cap: 5000000
             min: 20
     steps:
@@ -411,4 +411,26 @@ jobs:
         with:
           name: wet-core-${{ matrix.seed }}
           path: wet-core.json
+          retention-days: 14
+
+  wet-witness-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [17007, 17021, 17023]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-prove saved large-board witness at higher state limits
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate prove-witness tools/pc-solver/wet-witness-${{ matrix.seed }}.json 10000000 10000000) > retry.json
+          node tools/pc-solver/verify-wet.mjs retry.json
+          cat retry.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-witness-retry-${{ matrix.seed }}
+          path: retry.json
           retention-days: 14
