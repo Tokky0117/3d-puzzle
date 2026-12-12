@@ -1271,6 +1271,7 @@ jobs:
           retention-days: 14
 
   wet-twelve-guided:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1295,4 +1296,27 @@ jobs:
         with:
           name: wet-twelve-guided-${{ matrix.seed }}
           path: wet-twelve-guided.json
+          retention-days: 14
+
+  wet-twelve-bottom-ring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [current-policy-38120, current-policy-top-38120]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile bottom-ring extension
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+      - name: Extend bottom exits and prove twelve-cell stages
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate bottom-ring tools/pc-solver/${{ matrix.source }}.json 12 24 1000000 2000000 25) > bottom-ring.json
+          node tools/pc-solver/verify-wet.mjs bottom-ring.json
+          cat bottom-ring.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-bottom-ring-${{ matrix.source }}
+          path: bottom-ring.json
           retention-days: 14
