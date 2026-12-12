@@ -1,0 +1,10 @@
+{
+  "candidates": [],
+  "mode": "dry",
+  "stats": {
+    "attempted": 59,
+    "short": 4,
+    "unsolvable": 55
+  },
+  "status": "no-candidate"
+}
