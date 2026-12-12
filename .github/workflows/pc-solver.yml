@@ -1386,10 +1386,23 @@ jobs:
           name: trial-difficulty
           path: trial-difficulty.json
           retention-days: 14
+      - name: Verify level metadata and permanent hole discovery
+        run: node tools/layered-test/hole-discovery-test.mjs
+      - name: Profile reachable stopping cells for future aids
+        run: |
+          node tools/pc-solver/trial-aid-profile.mjs > trial-aid-profile.json
+          cat trial-aid-profile.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial-aid-profile
+          path: trial-aid-profile.json
+          retention-days: 14
       - name: Check trial page and service worker syntax
         run: |
           node --check tools/layered-test/sw.js
           node --check tools/layered-test/trial-stages.mjs
           node --check tools/layered-test/trial-progress.mjs
+          node --check tools/layered-test/trial-levels.mjs
+          node --check tools/layered-test/hole-discovery.mjs
           node --input-type=module -e 'import fs from "node:fs";const h=fs.readFileSync("tools/layered-test/index.html","utf8");const m=h.match(/<script type="module">([\s\S]*?)<\/script>/);if(!m)throw Error("missing module");fs.writeFileSync("/tmp/trial-page.mjs",m[1]);'
           node --check /tmp/trial-page.mjs
