@@ -639,6 +639,7 @@ jobs:
           retention-days: 14
 
   wet-rise-retry:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -675,4 +676,35 @@ jobs:
         with:
           name: wet-rise-retry-${{ matrix.seed }}
           path: rise-retry.json
+          retention-days: 14
+
+  dry-goal-generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - percent: 80
+            fixed: 45
+          - percent: 80
+            fixed: 55
+          - percent: 85
+            fixed: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exact first-contact certificates
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml goal_scan_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_goal_generate
+      - name: Explore multiple exit candidates on 12x12 boards
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_goal_generate 12 ${{ matrix.percent }} ${{ matrix.fixed }} 32000 8 500000) > dry-goal.json
+          node tools/pc-solver/verify-benchmark.mjs dry-goal.json
+          cat dry-goal.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dry-goal-${{ matrix.percent }}-${{ matrix.fixed }}
+          path: dry-goal.json
           retention-days: 14
