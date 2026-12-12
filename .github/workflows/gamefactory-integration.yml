@@ -113,19 +113,34 @@ jobs:
           - depth: 2
             seed: 68000
             min: 4
+            count: 1
           - depth: 3
             seed: 69000
             min: 5
+            count: 1
+          - depth: 3
+            seed: 67000
+            min: 5
+            count: 2
     steps:
       - uses: actions/checkout@v4
-      - name: Repair old candidates and generate one-hole-per-layer mazes
+      - name: Check shortest-path adoption policy and archived certificates
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate
+          for mode in repair fresh compound; do
+            node tools/pc-solver/verify-initial-water-generation.mjs "tools/pc-solver/strict-water-${{ matrix.depth }}-$mode-v1.json"
+          done
+      - name: Re-evaluate earlier search range under optimality policy
         run: |
           mkdir -p /tmp/strict-water
           SRC=tools/pc-solver/initial-water-fresh-${{ matrix.depth }}-layer-one.json
-          node tools/pc-solver/verify-initial-water-generation.mjs "$SRC"
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- repair 64 10000 ${{ matrix.min }} "$SRC" > /tmp/strict-water/repair.json
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- strict-fresh 3 ${{ matrix.depth }} ${{ matrix.seed }} 1024 6000 ${{ matrix.min }} 1 > /tmp/strict-water/fresh.json
-      - name: Generate ice compounds only from strict water candidates
+          if [ "${{ matrix.count }}" = "1" ]; then
+            cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- repair 64 10000 ${{ matrix.min }} "$SRC" > /tmp/strict-water/repair.json
+          else
+            printf '{"mode":"initial-water","cap":10000,"min":5,"status":"no-candidate","stats":{},"candidates":[]}' > /tmp/strict-water/repair.json
+          fi
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- strict-fresh 3 ${{ matrix.depth }} ${{ matrix.seed }} 1024 6000 ${{ matrix.min }} ${{ matrix.count }} > /tmp/strict-water/fresh.json
+      - name: Generate ice compounds and independently verify restricted solutions
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- compound 160 10000 5 /tmp/strict-water/repair.json /tmp/strict-water/fresh.json > /tmp/strict-water/compound.json
           for mode in repair fresh compound; do
@@ -139,7 +154,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: strict-water-${{ matrix.depth }}-layer
+          name: strict-water-${{ matrix.depth }}-layer-${{ matrix.count }}-water
           path: /tmp/strict-water
           if-no-files-found: ignore
   variable-hole-audit:
