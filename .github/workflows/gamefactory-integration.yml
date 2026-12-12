@@ -4,6 +4,7 @@ on:
     branches: [gamefactory-integration]
     paths:
       - 'tools/layered-test/**'
+      - 'tools/pc-solver/**'
       - '.github/workflows/gamefactory-integration.yml'
 permissions:
   contents: read
@@ -43,8 +44,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Rust search unit and solver regression
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/pc-solver/src/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); const b=fs.readFileSync(dir+m.local); if(crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!==m.gitBlobSha)throw Error("Rust vendor mismatch");'
+          rustc --edition=2021 --test tools/pc-solver/src/vendor/gamefactory/search.rs -o /tmp/gamefactory-search-test
+          /tmp/gamefactory-search-test
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml
       - name: Independent Rust and JS physics and search parity
         run: |
           node tools/pc-solver/ice-fixtures.mjs > /tmp/ice-fixtures.json
-          cargo run --locked --release --manifest-path tools/pc-solver/Cargo.toml --example ice_parity -- /tmp/ice-fixtures.json > /tmp/ice-rust.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example ice_parity -- /tmp/ice-fixtures.json > /tmp/ice-rust.json
           node tools/pc-solver/verify-ice.mjs /tmp/ice-rust.json
