@@ -6,6 +6,18 @@ assert.equal(report.mode,'initial-water');
 assert.ok(Array.isArray(report.candidates));
 assert.equal(report.status,report.candidates.length?'experimental-candidates':'no-candidate');
 assert.equal(report.stats.accepted??0,report.candidates.length);
+const optimalOnly=report.water_policy==='optimal-only';
+assert.ok(optimalOnly||report.water_policy===undefined,'unknown water policy');
+function checkProof(proof,shortest,allowLonger){
+ if(proof.status==='unsolvable')return;
+ assert.ok(allowLonger,'unexpected solvable restricted result');
+ assert.equal(proof.status,'solved');assert.ok(Array.isArray(proof.path));assert.ok(proof.path.length>shortest,'no shortest-path advantage');
+}
+function compareProof(js,rust){
+ if(js.status==='limit')return;
+ assert.equal(js.status,rust.status);
+ if(js.status==='solved')assert.equal(js.shortest,rust.path.length);
+}
 function restricted(root,cap,forbidRise=false,forbidBreak=false){
  const q=[{s:root,g:0}],seen=new Set([E.key(root)]);
  for(let i=0;i<q.length;i++){
@@ -24,7 +36,7 @@ function restricted(root,cap,forbidRise=false,forbidBreak=false){
 }
 for(const c of report.candidates){
  const st=c.stage;assert.equal(st.waterEnabled,false);assert.ok(st.initialWaters.length>=1);assert.equal(c.without_each_water.length,st.initialWaters.length);assert.equal(c.shortest,c.witness.length);assert.ok(c.shortest>=report.min);
- assert.equal(c.normal.status,'solved');assert.equal(c.without_initial_water.status,'unsolvable');assert.equal(c.without_rise.status,'unsolvable');
+ assert.equal(c.normal.status,'solved');checkProof(c.without_initial_water,c.shortest,optimalOnly);checkProof(c.without_rise,c.shortest,optimalOnly);
  let s=E.initialFormal(st),rises=0,falls=0,breaks=0;
  for(const a of c.witness){assert.notEqual(a.kind,'insert');const r=E.tryAct(s,a);assert.equal(r.status,'ok');for(const f of r.frames){if(f.kind==='rise')rises++;if(f.kind==='fall')falls++;if(f.kind==='ice-break')breaks++;}s=r.state;}
  assert.ok(s.clear);assert.equal(rises,c.rises);assert.ok(rises>0);assert.equal(falls,c.falls);assert.equal(breaks,c.breaks);
@@ -33,14 +45,14 @@ for(const c of report.candidates){
  const dry=restricted(E.initialFormal({...st,initialWaters:[]}),report.cap);
  const noRise=restricted(E.initialFormal(st),report.cap,true);
  if(normal.status!=='limit'){assert.equal(normal.status,'solved');assert.equal(normal.shortest,c.shortest);}
- if(dry.status!=='limit')assert.equal(dry.status,'unsolvable');
- if(noRise.status!=='limit')assert.equal(noRise.status,'unsolvable');
+ compareProof(dry,c.without_initial_water);
+ compareProof(noRise,c.without_rise);
  const each=[];
  for(const [i,water] of st.initialWaters.entries()){
-  const proof=c.without_each_water[i];assert.equal(proof.index,i);assert.deepEqual(proof.removed,water);assert.equal(proof.result.status,'unsolvable');
+  const proof=c.without_each_water[i];assert.equal(proof.index,i);assert.deepEqual(proof.removed,water);checkProof(proof.result,c.shortest,optimalOnly);
   const reduced={...st,initialWaters:st.initialWaters.filter((_,j)=>j!==i)};
   const result=restricted(E.initialFormal(reduced),report.cap);
-  if(result.status!=='limit')assert.equal(result.status,'unsolvable');
+  compareProof(result,proof.result);
   each.push(result);
  }
  let noBreak=null;
