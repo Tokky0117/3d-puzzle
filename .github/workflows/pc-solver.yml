@@ -1375,9 +1375,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify certified trial stage data and legal replay
         run: node tools/layered-test/trial-stages-test.mjs
+      - name: Verify stars, disclosure and persistence
+        run: node tools/layered-test/trial-progress-test.mjs
+      - name: Measure provisional difficulty for all certified trials
+        run: |
+          node tools/pc-solver/difficulty-profile.mjs catalogue > trial-difficulty.json
+          cat trial-difficulty.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial-difficulty
+          path: trial-difficulty.json
+          retention-days: 14
       - name: Check trial page and service worker syntax
         run: |
           node --check tools/layered-test/sw.js
           node --check tools/layered-test/trial-stages.mjs
+          node --check tools/layered-test/trial-progress.mjs
           node --input-type=module -e 'import fs from "node:fs";const h=fs.readFileSync("tools/layered-test/index.html","utf8");const m=h.match(/<script type="module">([\s\S]*?)<\/script>/);if(!m)throw Error("missing module");fs.writeFileSync("/tmp/trial-page.mjs",m[1]);'
           node --check /tmp/trial-page.mjs
