@@ -1426,6 +1426,9 @@ mod bounded_rise_tests{
 // A real exit cannot affect any transition before the first contact with it.
 // Hence BFS first contact with a cell is its exact shortest exit distance.
 pub fn dry_goal_scan(stage:&Stage,cap:usize)->Result<serde_json::Value,String>{
+    dry_goal_scan_mode(stage,cap,true)
+}
+fn dry_goal_scan_mode(stage:&Stage,cap:usize,prune:bool)->Result<serde_json::Value,String>{
     use serde_json::json;
     if stage.water_enabled||stage.layers.len()!=1||cap==0||cap>u32::MAX as usize{
         return Err("dry goal scan requires one dry layer and positive u32 cap".into());
@@ -1433,6 +1436,19 @@ pub fn dry_goal_scan(stage:&Stage,cap:usize)->Result<serde_json::Value,String>{
     let mut root=State::new(stage)?;
     root.layers[0].holes=Mask::ZERO;
     let n=root.n;
+    // In floor-local coordinates fixed cells never change. A connected piece
+    // cannot translate across a fixed barrier, and rotations preserve the
+    // component. On a dry single floor the ball cannot leave its component.
+    let fixed=root.layers[0].pieces.iter().filter(|p|p.fixed).fold(Mask::ZERO,|m,p|m|p.mask);
+    let allowed=all(n)&!fixed;
+    let l=left(n);let r=l<<(n-1);
+    let mut component=root.bp;
+    loop{
+        let next=(component|((component&!l)>>1)|((component&!r)<<1)|(component>>n)|(component<<n))&allowed;
+        if next==component{break;}component=next;
+    }
+    let active:Vec<bool>=root.layers[0].pieces.iter().map(|p|!p.fixed&&p.mask&component!=Mask::ZERO).collect();
+    let inactive=root.layers[0].pieces.iter().enumerate().filter(|(i,p)|!p.fixed&&!active[*i]).count();
     let codec=KeyCodec::new(&root);
     if codec.ids.is_empty()&&!root.layers[0].pieces.is_empty(){return Err("mask dictionary overflow".into());}
     let frontier=FrontierCodec::new(&root,&codec);
@@ -1450,6 +1466,7 @@ pub fn dry_goal_scan(stage:&Stage,cap:usize)->Result<serde_json::Value,String>{
         let state=frontier.unpack(&packed);
         expanded+=1;
         for a in state.actions(){
+            if prune&&matches!(a,Action::Move{i,..} if !active[i]){continue;}
             let turn=match a{
                 Action::Rotate{d,..}=>((orientation as i8+d).rem_euclid(4)) as u8,
                 Action::Move{..}=>orientation,
@@ -1496,7 +1513,8 @@ pub fn dry_goal_scan(stage:&Stage,cap:usize)->Result<serde_json::Value,String>{
             "block_moves":moves,"proof":"dry-first-contact-bfs-v1"}));
     }
     Ok(json!({"status":if limited{"limit"}else{"exhausted"},"visited":seen.len(),
-        "expanded":expanded,"reachable_goals":cells.len(),"cells":cells,"best":best}))
+        "expanded":expanded,"reachable_goals":cells.len(),"cells":cells,"best":best,
+        "component_cells":component.count_ones(),"inactive_movable":inactive,"pruned":prune}))
 }
 
 #[cfg(test)]
@@ -1519,6 +1537,24 @@ mod goal_scan_tests{
                 }
             }
         }
+    }
+    #[test]
+    fn goal_scan_component_pruning_preserves_all_distances(){
+        let stage=Stage{name:"split".into(),n:4,start:[0,3],water_enabled:false,
+            layers:vec![Layer{holes:vec![[0,0]],blocks:vec![
+                Block{fixed:true,cells:vec![[1,0],[1,1],[1,2],[1,3]]},
+                Block{fixed:false,cells:vec![[0,1]]},
+                Block{fixed:false,cells:vec![[2,2]]},
+                Block{fixed:false,cells:vec![[3,1]]}]}]};
+        let old=dry_goal_scan_mode(&stage,200000,false).unwrap();
+        let new=dry_goal_scan(&stage,200000).unwrap();
+        assert_eq!(old["status"],"exhausted");
+        assert_eq!(new["status"],"exhausted");
+        assert_eq!(new["inactive_movable"],2);
+        let distances=|r:&serde_json::Value|r["cells"].as_array().unwrap().iter()
+            .map(|c|(c["goal"].clone(),c["shortest"].clone())).collect::<Vec<_>>();
+        assert_eq!(distances(&old),distances(&new));
+        assert!(new["visited"].as_u64().unwrap()<old["visited"].as_u64().unwrap());
     }
     #[test]
     fn goal_scan_counts_intermediate_slide_frames(){
