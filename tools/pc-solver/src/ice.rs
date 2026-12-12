@@ -155,6 +155,15 @@ impl IceState{
 // Baseline exact BFS, with explicit state cap. No heuristic or fixed-inventory
 // packing is used until the new state representation is validated.
 pub fn solve_ice(root:IceState,cap:usize,allow_break:bool)->Solution{
+    search_ice(root,cap,allow_break,IceRestrictions::default())
+}
+/// Restrictions remove actual legal transitions, not change physics.
+#[derive(Clone,Copy,Default)]
+pub struct IceRestrictions{pub forbid_break:bool,pub forbid_water:bool,pub forbid_rise:bool}
+pub fn solve_ice_restricted(root:IceState,cap:usize,r:IceRestrictions)->Solution{
+    search_ice(root,cap,true,r)
+}
+fn search_ice(root:IceState,cap:usize,allow_break:bool,r:IceRestrictions)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     struct Node{state:IceState,parent:usize,action:Option<Action>}
     let mut seen=HashSet::new();seen.insert(root.key());
@@ -167,7 +176,12 @@ pub fn solve_ice(root:IceState,cap:usize,allow_break:bool)->Solution{
         }
         let mut limited=false;
         for a in nodes[i].state.actions(){
-            let Some(next)=nodes[i].state.apply(a,allow_break)else{continue;};
+            if r.forbid_water&&matches!(a,Action::Insert{..}){continue;}
+            let mut forbidden=false;
+            let Some(next)=nodes[i].state.apply_traced(a,allow_break,|_,kind|{
+                forbidden|=(r.forbid_break&&kind=="ice-break")||(r.forbid_rise&&kind=="rise");
+            })else{continue;};
+            if forbidden{continue;}
             let k=next.key();if seen.contains(&k){continue;}
             if seen.len()>=cap{limited=true;continue;}
             seen.insert(k);nodes.push(Node{state:next,parent:i,action:Some(a)});
