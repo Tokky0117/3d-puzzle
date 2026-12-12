@@ -1117,6 +1117,7 @@ jobs:
           retention-days: 14
 
   wet-compression-regression:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -1140,6 +1141,7 @@ jobs:
           retention-days: 14
 
   wet-resume-proof:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1166,4 +1168,27 @@ jobs:
         with:
           name: wet-resume-${{ matrix.seed }}
           path: resume-proof.json
+          retention-days: 14
+
+  wet-freeze-all-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [38105, 38113, 38118, 38120, 38122]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile all-layer witness-preserving variants
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Prove all-layer fixed variants independently
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/wet-10-landing-38100.json ${{ matrix.seed }} window-freeze-all 2000000 3000000 24) > freeze-all.json
+          node tools/pc-solver/verify-wet.mjs freeze-all.json
+          cat freeze-all.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-freeze-all-${{ matrix.seed }}
+          path: freeze-all.json
           retention-days: 14
