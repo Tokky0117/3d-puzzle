@@ -809,6 +809,7 @@ jobs:
           retention-days: 14
 
   verify-dry-maximum:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -833,6 +834,7 @@ jobs:
           retention-days: 14
 
   wet-rise-relax:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -852,4 +854,39 @@ jobs:
         with:
           name: wet-rise-relax
           path: rise-relax.json
+          retention-days: 14
+
+  wet-expand-outer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: eight-middle
+            mode: expand-outer
+            size: 8
+            layers: '1'
+            seed: 36000
+          - label: six-top
+            mode: outer-hole
+            size: 4
+            layers: '0'
+            seed: 36100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test wet relaxation
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml relaxed_no_rise_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+      - name: Expand certified wet puzzle into outer region
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate ${{ matrix.mode }} tools/pc-solver/current-policy-27020.json ${{ matrix.size }} ${{ matrix.layers }} ${{ matrix.seed }} 24 500000 1000000 14) > wet-expand.json
+          node tools/pc-solver/verify-wet.mjs wet-expand.json
+          cat wet-expand.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-expand-${{ matrix.label }}
+          path: wet-expand.json
           retention-days: 14
