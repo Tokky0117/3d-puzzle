@@ -750,10 +750,12 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->
     let root_key=key(&root);
     let Some(h)=bound(&root,&root_key)else{return Solution{status:if upper.is_some(){"limit"}else{"unsolvable"},path:vec![],visited:1,expanded:0};};
     if upper.is_some_and(|u|h>=u){return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};}
-    // Keep dry A* unchanged; compact only the wet frontier.
+    // Use the lossless ordered frontier codec for dry single-layer searches too.
+    // Leave multi-layer dry storage unchanged until separately benchmarked.
+    let packed=wet||root.layers.len()==1;
     enum Stored{Full(State),Packed(Box<[u16]>)}
     let frontier=FrontierCodec::new(&root,&codec);
-    let store=|s:State|if wet{Stored::Packed(frontier.pack(&s,&codec))}else{Stored::Full(s)};
+    let store=|s:State|if packed{Stored::Packed(frontier.pack(&s,&codec))}else{Stored::Full(s)};
     struct Node{state:Stored,g:usize}
     let mut best:HashMap<Box<[u16]>,(usize,u32)>=HashMap::new();
     best.insert(root_key,(0,0));
