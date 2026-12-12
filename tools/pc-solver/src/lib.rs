@@ -184,17 +184,33 @@ impl State {
         if self.clear{return vec![];}
         let mut a=Vec::new();
         for z in 0..=self.reached {
+            let l=&self.layers[z];
+            let occupied=l.occupied();
+            let extras=l.water|if self.bz==z{self.bp}else{Mask::ZERO};
             for d in [-1,1]{a.push(Action::Rotate{z,d});}
-            for (i,p) in self.layers[z].pieces.iter().enumerate(){
-                if !p.fixed{for d in 0..4{a.push(Action::Move{z,i,d});}}
+            for (i,p) in l.pieces.iter().enumerate(){
+                if p.fixed{continue;}
+                let other=(occupied&!p.mask)|extras;
+                for d in 0..4{
+                    if shifted(self.n,p.mask,d).is_some_and(|m|m&other==Mask::ZERO){
+                        a.push(Action::Move{z,i,d});
+                    }
+                }
             }
         }
-        if self.water_enabled{for p in points(self.n,self.layers[0].holes){a.push(Action::Insert{z:0,p});}}
-        a.retain(|&x|self.legal(x));a
+        if self.water_enabled{
+            let l=&self.layers[0];
+            for p in points(self.n,l.holes&!(l.occupied()|l.water)){a.push(Action::Insert{z:0,p});}
+        }
+        a
     }
     pub fn apply(&self,a:Action)->Option<Self>{self.apply_traced(a,|_,_|{})}
-    pub fn apply_traced<F:FnMut(&Self,&str)>(&self,a:Action,mut trace:F)->Option<Self>{
+    pub fn apply_traced<F:FnMut(&Self,&str)>(&self,a:Action,trace:F)->Option<Self>{
         if !self.legal(a){return None;}
+        Some(self.apply_legal(a,trace))
+    }
+    // Internal use only: actions() has already validated the move.
+    fn apply_legal<F:FnMut(&Self,&str)>(&self,a:Action,mut trace:F)->Self{
         let mut s=self.clone();
         let kind=match a{
             Action::Rotate{z,d}=>{let l=&mut s.layers[z];l.holes=rotated(s.n,l.holes,d);
@@ -203,7 +219,7 @@ impl State {
             Action::Move{z,i,d}=>{let p=&mut s.layers[z].pieces[i];p.mask=shifted(s.n,p.mask,d).unwrap();"move"},
             Action::Insert{z,p}=>{s.layers[z].water|=bit(s.n,p).unwrap();"insert"},
         };
-        trace(&s,kind);s.settle(trace);Some(s)
+        trace(&s,kind);s.settle(trace);s
     }
     // One simultaneous step. Water dependencies resolve in the forward direction before ball support.
     fn step(&mut self,fall:bool)->Option<&'static str>{
@@ -373,7 +389,7 @@ pub fn solve(root:State,cap:usize)->Solution{
         }
         let mut limited=false;
         for a in state.actions(){
-            let next=state.apply(a).unwrap();let k=codec.key(&next);
+            let next=state.apply_legal(a,|_,_|{});let k=codec.key(&next);
             if seen.contains(&k){continue;}
             if seen.len()>=cap{limited=true;continue;}
             seen.insert(k);
@@ -515,7 +531,7 @@ pub fn solve_astar(root:State,cap:usize)->Solution{
         for a in state.actions(){
             let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
             if !wet&&z!=state.bz{continue;}
-            let next=state.apply(a).unwrap();let k=key(&next);
+            let next=state.apply_legal(a,|_,_|{});let k=key(&next);
             let ng=g+1;
             if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
             let Some(nh)=bound(&next)else{continue;};
@@ -694,5 +710,32 @@ mod wet_tests {
         assert_eq!(wet_bound(&s),Some(2));
         let a=solve_astar(s.clone(),100_000);let b=solve(s,100_000);
         assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");assert_eq!(a.path.len(),b.path.len());
+    }
+}
+
+#[cfg(test)]
+mod action_cache_tests {
+    use super::*;
+    #[test]
+    fn optimized_actions_match_public_legality(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let mut s=State::new(&stage).unwrap();
+            for step in c["steps"].as_array().unwrap(){
+                let mut expected=Vec::new();
+                for z in 0..s.layers.len(){
+                    for d in [-1,1]{expected.push(Action::Rotate{z,d});}
+                    for i in 0..s.layers[z].pieces.len(){for d in 0..4{expected.push(Action::Move{z,i,d});}}
+                }
+                for p in points(s.n,s.layers[0].holes){expected.push(Action::Insert{z:0,p});}
+                expected.retain(|&a|s.legal(a));
+                assert_eq!(serde_json::to_value(s.actions()).unwrap(),serde_json::to_value(expected).unwrap());
+                let a:Action=serde_json::from_value(step["action"].clone()).unwrap();
+                let next=s.apply(a).unwrap();
+                assert_eq!(next.snapshot(),s.apply_legal(a,|_,_|{}).snapshot());
+                s=next;
+            }
+        }
     }
 }
