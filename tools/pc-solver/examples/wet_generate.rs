@@ -254,14 +254,16 @@ fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,atte
 }
 // Append exactly one layer to a verified source. A local solution is a
 // generation hint only: require a complete replay before bounding global A*.
-fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,core_size:Option<usize>)->Result<Value,String>{
+fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,core_size:Option<usize>,replacement:Option<([usize;2],puzzle_pc::Layer)>)->Result<Value,String>{
     if !base.water_enabled||base.layers.len()>=3||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid extension arguments".into());}
     let started=Instant::now();let n=base.n;let z=base.layers.len();
-    let mut end=State::new(base)?;
-    for &a in prefix{end=end.apply(a).ok_or("illegal source witness")?;}
-    let snap=end.snapshot();
-    if snap["clear"]!=true{return Err("source witness must clear".into());}
-    let arrival:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?;
+    let arrival:[usize;2]=if let Some((p,_))=&replacement{*p}else{
+        let mut end=State::new(base)?;
+        for &a in prefix{end=end.apply(a).ok_or("illegal source witness")?;}
+        let snap=end.snapshot();
+        if snap["clear"]!=true{return Err("source witness must clear".into());}
+        serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?
+    };
     let(mut prefix_fail,mut local_fail,mut replay_fail,mut short,mut dry_solved,mut dry_limit,mut full_limit,mut rise_limit,mut rise_solved,mut quality_fail,mut quality_limit)=(0,0,0,0,0,0,0,0,0,0,0);
     let mut witness_only=Vec::new();let mut pending=Vec::new();let mut unused_outer=0;let mut hole_trials=0;
     for i in 0..attempts{
@@ -271,12 +273,51 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
         stage.name=format!("wet-extend-{n}-{}layer-{seed}",z+1);
         let mut layer=dense_candidate_at(n,pct,seed,Some(arrival))?.layers.remove(0);
         for b in &mut layer.blocks{b.fixed=next(&mut rng,3)==0;}
+        if let Some((_,old_lower))=&replacement{
+            // Retain the old occupancy on every rotated upper-hole position.
+            // This preserves the initial geometric fall gate, not water
+            // dynamics; full prefix replay is still mandatory.
+            let mut must_free=HashSet::from([arrival]);let mut must_cover=HashSet::new();
+            for &h in &base.layers[z-1].holes{
+                let mut p=h;
+                for _ in 0..4{
+                    if old_lower.blocks.iter().any(|b|b.cells.contains(&p)){must_cover.insert(p);}
+                    else{must_free.insert(p);}
+                    p=[n-1-p[1],p[0]];
+                }
+            }
+            if must_cover.contains(&arrival){prefix_fail+=1;continue;}
+            layer.blocks.retain(|b|!b.cells.iter().any(|p|must_free.contains(p)));
+            // Deterministic insertion order; HashSet iteration is randomized.
+            let mut cover:Vec<_>=must_cover.into_iter().collect();cover.sort_unstable();
+            for p in cover{
+                if !layer.blocks.iter().any(|b|b.cells.contains(&p)){
+                    layer.blocks.push(Block{fixed:true,cells:vec![p]});
+                }
+            }
+        }
         stage.layers.push(layer);
         // A dry first-contact scan is only a proposal for the new exit.
         // Actual wet arrival, witness and all global proofs are checked below.
         let mut preferred=None;
         if core_size.is_some(){
-            let local=Stage{name:"exit-proposal".into(),n,start:arrival,
+            // A temporarily covered hole cannot clear before the prefix ends.
+            // Use the actual stable arrival after real wet settling to propose
+            // an exit, rather than assuming the first fall cell is stable.
+            let mut proposal_start=arrival;
+            if replacement.is_some(){
+                let Some(covered)=stage.layers[z].blocks.iter().find(|b|b.fixed).map(|b|b.cells[0]) else{prefix_fail+=1;continue;};
+                let old=stage.layers[z].holes.clone();stage.layers[z].holes=vec![covered];
+                let state=State::new(&stage);
+                stage.layers[z].holes=old;
+                let Ok(mut t)=state else{prefix_fail+=1;continue;};
+                let mut ok=true;
+                for &a in prefix{if let Some(next)=t.apply(a){t=next;}else{ok=false;break;}}
+                let snap=t.snapshot();
+                if !ok||snap["clear"]==true||snap["ball"]["z"].as_u64()!=Some(z as u64){prefix_fail+=1;continue;}
+                proposal_start=serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?;
+            }
+            let local=Stage{name:"exit-proposal".into(),n,start:proposal_start,
                 layers:vec![stage.layers[z].clone()],water_enabled:false};
             if State::new(&local).is_ok(){
                 let scan=dry_goal_scan(&local,cap.min(200_000))?;
@@ -377,7 +418,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
             "rise_necessity":if restricted.status=="unsolvable"{"all_solutions"}else{"unknown"},
             "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),
             "without_rise":result(&restricted),"strict_audit":strict,"seed":seed,"source":base.name,
-            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials,
+            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials,"replacement":replacement.is_some(),
             "rise_proof":if relaxation["status"]=="unsolvable"{"relaxed-no-rise-v1"}else{"global-astar"},"relaxation":relaxation});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(started.elapsed().as_millis());
@@ -590,14 +631,14 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
-            extend_one(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,None)?
+            extend_one(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,None,None)?
         },
         Some("extend-core") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
             let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
-            extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n))?
+            extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n),None)?
         },
         Some("revalidate") if a.len()==4=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
@@ -633,27 +674,23 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
             let core:usize=a[3].parse()?;
             if stage.layers.len()!=3||!stage.water_enabled||core>=stage.n||(stage.n-core)%2!=0||core<2{return Err("invalid bottom replacement".into());}
-            // Derive the prefix from the original puzzle, then require the
-            // truncated board to clear at exactly that action. If it clears
-            // earlier due to removing the lower floor, do not reuse it.
+            // Find the first real downward crossing into the bottom floor.
+            // Never simulate the prefix on a board with the bottom missing:
+            // that would turn previously blocked holes into immediate exits.
             let mut state=State::new(&stage)?;
-            let mut count=None;
+            let mut arrival=None;let mut count=None;
             for (i,&action) in path.iter().enumerate(){
-                state=state.apply(action).ok_or("illegal source path")?;
+                state=state.apply_traced(action,|frame,kind|{
+                    if kind=="fall"&&frame.snapshot()["ball"]["z"]==2&&arrival.is_none(){
+                        arrival=Some(serde_json::from_value::<[usize;2]>(frame.snapshot()["ball"]["p"].clone()).unwrap());
+                    }
+                }).ok_or("illegal source path")?;
                 if state.snapshot()["ball"]["z"]==2{count=Some(i+1);break;}
             }
             let count=count.ok_or("no bottom arrival")?;
-            stage.layers.pop();
-            let mut t=State::new(&stage)?;
-            let mut valid=true;
-            for &action in &path[..count]{
-                if let Some(next)=t.apply(action){t=next;}else{valid=false;break;}
-            }
-            if !valid||t.snapshot()["clear"]!=true||t.snapshot()["ball"]["p"]!=state.snapshot()["ball"]["p"]{
-                json!({"status":"no-candidate","reason":"prefix-not-preserved","attempted":0})
-            }else{
-                extend_one(&stage,&path[..count],a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(core))?
-            }
+            let arrival=arrival.ok_or("no bottom fall frame")?;
+            let old_lower=stage.layers.pop().ok_or("missing bottom")?;
+            extend_one(&stage,&path[..count],a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(core),Some((arrival,old_lower)))?
         },
         Some("expand-outer") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
