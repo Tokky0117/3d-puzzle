@@ -55,12 +55,15 @@ impl std::ops::Shr<usize> for Mask{
 impl std::ops::ShlAssign<usize> for Mask{fn shl_assign(&mut self,s:usize){*self=*self<<s;}}
 
 pub type Point = [usize; 2];
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct InitialWater{pub z:usize,pub p:Point}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Block { pub fixed: bool, pub cells: Vec<Point> }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Layer { pub holes: Vec<Point>, pub blocks: Vec<Block> }
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Stage {
     pub name: String, pub n: usize, pub start: Point, pub layers: Vec<Layer>,
     #[serde(default, rename="waterEnabled")] pub water_enabled: bool,
@@ -124,7 +127,8 @@ fn connected(n:usize,m:Mask)->bool {
     }
 }
 impl State {
-    pub fn new(stage:&Stage)->Result<Self,String> {
+    pub fn new(stage:&Stage)->Result<Self,String> {Self::new_with_waters(stage,&[])}
+    fn new_with_waters(stage:&Stage,waters:&[InitialWater])->Result<Self,String>{
         let n=stage.n;
         if !(2..=12).contains(&n)||stage.layers.is_empty()||stage.layers.len()>5 {
             return Err("supported size: 2..12, layers: 1..5".into());
@@ -145,6 +149,13 @@ impl State {
         }
         let bp=bit(n,stage.start).ok_or("bad start")?;
         if layers[0].occupied()&bp!=Mask::ZERO { return Err("blocked start".into()); }
+        if stage.water_enabled&&!waters.is_empty(){return Err("initial water and insertion cannot coexist".into());}
+        for w in waters{
+            let b=bit(n,w.p).ok_or("invalid initial water")?;
+            let l=layers.get_mut(w.z).ok_or("invalid initial water layer")?;
+            if (l.occupied()|l.water)&b!=Mask::ZERO{return Err("blocked or duplicate initial water".into());}
+            l.water|=b;
+        }
         let s=Self{n,water_enabled:stage.water_enabled,layers,bz:0,bp,reached:0,clear:false};
         let mut t=s.clone();
         if t.settle(|_,_|{})!=0 { return Err("unstable start".into()); }
