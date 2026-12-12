@@ -1,0 +1,15 @@
+{
+  "repository": "Tokky0117/GameFactory",
+  "commit": "868cebda6a96978cd073cace6fde533f8ed877df",
+  "source": "harness/run.py",
+  "local": "harness/run.py",
+  "gitBlobSha": "634e4cc626295f49f80e8dc5a86db8c9e5e08983",
+  "additional": [
+    {
+      "commit": "868cebda6a96978cd073cace6fde533f8ed877df",
+      "source": "adapters/3d-puzzle/adapter.json",
+      "local": "adapters/3d-puzzle/adapter.json",
+      "gitBlobSha": "e6b595abf8cce6ac7b6fc4e992eddbea01c13918"
+    }
+  ]
+}
