@@ -27,14 +27,10 @@ jobs:
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- fixtures 100000 > wet-audit.json
           node tools/pc-solver/verify-wet.mjs wet-audit.json
           cat wet-audit.json
-      - name: Verify saved wet candidates
+      - name: Verify current-layer JS rules
         run: |
-          for seed in 1094 7005 11003; do
-            node tools/pc-solver/verify-wet.mjs tools/pc-solver/wet-candidate-$seed.json
-            node -e 'const fs=require("fs");fs.writeFileSync("wet-stage.json",JSON.stringify(require("./tools/pc-solver/wet-candidate-"+process.argv[1]+".json").stage))' "$seed"
-            cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- audit wet-stage.json 1000000 > wet-check.json
-            node -e 'const a=require("./tools/pc-solver/wet-candidate-"+process.argv[1]+".json"),b=require("./wet-check.json");if(a.shortest!==b.normal.shortest||b.water_necessity!=="all_solutions"||b.rise_necessity!=="all_solutions")throw Error("saved proof mismatch")' "$seed"
-          done
+          node tools/layered-test/test.mjs
+          node tools/layered-test/water-test.mjs
       - name: Wide board JS/Rust frame parity
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wide_parity > wide-parity.json
@@ -306,6 +302,7 @@ jobs:
           retention-days: 14
 
   wet-strict-audit:
+    if: false # Historical proofs; use wet-policy-revalidate instead
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -459,6 +456,7 @@ jobs:
           done
 
   wet-open-core:
+    if: false # Revalidate the source under the new rule first
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -484,4 +482,26 @@ jobs:
         with:
           name: wet-open-${{ matrix.seed }}
           path: wet-open.json
+          retention-days: 14
+
+  wet-policy-revalidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1094, 7005, 2107, 20008, 22015]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-establish wet proof under current-and-upper rule
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate revalidate tools/pc-solver/wet-candidate-${{ matrix.seed }}.json 5000000) > policy-result.json
+          node tools/pc-solver/verify-wet.mjs policy-result.json
+          cat policy-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-policy-${{ matrix.seed }}
+          path: policy-result.json
           retention-days: 14

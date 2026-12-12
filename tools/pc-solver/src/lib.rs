@@ -149,7 +149,7 @@ impl State {
     // Original piece order is retained in the actual state for replayable JS action indices.
     fn key(&self)->Vec<Mask> {
         let mut out=vec![Mask::from_usize(self.n),Mask::from_usize(self.layers.len()),Mask::from_usize(self.water_enabled as usize),
-            Mask::from_usize(self.bz),self.bp,Mask::from_usize(self.reached),Mask::from_usize(self.clear as usize)];
+            Mask::from_usize(self.bz),self.bp,Mask::from_usize(self.clear as usize)];
         for l in &self.layers {
             out.extend([l.holes,l.water,Mask::from_usize(l.pieces.len())]);
             let mut fixed:Vec<_>=l.pieces.iter().filter(|p|p.fixed).map(|p|p.mask).collect();
@@ -171,7 +171,7 @@ impl State {
     pub fn legal(&self,a:Action)->bool {
         if self.clear {return false;}
         let z=match a {Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
-        if z>self.reached||z>=self.layers.len(){return false;}
+        if z>self.bz||z>=self.layers.len(){return false;}
         let l=&self.layers[z];
         match a {
             Action::Rotate{d,..}=>d==1||d == -1,
@@ -188,7 +188,7 @@ impl State {
     pub fn actions(&self)->Vec<Action> {
         if self.clear{return vec![];}
         let mut a=Vec::new();
-        for z in 0..=self.reached {
+        for z in 0..=self.bz {
             let l=&self.layers[z];
             let occupied=l.occupied();
             let extras=l.water|if self.bz==z{self.bp}else{Mask::ZERO};
@@ -345,7 +345,8 @@ impl KeyCodec {
     fn key(&self,s:&State)->Box<[u16]>{
         let words=(s.n*s.n+15)/16;
         let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|words+if self.wet{words}else{0}+l.pieces.len()).sum::<usize>());
-        v.extend([s.bz as u16,s.bp.trailing_zeros()as u16,s.reached as u16,s.clear as u16]);
+        // Keep the existing four-word key header for cache offsets. History is not a logical discriminator.
+        v.extend([s.bz as u16,s.bp.trailing_zeros()as u16,0,s.clear as u16]);
         for l in &s.layers{
             for k in 0..words{v.push(l.holes.word16(k));}
             if self.wet{for k in 0..words{v.push(l.water.word16(k));}}
@@ -493,7 +494,7 @@ fn dry_local_bound(s:&State)->Option<usize>{
     }
     if best==usize::MAX{None}else{Some(best)}
 }
-// Wet puzzles keep all layers, all water and the reached history. The following
+// Wet puzzles keep all layers and all water; reached history is diagnostic only. The following
 // relaxation is only a lower bound, NOT a decomposition of the search state.
 // For every layer from the current ball to the exit, consider the first future
 // downward crossing out of that layer. Its last entrance before that crossing
@@ -1200,7 +1201,7 @@ pub fn audit_shortest_strict(root:State,shortest:usize,cap:usize)->StrictAudit{
         if g>=shortest{continue;}
         expanded+=1;
         for a in s.actions(){
-            // Same dry simplification as A*. Wet searches retain every reached layer.
+            // Same dry simplification as A*. Wet searches retain all layers' geometry and water.
             let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
             if !codec.wet&&z!=s.bz{continue;}
             let (t,m)=audited_move(&s,a,&marks,&table);
@@ -1261,15 +1262,9 @@ mod witnessed_search_tests{
             assert_eq!(invalid.path.len(),plain.path.len());
             assert_eq!(solve_astar_with_witness(s,0,&plain.path).status,"limit");
         }
-        let c:serde_json::Value=serde_json::from_str(include_str!("../wet-candidate-11003.json")).unwrap();
-        let st:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
-        let path:Vec<Action>=serde_json::from_value(c["witness"].clone()).unwrap();
-        let s=State::new(&st).unwrap();
-        let a=solve_astar(s.clone(),200_000);
-        let b=solve_astar_with_witness(s,200_000,&path);
-        assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");
-        assert_eq!(a.path.len(),b.path.len());assert!(b.visited<=a.visited);
-        println!("16-move reference unbounded={} bounded={}",a.visited,b.visited);
+        // Historical 4/5-layer witnesses were obtained under the previous rule.
+        // Their shortest proofs must be re-established independently.
+
     }
 }
 
@@ -1303,5 +1298,31 @@ mod entry_bound_tests{
             }
         }
         assert!(checked>100);
+    }
+}
+
+#[cfg(test)]
+mod current_layer_policy_tests {
+    use super::*;
+    #[test]
+    fn lower_layers_lock_again_after_rise_and_history_merges(){
+        let stage=Stage{name:"layer-lock".into(),n:3,start:[2,2],layers:vec![
+            Layer{holes:vec![[0,0]],blocks:vec![]},
+            Layer{holes:vec![[0,0]],blocks:vec![Block{cells:vec![[1,1]],fixed:false}]}
+        ],water_enabled:true};
+        let s=State::new(&stage).unwrap();
+        let mut t=s.clone();t.reached=1;
+        assert!(!t.legal(Action::Rotate{z:1,d:1}));
+        assert!(!t.legal(Action::Move{z:1,i:0,d:1}));
+        assert!(t.legal(Action::Insert{z:0,p:[0,0]}));
+        assert!(t.actions().iter().all(|a|match a{Action::Move{z,..}|Action::Rotate{z,..}|Action::Insert{z,..}=>*z==0}));
+        let codec=KeyCodec::new(&s);
+        assert_eq!(s.key(),t.key());assert_eq!(codec.key(&s),codec.key(&t));
+        let frontier=FrontierCodec::new(&s,&codec);
+        assert_eq!(frontier.unpack(&frontier.pack(&t,&codec)).reached,1);
+        t.bz=1;
+        assert!(t.legal(Action::Rotate{z:0,d:1}));
+        assert!(t.legal(Action::Rotate{z:1,d:1}));
+        assert!(t.legal(Action::Move{z:1,i:0,d:1}));
     }
 }

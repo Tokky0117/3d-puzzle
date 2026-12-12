@@ -532,6 +532,34 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
             extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n))?
         },
+        Some("revalidate") if a.len()==4=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let cap:usize=a[3].parse()?;
+            let root=State::new(&stage)?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            let mut t=root.clone();let mut rejected=None;
+            for (i,&a) in path.iter().enumerate(){if let Some(next)=t.apply(a){t=next;}else{rejected=Some(i+1);break;}}
+            let old_legal=rejected.is_none()&&t.snapshot()["clear"]==true;
+            let full=if old_legal{solve_astar_with_witness(root.clone(),cap,&path)}else{solve_astar(root.clone(),cap)};
+            let mut output=json!({"policy":"current-and-upper","formal_eligible":stage.layers.len()<=3,
+                "seed":src["seed"],"old_shortest":src["shortest"],"old_witness_legal":old_legal,"first_illegal_move":rejected,"normal":result(&full)});
+            if full.status=="solved"{
+                if let Some(old)=src["shortest"].as_u64(){assert!(full.path.len()>=old as usize,"restricted rule cannot shorten proven optimum");}
+                let mut dry=stage.clone();dry.water_enabled=false;
+                let d=solve_astar(State::new(&dry)?,cap);
+                let r=solve_without_rise(root.clone(),cap);
+                let strict=audit_shortest_strict(root,full.path.len(),cap);
+                let (water,rises)=replay(&stage,&full,false)?;
+                let proven=d.status=="unsolvable"&&r.status=="unsolvable"&&strict.status=="pass";
+                output["status"]=json!(if proven{"candidate"}else{"pending"});
+                output["stage"]=json!(stage);output["witness"]=json!(full.path);
+                output["shortest"]=json!(full.path.len());output["water_inserts"]=json!(water);output["rises"]=json!(rises);
+                output["water_necessity"]=json!(necessity(&full,&d));output["rise_necessity"]=json!(necessity(&full,&r));
+                output["without_water"]=result(&d);output["without_rise"]=result(&r);output["strict_audit"]=json!(strict);
+            }else{output["status"]=json!("no-candidate");}
+            output
+        },
         Some("open-core") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
@@ -592,7 +620,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | open-core SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())

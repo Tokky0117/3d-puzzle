@@ -1,6 +1,6 @@
 function makeEngine(){
  const clone=s=>JSON.parse(JSON.stringify(s)),same=(a,b)=>a[0]===b[0]&&a[1]===b[1],dirs=[[0,-1],[1,0],[0,1],[-1,0]],inside=(s,p)=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n),occupied=(l,p,except=-1)=>l.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))),hole=(l,p)=>l.holes.some(c=>same(c,p)),at=(a,z,p)=>a.z===z&&same(a.p,p),waterAt=(s,z,p)=>(s.waters||[]).find(w=>at(w,z,p));
- const poskey=(z,p)=>z+':'+p.join(','),waterKey=s=>(s.waters||[]).map(w=>poskey(w.z,w.p)).sort(),key=s=>JSON.stringify([s.ball,s.reached,s.clear,!!s.waterEnabled,waterKey(s),s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>b.cells.map(String).sort())])]);
+ const poskey=(z,p)=>z+':'+p.join(','),waterKey=s=>(s.waters||[]).map(w=>poskey(w.z,w.p)).sort(),key=s=>JSON.stringify([s.ball,s.clear,!!s.waterEnabled,waterKey(s),s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>b.cells.map(String).sort())])]);
  function validate(s){
   if(!Number.isInteger(s.n)||s.n<2||!Array.isArray(s.layers)||!s.layers.length||s.ball.z!==0)throw Error("bad stage");
   for(const [z,l] of s.layers.entries()){
@@ -40,7 +40,7 @@ function makeEngine(){
   }return events;
  }
  function legal(s,a){
-  if(s.clear||!a||!Number.isInteger(a.z)||a.z<0||a.z>=s.layers.length||a.z>s.reached)return false;
+  if(s.clear||!a||!Number.isInteger(a.z)||a.z<0||a.z>=s.layers.length||a.z>s.ball.z)return false;
   const l=s.layers[a.z];if(a.kind==="rotate")return a.d===1||a.d===-1;
   if(a.kind==="insert")return !!s.waterEnabled&&a.z===0&&inside(s,a.p)&&hole(l,a.p)&&!occupied(l,a.p)&&!waterAt(s,0,a.p);
   if(a.kind!=="move"||!Number.isInteger(a.i)||!Number.isInteger(a.d)||!dirs[a.d])return false;
@@ -54,7 +54,7 @@ function makeEngine(){
   try{return {status:"ok",state:t,frames:[first,...settle(t)]};}catch(e){if(e.code==="CYCLE")return {status:"cycle"};throw e;}
  }
  function act(s,a){const r=tryAct(s,a);return r.status==="ok"?r:null;}
- function actions(s){if(s.clear)return [];let a=[];for(let z=0;z<=s.reached;z++){for(const d of [-1,1])a.push({kind:"rotate",z,d});s.layers[z].blocks.forEach((b,i)=>{if(!b.fixed)for(let d=0;d<4;d++)a.push({kind:"move",z,i,d});});}if(s.waterEnabled)for(const p of s.layers[0].holes)a.push({kind:"insert",z:0,p:p.slice()});return a.filter(x=>legal(s,x));}
+ function actions(s){if(s.clear)return [];let a=[];for(let z=0;z<=s.ball.z;z++){for(const d of [-1,1])a.push({kind:"rotate",z,d});s.layers[z].blocks.forEach((b,i)=>{if(!b.fixed)for(let d=0;d<4;d++)a.push({kind:"move",z,i,d});});}if(s.waterEnabled)for(const p of s.layers[0].holes)a.push({kind:"insert",z:0,p:p.slice()});return a.filter(x=>legal(s,x));}
  function solve(start,cap=50000){if(!Number.isInteger(cap)||cap<1)throw Error("bad cap");let queue=[{s:clone(start),prev:-1,a:null}],seen=new Set([key(start)]),cycles=0,limited=false;for(let i=0;i<queue.length;i++){let e=queue[i];if(e.s.clear){let path=[];while(e.prev>=0){path.unshift(e.a);e=queue[e.prev];}return {status:"solved",path,visited:seen.size,cycles};}for(const a of actions(e.s)){let r=tryAct(e.s,a);if(r.status==="cycle"){cycles++;continue;}if(r.status!=="ok")continue;let k=key(r.state);if(seen.has(k))continue;if(seen.size>=cap){limited=true;continue;}seen.add(k);queue.push({s:r.state,prev:i,a});}if(limited)return {status:"limit",visited:seen.size,cycles};}return {status:"unsolvable",visited:seen.size,cycles};}
  return {initial,act,tryAct,legal,solve,actions,clone,key,occupied,hole,settle,plan,canRise,waterAt};
 }
