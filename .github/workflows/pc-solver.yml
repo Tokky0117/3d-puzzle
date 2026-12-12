@@ -711,6 +711,7 @@ jobs:
           retention-days: 14
 
   dry-goal-wide-region:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -756,4 +757,51 @@ jobs:
         with:
           name: dry-goal-wide-region-${{ matrix.label }}
           path: dry-goal.json
+          retention-days: 14
+
+  dry-goal-extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - depth: 2
+            seed: 34000
+          - depth: 3
+            seed: 34100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile multi-layer extension
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_goal_extend
+      - name: Extend the proven 32-move floor
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_goal_extend tools/pc-solver/dry-12-goal-33003.json ${{ matrix.depth }} 80 45 ${{ matrix.seed }} 24 1000000 12) > multi.json
+          node tools/pc-solver/difficulty-profile.mjs candidate multi.json > multi-profile.json
+          cat multi.json multi-profile.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dry-goal-extension-${{ matrix.depth }}
+          path: |
+            multi.json
+            multi-profile.json
+          retention-days: 14
+
+  dry-goal-mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mutate the proven 32-move floor
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_goal_mutate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_goal_mutate tools/pc-solver/dry-12-goal-33003.json 35000 8 1000000) > dry-mutation.json
+          node tools/pc-solver/verify-benchmark.mjs dry-mutation.json
+          cat dry-mutation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dry-goal-mutation
+          path: dry-mutation.json
           retention-days: 14
