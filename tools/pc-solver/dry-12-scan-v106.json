@@ -1,0 +1,2824 @@
+{
+  "run": 48920880489,
+  "reports": [
+    {
+      "cap": 500000,
+      "elapsed_ms": 87553,
+      "fixed_percent": 35,
+      "groups": [
+        {
+          "best": {
+            "block_moves": 2,
+            "path": [
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": 0,
+                "i": 14,
+                "kind": "move",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "i": 14,
+                "kind": "move",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": -1,
+                "kind": "rotate",
+                "z": 0
+              }
+            ],
+            "seed": 30011,
+            "shortest": 6,
+            "stage": {
+              "layers": [
+                {
+                  "blocks": [
+                    {
+                      "cells": [
+                        [
+                          4,
+                          9
+                        ],
+                        [
+                          5,
+                          7
+                        ],
+                        [
+                          5,
+                          8
+                        ],
+                        [
+                          5,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          6
+                        ],
+                        [
+                          6,
+                          7
+                        ],
+                        [
+                          6,
+                          8
+                        ],
+                        [
+                          7,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          1
+                        ],
+                        [
+                          3,
+                          1
+                        ],
+                        [
+                          3,
+                          2
+                        ],
+                        [
+                          4,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          1
+                        ],
+                        [
+                          8,
+                          0
+                        ],
+                        [
+                          8,
+                          1
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          2,
+                          0
+                        ],
+                        [
+                          3,
+                          0
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          4,
+                          10
+                        ],
+                        [
+                          4,
+                          11
+                        ],
+                        [
+                          5,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          6
+                        ],
+                        [
+                          8,
+                          6
+                        ],
+                        [
+                          9,
+                          5
+                        ],
+                        [
+                          9,
+                          6
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          4,
+                          7
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          3,
+                          4
+                        ],
+                        [
+                          3,
+                          5
+                        ],
+                        [
+                          4,
+                          4
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          10
+                        ],
+                        [
+                          0,
+                          11
+                        ],
+                        [
+                          1,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          1
+                        ],
+                        [
+                          6,
+                          2
+                        ],
+                        [
+                          6,
+                          3
+                        ],
+                        [
+                          6,
+                          4
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          8,
+                          7
+                        ],
+                        [
+                          9,
+                          7
+                        ],
+                        [
+                          10,
+                          7
+                        ],
+                        [
+                          10,
+                          8
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          5,
+                          4
+                        ],
+                        [
+                          5,
+                          5
+                        ],
+                        [
+                          5,
+                          6
+                        ],
+                        [
+                          6,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          5,
+                          2
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          8,
+                          10
+                        ],
+                        [
+                          9,
+                          8
+                        ],
+                        [
+                          9,
+                          9
+                        ],
+                        [
+                          9,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          2
+                        ],
+                        [
+                          8,
+                          2
+                        ],
+                        [
+                          9,
+                          2
+                        ],
+                        [
+                          10,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          8
+                        ],
+                        [
+                          7,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          4
+                        ],
+                        [
+                          1,
+                          5
+                        ],
+                        [
+                          2,
+                          4
+                        ],
+                        [
+                          2,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          1,
+                          1
+                        ],
+                        [
+                          1,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          7
+                        ],
+                        [
+                          3,
+                          7
+                        ],
+                        [
+                          3,
+                          8
+                        ],
+                        [
+                          3,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          2
+                        ],
+                        [
+                          11,
+                          3
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          3
+                        ],
+                        [
+                          2,
+                          2
+                        ],
+                        [
+                          2,
+                          3
+                        ],
+                        [
+                          3,
+                          3
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          8
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          9,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          9
+                        ],
+                        [
+                          6,
+                          10
+                        ],
+                        [
+                          6,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          6
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          9
+                        ],
+                        [
+                          11,
+                          10
+                        ],
+                        [
+                          11,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          4,
+                          0
+                        ],
+                        [
+                          5,
+                          0
+                        ],
+                        [
+                          5,
+                          1
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          4
+                        ],
+                        [
+                          10,
+                          5
+                        ],
+                        [
+                          11,
+                          4
+                        ],
+                        [
+                          11,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          4
+                        ],
+                        [
+                          7,
+                          5
+                        ],
+                        [
+                          8,
+                          5
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          10
+                        ],
+                        [
+                          2,
+                          9
+                        ],
+                        [
+                          2,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          7
+                        ],
+                        [
+                          1,
+                          6
+                        ],
+                        [
+                          1,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          9
+                        ],
+                        [
+                          10,
+                          10
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          3
+                        ],
+                        [
+                          8,
+                          3
+                        ],
+                        [
+                          8,
+                          4
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          8
+                        ],
+                        [
+                          0,
+                          9
+                        ],
+                        [
+                          1,
+                          8
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          6
+                        ],
+                        [
+                          11,
+                          6
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    }
+                  ],
+                  "holes": [
+                    [
+                      9,
+                      10
+                    ]
+                  ]
+                }
+              ],
+              "n": 12,
+              "name": "dense-12-80-30011",
+              "start": [
+                8,
+                11
+              ],
+              "waterEnabled": false
+            }
+          },
+          "n": 12,
+          "rows": [
+            {
+              "block_moves": null,
+              "elapsed_ms": 7641,
+              "expanded": 128363,
+              "fixed_pieces": 14,
+              "occupied": 115,
+              "pieces": 41,
+              "seed": 30000,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499935
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 17,
+              "occupied": 115,
+              "pieces": 51,
+              "seed": 30001,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 10942,
+              "expanded": 192192,
+              "fixed_pieces": 16,
+              "occupied": 115,
+              "pieces": 48,
+              "seed": 30002,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 14,
+              "expanded": 0,
+              "fixed_pieces": 13,
+              "occupied": 115,
+              "pieces": 39,
+              "seed": 30003,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 13976,
+              "expanded": 287896,
+              "fixed_pieces": 15,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30004,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 6959,
+              "expanded": 119868,
+              "fixed_pieces": 14,
+              "occupied": 115,
+              "pieces": 42,
+              "seed": 30005,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499847
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 15,
+              "occupied": 115,
+              "pieces": 43,
+              "seed": 30006,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 10802,
+              "expanded": 191837,
+              "fixed_pieces": 15,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30007,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499997
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 14218,
+              "expanded": 293000,
+              "fixed_pieces": 15,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30008,
+              "shortest": null,
+              "status": "limit",
+              "visited": 485499
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 10179,
+              "expanded": 176190,
+              "fixed_pieces": 15,
+              "occupied": 115,
+              "pieces": 44,
+              "seed": 30009,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 12798,
+              "expanded": 285088,
+              "fixed_pieces": 14,
+              "occupied": 115,
+              "pieces": 40,
+              "seed": 30010,
+              "shortest": null,
+              "status": "limit",
+              "visited": 469923
+            },
+            {
+              "block_moves": 2,
+              "elapsed_ms": 6,
+              "expanded": 129,
+              "fixed_pieces": 14,
+              "occupied": 115,
+              "pieces": 42,
+              "seed": 30011,
+              "shortest": 6,
+              "status": "solved",
+              "visited": 684
+            }
+          ],
+          "target_percent": 80
+        }
+      ]
+    },
+    {
+      "cap": 500000,
+      "elapsed_ms": 71417,
+      "fixed_percent": 45,
+      "groups": [
+        {
+          "best": {
+            "block_moves": 2,
+            "path": [
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": 0,
+                "i": 14,
+                "kind": "move",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "i": 14,
+                "kind": "move",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": -1,
+                "kind": "rotate",
+                "z": 0
+              }
+            ],
+            "seed": 30011,
+            "shortest": 6,
+            "stage": {
+              "layers": [
+                {
+                  "blocks": [
+                    {
+                      "cells": [
+                        [
+                          4,
+                          9
+                        ],
+                        [
+                          5,
+                          7
+                        ],
+                        [
+                          5,
+                          8
+                        ],
+                        [
+                          5,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          6
+                        ],
+                        [
+                          6,
+                          7
+                        ],
+                        [
+                          6,
+                          8
+                        ],
+                        [
+                          7,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          1
+                        ],
+                        [
+                          3,
+                          1
+                        ],
+                        [
+                          3,
+                          2
+                        ],
+                        [
+                          4,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          1
+                        ],
+                        [
+                          8,
+                          0
+                        ],
+                        [
+                          8,
+                          1
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          2,
+                          0
+                        ],
+                        [
+                          3,
+                          0
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          4,
+                          10
+                        ],
+                        [
+                          4,
+                          11
+                        ],
+                        [
+                          5,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          6
+                        ],
+                        [
+                          8,
+                          6
+                        ],
+                        [
+                          9,
+                          5
+                        ],
+                        [
+                          9,
+                          6
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          4,
+                          7
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          3,
+                          4
+                        ],
+                        [
+                          3,
+                          5
+                        ],
+                        [
+                          4,
+                          4
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          10
+                        ],
+                        [
+                          0,
+                          11
+                        ],
+                        [
+                          1,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          1
+                        ],
+                        [
+                          6,
+                          2
+                        ],
+                        [
+                          6,
+                          3
+                        ],
+                        [
+                          6,
+                          4
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          8,
+                          7
+                        ],
+                        [
+                          9,
+                          7
+                        ],
+                        [
+                          10,
+                          7
+                        ],
+                        [
+                          10,
+                          8
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          5,
+                          4
+                        ],
+                        [
+                          5,
+                          5
+                        ],
+                        [
+                          5,
+                          6
+                        ],
+                        [
+                          6,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          5,
+                          2
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          8,
+                          10
+                        ],
+                        [
+                          9,
+                          8
+                        ],
+                        [
+                          9,
+                          9
+                        ],
+                        [
+                          9,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          2
+                        ],
+                        [
+                          8,
+                          2
+                        ],
+                        [
+                          9,
+                          2
+                        ],
+                        [
+                          10,
+                          2
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          8
+                        ],
+                        [
+                          7,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          4
+                        ],
+                        [
+                          1,
+                          5
+                        ],
+                        [
+                          2,
+                          4
+                        ],
+                        [
+                          2,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          1,
+                          1
+                        ],
+                        [
+                          1,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          7
+                        ],
+                        [
+                          3,
+                          7
+                        ],
+                        [
+                          3,
+                          8
+                        ],
+                        [
+                          3,
+                          9
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          2
+                        ],
+                        [
+                          11,
+                          3
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          3
+                        ],
+                        [
+                          2,
+                          2
+                        ],
+                        [
+                          2,
+                          3
+                        ],
+                        [
+                          3,
+                          3
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          8
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          9,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          9
+                        ],
+                        [
+                          6,
+                          10
+                        ],
+                        [
+                          6,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          6
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          9
+                        ],
+                        [
+                          11,
+                          10
+                        ],
+                        [
+                          11,
+                          11
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          4,
+                          0
+                        ],
+                        [
+                          5,
+                          0
+                        ],
+                        [
+                          5,
+                          1
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          4
+                        ],
+                        [
+                          10,
+                          5
+                        ],
+                        [
+                          11,
+                          4
+                        ],
+                        [
+                          11,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          4
+                        ],
+                        [
+                          7,
+                          5
+                        ],
+                        [
+                          8,
+                          5
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          10
+                        ],
+                        [
+                          2,
+                          9
+                        ],
+                        [
+                          2,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          7
+                        ],
+                        [
+                          1,
+                          6
+                        ],
+                        [
+                          1,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          9
+                        ],
+                        [
+                          10,
+                          10
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          3
+                        ],
+                        [
+                          8,
+                          3
+                        ],
+                        [
+                          8,
+                          4
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          8
+                        ],
+                        [
+                          0,
+                          9
+                        ],
+                        [
+                          1,
+                          8
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          6
+                        ],
+                        [
+                          11,
+                          6
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    }
+                  ],
+                  "holes": [
+                    [
+                      9,
+                      10
+                    ]
+                  ]
+                }
+              ],
+              "n": 12,
+              "name": "dense-12-80-30011",
+              "start": [
+                8,
+                11
+              ],
+              "waterEnabled": false
+            }
+          },
+          "n": 12,
+          "rows": [
+            {
+              "block_moves": null,
+              "elapsed_ms": 10260,
+              "expanded": 234062,
+              "fixed_pieces": 18,
+              "occupied": 115,
+              "pieces": 41,
+              "seed": 30000,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499974
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 22,
+              "occupied": 115,
+              "pieces": 51,
+              "seed": 30001,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 11097,
+              "expanded": 210408,
+              "fixed_pieces": 21,
+              "occupied": 115,
+              "pieces": 48,
+              "seed": 30002,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 17,
+              "occupied": 115,
+              "pieces": 39,
+              "seed": 30003,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 15926,
+              "expanded": 381677,
+              "fixed_pieces": 20,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30004,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 6817,
+              "expanded": 128052,
+              "fixed_pieces": 18,
+              "occupied": 115,
+              "pieces": 42,
+              "seed": 30005,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499950
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 19,
+              "occupied": 115,
+              "pieces": 43,
+              "seed": 30006,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 20,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30007,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 16059,
+              "expanded": 400699,
+              "fixed_pieces": 20,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30008,
+              "shortest": null,
+              "status": "limit",
+              "visited": 475422
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 10551,
+              "expanded": 208771,
+              "fixed_pieces": 19,
+              "occupied": 115,
+              "pieces": 44,
+              "seed": 30009,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 652,
+              "expanded": 21080,
+              "fixed_pieces": 18,
+              "occupied": 115,
+              "pieces": 40,
+              "seed": 30010,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 21080
+            },
+            {
+              "block_moves": 2,
+              "elapsed_ms": 4,
+              "expanded": 98,
+              "fixed_pieces": 18,
+              "occupied": 115,
+              "pieces": 42,
+              "seed": 30011,
+              "shortest": 6,
+              "status": "solved",
+              "visited": 444
+            }
+          ],
+          "target_percent": 80
+        }
+      ]
+    },
+    {
+      "cap": 500000,
+      "elapsed_ms": 16323,
+      "fixed_percent": 55,
+      "groups": [
+        {
+          "best": {
+            "block_moves": 2,
+            "path": [
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": 0,
+                "i": 14,
+                "kind": "move",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "i": 14,
+                "kind": "move",
+                "z": 0
+              },
+              {
+                "d": 1,
+                "kind": "rotate",
+                "z": 0
+              },
+              {
+                "d": -1,
+                "kind": "rotate",
+                "z": 0
+              }
+            ],
+            "seed": 30011,
+            "shortest": 6,
+            "stage": {
+              "layers": [
+                {
+                  "blocks": [
+                    {
+                      "cells": [
+                        [
+                          4,
+                          9
+                        ],
+                        [
+                          5,
+                          7
+                        ],
+                        [
+                          5,
+                          8
+                        ],
+                        [
+                          5,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          6
+                        ],
+                        [
+                          6,
+                          7
+                        ],
+                        [
+                          6,
+                          8
+                        ],
+                        [
+                          7,
+                          7
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          1
+                        ],
+                        [
+                          3,
+                          1
+                        ],
+                        [
+                          3,
+                          2
+                        ],
+                        [
+                          4,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          1
+                        ],
+                        [
+                          8,
+                          0
+                        ],
+                        [
+                          8,
+                          1
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          2,
+                          0
+                        ],
+                        [
+                          3,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          4,
+                          10
+                        ],
+                        [
+                          4,
+                          11
+                        ],
+                        [
+                          5,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          6
+                        ],
+                        [
+                          8,
+                          6
+                        ],
+                        [
+                          9,
+                          5
+                        ],
+                        [
+                          9,
+                          6
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          4,
+                          7
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          3,
+                          4
+                        ],
+                        [
+                          3,
+                          5
+                        ],
+                        [
+                          4,
+                          4
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          10
+                        ],
+                        [
+                          0,
+                          11
+                        ],
+                        [
+                          1,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          1
+                        ],
+                        [
+                          6,
+                          2
+                        ],
+                        [
+                          6,
+                          3
+                        ],
+                        [
+                          6,
+                          4
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          8,
+                          7
+                        ],
+                        [
+                          9,
+                          7
+                        ],
+                        [
+                          10,
+                          7
+                        ],
+                        [
+                          10,
+                          8
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          5,
+                          4
+                        ],
+                        [
+                          5,
+                          5
+                        ],
+                        [
+                          5,
+                          6
+                        ],
+                        [
+                          6,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          5,
+                          2
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          8,
+                          10
+                        ],
+                        [
+                          9,
+                          8
+                        ],
+                        [
+                          9,
+                          9
+                        ],
+                        [
+                          9,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          2
+                        ],
+                        [
+                          8,
+                          2
+                        ],
+                        [
+                          9,
+                          2
+                        ],
+                        [
+                          10,
+                          2
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          8
+                        ],
+                        [
+                          7,
+                          9
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          4
+                        ],
+                        [
+                          1,
+                          5
+                        ],
+                        [
+                          2,
+                          4
+                        ],
+                        [
+                          2,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          2
+                        ],
+                        [
+                          1,
+                          1
+                        ],
+                        [
+                          1,
+                          2
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          7
+                        ],
+                        [
+                          3,
+                          7
+                        ],
+                        [
+                          3,
+                          8
+                        ],
+                        [
+                          3,
+                          9
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          2
+                        ],
+                        [
+                          11,
+                          3
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          3
+                        ],
+                        [
+                          2,
+                          2
+                        ],
+                        [
+                          2,
+                          3
+                        ],
+                        [
+                          3,
+                          3
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          8
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          9,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          6,
+                          9
+                        ],
+                        [
+                          6,
+                          10
+                        ],
+                        [
+                          6,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          6
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          9
+                        ],
+                        [
+                          11,
+                          10
+                        ],
+                        [
+                          11,
+                          11
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          4,
+                          0
+                        ],
+                        [
+                          5,
+                          0
+                        ],
+                        [
+                          5,
+                          1
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          4
+                        ],
+                        [
+                          10,
+                          5
+                        ],
+                        [
+                          11,
+                          4
+                        ],
+                        [
+                          11,
+                          5
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          4
+                        ],
+                        [
+                          7,
+                          5
+                        ],
+                        [
+                          8,
+                          5
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          1,
+                          10
+                        ],
+                        [
+                          2,
+                          9
+                        ],
+                        [
+                          2,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          7
+                        ],
+                        [
+                          1,
+                          6
+                        ],
+                        [
+                          1,
+                          7
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          9
+                        ],
+                        [
+                          10,
+                          10
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          3
+                        ],
+                        [
+                          8,
+                          3
+                        ],
+                        [
+                          8,
+                          4
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          0
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          8
+                        ],
+                        [
+                          0,
+                          9
+                        ],
+                        [
+                          1,
+                          8
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          2,
+                          11
+                        ]
+                      ],
+                      "fixed": false
+                    },
+                    {
+                      "cells": [
+                        [
+                          10,
+                          6
+                        ],
+                        [
+                          11,
+                          6
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          11,
+                          7
+                        ]
+                      ],
+                      "fixed": true
+                    },
+                    {
+                      "cells": [
+                        [
+                          7,
+                          10
+                        ]
+                      ],
+                      "fixed": false
+                    }
+                  ],
+                  "holes": [
+                    [
+                      9,
+                      10
+                    ]
+                  ]
+                }
+              ],
+              "n": 12,
+              "name": "dense-12-80-30011",
+              "start": [
+                8,
+                11
+              ],
+              "waterEnabled": false
+            }
+          },
+          "n": 12,
+          "rows": [
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 22,
+              "occupied": 115,
+              "pieces": 41,
+              "seed": 30000,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 28,
+              "occupied": 115,
+              "pieces": 51,
+              "seed": 30001,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 26,
+              "occupied": 115,
+              "pieces": 48,
+              "seed": 30002,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 21,
+              "occupied": 115,
+              "pieces": 39,
+              "seed": 30003,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1480,
+              "expanded": 62208,
+              "fixed_pieces": 24,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30004,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 62208
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 23,
+              "occupied": 115,
+              "pieces": 42,
+              "seed": 30005,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 23,
+              "occupied": 115,
+              "pieces": 43,
+              "seed": 30006,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 24,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30007,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 5078,
+              "expanded": 198940,
+              "fixed_pieces": 24,
+              "occupied": 115,
+              "pieces": 45,
+              "seed": 30008,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 198940
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 9747,
+              "expanded": 235045,
+              "fixed_pieces": 24,
+              "occupied": 115,
+              "pieces": 44,
+              "seed": 30009,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 0,
+              "expanded": 0,
+              "fixed_pieces": 22,
+              "occupied": 115,
+              "pieces": 40,
+              "seed": 30010,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": 2,
+              "elapsed_ms": 2,
+              "expanded": 72,
+              "fixed_pieces": 23,
+              "occupied": 115,
+              "pieces": 42,
+              "seed": 30011,
+              "shortest": 6,
+              "status": "solved",
+              "visited": 275
+            }
+          ],
+          "target_percent": 80
+        }
+      ]
+    },
+    {
+      "cap": 500000,
+      "elapsed_ms": 43256,
+      "fixed_percent": 45,
+      "groups": [
+        {
+          "best": null,
+          "n": 12,
+          "rows": [
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 21,
+              "occupied": 122,
+              "pieces": 47,
+              "seed": 30000,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 9929,
+              "expanded": 197449,
+              "fixed_pieces": 26,
+              "occupied": 122,
+              "pieces": 58,
+              "seed": 30001,
+              "shortest": null,
+              "status": "limit",
+              "visited": 500000
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 8388,
+              "expanded": 161558,
+              "fixed_pieces": 24,
+              "occupied": 122,
+              "pieces": 55,
+              "seed": 30002,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499995
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 19,
+              "occupied": 122,
+              "pieces": 44,
+              "seed": 30003,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 54,
+              "expanded": 1440,
+              "fixed_pieces": 20,
+              "occupied": 122,
+              "pieces": 46,
+              "seed": 30004,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1440
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 581,
+              "expanded": 20736,
+              "fixed_pieces": 21,
+              "occupied": 122,
+              "pieces": 47,
+              "seed": 30005,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 20736
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 9505,
+              "expanded": 202228,
+              "fixed_pieces": 21,
+              "occupied": 122,
+              "pieces": 48,
+              "seed": 30006,
+              "shortest": null,
+              "status": "limit",
+              "visited": 474520
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 12,
+              "expanded": 480,
+              "fixed_pieces": 22,
+              "occupied": 122,
+              "pieces": 51,
+              "seed": 30007,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 480
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 23,
+              "occupied": 122,
+              "pieces": 53,
+              "seed": 30008,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 1,
+              "expanded": 0,
+              "fixed_pieces": 22,
+              "occupied": 122,
+              "pieces": 49,
+              "seed": 30009,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 1
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 14214,
+              "expanded": 423569,
+              "fixed_pieces": 20,
+              "occupied": 122,
+              "pieces": 45,
+              "seed": 30010,
+              "shortest": null,
+              "status": "limit",
+              "visited": 499983
+            },
+            {
+              "block_moves": null,
+              "elapsed_ms": 541,
+              "expanded": 20800,
+              "fixed_pieces": 21,
+              "occupied": 122,
+              "pieces": 47,
+              "seed": 30011,
+              "shortest": null,
+              "status": "unsolvable",
+              "visited": 20800
+            }
+          ],
+          "target_percent": 85
+        }
+      ]
+    }
+  ]
+}
