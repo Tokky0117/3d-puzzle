@@ -45,7 +45,7 @@ fn compare_water(root:IceState,cap:usize,normal:usize,r:IceRestrictions)->puzzle
  if full.status!="limit"{return full;}
  solve_ice_within(root,cap,normal,r)
 }
-fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,require_break:bool)->Option<Value>{
+fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,require_break:bool,outer_requirement:Option<(usize,usize,usize)>)->Option<Value>{
  bump(stats,"attempted");
  let waters=stage.initial_waters.as_ref().unwrap();
  assert!(!stage.water_enabled&&!waters.is_empty());
@@ -58,6 +58,14 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,requir
  let sol=solve_ice(root.clone(),cap,true);
  if sol.status!="solved"{bump(stats,sol.status);return None;}
  if sol.path.len()<min{bump(stats,"short");return None;}
+ // Coverage of one actual shortest witness; not a claim about all paths.
+ let coverage=if let Some((core,cells,layers))=outer_requirement{
+  let v=outer_usage(stage,&sol.path,core).unwrap();
+  if v["outer_cells"].as_u64().unwrap()<(cells as u64)||v["outer_layers"].as_u64().unwrap()<(layers as u64){
+   bump(stats,"outer_coverage_short");return None;
+  }
+  Some(v)
+ }else{None};
  let dry=compare_water(dry,cap,sol.path.len(),IceRestrictions::default());
  if !water_advantage(&dry,sol.path.len(),stats,"dry"){return None;}
  let mut s=root.clone();let mut rises=0;let mut falls=0;let mut breaks=0;
@@ -94,7 +102,7 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,requir
  if dry.status=="no_clear_within"||no_rise.status=="no_clear_within"||individual.iter().any(|v|v["result"]["status"]=="no_clear_within"){bump(stats,"accepted_window_proof");}
  bump(stats,"accepted");
  Some(json!({"stage":stage,"shortest":sol.path.len(),"witness":sol.path,"normal":sol,
- "water_proof_window":sol.path.len(),"without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"without_break":without_break,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":if strict{"pass"}else{"not-run"},"audit":audit}))
+ "water_proof_window":sol.path.len(),"outer_usage":coverage,"without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"without_break":without_break,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":if strict{"pass"}else{"not-run"},"audit":audit}))
 }
 fn empty(layer:&IceLayer,p:Point)->bool{!layer.blocks.iter().any(|b|b.cells.contains(&p))}
 fn positions(base:&IceStage)->Vec<InitialWater>{
@@ -153,7 +161,7 @@ fn outer_usage(stage:&IceStage,witness:&[puzzle_pc::Action],core:usize)->Option<
  if !s.is_clear(){return None;}
  Some(json!({"core":core,"offset":off,"visited_cells":used.len(),"outer_cells":outer.len(),"outer_layers":outer.iter().map(|&(z,_,_)|z).collect::<std::collections::BTreeSet<_>>().len(),"outer_positions":outer}))
 }
-fn expand(base:&IceStage,seed:u64,open:usize)->Option<IceStage>{
+fn expand(base:&IceStage,seed:u64,open:usize,preserve_upper:bool)->Option<IceStage>{
  let mut rng=SeededRng::new(seed);
  let n=base.n+2;let mut st=base.clone();st.n=n;
  st.name=format!("{}-expand-{n}-{seed}",base.name);
@@ -165,6 +173,12 @@ fn expand(base:&IceStage,seed:u64,open:usize)->Option<IceStage>{
   for p in &mut l.holes{*p=[p[0]+1,p[1]+1];}
   for b in &mut l.blocks{for p in &mut b.cells{*p=[p[0]+1,p[1]+1];}}
   let mut closed=ring.clone();
+  // In the preservation experiment, upper floors retain their original
+  // wall boundary exactly. Only the goal floor is enlarged locally.
+  if preserve_upper&&z+1<base.layers.len(){
+   l.blocks.extend(closed.into_iter().map(|p|IceBlock{fixed:true,ice:false,cells:vec![p]}));
+   continue;
+  }
   // Open a contiguous border segment where it touches the central core.
   let mut choices:Vec<_>=closed.iter().copied().filter(|p|(p[0]==0||p[0]==n-1)^(p[1]==0||p[1]==n-1)).collect();
   if choices.is_empty(){return None;}
@@ -188,18 +202,19 @@ fn expand(base:&IceStage,seed:u64,open:usize)->Option<IceStage>{
 fn main(){
  let args:Vec<String>=env::args().collect();
  let mut stats=Stats::new();let mut candidates=Vec::new();
- let strict=matches!(args[1].as_str(),"strict-fresh"|"repair"|"compound"|"expand");
- let require_break=args[1]=="compound"||(args[1]=="expand"&&args[2]=="ice");
+ let strict=matches!(args[1].as_str(),"strict-fresh"|"repair"|"compound"|"expand"|"expand-covered"|"expand-preserve");
+ let expanding=matches!(args[1].as_str(),"expand"|"expand-covered"|"expand-preserve");
+ let require_break=args[1]=="compound"||(expanding&&args[2]=="ice");
  let (cap,min)=if args[1]=="fresh"||args[1]=="strict-fresh"{
   let n:usize=args[2].parse().unwrap();let depth:usize=args[3].parse().unwrap();let seed:u64=args[4].parse().unwrap();let attempts:usize=args[5].parse().unwrap();
   let cap:usize=args[6].parse().unwrap();let min:usize=args[7].parse().unwrap();let count:usize=args[8].parse().unwrap();
   assert!((2..=5).contains(&n)&&(2..=3).contains(&depth)&&(1..=2).contains(&count)&&attempts<=2048&&cap<=30000);
   for i in 0..attempts{
    let Some(stage)=fresh(n,depth,seed.wrapping_add(i as u64),count,strict)else{bump(&mut stats,"no_positions");continue;};
-   if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=2{break;}}
+   if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break,None){candidates.push(c);if candidates.len()>=2{break;}}
   }
   (cap,min)
- }else if args[1]=="expand"{
+ }else if expanding{
   let seed:u64=args[3].parse().unwrap();let attempts:usize=args[4].parse().unwrap();
   let cap:usize=args[5].parse().unwrap();let min:usize=args[6].parse().unwrap();let open:usize=args[7].parse().unwrap();
   assert!(matches!(args[2].as_str(),"water"|"ice")&&attempts<=128&&cap<=30000&&(1..=5).contains(&open));
@@ -217,12 +232,11 @@ fn main(){
   assert!(!bases.is_empty());
   for i in 0..attempts{
    let base=&bases[i%bases.len()];tried+=1;
-   let Some(stage)=expand(base,seed.wrapping_add(i as u64),open)else{bump(&mut stats,"no_positions");continue;};
-   if let Some(mut c)=prove(&stage,cap,min,&mut stats,strict,require_break){
-    let path:Vec<puzzle_pc::Action>=serde_json::from_value(c["witness"].clone()).unwrap();
-    let usage=outer_usage(&stage,&path,base.n).unwrap();
-    assert!(usage["outer_cells"].as_u64().unwrap()>0);
-    c["outer_usage"]=usage;c["parent"]=json!(base.name);candidates.push(c);
+   let Some(stage)=expand(base,seed.wrapping_add(i as u64),open,args[1]=="expand-preserve")else{bump(&mut stats,"no_positions");continue;};
+   let requirement=if args[1]=="expand-covered"{(base.n,3,2)}else{(base.n,1,1)};
+   if let Some(mut c)=prove(&stage,cap,min,&mut stats,strict,require_break,Some(requirement)){
+    c["outer_requirement"]=json!({"cells":requirement.1,"layers":requirement.2});
+    c["parent"]=json!(base.name);candidates.push(c);
     if candidates.len()>=2{break;}
    }
   }
@@ -275,7 +289,7 @@ fn main(){
     for stage in variants{
      if tried>=attempts{break 'files;}
      tried+=1;
-     if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=4{break 'files;}}
+     if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break,None){candidates.push(c);if candidates.len()>=4{break 'files;}}
     }
    }
   }
@@ -287,7 +301,7 @@ fn main(){
   base.water_enabled=false;base.initial_waters=Some(vec![]);
   for w in positions(&base).into_iter().take(attempts){
    let mut stage=base.clone();stage.name=format!("{}-initial-water-{}-{}-{}",base.name,w.z,w.p[0],w.p[1]);stage.initial_waters=Some(vec![w]);
-   if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=2{break;}}
+   if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break,None){candidates.push(c);if candidates.len()>=2{break;}}
   }
   (cap,min)
  };
