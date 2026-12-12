@@ -1,7 +1,7 @@
 name: GameFactory integration
 on:
   push:
-    branches: [gamefactory-integration, prototype, initial-water-work, large-trial-catalogue-work]
+    branches: [gamefactory-integration, prototype, initial-water-work, large-trial-catalogue-work, maximum-trial-catalogue-work]
     paths:
       - 'tools/layered-test/**'
       - 'tools/pc-solver/**'
