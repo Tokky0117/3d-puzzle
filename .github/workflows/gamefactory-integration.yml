@@ -1,0 +1,36 @@
+name: GameFactory integration
+on:
+  push:
+    branches: [gamefactory-integration]
+    paths:
+      - 'tools/layered-test/**'
+      - '.github/workflows/gamefactory-integration.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify pinned common library
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/layered-test/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); const b=fs.readFileSync(dir+m.local); const actual=crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"); if(actual!==m.gitBlobSha)throw Error("vendor mismatch"); console.log(actual);'
+      - name: Motion and input parity and game regression
+        run: |
+          node tools/layered-test/motion-test.mjs
+          node tools/layered-test/test.mjs
+          node tools/layered-test/water-test.mjs
+          node tools/layered-test/projection-test.mjs
+          node tools/layered-test/wall-test.mjs
+          node tools/layered-test/render-test.mjs
+          node tools/layered-test/trial-stages-test.mjs
+          node tools/layered-test/trial-progress-test.mjs
+          node tools/layered-test/hole-discovery-test.mjs
+          node tools/layered-test/trial-aids-test.mjs
+          node --check tools/layered-test/sw.js
+          node --input-type=module -e 'import fs from "node:fs"; const s=fs.readFileSync("tools/layered-test/index.html","utf8"); const m=s.match(/<script type="module">([\s\S]*?)<\/script>/); if(!m)throw Error("module script missing"); fs.writeFileSync("/tmp/gamefactory-page.mjs",m[1]);'
+          node --check /tmp/gamefactory-page.mjs
