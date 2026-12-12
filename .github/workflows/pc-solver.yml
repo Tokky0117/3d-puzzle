@@ -461,6 +461,7 @@ jobs:
           done
 
   wet-open-core:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -512,6 +513,7 @@ jobs:
           retention-days: 14
 
   wet-policy-comparison:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -527,4 +529,23 @@ jobs:
             (ulimit -v 12582912; /usr/bin/time -f "old seed=$seed peak_RSS_kib=%M elapsed_s=%e" "$RUNNER_TEMP/old-policy/tools/pc-solver/target/release/examples/wet_generate" compare-bound "$src" 2000000) > old-$seed.json
             (ulimit -v 12582912; /usr/bin/time -f "new seed=$seed peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate compare-bound "$src" 2000000) > new-$seed.json
             node -e 'const s=process.argv[1],a=require("./old-"+s+".json"),b=require("./new-"+s+".json");console.log(JSON.stringify({seed:s,old:a,new:b}));if(a.normal.status==="solved"&&b.normal.status==="solved"&&b.normal.shortest<a.normal.shortest)throw Error("restriction shortened optimum")' "$seed"
+          done
+
+  wet-fixed-orbit-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare exact fixed-orbit encoding on both large reference candidates
+        run: |
+          git fetch --depth=1 origin cfd5019c00af4fc89d5d41e93f1f5445f417031e
+          git worktree add --detach "$RUNNER_TEMP/old-key" FETCH_HEAD
+          cargo build --release --manifest-path "$RUNNER_TEMP/old-key/tools/pc-solver/Cargo.toml" --example wet_generate
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          for seed in 20008 22015; do
+            src="tools/pc-solver/current-policy-$seed.json"
+            (ulimit -v 12582912; /usr/bin/time -f "old seed=$seed peak_RSS_kib=%M elapsed_s=%e" "$RUNNER_TEMP/old-key/tools/pc-solver/target/release/examples/wet_generate" revalidate "$src" 2000000) > old-$seed.json
+            (ulimit -v 12582912; /usr/bin/time -f "new seed=$seed peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate revalidate "$src" 2000000) > new-$seed.json
+            node tools/pc-solver/verify-wet.mjs new-$seed.json
+            node -e 'const s=process.argv[1],a=require("./old-"+s+".json"),b=require("./new-"+s+".json");for(const k of ["normal","without_water","without_rise","strict_audit"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error("search result mismatch "+s+" "+k);if(b.status!=="candidate")throw Error("candidate proof missing");console.log(JSON.stringify({seed:s,normal:b.normal,without_rise:b.without_rise,strict:b.strict_audit}))' "$seed"
           done

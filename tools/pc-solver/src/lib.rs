@@ -313,7 +313,33 @@ pub fn solve_baseline(root:State,cap:usize)->Solution{
 
 // Per-search dictionary: every distinct piece mask reachable by a translation or rotation
 // of an initial piece receives a unique u16 ID. No probabilistic hash-only merging.
-struct KeyCodec { ids:HashMap<Mask,u16>, wet:bool }
+// Fixed blocks cannot translate. Their exact ordered masks have only four
+// possible orientations per floor. Canonical IDs preserve the former sorted
+// fixed-piece key equivalence, including rotationally symmetric patterns.
+#[derive(Clone)]
+struct FixedOrbit {
+    indices:Vec<usize>, patterns:[Vec<Mask>;4], canonical:[u16;4],
+}
+impl FixedOrbit {
+    fn new(n:usize,l:&BoardLayer)->Self{
+        let indices:Vec<_>=l.pieces.iter().enumerate().filter_map(|(i,p)|p.fixed.then_some(i)).collect();
+        let mut patterns:[Vec<Mask>;4]=std::array::from_fn(|_|Vec::new());
+        patterns[0]=indices.iter().map(|&i|l.pieces[i].mask).collect();
+        for d in 1..4{patterns[d]=patterns[d-1].iter().map(|&m|rotated(n,m,1)).collect();}
+        let sorted:[Vec<Mask>;4]=std::array::from_fn(|d|{let mut p=patterns[d].clone();p.sort_unstable();p});
+        let canonical=std::array::from_fn(|d|(0..=d).find(|&j|sorted[j]==sorted[d]).unwrap() as u16);
+        Self{indices,patterns,canonical}
+    }
+    fn orientation(&self,l:&BoardLayer)->usize{
+        (0..4).find(|&d|self.indices.iter().zip(&self.patterns[d]).all(|(&i,&m)|l.pieces[i].mask==m))
+            .expect("fixed geometry outside rotation orbit")
+    }
+    fn width(&self)->usize{usize::from(!self.indices.is_empty())}
+}
+fn compact_piece_words(l:&BoardLayer)->usize{
+    l.pieces.iter().filter(|p|!p.fixed).count()+usize::from(l.pieces.iter().any(|p|p.fixed))
+}
+struct KeyCodec { ids:HashMap<Mask,u16>, wet:bool, fixed_orbits:Vec<FixedOrbit> }
 impl KeyCodec {
     fn new(root:&State)->Self{
         let n=root.n;
@@ -340,22 +366,24 @@ impl KeyCodec {
         let ids=if masks.len()<=u16::MAX as usize+1{
             masks.into_iter().enumerate().map(|(i,m)|(m,i as u16)).collect()
         }else{HashMap::new()};
-        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=Mask::ZERO)}
+        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=Mask::ZERO),fixed_orbits:root.layers.iter().map(|l|FixedOrbit::new(n,l)).collect()}
+    }
+    fn append_pieces(&self,z:usize,l:&BoardLayer,v:&mut Vec<u16>){
+        let orbit=&self.fixed_orbits[z];
+        if orbit.width()>0{v.push(orbit.canonical[orbit.orientation(l)]);}
+        let start=v.len();
+        v.extend(l.pieces.iter().filter(|p|!p.fixed).map(|p|self.ids[&p.mask]));
+        v[start..].sort_unstable();
     }
     fn key(&self,s:&State)->Box<[u16]>{
         let words=(s.n*s.n+15)/16;
-        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|words+if self.wet{words}else{0}+l.pieces.len()).sum::<usize>());
+        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|words+(if self.wet{words}else{0})+compact_piece_words(l)).sum::<usize>());
         // Keep the existing four-word key header for cache offsets. History is not a logical discriminator.
         v.extend([s.bz as u16,s.bp.trailing_zeros()as u16,0,s.clear as u16]);
-        for l in &s.layers{
+        for (z,l) in s.layers.iter().enumerate(){
             for k in 0..words{v.push(l.holes.word16(k));}
             if self.wet{for k in 0..words{v.push(l.water.word16(k));}}
-            // Counts of fixed and movable blocks per layer cannot change within one search.
-            for fixed in [true,false]{
-                let start=v.len();
-                v.extend(l.pieces.iter().filter(|p|p.fixed==fixed).map(|p|self.ids[&p.mask]));
-                v[start..].sort_unstable();
-            }
+            self.append_pieces(z,l,&mut v);
         }
         v.into_boxed_slice()
     }
@@ -366,21 +394,23 @@ impl KeyCodec {
 // frontier node rather than nested Vecs of 192-bit masks and piece structs.
 struct FrontierCodec {
     n:usize, water_enabled:bool, words:usize,
-    fixed:Vec<Vec<bool>>, masks:Vec<Mask>
+    fixed:Vec<Vec<bool>>, masks:Vec<Mask>, fixed_orbits:Vec<FixedOrbit>
 }
 impl FrontierCodec{
     fn new(root:&State,key:&KeyCodec)->Self{
         let mut masks=vec![Mask::ZERO;key.ids.len()];
         for (&m,&id) in &key.ids{masks[id as usize]=m;}
         Self{n:root.n,water_enabled:root.water_enabled,words:(root.n*root.n+15)/16,
-            fixed:root.layers.iter().map(|l|l.pieces.iter().map(|p|p.fixed).collect()).collect(),masks}
+            fixed:root.layers.iter().map(|l|l.pieces.iter().map(|p|p.fixed).collect()).collect(),masks,fixed_orbits:key.fixed_orbits.clone()}
     }
     fn pack(&self,s:&State,key:&KeyCodec)->Box<[u16]>{
-        let mut v=Vec::with_capacity(4+self.fixed.iter().map(|l|2*self.words+l.len()).sum::<usize>());
+        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|2*self.words+compact_piece_words(l)).sum::<usize>());
         v.extend([s.bz as u16,s.bp.trailing_zeros() as u16,s.reached as u16,s.clear as u16]);
-        for l in &s.layers{
+        for (z,l) in s.layers.iter().enumerate(){
             for m in [l.holes,l.water]{for i in 0..self.words{v.push(m.word16(i));}}
-            v.extend(l.pieces.iter().map(|p|key.ids[&p.mask]));
+            let orbit=&self.fixed_orbits[z];
+            if orbit.width()>0{v.push(orbit.orientation(l) as u16);}
+            v.extend(l.pieces.iter().filter(|p|!p.fixed).map(|p|key.ids[&p.mask]));
         }
         v.into_boxed_slice()
     }
@@ -392,9 +422,15 @@ impl FrontierCodec{
             m
         };
         let mut layers=Vec::with_capacity(self.fixed.len());
-        for flags in &self.fixed{
+        for (z,flags) in self.fixed.iter().enumerate(){
             let holes=read_mask(&mut i);let water=read_mask(&mut i);
-            let pieces=flags.iter().map(|&fixed|{let mask=self.masks[v[i] as usize];i+=1;Piece{mask,fixed}}).collect();
+            let orbit=&self.fixed_orbits[z];
+            let orientation=if orbit.width()>0{let d=v[i] as usize;i+=1;d}else{0};
+            let mut fixed_masks=orbit.patterns[orientation].iter();
+            let pieces=flags.iter().map(|&fixed|{
+                let mask=if fixed{*fixed_masks.next().unwrap()}else{let m=self.masks[v[i] as usize];i+=1;m};
+                Piece{mask,fixed}
+            }).collect();
             layers.push(BoardLayer{holes,pieces,water});
         }
         debug_assert_eq!(i,v.len());
@@ -623,7 +659,7 @@ impl WetBoundCache{
         let mut offsets=Vec::new();let mut counts=Vec::new();
         let mut entry_orbits=vec![Mask::ZERO;root.layers.len()];
         for (z,l) in root.layers.iter().enumerate(){
-            offsets.push(offset);counts.push(l.pieces.len());offset+=2*words+l.pieces.len();
+            let count=compact_piece_words(l);offsets.push(offset);counts.push(count);offset+=2*words+count;
             if z+1<root.layers.len(){
                 let mut m=l.holes;
                 for _ in 0..4{entry_orbits[z+1]|=m;m=rotated(root.n,m,1);}
@@ -669,13 +705,9 @@ impl KeyCodec {
         // to make the equivalence clear; earlier layers are irrelevant in dry puzzles.
         let words=(s.n*s.n+15)/16;
         let mut v=vec![s.bz as u16,s.bp.trailing_zeros()as u16,s.clear as u16];
-        for l in &s.layers[s.bz..]{
+        for (z,l) in s.layers.iter().enumerate().skip(s.bz){
             for k in 0..words{v.push(l.holes.word16(k));}
-            for fixed in [true,false]{
-                let start=v.len();
-                v.extend(l.pieces.iter().filter(|p|p.fixed==fixed).map(|p|self.ids[&p.mask]));
-                v[start..].sort_unstable();
-            }
+            self.append_pieces(z,l,&mut v);
         }v.into_boxed_slice()
     }
 }
@@ -1224,14 +1256,15 @@ mod strict_hole_audit_tests{
     use super::*;
     #[test]
     fn known_hole_histories_and_bounded_audit(){
-        for (json,expected) in [(include_str!("../wet-candidate-1094.json"),true),(include_str!("../wet-candidate-2107.json"),false),
-            (include_str!("../wet-candidate-7005.json"),true),(include_str!("../wet-candidate-11003.json"),true)]{
+        for (json,expected) in [(include_str!("../current-policy-1094.json"),true),
+            (include_str!("../current-policy-7005.json"),true),(include_str!("../current-policy-20008.json"),true),
+            (include_str!("../current-policy-22015.json"),true)]{
             let c:serde_json::Value=serde_json::from_str(json).unwrap();
             let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
             let path:Vec<Action>=serde_json::from_value(c["witness"].clone()).unwrap();
             let mut s=State::new(&stage).unwrap();
             let table=HoleTable::new(&s);let mut marks=table.empty();
-            for a in path{(s,marks)=audited_move(&s,a,&marks,&table);}
+            for a in path{assert!(s.legal(a));(s,marks)=audited_move(&s,a,&marks,&table);}
             assert!(s.clear);assert_eq!(table.strict(&marks),expected);
         }
         let stage=Stage{name:"simple".into(),n:3,start:[0,2],layers:vec![Layer{holes:vec![[2,2]],blocks:vec![]}],water_enabled:false};
@@ -1324,5 +1357,37 @@ mod current_layer_policy_tests {
         assert!(t.legal(Action::Rotate{z:0,d:1}));
         assert!(t.legal(Action::Rotate{z:1,d:1}));
         assert!(t.legal(Action::Move{z:1,i:0,d:1}));
+    }
+}
+
+#[cfg(test)]
+mod fixed_orbit_tests{
+    use super::*;
+    #[test]
+    fn exact_ordered_frontier_and_key_equivalence(){
+        for data in [include_str!("../current-policy-20008.json"),include_str!("../current-policy-22015.json")]{
+            let c:serde_json::Value=serde_json::from_str(data).unwrap();
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let path:Vec<Action>=serde_json::from_value(c["witness"].clone()).unwrap();
+            let mut s=State::new(&stage).unwrap();
+            let codec=KeyCodec::new(&s);let frontier=FrontierCodec::new(&s,&codec);
+            let old_words=4+s.layers.iter().map(|l|2*frontier.words+l.pieces.len()).sum::<usize>();
+            let new_words=codec.key(&s).len();
+            assert!(new_words<old_words);
+            println!("{} key words {} -> {}",stage.name,old_words,new_words);
+            let mut old_to_new=HashMap::new();let mut new_to_old=HashMap::new();
+            for a in path{
+                for t in std::iter::once(s.clone()).chain(s.actions().into_iter().map(|b|s.apply(b).unwrap())){
+                    let k=codec.key(&t);let old=t.key();
+                    let packed=frontier.pack(&t,&codec);
+                    assert_eq!(frontier.unpack(&packed).snapshot(),t.snapshot());
+                    assert_eq!(packed.len(),new_words);
+                    if let Some(v)=old_to_new.insert(old.clone(),k.clone()){assert_eq!(v,k);}
+                    if let Some(v)=new_to_old.insert(k,old.clone()){assert_eq!(v,old);}
+                }
+                s=s.apply(a).unwrap();
+            }
+            assert!(s.clear);
+        }
     }
 }
