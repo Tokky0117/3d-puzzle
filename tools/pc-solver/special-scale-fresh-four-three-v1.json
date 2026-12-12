@@ -1,0 +1,25 @@
+{
+  "audit_cap": 60000,
+  "candidates": [],
+  "cap": 10000,
+  "min": 10,
+  "mode": "initial-water",
+  "require_break": false,
+  "stats": {
+    "attempted": 384,
+    "dry_optional": 6,
+    "limit": 38,
+    "short": 13,
+    "unsolvable": 291,
+    "unstable_or_invalid": 36
+  },
+  "status": "no-candidate",
+  "strict": true,
+  "water_policy": "optimal-only",
+  "measurement": {
+    "ci": 48974263602,
+    "job_id": 150631917456,
+    "resource": "elapsed_s=22.28 peak_rss_kib=200384",
+    "includes_cargo": true
+  }
+}
