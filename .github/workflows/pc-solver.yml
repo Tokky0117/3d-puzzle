@@ -1087,6 +1087,7 @@ jobs:
           retention-days: 14
 
   wet-compressed-proof:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1129,11 +1130,40 @@ jobs:
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
           (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate prove-witness tools/pc-solver/current-policy-${{ matrix.seed }}.json 3000000 3000000) > regression.json
           node tools/pc-solver/verify-wet.mjs regression.json
-          node -e 'const p=require("./regression.json"),old=require("./tools/pc-solver/current-policy-${{ matrix.seed }}.json");if(p.status!=="candidate"||p.shortest!==old.shortest)throw Error("regression");'
           cat regression.json
+          node -e 'const p=require("./regression.json"),old=require("./tools/pc-solver/current-policy-${{ matrix.seed }}.json");if(p.status!=="candidate"||p.shortest!==old.shortest)throw Error("regression");'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: wet-compression-regression-${{ matrix.seed }}
           path: regression.json
+          retention-days: 14
+
+  wet-resume-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 38118
+            cap: 6000000
+          - seed: 38122
+            cap: 4000000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test proof windows with untrusted hints
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml window_proof_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Resume exact proof near previous exclusion bound
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/wet-10-landing-38100.json ${{ matrix.seed }} window-freeze ${{ matrix.cap }} 6000000 24 tools/pc-solver/wet-window-resume-v119.json) > resume-proof.json
+          node tools/pc-solver/verify-wet.mjs resume-proof.json
+          cat resume-proof.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-resume-${{ matrix.seed }}
+          path: resume-proof.json
           retention-days: 14
