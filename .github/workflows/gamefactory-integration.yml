@@ -21,6 +21,8 @@ jobs:
           node-version: '22'
       - name: Fixed initial water validation
         run: node tools/layered-test/initial-water-test.mjs
+      - name: Certified special trial catalogue
+        run: node tools/layered-test/certified-special-test.mjs
       - name: GameFactory quick profile
         run: |
           python tools/gamefactory-dev/harness/run.py check quick --game 3d-puzzle --root .
