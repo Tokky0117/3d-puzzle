@@ -782,6 +782,12 @@ pub struct WindowProof{
     pub solution:Solution,pub lower_bound:usize,pub probes:Vec<WindowProbe>,
 }
 pub fn solve_astar_with_witness_window(root:State,cap:usize,witness:&[Action])->WindowProof{
+    solve_astar_with_witness_window_hint(root,cap,witness,0)
+}
+// A prior exclusion can suggest the first search window. It is NOT trusted
+// as a proof by this function; only exclusions completed in this invocation
+// contribute to lower_bound. An arbitrary hint cannot certify an optimum.
+pub fn solve_astar_with_witness_window_hint(root:State,cap:usize,witness:&[Action],first_min:usize)->WindowProof{
     let mut s=root.clone();
     for &a in witness{
         let Some(t)=s.apply(a)else{return WindowProof{solution:solve_astar(root,cap),lower_bound:0,probes:vec![]};};
@@ -790,7 +796,8 @@ pub fn solve_astar_with_witness_window(root:State,cap:usize,witness:&[Action])->
     if !s.clear{return WindowProof{solution:solve_astar(root,cap),lower_bound:0,probes:vec![]};}
     if cap==0{return WindowProof{solution:Solution{status:"limit",path:vec![],visited:0,expanded:0},lower_bound:0,probes:vec![]};}
     if witness.is_empty(){return WindowProof{solution:Solution{status:"solved",path:vec![],visited:1,expanded:0},lower_bound:0,probes:vec![]};}
-    let mut lo=0usize;let mut hi=witness.len()-1;
+    let mut lo=first_min.min(witness.len()-1);let mut hi=witness.len()-1;
+    let mut certified=0usize;
     let mut probes=Vec::new();
     let mut visited=0;let mut expanded=0;
     // The candidate thresholds are inclusive; solve_astar_mode's bound is
@@ -802,14 +809,14 @@ pub fn solve_astar_with_witness_window(root:State,cap:usize,witness:&[Action])->
         probes.push(WindowProbe{max_moves:depth,status:r.status,visited:r.visited,expanded:r.expanded});
         match r.status{
             "solved"=>{let lower_bound=r.path.len();return WindowProof{solution:r,lower_bound,probes};},
-            "unsolvable"=>{lo=depth+1;},
+            "unsolvable"=>{lo=depth+1;certified=lo;},
             _=>{if depth==0{break;}hi=depth-1;},
         }
     }
-    let solution=if lo==witness.len(){
+    let solution=if certified==witness.len(){
         Solution{status:"solved",path:witness.to_vec(),visited,expanded}
     }else{Solution{status:"limit",path:vec![],visited,expanded}};
-    WindowProof{solution,lower_bound:lo,probes}
+    WindowProof{solution,lower_bound:certified,probes}
 }
 
 #[cfg(test)]
@@ -830,6 +837,10 @@ mod window_proof_tests{
                 if w.solution.status=="solved"{assert_eq!(w.solution.path.len(),exact.path.len());}
                 if cap==100_000{assert_eq!(w.solution.status,"solved");}
                 if cap==0{assert_eq!(w.solution.status,"limit");}
+                let hinted=solve_astar_with_witness_window_hint(root.clone(),cap,&exact.path,exact.path.len().saturating_add(100));
+                assert!(hinted.lower_bound<=exact.path.len());
+                if hinted.solution.status=="solved"{assert_eq!(hinted.solution.path.len(),exact.path.len());}
+                if cap==100_000{assert_eq!(hinted.solution.status,"solved");}
             }
         }
     }
