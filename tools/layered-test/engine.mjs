@@ -6,7 +6,7 @@ function makeEngine(){
   for(const [z,l] of s.layers.entries()){
    if(!l.holes.length||(z===s.layers.length-1&&l.holes.length!==1)||l.holes.some(p=>!inside(s,p))||new Set(l.holes.map(String)).size!==l.holes.length)throw Error("bad holes");
    const all=l.blocks.flatMap(b=>b.cells);if(all.some(p=>!inside(s,p))||new Set(all.map(String)).size!==all.length)throw Error("bad blocks");
-   for(const b of l.blocks){if(b.ice!==undefined&&typeof b.ice!=="boolean")throw Error("bad ice flag");if(b.ice&&(!b.fixed||b.cells.length!==1))throw Error("ice must be a fixed single cell");if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block");}
+   for(const b of l.blocks){if(b.ice!==undefined&&typeof b.ice!=="boolean")throw Error("bad ice flag");if(b.ice&&(b.fixed!==false||b.cells.length!==1))throw Error("ice must be a movable single cell");if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block");}
   }
   if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");
  }
@@ -31,24 +31,42 @@ function makeEngine(){
  }
  function canRise(s){let b=s.ball;return b.z>0&&!!waterAt(s,b.z,b.p)&&hole(s.layers[b.z-1],b.p)&&!occupied(s.layers[b.z-1],b.p);}
  function settle(s){
-  s.waters??=[];const events=[],seen=new Set();let phase="fall",slid=false;
+  s.waters??=[];const events=[],seen=new Set();let phase="fall",momentum=null;
+  // Direction is transient within one automatic movement run, never carried
+  // across player operations or inferred from rotation. Only the ball's
+  // actual one-cell downward or horizontal movement creates impact.
+  function breakIce(p){
+   if(!s.iceMode||momentum!==p.kind||p.ball)return false;
+   const q=p.dest(s.ball);
+   if(p.kind==="fall"&&!hole(s.layers[s.ball.z],s.ball.p))return false;
+   if(q.z>=s.layers.length||!inside(s,q.p))return false;
+   const l=s.layers[q.z],i=l.blocks.findIndex(b=>b.ice&&b.cells.some(c=>same(c,q.p)));
+   if(i<0)return false;
+   const [ice]=l.blocks.splice(i,1);
+   // A different obstruction (e.g. water support) must not count as impact.
+   if(!plan(s,p.kind).ball){l.blocks.splice(i,0,ice);return false;}
+   events.push({kind:"ice-break",state:clone(s),ballMove:null,waterMoves:[],iceBreak:{z:q.z,p:q.p.slice()}});
+   momentum=null;return true;
+  }
   while(!s.clear){
-   const k=phase+(s.iceMode?String(slid):"")+key(s);if(seen.has(k)){let e=Error("automatic movement cycle");e.code="CYCLE";throw e;}seen.add(k);
-   if(phase==="fall"){let p=plan(s,"fall");if(p.ball||p.water.length){if(p.ball)slid=false;events.push(apply(s,p));continue;}phase="slide";continue;}
-   if(phase==="slide"){
-    let p=plan(s,"slide");
-    // Ice breaks only after the ball actually travelled horizontally during
-    // this uninterrupted run. Rotation, stationary contact and water alone
-    // are not impacts. Replan all simultaneous movement after removal.
-    if(s.iceMode&&slid&&!p.ball){
-     const z=s.ball.z,q=p.dest(s.ball).p,l=s.layers[z],i=l.blocks.findIndex(b=>b.ice&&b.cells.some(c=>same(c,q)));
-     if(i>=0){l.blocks.splice(i,1);events.push({kind:"ice-break",state:clone(s),ballMove:null,waterMoves:[],iceBreak:{z,p:q.slice()}});slid=false;phase="fall";continue;}
-    }
-    if(p.ball||p.water.length){slid=p.ball;events.push(apply(s,p));phase="fall";continue;}
-    slid=false;phase="rise";continue;
+   const k=phase+(s.iceMode?String(momentum):"")+key(s);if(seen.has(k)){let e=Error("automatic movement cycle");e.code="CYCLE";throw e;}seen.add(k);
+   if(phase==="fall"){
+    const p=plan(s,"fall");
+    if(breakIce(p))continue;
+    if(p.ball)momentum="fall";
+    else if(momentum==="fall")momentum=null;
+    if(p.ball||p.water.length){events.push(apply(s,p));continue;}
+    phase="slide";continue;
    }
-   if(canRise(s)){slid=false;let from=clone(s.ball);s.ball.z--;events.push({kind:"rise",state:clone(s),ballMove:{from,to:clone(s.ball)},waterMoves:[]});continue;}
-   const p=plan(s,"slide");if(p.ball||p.water.length){slid=p.ball;events.push(apply(s,p));phase="fall";continue;}break;
+   if(phase==="slide"){
+    const p=plan(s,"slide");
+    if(breakIce(p)){phase="fall";continue;}
+    momentum=p.ball?"slide":null;
+    if(p.ball||p.water.length){events.push(apply(s,p));phase="fall";continue;}
+    phase="rise";continue;
+   }
+   if(canRise(s)){momentum=null;let from=clone(s.ball);s.ball.z--;events.push({kind:"rise",state:clone(s),ballMove:{from,to:clone(s.ball)},waterMoves:[]});continue;}
+   const p=plan(s,"slide");if(p.ball||p.water.length){momentum=p.ball?"slide":null;events.push(apply(s,p));phase="fall";continue;}break;
   }return events;
  }
  function legal(s,a){
