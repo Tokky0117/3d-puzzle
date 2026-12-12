@@ -1,4 +1,4 @@
-use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_astar_with_witness_window,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
+use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_astar_with_witness_window,solve_depth_with_witness_window,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant,collections::HashSet};
 
@@ -29,10 +29,11 @@ fn replay(stage:&Stage,path:&[Action],core:usize)->Result<(usize,usize,usize,usi
 }
 fn main()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
-    if a.len()!=7{return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze CAP STRICT_CAP MIN".into());}
+    if a.len()!=7{return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze|depth|depth-freeze CAP STRICT_CAP MIN".into());}
     let src:Value=serde_json::from_str(&fs::read_to_string(&a[1])?)?;
-    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"|"window"=>false,"freeze"|"window-freeze"=>true,_=>return Err("invalid mode".into())};
+    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"|"window"|"depth"=>false,"freeze"|"window-freeze"|"depth-freeze"=>true,_=>return Err("invalid mode".into())};
     let window=a[3].starts_with("window");
+    let depth=a[3].starts_with("depth");
     let cap:usize=a[4].parse()?;let strict_cap:usize=a[5].parse()?;let min:usize=a[6].parse()?;
     if cap==0||strict_cap==0||min==0{return Err("positive limits required".into());}
     let c=src["witness_only"].as_array().ok_or("missing witnesses")?.iter()
@@ -54,13 +55,18 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     if replay(&stage,&path,core)?!=source_counts{return Err("seed path changed".into());}
     let start=Instant::now();
     let root=State::new(&stage)?;
-    let (full,window_proof)=if window{
+    let (full,window_proof)=if depth{
+        let p=solve_depth_with_witness_window(root.clone(),cap,500_000,&path);
+        let report=json!({"lower_bound":p.lower_bound,"upper_bound":p.solution.path.len(),"probes":p.probes,"table_cap":500_000,"work_cap":cap});
+        (p.solution,report)
+    }else if window{
         let p=solve_astar_with_witness_window(root.clone(),cap,&path);
         let report=json!({"lower_bound":p.lower_bound,"probes":p.probes});
         (p.solution,report)
     }else{(solve_astar_with_witness(root.clone(),cap,&path),Value::Null)};
-    let (w,r,m,outer)=source_counts;
     let out=if full.status!="solved"{
+        let path=if depth&&!full.path.is_empty(){full.path.clone()}else{path};
+        let (w,r,m,outer)=replay(&stage,&path,core)?;
         json!({"status":"no-candidate","reason":"shortest-unverified","seed":seed,"frozen":frozen,"normal":result(&full),
             "witness_only":[{"stage":stage,"seed":seed,"witness":path,"verifiedMoves":path.len(),"shortest":null,"water_inserts":w,"rises":r,"bottom_moves":m,"bottom_outer_cells":outer}]})
     }else{
