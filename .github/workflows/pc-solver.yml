@@ -995,6 +995,7 @@ jobs:
           retention-days: 14
 
   wet-window-proof:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1045,4 +1046,41 @@ jobs:
         with:
           name: wet-window-${{ matrix.seed }}-${{ matrix.mode }}
           path: window-proof.json
+          retention-days: 14
+
+  wet-depth-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 38000
+            source: current-policy-38014
+            min: 20
+          - seed: 38105
+            source: wet-10-landing-38100
+            min: 24
+          - seed: 38118
+            source: wet-10-landing-38100
+            min: 24
+          - seed: 38122
+            source: wet-10-landing-38100
+            min: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exact bounded-memory depth search
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml depth_window_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Compare depth proof against A-star windows
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/${{ matrix.source }}.json ${{ matrix.seed }} depth-freeze 3000000 3000000 ${{ matrix.min }}) > depth-proof.json
+          node tools/pc-solver/verify-wet.mjs depth-proof.json
+          cat depth-proof.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-depth-${{ matrix.seed }}
+          path: depth-proof.json
           retention-days: 14
