@@ -214,7 +214,7 @@ impl State {
             for z in (0..len).rev(){
                 let l=&self.layers[z];
                 wm[z]=l.water&l.holes;
-                if z+1<len{wm[z]&=!(occ[z+1]|(self.layers[z+1].water&!wm[z+1]));}
+                if z+1<len{let blocked=occ[z+1]|(self.layers[z+1].water&!wm[z+1]);wm[z]&=!blocked;}
             }
         }else{
             let bottom=Mask::low(n)<<(n*(n-1));
