@@ -11,6 +11,7 @@ assert.ok(optimalOnly||report.water_policy===undefined,'unknown water policy');
 function checkProof(proof,shortest,allowLonger){
  if(proof.status==='unsolvable')return;
  assert.ok(allowLonger,'unexpected solvable restricted result');
+ if(proof.status==='no_clear_within'){assert.equal(proof.path.length,0);return;}
  assert.equal(proof.status,'solved');assert.ok(Array.isArray(proof.path));assert.ok(proof.path.length>shortest,'no shortest-path advantage');
 }
 function compareProof(js,rust){
@@ -18,10 +19,11 @@ function compareProof(js,rust){
  assert.equal(js.status,rust.status);
  if(js.status==='solved')assert.equal(js.shortest,rust.path.length);
 }
-function restricted(root,cap,forbidRise=false,forbidBreak=false){
+function restricted(root,cap,forbidRise=false,forbidBreak=false,maxMoves=null){
  const q=[{s:root,g:0}],seen=new Set([E.key(root)]);
  for(let i=0;i<q.length;i++){
   const {s,g}=q[i];if(s.clear)return {status:'solved',shortest:g};
+  if(maxMoves!==null&&g>=maxMoves)continue;
   let limited=false;
   for(const a of E.actions(s)){
    assert.notEqual(a.kind,'insert');
@@ -32,7 +34,7 @@ function restricted(root,cap,forbidRise=false,forbidBreak=false){
   }
   if(limited)return {status:'limit'};
  }
- return {status:'unsolvable'};
+ return {status:maxMoves===null?'unsolvable':'no_clear_within'};
 }
 for(const c of report.candidates){
  const st=c.stage;assert.equal(st.waterEnabled,false);assert.ok(st.initialWaters.length>=1);assert.equal(c.without_each_water.length,st.initialWaters.length);assert.equal(c.shortest,c.witness.length);assert.ok(c.shortest>=report.min);
@@ -45,8 +47,9 @@ for(const c of report.candidates){
  assert.equal(rises,c.rises);assert.ok(rises>0);assert.equal(falls,c.falls);assert.equal(breaks,c.breaks);
  // Independently check proof where bounded JS search completes. Limit stays unknown.
  const normal=restricted(E.initialFormal(st),report.cap);
- const dry=restricted(E.initialFormal({...st,initialWaters:[]}),report.cap);
- const noRise=restricted(E.initialFormal(st),report.cap,true);
+ const window=proof=>{if(proof.status!=='no_clear_within')return null;assert.equal(c.water_proof_window,c.shortest);return c.shortest;};
+ const dry=restricted(E.initialFormal({...st,initialWaters:[]}),report.cap,false,false,window(c.without_initial_water));
+ const noRise=restricted(E.initialFormal(st),report.cap,true,false,window(c.without_rise));
  if(normal.status!=='limit'){assert.equal(normal.status,'solved');assert.equal(normal.shortest,c.shortest);}
  compareProof(dry,c.without_initial_water);
  compareProof(noRise,c.without_rise);
@@ -54,7 +57,7 @@ for(const c of report.candidates){
  for(const [i,water] of st.initialWaters.entries()){
   const proof=c.without_each_water[i];assert.equal(proof.index,i);assert.deepEqual(proof.removed,water);checkProof(proof.result,c.shortest,optimalOnly);
   const reduced={...st,initialWaters:st.initialWaters.filter((_,j)=>j!==i)};
-  const result=restricted(E.initialFormal(reduced),report.cap);
+  const result=restricted(E.initialFormal(reduced),report.cap,false,false,window(proof.result));
   compareProof(result,proof.result);
   each.push(result);
  }
