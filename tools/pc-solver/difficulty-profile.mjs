@@ -3,6 +3,13 @@ import {readFileSync} from 'node:fs';
 import {makeEngine} from '../layered-test/engine.mjs';
 const E=makeEngine();
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
+// Experimental calibration only. Freeze this constant until the reference is reviewed.
+const draftReferenceScore=59+0.5*45+2*2.6383200940430305+3*2;
+function draftEvaluation(m){
+  if(!m.shortestVerified)return {draftRawScore:null,draftLevel:null,draftStar2Moves:null};
+  const score=m.shortest+0.5*m.preparationMoves+2*m.meanLog2Choices+3*m.layerFalls+3*m.waterInserts+5*m.layerRises;
+  return {draftRawScore:score,draftLevel:Math.max(1,Math.round(100*score/draftReferenceScore)),draftStar2Moves:Math.ceil(13*m.shortest/10)};
+}
 
 function profile(stage,path,shortestVerified=false){
   let s=E.initial(stage),previous=null;
@@ -38,7 +45,7 @@ function profile(stage,path,shortestVerified=false){
   }
   if(!s.clear)throw Error('solution did not clear');
   const n=path.length;
-  return {
+  const metrics={
     name:stage.name,n:stage.n,layers:stage.layers.length,shortestVerified,
     shortest:shortestVerified?n:null,verifiedMoves:n,
     blockMoves:moves,rotations:rotates,waterInserts:water,
@@ -50,6 +57,7 @@ function profile(stage,path,shortestVerified=false){
     occupiedRatio:stage.layers.map(l=>l.blocks.reduce((sum,b)=>sum+b.cells.length,0)/(stage.n*stage.n)),
     level:null
   };
+  return {...metrics,...draftEvaluation(metrics)};
 }
 
 // Cross-check structural conditions and stable entrances of Rust's local-shortest certificate.
