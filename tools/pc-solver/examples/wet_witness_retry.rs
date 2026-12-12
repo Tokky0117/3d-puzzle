@@ -1,0 +1,84 @@
+use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
+use serde_json::{json,Value};
+use std::{env,fs,time::Instant,collections::HashSet};
+
+fn result(s:&Solution)->Value{
+    json!({"status":s.status,"shortest":if s.status=="solved"{Some(s.path.len())}else{None},"visited":s.visited,"expanded":s.expanded})
+}
+fn replay(stage:&Stage,path:&[Action],core:usize)->Result<(usize,usize,usize,usize),String>{
+    let mut s=State::new(stage)?;
+    let mut water=0;let mut rises=0;let mut moves=0;
+    let mut bottom=HashSet::<Point>::new();
+    let z=stage.layers.len()-1;
+    for &a in path{
+        if matches!(a,Action::Insert{..}){water+=1;}
+        if matches!(a,Action::Move{z:zz,..} if zz==z){moves+=1;}
+        s=s.apply_traced(a,|f,k|{
+            if k=="rise"{rises+=1;}
+            let snap=f.snapshot();
+            if snap["ball"]["z"]==json!(z){
+                let p:Point=serde_json::from_value(snap["ball"]["p"].clone()).unwrap();
+                bottom.insert(p);
+            }
+        }).ok_or("illegal witness")?;
+    }
+    if s.snapshot()["clear"]!=true{return Err("witness did not clear".into());}
+    let pad=(stage.n-core)/2;
+    let outside=bottom.iter().filter(|p|p.iter().any(|&v|v<pad||v>=stage.n-pad)).count();
+    Ok((water,rises,moves,outside))
+}
+fn main()->Result<(),Box<dyn std::error::Error>>{
+    let a:Vec<_>=env::args().collect();
+    if a.len()!=7{return Err("wet_witness_retry REPORT.json SEED raw|freeze CAP STRICT_CAP MIN".into());}
+    let src:Value=serde_json::from_str(&fs::read_to_string(&a[1])?)?;
+    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"=>false,"freeze"=>true,_=>return Err("invalid mode".into())};
+    let cap:usize=a[4].parse()?;let strict_cap:usize=a[5].parse()?;let min:usize=a[6].parse()?;
+    if cap==0||strict_cap==0||min==0{return Err("positive limits required".into());}
+    let c=src["witness_only"].as_array().ok_or("missing witnesses")?.iter()
+        .find(|r|r["seed"].as_u64()==Some(seed)).ok_or("unknown seed")?;
+    let mut stage:Stage=serde_json::from_value(c["stage"].clone())?;
+    let path:Vec<Action>=serde_json::from_value(c["witness"].clone())?;
+    let core=src["core_size"].as_u64().ok_or("missing core")? as usize;
+    if !stage.water_enabled||stage.layers.len()!=3||core>=stage.n||(stage.n-core)%2!=0{return Err("invalid stage/core".into());}
+    let z=stage.layers.len()-1;
+    let source_counts=replay(&stage,&path,core)?;
+    let mut frozen=0;
+    if freeze{
+        let moved:HashSet<_>=path.iter().filter_map(|a|match *a{Action::Move{z:zz,i,..} if zz==z=>Some(i),_=>None}).collect();
+        for (i,b) in stage.layers[z].blocks.iter_mut().enumerate(){
+            if !b.fixed&&!moved.contains(&i){b.fixed=true;frozen+=1;}
+        }
+        stage.name.push_str("-freeze-unused");
+    }
+    if replay(&stage,&path,core)?!=source_counts{return Err("seed path changed".into());}
+    let start=Instant::now();
+    let root=State::new(&stage)?;
+    let full=solve_astar_with_witness(root.clone(),cap,&path);
+    let (w,r,m,outer)=source_counts;
+    let out=if full.status!="solved"{
+        json!({"status":"no-candidate","reason":"shortest-unverified","seed":seed,"frozen":frozen,"normal":result(&full),
+            "witness_only":[{"stage":stage,"seed":seed,"witness":path,"verifiedMoves":path.len(),"shortest":null,"water_inserts":w,"rises":r,"bottom_moves":m,"bottom_outer_cells":outer}]})
+    }else{
+        let (w,r,m,outer)=replay(&stage,&full.path,core)?;
+        let mut dry=stage.clone();dry.water_enabled=false;
+        let d=solve_astar(State::new(&dry)?,cap);
+        let relax=relaxed_no_rise(&stage,200_000)?;
+        let restricted=if relax["status"]=="unsolvable"{
+            json!({"status":"unsolvable","shortest":null,"proof":"relaxed-no-rise-v1"})
+        }else{result(&solve_without_rise(root.clone(),cap))};
+        let strict=audit_shortest_strict(root,full.path.len(),strict_cap);
+        let water_need=d.status=="unsolvable";
+        let rise_need=restricted["status"]=="unsolvable";
+        let eligible=full.path.len()>=min&&m>=3&&outer>0&&w>0&&r>0;
+        let proven=eligible&&water_need&&rise_need&&strict.status=="pass";
+        json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"seed":seed,
+            "mode":a[3],"frozen":frozen,"core_size":core,"shortest":full.path.len(),
+            "witness":full.path,"normal":result(&full),"without_water":result(&d),"without_rise":restricted,
+            "water_necessity":if water_need{"all_solutions"}else{"unknown"},
+            "rise_necessity":if rise_need{"all_solutions"}else{"unknown"},
+            "strict_audit":strict,"relaxation":relax,"water_inserts":w,"rises":r,
+            "bottom_moves":m,"bottom_outer_cells":outer,"generation_eligible":eligible})
+    };
+    let mut out=out;out["elapsed_ms"]=json!(start.elapsed().as_millis());
+    println!("{}",serde_json::to_string_pretty(&out)?);Ok(())
+}
