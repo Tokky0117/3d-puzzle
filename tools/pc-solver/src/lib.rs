@@ -511,6 +511,7 @@ fn wet_layer_bound(n:usize,l:&BoardLayer,entries:Mask)->Option<usize>{
         reached=next;cost+=1;
     }
 }
+#[cfg(test)]
 fn wet_bound(s:&State)->Option<usize>{
     if s.clear{return Some(0);}
     let mut total=0;
@@ -532,6 +533,7 @@ fn wet_bound(s:&State)->Option<usize>{
 // For later layers retain the more permissive wet entry bound, including
 // possible preparation of a reached layer before arrival. Move costs on
 // distinct layers are disjoint.
+#[cfg(test)]
 fn no_rise_bound(s:&State)->Option<usize>{
     if s.clear{return Some(0);}
     let mut total=dry_bound(s)?;
@@ -542,6 +544,62 @@ fn no_rise_bound(s:&State)->Option<usize>{
         total+=wet_layer_bound(s.n,&s.layers[z],entries)?;
     }
     Some(total)
+}
+
+// Bounded exact memoization of per-layer relaxed costs. Geometry-only keys
+// exclude water because the relaxation ignores it, NOT because water is
+// irrelevant to the real state. Each layer's cache has fixed piece counts.
+// Hole rotation orbits are invariant for the entire search.
+struct WetBoundCache{
+    words:usize, offsets:Vec<usize>, counts:Vec<usize>, entry_orbits:Vec<Mask>,
+    maps:Vec<HashMap<Box<[u16]>,Option<usize>>>,
+    hits:usize, misses:usize,
+}
+impl WetBoundCache{
+    fn new(root:&State)->Self{
+        let words=(root.n*root.n+15)/16;
+        let mut offset=4;
+        let mut offsets=Vec::new();let mut counts=Vec::new();
+        let mut entry_orbits=vec![Mask::ZERO;root.layers.len()];
+        for (z,l) in root.layers.iter().enumerate(){
+            offsets.push(offset);counts.push(l.pieces.len());offset+=2*words+l.pieces.len();
+            if z+1<root.layers.len(){
+                let mut m=l.holes;
+                for _ in 0..4{entry_orbits[z+1]|=m;m=rotated(root.n,m,1);}
+            }
+        }
+        Self{words,offsets,counts,entry_orbits,maps:(0..root.layers.len()).map(|_|HashMap::new()).collect(),hits:0,misses:0}
+    }
+    fn bound(&mut self,s:&State,key:&[u16],forbid_rise:bool)->Option<usize>{
+        if s.clear{return Some(0);}
+        let mut total=0;
+        for z in s.bz..s.layers.len(){
+            let local=z==s.bz;
+            let dry=local&&forbid_rise;
+            // Distinguish future-layer entry orbit, current ball plus orbit, and
+            // no-rise current-layer bound. The ball index fits in 0..144.
+            let marker=if !local{u16::MAX}else if dry{256+s.bp.trailing_zeros() as u16}else{s.bp.trailing_zeros() as u16};
+            let off=self.offsets[z];let piece_start=off+2*self.words;
+            let mut k=Vec::with_capacity(1+self.words+self.counts[z]);
+            k.push(marker);k.extend_from_slice(&key[off..off+self.words]);
+            k.extend_from_slice(&key[piece_start..piece_start+self.counts[z]]);
+            let map=&mut self.maps[z];
+            let cost=if let Some(&v)=map.get(k.as_slice()){
+                self.hits+=1;v
+            }else{
+                self.misses+=1;
+                let v=if dry{dry_bound(s)}else{
+                    let entries=self.entry_orbits[z]|if local{s.bp}else{Mask::ZERO};
+                    wet_layer_bound(s.n,&s.layers[z],entries)
+                };
+                // Bound cache memory regardless of the global state cap.
+                if map.len()>=8192{map.clear();}
+                map.insert(k.into_boxed_slice(),v);v
+            };
+            total+=cost?;
+        }
+        Some(total.max(1))
+    }
 }
 
 impl KeyCodec {
@@ -577,16 +635,18 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
         return solve(root,cap);
     }
     let wet=codec.wet;
-    let bound=|s:&State|if wet&&forbid_rise{no_rise_bound(s)}else if wet{wet_bound(s)}else{dry_bound(s)};
+    let mut memo=WetBoundCache::new(&root);
+    let mut bound=|s:&State,k:&[u16]|if wet{memo.bound(s,k,forbid_rise)}else{dry_bound(s)};
     let key=|s:&State|if wet{codec.key(s)}else{codec.dry_key(s)};
-    let Some(h)=bound(&root)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
+    let root_key=key(&root);
+    let Some(h)=bound(&root,&root_key)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
     // Keep dry A* unchanged; compact only the wet frontier.
     enum Stored{Full(State),Packed(Box<[u16]>)}
     let frontier=FrontierCodec::new(&root,&codec);
     let store=|s:State|if wet{Stored::Packed(frontier.pack(&s,&codec))}else{Stored::Full(s)};
     struct Node{state:Stored,g:usize}
     let mut best:HashMap<Box<[u16]>,(usize,u32)>=HashMap::new();
-    best.insert(key(&root),(0,0));
+    best.insert(root_key,(0,0));
     let mut history:Vec<[u32;2]>=vec![[0,0]];
     let mut open:BinaryHeap<Reverse<(usize,usize,u32)>>=BinaryHeap::new();
     let mut nodes:HashMap<u32,Node>=HashMap::new();
@@ -612,7 +672,7 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
             let k=key(&next);
             let ng=g+1;
             if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
-            let Some(nh)=bound(&next)else{continue;};
+            let Some(nh)=bound(&next,&k)else{continue;};
             // Limit the number of history records, including reopened nodes, to bound memory.
             // Never claim a shortest path or unsolvability after discarding a viable successor.
             if history.len()>=cap{return Solution{status:"limit",path:vec![],visited:best.len(),expanded};}
@@ -898,5 +958,35 @@ mod frontier_codec_tests{
         let s=State::new(&stage).unwrap().apply(Action::Insert{z:0,p:[10,11]}).unwrap();
         let key=KeyCodec::new(&s);let codec=FrontierCodec::new(&s,&key);
         assert_eq!(s.snapshot(),codec.unpack(&codec.pack(&s,&key)).snapshot());
+    }
+}
+
+#[cfg(test)]
+mod bound_cache_tests{
+    use super::*;
+    #[test]
+    fn cached_and_uncached_bounds_are_identical(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        let mut checked=0;let mut hits=0;
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            if !stage.water_enabled{continue;}
+            let mut s=State::new(&stage).unwrap();
+            let codec=KeyCodec::new(&s);let mut memo=WetBoundCache::new(&s);
+            for step in c["steps"].as_array().unwrap(){
+                for t in std::iter::once(s.clone()).chain(s.actions().into_iter().map(|a|s.apply(a).unwrap())){
+                    let k=codec.key(&t);
+                    for _ in 0..2{
+                        assert_eq!(memo.bound(&t,&k,false),wet_bound(&t));
+                        assert_eq!(memo.bound(&t,&k,true),no_rise_bound(&t));
+                    }
+                    checked+=1;
+                }
+                let a:Action=serde_json::from_value(step["action"].clone()).unwrap();
+                s=s.apply(a).unwrap();
+            }
+            hits+=memo.hits;
+        }
+        assert!(checked>100&&hits>0);
     }
 }
