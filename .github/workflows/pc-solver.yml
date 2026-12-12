@@ -893,6 +893,7 @@ jobs:
           retention-days: 14
 
   wet-expand-next:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -919,4 +920,33 @@ jobs:
         with:
           name: wet-expand-next-${{ matrix.label }}
           path: wet-next.json
+          retention-days: 14
+
+  wet-landing-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: eight-bottom
+            args: replace-bottom tools/pc-solver/current-policy-36005.json 6 80 38000 32 500000 1000000 20
+          - label: ten-bottom
+            args: replace-bottom-wide tools/pc-solver/current-policy-22015.json 10 80 38100 24 500000 1000000 24
+          - label: ten-middle-open
+            args: expand-open tools/pc-solver/current-policy-36005.json 10 1 38200 24 500000 1000000 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile corrected wet generator
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+      - name: Generate and verify landing-preserving wet stages
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate ${{ matrix.args }}) > wet-landing.json
+          node tools/pc-solver/verify-wet.mjs wet-landing.json
+          cat wet-landing.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-landing-${{ matrix.label }}
+          path: wet-landing.json
           retention-days: 14
