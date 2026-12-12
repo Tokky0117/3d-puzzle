@@ -1933,3 +1933,6 @@ mod unsupported_ice_tests {
         assert!(serde_json::from_str::<Stage>(input).is_err());
     }
 }
+
+// Separate solver for mutable ice inventory; existing optimized solvers remain unchanged.
+pub mod ice;
