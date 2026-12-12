@@ -679,6 +679,7 @@ jobs:
           retention-days: 14
 
   dry-goal-generate:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -706,5 +707,53 @@ jobs:
         if: always()
         with:
           name: dry-goal-${{ matrix.percent }}-${{ matrix.fixed }}
+          path: dry-goal.json
+          retention-days: 14
+
+  dry-goal-wide-region:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: retry
+            percent: 80
+            fixed: 45
+            seed: 32000
+            cap: 2000000
+            mode: ''
+          - label: connected-80
+            percent: 80
+            fixed: 45
+            seed: 33000
+            cap: 1000000
+            mode: connected
+          - label: connected-85
+            percent: 85
+            fixed: 55
+            seed: 33000
+            cap: 1000000
+            mode: connected
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test first-contact component pruning and connected placement
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml goal_scan_
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml --example dry_goal_generate
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_goal_generate
+      - name: Explore 12x12 exit candidates with component pruning
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_goal_generate 12 ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} 8 ${{ matrix.cap }} ${{ matrix.mode }}) > dry-goal.json
+          node tools/pc-solver/verify-benchmark.mjs dry-goal.json
+          cat dry-goal.json
+      - name: Verify previously certified exit distances
+        if: matrix.label == 'retry'
+        run: |
+          node -e 'const old=require("./tools/pc-solver/dry-12-goal-v109.json").reports.find(r=>r.fixed_percent===45&&r.groups[0].target_percent===80).groups[0].rows,now=require("./dry-goal.json").groups[0].rows;for(const row of old){const n=now.find(x=>x.seed===row.seed);if(!n)throw Error("missing seed");for(const c of row.cells){const match=n.cells.find(x=>JSON.stringify(x.goal)===JSON.stringify(c.goal));if(!match||match.shortest!==c.shortest)throw Error("exit mismatch "+row.seed+" "+c.goal);}}console.log("All prior exit distances verified");'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dry-goal-wide-region-${{ matrix.label }}
           path: dry-goal.json
           retention-days: 14
