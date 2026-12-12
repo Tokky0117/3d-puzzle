@@ -44,6 +44,8 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         "status":if necessity=="all_solutions"{"candidate"}else{"pending"},
         "water_necessity":candidate["water_necessity"],"strict_audit":candidate["strict_audit"],
         "normal":candidate["normal"],"without_water":candidate["without_water"],
-        "outer_ball_layers":candidate["outer_ball_layers"]}))?);
+        "outer_ball_layers":candidate["outer_ball_layers"],
+        "water_inserts":candidate["water_inserts"],"rises":candidate["rises"],
+        "without_rise":full.as_ref().map(|r|json!({"status":r.status,"shortest":if r.status=="solved"{Some(r.path.len())}else{None},"visited":r.visited,"expanded":r.expanded})).unwrap_or_else(||candidate["without_rise"].clone())}))?);
     Ok(())
 }
