@@ -1223,6 +1223,7 @@ jobs:
           retention-days: 14
 
   floor-coverage-profile:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -1242,6 +1243,7 @@ jobs:
           retention-days: 14
 
   wet-top-corridor:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1266,4 +1268,31 @@ jobs:
         with:
           name: wet-top-corridor-${{ matrix.seed }}
           path: top-corridor.json
+          retention-days: 14
+
+  wet-twelve-guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pct: 65
+            seed: 39200
+          - pct: 70
+            seed: 39300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile guided wet generator
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+      - name: Search reachable outer-ring exits and prove wet stages
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate replace-bottom-wide-freeze tools/pc-solver/current-policy-top-38120.json 12 ${{ matrix.pct }} ${{ matrix.seed }} 24 1000000 2000000 25) > wet-twelve-guided.json
+          node tools/pc-solver/verify-wet.mjs wet-twelve-guided.json
+          cat wet-twelve-guided.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-twelve-guided-${{ matrix.seed }}
+          path: wet-twelve-guided.json
           retention-days: 14
