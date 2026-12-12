@@ -1,0 +1,541 @@
+{
+  "audit_cap": 60000,
+  "candidates": [
+    {
+      "audit": {
+        "counterexample": [],
+        "expanded": 30,
+        "goals": 2,
+        "status": "pass",
+        "visited": 67
+      },
+      "breaks": 0,
+      "falls": 3,
+      "normal": {
+        "expanded": 55,
+        "path": [
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 1
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 2
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 1
+          }
+        ],
+        "status": "solved",
+        "visited": 114
+      },
+      "rises": 1,
+      "shortest": 5,
+      "stage": {
+        "initialWaters": [
+          {
+            "p": [
+              2,
+              2
+            ],
+            "z": 2
+          }
+        ],
+        "layers": [
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    2,
+                    1
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "n": 3,
+        "name": "fixed-water-3-3-66152-1-h0-1-h1-2-h2-1",
+        "start": [
+          2,
+          2
+        ],
+        "waterEnabled": false
+      },
+      "strict_hole_audit": "pass",
+      "without_break": null,
+      "without_each_water": [
+        {
+          "index": 0,
+          "removed": {
+            "p": [
+              2,
+              2
+            ],
+            "z": 2
+          },
+          "result": {
+            "expanded": 133,
+            "path": [],
+            "status": "unsolvable",
+            "visited": 133
+          }
+        }
+      ],
+      "without_initial_water": {
+        "expanded": 133,
+        "path": [],
+        "status": "unsolvable",
+        "visited": 133
+      },
+      "without_rise": {
+        "expanded": 137,
+        "path": [],
+        "status": "unsolvable",
+        "visited": 137
+      },
+      "witness": [
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 1
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 2
+        },
+        {
+          "d": 1,
+          "kind": "rotate",
+          "z": 1
+        }
+      ]
+    },
+    {
+      "audit": {
+        "counterexample": [],
+        "expanded": 238,
+        "goals": 1,
+        "status": "pass",
+        "visited": 344
+      },
+      "breaks": 0,
+      "falls": 3,
+      "normal": {
+        "expanded": 333,
+        "path": [
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 1
+          },
+          {
+            "d": 1,
+            "i": 0,
+            "kind": "move",
+            "z": 1
+          },
+          {
+            "d": 2,
+            "i": 0,
+            "kind": "move",
+            "z": 1
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 1
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 2
+          }
+        ],
+        "status": "solved",
+        "visited": 488
+      },
+      "rises": 1,
+      "shortest": 9,
+      "stage": {
+        "initialWaters": [
+          {
+            "p": [
+              1,
+              0
+            ],
+            "z": 1
+          }
+        ],
+        "layers": [
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "fixed": false
+              },
+              {
+                "cells": [
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "fixed": false
+              },
+              {
+                "cells": [
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        "n": 3,
+        "name": "fixed-water-3-3-66950-1-h0-1-h1-1-h2-1",
+        "start": [
+          0,
+          2
+        ],
+        "waterEnabled": false
+      },
+      "strict_hole_audit": "pass",
+      "without_break": null,
+      "without_each_water": [
+        {
+          "index": 0,
+          "removed": {
+            "p": [
+              1,
+              0
+            ],
+            "z": 1
+          },
+          "result": {
+            "expanded": 411,
+            "path": [],
+            "status": "unsolvable",
+            "visited": 411
+          }
+        }
+      ],
+      "without_initial_water": {
+        "expanded": 411,
+        "path": [],
+        "status": "unsolvable",
+        "visited": 411
+      },
+      "without_rise": {
+        "expanded": 411,
+        "path": [],
+        "status": "unsolvable",
+        "visited": 411
+      },
+      "witness": [
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": 1,
+          "kind": "rotate",
+          "z": 1
+        },
+        {
+          "d": 1,
+          "i": 0,
+          "kind": "move",
+          "z": 1
+        },
+        {
+          "d": 2,
+          "i": 0,
+          "kind": "move",
+          "z": 1
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 1
+        },
+        {
+          "d": 1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": 1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": 1,
+          "kind": "rotate",
+          "z": 2
+        }
+      ]
+    }
+  ],
+  "cap": 10000,
+  "min": 5,
+  "mode": "initial-water",
+  "require_break": false,
+  "stats": {
+    "accepted": 2,
+    "attempted": 16,
+    "audit_counterexample": 4,
+    "dry_solved": 2,
+    "unsolvable": 8
+  },
+  "status": "experimental-candidates",
+  "strict": true
+}
