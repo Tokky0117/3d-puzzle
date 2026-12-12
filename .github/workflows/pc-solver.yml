@@ -923,6 +923,7 @@ jobs:
           retention-days: 14
 
   wet-landing-retry:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -949,4 +950,45 @@ jobs:
         with:
           name: wet-landing-${{ matrix.label }}
           path: wet-landing.json
+          retention-days: 14
+
+  wet-witness-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 38000
+            mode: raw
+            cap: 2000000
+          - seed: 38013
+            mode: raw
+            cap: 2000000
+          - seed: 38000
+            mode: freeze
+            cap: 1000000
+          - seed: 38005
+            mode: freeze
+            cap: 1000000
+          - seed: 38010
+            mode: freeze
+            cap: 1000000
+          - seed: 38013
+            mode: freeze
+            cap: 1000000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile witness retry
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Prove bounded wet witnesses
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/current-policy-38014.json ${{ matrix.seed }} ${{ matrix.mode }} ${{ matrix.cap }} 3000000 20) > witness-proof.json
+          node tools/pc-solver/verify-wet.mjs witness-proof.json
+          cat witness-proof.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-witness-${{ matrix.seed }}-${{ matrix.mode }}
+          path: witness-proof.json
           retention-days: 14
