@@ -53,3 +53,33 @@ assert.equal(Object.keys(readProgress('{broken')).length,0);
 const denied=createProgressStore({getItem(){throw Error('denied')},setItem(){throw Error('denied')}});
 assert.equal(denied.available,false);assert.equal(denied.clear(id,shortest).stars,3);assert.equal(denied.goals(id).bestStars,3);
 console.log('Trial star evaluation, disclosure and persistence: pass, '+trialStages.length+' stages / '+checks+' scenario assertions');
+
+ // Storage migration: legacy payloads, exact keys and bytes, distinct historical error policies.
+import {createGameStorage} from './gamefactory-storage.mjs';
+import {createDiscoveryStore,HOLE_KEY} from './hole-discovery.mjs';
+import {createAidStore,AID_KEY} from './trial-aids.mjs';
+const legacyStage=trialStages[0],legacyId=legacyStage.id,legacyShortest=thresholds(legacyId).shortest;
+const mem=new Map(),backend={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+for(const [key,make,strict] of [[STORAGE_KEY,()=>createProgressStore(backend),false],[HOLE_KEY,()=>createDiscoveryStore(backend,trialStages),true],[AID_KEY,()=>createAidStore(backend,trialStages),true]]){
+ for(const raw of [null,'','null','{}','{"version":99,"records":{}}','{"version":1,"records":{}}']){
+  mem.set(key,raw);assert.equal(make().available,true,key+' valid or empty');
+ }
+ mem.set(key,'{bad');assert.equal(make().available,!strict,key+' legacy malformed policy');
+}
+const legacyProgress={version:1,records:{[legacyId]:{bestMoves:legacyShortest,bestStars:3,reveal2:true,reveal3:true}}};
+mem.set(STORAGE_KEY,JSON.stringify(legacyProgress));
+assert.equal(createProgressStore(backend).goals(legacyId).bestStars,3);
+assert.equal(mem.get(STORAGE_KEY),JSON.stringify(legacyProgress));
+const initialHole=legacyStage.layers[0].holes[0],holeValue={version:1,records:{[legacyId]:['0:'+initialHole.join(',')]}};
+mem.set(HOLE_KEY,JSON.stringify(holeValue));assert.equal(createDiscoveryStore(backend,trialStages).available,true);
+assert.equal(mem.get(HOLE_KEY),JSON.stringify(holeValue));
+const aidValue={version:1,records:{[legacyId]:{undo:true,checkpoint:true,point:[]}}};
+mem.set(AID_KEY,JSON.stringify(aidValue));const loadedAid=createAidStore(backend,trialStages);
+assert.equal(loadedAid.enabled(legacyId,'undo'),true);assert.equal(loadedAid.hasPoint(legacyId),true);
+assert.equal(mem.get(AID_KEY),JSON.stringify(aidValue));
+let blocked=true;const flaky={getItem(){if(blocked)throw Error('denied');return null;},setItem(k,v){if(blocked)throw Error('denied');mem.set(k,v);}};
+const io=createGameStorage(flaky,'recover');assert.equal(io.read(),null);assert.equal(io.available,false);
+assert.equal(io.write({a:1}),false);blocked=false;assert.equal(io.write({a:1}),true);assert.equal(io.available,true);
+assert.equal(mem.get('recover'),'{"a":1}');
+const sw=readFileSync(new URL('sw.js',import.meta.url),'utf8');assert.ok(sw.includes("'gamefactory-storage.mjs'"));
+console.log('GameFactory save compatibility: pass');
