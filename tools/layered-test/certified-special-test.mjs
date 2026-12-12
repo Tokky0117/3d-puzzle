@@ -8,7 +8,7 @@ import {createDiscoveryStore,floorPoint} from './hole-discovery.mjs';
 import {thresholds,rateClear} from './trial-progress.mjs';
 const E=makeEngine(),read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
 const manifest=read('../pc-solver/certified-special-catalogue.json');
-assert.equal(manifest.schema,1);assert.equal(stages.length,14);assert.equal(manifest.entries.length,stages.length);
+assert.equal(manifest.schema,1);assert.equal(stages.length,21);assert.equal(manifest.entries.length,stages.length);
 const audit=read('../pc-solver/variable-hole-audit-v1.json');
 const ids=new Set(trialStages.map(s=>s.id));let actions=0,frames=0,water=0,ice=0,compound=0;
 for(const [i,entry] of manifest.entries.entries()){
@@ -32,7 +32,7 @@ for(const [i,entry] of manifest.entries.entries()){
  }
  assert.ok(s.clear);assert.equal(s.moves,c.shortest);assert.equal(rateClear(id,s.moves),3);assert.equal(thresholds(id).shortest,c.shortest);
  const checkpoint=replayCheckpoint(E,stage,c.witness.slice(0,-1));assert.ok(checkpoint);assert.deepEqual(checkpoint.state,last);
- const sol=E.solve(E.initialFormal(stage),20000);assert.equal(sol.status,'solved',id);assert.equal(sol.path.length,c.shortest,id);
+ const sol=E.solve(E.initialFormal(stage),30000);assert.equal(sol.status,'solved',id);assert.equal(sol.path.length,c.shortest,id);
 }
-assert.deepEqual({water,ice,compound},{water:10,ice:1,compound:3});
+assert.deepEqual({water,ice,compound},{water:15,ice:1,compound:5});
 console.log(JSON.stringify({status:'pass',stages:stages.length,water,ice,compound,actions,frames}));
