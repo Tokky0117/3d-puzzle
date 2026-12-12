@@ -23,6 +23,10 @@ jobs:
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wide_parity > wide-parity.json
           node tools/pc-solver/verify-wide.mjs wide-parity.json
+      - name: Difficulty metrics on existing reference puzzles
+        run: |
+          node tools/pc-solver/difficulty-profile.mjs fixtures tools/pc-solver/fixtures.json > difficulty-existing.json
+          cat difficulty-existing.json
       - name: Wide dense benchmark (bounded)
         run: |
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example search_compare
@@ -63,3 +67,37 @@ jobs:
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- astar tools/pc-solver/dense-2layer.json 1000000 > multilayer-result.json
           cat multilayer-result.json
           node tools/pc-solver/verify-astar.mjs astar-results.jsonl multilayer-result.json
+
+  difficulty-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - percent: 80
+            seed: 42
+          - percent: 85
+            seed: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bounded 10x10 three-layer reference candidate
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml
+          BIN=tools/pc-solver/target/release/puzzle-pc
+          mkdir -p reference
+          "$BIN" generate-multi 10 3 ${{ matrix.percent }} ${{ matrix.seed }} 16 100000 12 > reference/generation.json
+          node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("reference/generation.json"));if(c.status==="candidate")fs.writeFileSync("reference/stage.json",JSON.stringify(c.stage));'
+          if [ -f reference/stage.json ]; then
+            /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" astar reference/stage.json 1000000 > reference/astar.json
+            node tools/pc-solver/difficulty-profile.mjs candidate reference/generation.json reference/astar.json > reference/profile.json
+          else
+            node tools/pc-solver/difficulty-profile.mjs candidate reference/generation.json > reference/profile.json
+          fi
+          cat reference/profile.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-${{ matrix.percent }}-${{ matrix.seed }}
+          path: reference/
+          retention-days: 14
