@@ -249,3 +249,80 @@ mod gamefactory_ice_search_parity {
   }}}
  }
 }
+
+// Exact audit over all shortest paths with changing ice inventory and finite water.
+// Reuses the established hole identities and strict criterion; no heuristic pruning.
+pub fn audit_ice_shortest_strict(root:IceState,shortest:usize,cap:usize)->StrictAudit{
+    let output=|status,visited,expanded,goals,counterexample|StrictAudit{status,visited,expanded,goals,counterexample};
+    if cap==0||cap>u32::MAX as usize{return output("limit",0,0,0,vec![]);}
+    let table=HoleTable::new(&root.inner);
+    let augmented=|s:&IceState,m:&HoleMarks|(s.key(),m.rotation,m.visited.clone(),m.support);
+    let marks=table.empty();
+    let mut seen=HashSet::from([augmented(&root,&marks)]);
+    let mut queue=VecDeque::from([(0u32,0usize,root,marks)]);
+    let mut history=vec![[0u32,0u32]];
+    let mut expanded=0;let mut goals=0;
+    while let Some((i,g,s,marks))=queue.pop_front(){
+        if s.is_clear(){
+            goals+=1;
+            if g<shortest||!table.strict(&marks){
+                return output(if g<shortest{"shorter-than-expected"}else{"counterexample"},seen.len(),expanded,goals,gamefactory_search::reconstruct_packed(&history,i,unpack_move));
+            }
+            continue;
+        }
+        if g>=shortest{continue;}
+        expanded+=1;
+        for a in s.actions(){
+            let mut m=marks.clone();
+            if let Action::Rotate{z,d}=a{if table.multiple[z]{
+                m.rotation[z]=((m.rotation[z] as i8+d).rem_euclid(4)) as u8;
+            }}
+            let mut prev:Option<(usize,Mask,bool)>=None;
+            let Some(t)=s.apply_traced(a,true,|t,k|{
+                if let Some((z,p,supported))=prev{
+                    match k{
+                        "fall"|"goal"=>table.mark(&mut m,z,p,false),
+                        "rise"=>table.mark(&mut m,t.inner.bz,t.inner.bp,false),
+                        "slide" if supported=>table.mark(&mut m,z,p,true),
+                        _=>{}
+                    }
+                }
+                prev=Some((t.inner.bz,t.inner.bp,water_support_at_ball(&t.inner)));
+            })else{continue;};
+            let k=augmented(&t,&m);
+            if seen.contains(&k){continue;}
+            if seen.len()>=cap{return output("limit",seen.len(),expanded,goals,vec![]);}
+            seen.insert(k);
+            let j=history.len() as u32;
+            history.push([i,pack_move(a)]);
+            queue.push_back((j,g+1,t,m));
+        }
+    }
+    output(if goals>0{"pass"}else{"no-optimal-goal"},seen.len(),expanded,goals,vec![])
+}
+#[cfg(test)]
+mod variable_inventory_audit_tests{
+    use super::*;
+    #[test]
+    fn fall_break_and_limits(){
+        let stage:IceStage=serde_json::from_str(r#"{"name":"audit fall","n":4,"start":[0,3],"layers":[{"holes":[[1,3]],"blocks":[]},{"holes":[[0,1]],"blocks":[]},{"holes":[[0,1]],"blocks":[{"fixed":false,"ice":true,"cells":[[0,1]]}]}]}"#).unwrap();
+        let root=IceState::new(&stage).unwrap();
+        assert_eq!(solve_ice(root.clone(),10000,true).path.len(),1);
+        assert_eq!(audit_ice_shortest_strict(root.clone(),1,10000).status,"pass");
+        assert_eq!(audit_ice_shortest_strict(root.clone(),2,10000).status,"shorter-than-expected");
+        assert_eq!(audit_ice_shortest_strict(root.clone(),1,1).status,"limit");
+        assert_eq!(audit_ice_shortest_strict(root,0,10000).status,"no-optimal-goal");
+    }
+    #[test]
+    fn distinct_original_holes_and_counterexample(){
+        let stage:IceStage=serde_json::from_str(r#"{"name":"audit extra hole","n":3,"start":[0,2],"layers":[{"holes":[[1,2],[2,0]],"blocks":[]},{"holes":[[0,1]],"blocks":[]}]}"#).unwrap();
+        let root=IceState::new(&stage).unwrap();
+        let sol=solve_ice(root.clone(),10000,true);
+        assert_eq!(sol.status,"solved");
+        let a=audit_ice_shortest_strict(root.clone(),sol.path.len(),10000);
+        assert_eq!(a.status,"counterexample");
+        assert_eq!(a.counterexample.len(),sol.path.len());
+        let mut s=root;for action in a.counterexample{s=s.apply(action,true).unwrap();}
+        assert!(s.is_clear());
+    }
+}
