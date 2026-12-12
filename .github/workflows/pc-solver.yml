@@ -19,6 +19,9 @@ jobs:
         run: node tools/pc-solver/verify-fixtures.mjs
       - name: Compile and test Rust
         run: cargo test --release --manifest-path tools/pc-solver/Cargo.toml -- --nocapture
+      - name: Wet BFS versus full-state A-star
+        run: |
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_compare
       - name: Wide board JS/Rust frame parity
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wide_parity > wide-parity.json
