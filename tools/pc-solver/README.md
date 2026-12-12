@@ -431,3 +431,7 @@ cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- generate-multi
 
 ## GameFactory連携・Rust探索基礎（検証ブランチ）
 - GameFactory 822e0fd05f497e79663be03150e0758257808643 の search.rs を src/vendor/gamefactory に版固定同梱。一般BFS（状態上限・経路・訪問/展開数・結果区分）を非氷baselineと氷探索で共有。圧縮BFS/A*の8バイト履歴復元のみ共通化。圧縮キー、ビット盤面、下界、探索順、制約付き遷移は維持。旧BFSはテスト専用に保持し状態/経路/カウンタを比較する。速度/メモリは未測定。CIのCargo.lock不在に対する --locked 誤指定を修正。公開PWA変更なし。
+
+## GameFactory連携・生成と品質評価基礎
+- CI 48958604247 全件成功（Rust単体・旧新BFS比較、JS/Rust氷照合、JS回帰）。GameFactory c000a072a1c2c9841584b95742bfea3729c8b001 の決定論的乱数・必要性分類・分岐/係数集計をPCツールへ版固定同梱。盤面配置、厳格監査、難易度係数、証明条件は従来のゲーム側仕様を維持。
+- 既存13問の難易度レポートとdry-4氷生成実験の完全一致をCIで比較。旧新BFSの高密度5×5・2万状態上限・3回ずつの中央値とプロセス最大RSSを記録する。性能測定は限定的で、A*全体・大型盤面・実PCの保証ではない。新CI未確認。公開PWA変更なし。
