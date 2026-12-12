@@ -1,3 +1,4 @@
+import {createGameStorage} from './gamefactory-storage.mjs';
 // Trial evaluation. Ratio is provisional until playtesting/calibration is complete.
 export const trialShortest=Object.freeze({
  'current-policy-1094':11,'current-policy-7005':14,'current-policy-20008':18,
@@ -16,11 +17,9 @@ export function rateClear(id,moves){
  if(!t||!Number.isSafeInteger(moves)||moves<t.shortest)return 0;
  return moves===t.shortest?3:moves<=t.star2?2:1;
 }
-export function readProgress(raw){
+function decodeProgress(parsed){
  const out=Object.create(null);
- if(!raw)return out;
  try{
-  const parsed=JSON.parse(raw);
   if(parsed?.version!==1||!parsed.records||typeof parsed.records!=='object')return out;
   for(const id of Object.keys(trialShortest)){
    const r=parsed.records[id],t=thresholds(id);
@@ -32,6 +31,10 @@ export function readProgress(raw){
   }
  }catch{}
  return out;
+}
+export function readProgress(raw){
+ if(!raw)return Object.create(null);
+ try{return decodeProgress(JSON.parse(raw));}catch{return Object.create(null);}
 }
 export function recordClear(records,id,moves){
  const stars=rateClear(id,moves);if(!stars)return null;
@@ -49,17 +52,13 @@ export function visibleGoals(records,id){
   star2:r?.reveal2?t.star2:null,star3:r?.reveal3?t.shortest:null};
 }
 export function createProgressStore(storage){
- let records=Object.create(null),available=!!storage;
- try{if(storage)records=readProgress(storage.getItem(STORAGE_KEY));}catch{available=false;}
+ const io=createGameStorage(storage,STORAGE_KEY),records=decodeProgress(io.read());
  return {
   goals:id=>visibleGoals(records,id),
-  get available(){return available;},
+  get available(){return io.available;},
   clear(id,moves){
    const result=recordClear(records,id,moves);
-   if(result?.changed){
-    try{if(!storage)throw Error('storage unavailable');storage.setItem(STORAGE_KEY,JSON.stringify({version:1,records}));available=true;}
-    catch{available=false;}
-   }
+   if(result?.changed)io.write({version:1,records});
    return result;
   }
  };
