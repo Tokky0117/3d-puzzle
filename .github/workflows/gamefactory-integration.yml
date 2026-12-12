@@ -21,6 +21,8 @@ jobs:
           node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/layered-test/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); for(const entry of [m,...(m.additional??[])]){const b=fs.readFileSync(dir+entry.local); const actual=crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"); if(actual!==entry.gitBlobSha)throw Error("vendor mismatch: "+entry.local); console.log(entry.local,actual);}'
       - name: Motion and input parity and game regression
         run: |
+          node tools/layered-test/gamefactory-physics-unit-test.mjs
+          node tools/layered-test/gamefactory-physics-test.mjs
           node tools/layered-test/gamefactory-graphics-unit-test.mjs
           node tools/layered-test/gamefactory-graphics-test.mjs
           node tools/layered-test/motion-test.mjs
@@ -36,3 +38,13 @@ jobs:
           node --check tools/layered-test/sw.js
           node --input-type=module -e 'import fs from "node:fs"; const s=fs.readFileSync("tools/layered-test/index.html","utf8"); const m=s.match(/<script type="module">([\s\S]*?)<\/script>/); if(!m)throw Error("module script missing"); fs.writeFileSync("/tmp/gamefactory-page.mjs",m[1]);'
           node --check /tmp/gamefactory-page.mjs
+  rust-ice-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent Rust and JS physics and search parity
+        run: |
+          node tools/pc-solver/ice-fixtures.mjs > /tmp/ice-fixtures.json
+          cargo run --locked --release --manifest-path tools/pc-solver/Cargo.toml --example ice_parity -- /tmp/ice-fixtures.json > /tmp/ice-rust.json
+          node tools/pc-solver/verify-ice.mjs /tmp/ice-rust.json
