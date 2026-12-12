@@ -1,0 +1,95 @@
+{
+  "layers": [
+    {
+      "cells": [
+        [
+          5,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "distinct_moved": 4,
+      "fixed_cells": 132,
+      "movable_pieces": 4,
+      "moves": 6,
+      "rotations": 3,
+      "unique_cells": 3,
+      "z": 0
+    },
+    {
+      "cells": [
+        [
+          4,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "distinct_moved": 1,
+      "fixed_cells": 139,
+      "movable_pieces": 1,
+      "moves": 1,
+      "rotations": 0,
+      "unique_cells": 2,
+      "z": 1
+    },
+    {
+      "cells": [
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "distinct_moved": 5,
+      "fixed_cells": 111,
+      "movable_pieces": 5,
+      "moves": 6,
+      "rotations": 8,
+      "unique_cells": 9,
+      "z": 2
+    }
+  ],
+  "rises": 1,
+  "water_inserts": 1
+}
