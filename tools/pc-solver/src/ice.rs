@@ -167,6 +167,41 @@ pub struct IceRestrictions{pub forbid_break:bool,pub forbid_water:bool,pub forbi
 pub fn solve_ice_restricted(root:IceState,cap:usize,r:IceRestrictions)->Solution{
     search_ice(root,cap,true,r)
 }
+/// Exact unit-cost decision up to a known optimal depth. State identity can
+/// omit depth because BFS first visits each state at its minimum depth.
+/// Exhausting this window proves no clear at or below max_moves, NOT global
+/// unsolvability. A resource limit is still unknown.
+pub fn solve_ice_within(root:IceState,cap:usize,max_moves:usize,r:IceRestrictions)->Solution{
+    let result=gamefactory_search::bounded_bfs((root,0usize),cap,
+        |(s,_)|s.key(),|(s,_)|s.is_clear(),
+        |(s,d)|if *d<max_moves{s.actions()}else{vec![]},
+        |(s,d),a|{
+            if r.forbid_water&&matches!(a,Action::Insert{..}){return None;}
+            let mut forbidden=false;
+            let t=s.apply_traced(a,true,|_,kind|{
+                forbidden|=(r.forbid_break&&kind=="ice-break")||(r.forbid_rise&&kind=="rise");
+            })?;
+            if forbidden{None}else{Some((t,*d+1))}
+        });
+    let mut out=from_search_result(result);
+    if out.status=="unsolvable"{out.status="no_clear_within";}
+    out
+}
+#[cfg(test)]
+mod horizon_proof_tests{
+    use super::*;
+    #[test]
+    fn exact_window_and_cap(){
+        let stage:IceStage=serde_json::from_str(r#"{"name":"window","n":4,"start":[0,3],"layers":[{"holes":[[1,3]],"blocks":[]},{"holes":[[0,1]],"blocks":[]},{"holes":[[0,1]],"blocks":[{"fixed":false,"ice":true,"cells":[[0,1]]}]}]}"#).unwrap();
+        let root=IceState::new(&stage).unwrap();
+        let r=IceRestrictions::default();
+        assert_eq!(solve_ice_within(root.clone(),10000,0,r).status,"no_clear_within");
+        assert_eq!(solve_ice_within(root.clone(),10000,1,r).path.len(),1);
+        assert_eq!(solve_ice_within(root.clone(),1,1,r).status,"limit");
+        let blocked=IceRestrictions{forbid_break:true,..Default::default()};
+        assert_eq!(solve_ice_within(root,10000,1,blocked).status,"no_clear_within");
+    }
+}
 fn search_ice(root:IceState,cap:usize,allow_break:bool,r:IceRestrictions)->Solution{
     from_search_result(gamefactory_search::bounded_bfs(root,cap,IceState::key,IceState::is_clear,IceState::actions,|s,a|{
         if r.forbid_water&&matches!(a,Action::Insert{..}){return None;}
