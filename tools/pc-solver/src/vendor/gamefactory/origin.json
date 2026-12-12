@@ -1,0 +1,8 @@
+{
+  "repository": "Tokky0117/GameFactory",
+  "commit": "822e0fd05f497e79663be03150e0758257808643",
+  "version": "0.1.0-experimental",
+  "source": "libraries/rust/v0.1/search.rs",
+  "local": "search.rs",
+  "gitBlobSha": "77084558095027ca7f5c6d1e295562bbef2ae9b5"
+}
