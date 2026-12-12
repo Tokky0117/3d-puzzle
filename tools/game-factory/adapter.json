@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "game": "3d-puzzle",
+  "roles": {
+    "gameplay": "ルール・状態遷移",
+    "graphics": "描画・投影・形状",
+    "motion": "演出・移動",
+    "stage-generation": "ステージ生成",
+    "stage-quality": "難易度・品質",
+    "solver": "Rust探索・JS照合",
+    "design": "UI・配色（未接続）",
+    "input": "タッチ・プロコン（未接続）",
+    "sound": "音声（未接続）"
+  },
+  "profiles": {
+    "quick": [
+      "rules",
+      "water",
+      "projection",
+      "walls",
+      "render",
+      "motion"
+    ],
+    "quality": [
+      "generator",
+      "quality",
+      "fixtures"
+    ],
+    "solver": [
+      "rust-tests",
+      "solver-smoke"
+    ],
+    "full": [
+      "rules",
+      "water",
+      "projection",
+      "walls",
+      "render",
+      "motion",
+      "generator",
+      "quality",
+      "fixtures",
+      "rust-tests",
+      "solver-smoke",
+      "exhaustive"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rules",
+      "role": "gameplay",
+      "argv": [
+        "node",
+        "tools/layered-test/test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "water",
+      "role": "gameplay",
+      "argv": [
+        "node",
+        "tools/layered-test/water-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "projection",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/projection-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "walls",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/wall-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "render",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/render-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "motion",
+      "role": "motion",
+      "argv": [
+        "node",
+        "tools/layered-test/motion-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "generator",
+      "role": "stage-generation",
+      "argv": [
+        "node",
+        "tools/layered-test/generator-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "quality",
+      "role": "stage-quality",
+      "argv": [
+        "node",
+        "tools/layered-test/quality-test.mjs"
+      ],
+      "timeout": 180
+    },
+    {
+      "id": "fixtures",
+      "role": "solver",
+      "argv": [
+        "node",
+        "tools/pc-solver/verify-fixtures.mjs"
+      ],
+      "timeout": 180
+    },
+    {
+      "id": "rust-tests",
+      "role": "solver",
+      "argv": [
+        "cargo",
+        "test",
+        "--release",
+        "--manifest-path",
+        "tools/pc-solver/Cargo.toml"
+      ],
+      "timeout": 900
+    },
+    {
+      "id": "solver-smoke",
+      "role": "solver",
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--manifest-path",
+        "tools/pc-solver/Cargo.toml",
+        "--",
+        "solve",
+        "tools/pc-solver/dense-5x5.json",
+        "100000"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "exhaustive",
+      "role": "stage-quality",
+      "argv": [
+        "node",
+        "tools/layered-test/exhaustive-test.mjs"
+      ],
+      "timeout": 900
+    }
+  ]
+}
