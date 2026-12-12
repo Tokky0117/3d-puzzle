@@ -440,3 +440,6 @@ cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- generate-multi
 - CI 48959163331 全件合格。13問評価と氷dry-4生成報告完全一致。高密度5×5旧新BFSの21手・訪問2197・展開1900一致、3回中央値11.59→11.26ms、最大RSS10792→10892KiB（限定測定）。
 - GameFactory 868cebda6a96978cd073cace6fde533f8ed877df のハーネスとアダプターを開発専用の tools/gamefactory-dev に固定同梱し、CIのquick/solver/qualityを同じ定義で実行する。ゲーム側のtools/gamefactory-check.pyは原本一致・PWA静的参照・証明報告一致・氷照合・21手探索の意味的検査を担当。配布シェルに含めず、GameFactoryへの実行時接続不要。
 - 旧生成・品質テストはlegacy-generationに分離、現行integrationに含めない。新CI・制作PC・実機未確認。prototype/main未変更。
+
+### 統合前の検証完了
+- CI 48966285538 全3ジョブ合格。quick 16、quality 2、solver 3の計21タスク。現行prototypeへの反映用としてCI対象にprototypeを追加する。既存問題・証明・探索条件は変更しない。次のゲーム固有作業は氷の厳格穴監査と水球複合生成。実機・制作PC・大型探索性能・旧生成プロファイルは別途検証。
