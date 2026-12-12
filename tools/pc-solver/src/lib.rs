@@ -1420,3 +1420,112 @@ mod bounded_rise_tests{
         assert_eq!(solve_without_rise_within(root,0,m).status,"limit");
     }
 }
+
+// Dry single-layer generation only. Suppress the exit while exploring and
+// observe every physical ball frame in the original floor coordinates.
+// A real exit cannot affect any transition before the first contact with it.
+// Hence BFS first contact with a cell is its exact shortest exit distance.
+pub fn dry_goal_scan(stage:&Stage,cap:usize)->Result<serde_json::Value,String>{
+    use serde_json::json;
+    if stage.water_enabled||stage.layers.len()!=1||cap==0||cap>u32::MAX as usize{
+        return Err("dry goal scan requires one dry layer and positive u32 cap".into());
+    }
+    let mut root=State::new(stage)?;
+    root.layers[0].holes=Mask::ZERO;
+    let n=root.n;
+    let codec=KeyCodec::new(&root);
+    if codec.ids.is_empty()&&!root.layers[0].pieces.is_empty(){return Err("mask dictionary overflow".into());}
+    let frontier=FrontierCodec::new(&root,&codec);
+    let key=|s:&State,orientation:u8|{
+        let mut k=codec.dry_key(s).into_vec();k.push(orientation as u16);k.into_boxed_slice()
+    };
+    let mut seen=HashSet::new();seen.insert(key(&root,0));
+    let mut queue=VecDeque::from([(0u32,0u8,0usize,frontier.pack(&root,&codec))]);
+    let mut history:Vec<[u32;2]>=vec![[0,0]];
+    let mut hits:Vec<Option<(u32,Action,usize)>>=vec![None;n*n];
+    let start=stage.start[1]*n+stage.start[0];
+    let mut expanded=0;
+    let mut limited=false;
+    'search:while let Some((id,orientation,depth,packed))=queue.pop_front(){
+        let state=frontier.unpack(&packed);
+        expanded+=1;
+        for a in state.actions(){
+            let turn=match a{
+                Action::Rotate{d,..}=>((orientation as i8+d).rem_euclid(4)) as u8,
+                Action::Move{..}=>orientation,
+                Action::Insert{..}=>unreachable!(),
+            };
+            let next=state.apply_legal(a,|frame,_|{
+                let mut local=frame.bp;
+                for _ in 0..turn{local=rotated(n,local,-1);}
+                let p=local.trailing_zeros() as usize;
+                if p!=start&&hits[p].is_none(){hits[p]=Some((id,a,depth+1));}
+            });
+            let k=key(&next,turn);
+            if seen.contains(&k){continue;}
+            // At a cap, stop immediately. Every previously recorded contact
+            // is exact since all shallower parents were fully expanded.
+            if history.len()>=cap{limited=true;break 'search;}
+            let j=history.len() as u32;
+            seen.insert(k);history.push([id,pack_move(a)]);
+            queue.push_back((j,turn,depth+1,frontier.pack(&next,&codec)));
+        }
+    }
+    let mut best=None;
+    let mut rank=(0usize,0usize,0usize);
+    let mut cells=Vec::new();
+    for (p,hit) in hits.iter().enumerate(){
+        let Some((parent,last,depth))=*hit else{continue;};
+        let mut path=vec![last];let mut j=parent;
+        while j!=0{let [prev,a]=history[j as usize];path.push(unpack_move(a));j=prev;}
+        path.reverse();
+        if path.len()!=depth{return Err("goal scan history mismatch".into());}
+        let moves=path.iter().filter(|a|matches!(a,Action::Move{..})).count();
+        let goal=[p%n,p/n];
+        cells.push(json!({"goal":goal,"shortest":depth,"block_moves":moves}));
+        let distance=goal[0].abs_diff(stage.start[0])+goal[1].abs_diff(stage.start[1]);
+        if moves==0||(depth,moves,distance)<=rank{continue;}
+        let mut candidate=stage.clone();
+        candidate.layers[0].holes=vec![goal];
+        candidate.name=format!("{}-goal-{}-{}",stage.name,goal[0],goal[1]);
+        let mut replay=State::new(&candidate)?;
+        for &a in &path{replay=replay.apply(a).ok_or("goal scan illegal witness")?;}
+        if !replay.clear{return Err("goal scan witness failed to clear".into());}
+        rank=(depth,moves,distance);
+        best=Some(json!({"stage":candidate,"path":path,"shortest":depth,
+            "block_moves":moves,"proof":"dry-first-contact-bfs-v1"}));
+    }
+    Ok(json!({"status":if limited{"limit"}else{"exhausted"},"visited":seen.len(),
+        "expanded":expanded,"reachable_goals":cells.len(),"cells":cells,"best":best}))
+}
+
+#[cfg(test)]
+mod goal_scan_tests{
+    use super::*;
+    #[test]
+    fn goal_scan_first_contact_matches_independent_bfs(){
+        for seed in [42,43,44,45]{
+            let mut stage=dense_candidate(4,75,seed).unwrap();
+            for (i,b) in stage.layers[0].blocks.iter_mut().enumerate(){b.fixed=i%3==0;}
+            for cap in [1,50,20000]{
+                let report=dry_goal_scan(&stage,cap).unwrap();
+                assert!(report["visited"].as_u64().unwrap()<=cap as u64);
+                for hit in report["cells"].as_array().unwrap(){
+                    let mut candidate=stage.clone();
+                    candidate.layers[0].holes=vec![serde_json::from_value(hit["goal"].clone()).unwrap()];
+                    let exact=solve_baseline(State::new(&candidate).unwrap(),200000);
+                    assert_eq!(exact.status,"solved");
+                    assert_eq!(serde_json::json!(exact.path.len()),hit["shortest"]);
+                }
+            }
+        }
+    }
+    #[test]
+    fn goal_scan_counts_intermediate_slide_frames(){
+        let stage=Stage{name:"empty".into(),n:4,start:[0,3],water_enabled:false,
+            layers:vec![Layer{holes:vec![[3,3]],blocks:vec![]}]};
+        let r=dry_goal_scan(&stage,1000).unwrap();
+        assert_eq!(r["status"],"exhausted");
+        assert!(r["cells"].as_array().unwrap().iter().any(|c|c["goal"]==serde_json::json!([1,3])&&c["shortest"]==1));
+    }
+}
