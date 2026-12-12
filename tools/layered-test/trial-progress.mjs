@@ -1,6 +1,8 @@
 import {createGameStorage} from './gamefactory-storage.mjs';
+import {certifiedSpecialShortest} from './certified-special-stages.mjs';
 // Trial evaluation. Ratio is provisional until playtesting/calibration is complete.
 export const trialShortest=Object.freeze({
+ ...certifiedSpecialShortest,
  'current-policy-1094':11,'current-policy-7005':14,'current-policy-20008':18,
  'current-policy-22015':22,'current-policy-top-38014':22,'current-policy-38120':25,
  'current-policy-top-38120':27,'current-policy-twelve-38120':25,'current-policy-twelve-top-38120':27,
