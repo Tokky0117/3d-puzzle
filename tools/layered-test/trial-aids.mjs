@@ -1,3 +1,4 @@
+import {createGameStorage} from './gamefactory-storage.mjs';
 import {floorPoint,worldPoint} from './hole-discovery.mjs';
 import {aidTargets} from './trial-aid-targets.mjs';
 export const AID_KEY='layered-puzzle:trial-aids:v1';
@@ -24,22 +25,21 @@ export function replayCheckpoint(E,stage,actions){
 }
 export function createAidStore(storage,stages){
  const stageMap=new Map(stages.filter(s=>s.id&&Object.hasOwn(aidTargets,s.id)).map(s=>[s.id,s]));
- const rows=new Map();let available=!!storage;
- try{
-  const saved=JSON.parse(storage?.getItem(AID_KEY)||'null');
+ const rows=new Map(),io=createGameStorage(storage,AID_KEY,{invalidReadUnavailable:true});
+ {
+  const saved=io.read();
   if(saved?.version===1&&saved.records&&typeof saved.records==='object')for(const [id,st] of stageMap){
    const r=saved.records[id];if(!r||typeof r!=='object')continue;
    const point=r.checkpoint===true&&Array.isArray(r.point)&&r.point.length<=MAX_CHECKPOINT_MOVES&&r.point.every(a=>validAction(a,st.n,st.layers.length))?copy(r.point):null;
    rows.set(id,{undo:r.undo===true,checkpoint:r.checkpoint===true,point});
   }
- }catch{available=false;}
+ }
  function persist(){
-  try{if(!storage)throw Error('storage unavailable');storage.setItem(AID_KEY,JSON.stringify({version:1,records:Object.fromEntries(rows)}));available=true;}
-  catch{available=false;}
+  io.write({version:1,records:Object.fromEntries(rows)});
  }
  const row=id=>rows.get(id)??{undo:false,checkpoint:false,point:null};
  return {
-  get available(){return available;},
+  get available(){return io.available;},
   enabled(id,kind){return !stageMap.has(id)?kind==='undo':row(id)[kind]===true;},
   observe(id,state){
    if(!stageMap.has(id)||state.clear)return [];
