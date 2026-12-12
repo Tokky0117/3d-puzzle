@@ -2,9 +2,43 @@ use puzzle_pc::{dense_candidate,solve_astar,Action,State};
 use serde_json::{json,Value};
 use std::time::Instant;
 
+// Rank possible exits by a relaxed route through free cells and movable pieces.
+// This is a generation heuristic only; it never replaces exact A* proof.
+fn guided_goal(stage:&puzzle_pc::Stage,seed:u64)->Option<puzzle_pc::Point>{
+    let n=stage.n;
+    let mut cell=vec![0usize;n*n];
+    for (i,b) in stage.layers[0].blocks.iter().enumerate(){
+        for &[x,y] in &b.cells{cell[y*n+x]=if b.fixed{usize::MAX}else{i+1};}
+    }
+    let start=stage.start[1]*n+stage.start[0];
+    let mut dist=vec![usize::MAX;n*n];
+    let mut q=std::collections::VecDeque::new();
+    dist[start]=0;q.push_back(start);
+    while let Some(p)=q.pop_front(){
+        let x=p%n;let y=p/n;
+        let ns=[if x>0{Some(p-1)}else{None},
+            if x+1<n{Some(p+1)}else{None},
+            if y>0{Some(p-n)}else{None},
+            if y+1<n{Some(p+n)}else{None}];
+        for t in ns.into_iter().flatten(){
+            if cell[t]==usize::MAX{continue;}
+            let w=usize::from(cell[t]!=0&&cell[t]!=cell[p]);
+            let d=dist[p]+w;
+            if d<dist[t]{dist[t]=d;if w==0{q.push_front(t);}else{q.push_back(t);}}
+        }
+    }
+    let mut goals:Vec<_>=(0..n*n).filter(|&p|p!=start&&dist[p]!=usize::MAX).collect();
+    goals.sort_unstable_by_key(|&p|std::cmp::Reverse((dist[p],
+        (p%n).abs_diff(stage.start[0])+(p/n).abs_diff(stage.start[1]),p)));
+    if goals.is_empty(){return None;}
+    let p=goals[(seed as usize)%goals.len().min(8)];
+    Some([p%n,p/n])
+}
+
 fn main()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=std::env::args().collect();
-    if a.len()!=7{return Err("dry_scan N PERCENT FIXED_PERCENT SEED ATTEMPTS CAP".into());}
+    if !(7..=8).contains(&a.len())||a.get(7).is_some_and(|s|s!="guided"){return Err("dry_scan N PERCENT FIXED_PERCENT SEED ATTEMPTS CAP [guided]".into());}
+    let guided=a.len()==8;
     let n:usize=a[1].parse()?;
     let percent:usize=a[2].parse()?;
     let fixed_percent:usize=a[3].parse()?;
@@ -32,6 +66,8 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         for &i in &order[..fixed_count]{blocks[i].fixed=true;}
         let occupied:usize=blocks.iter().map(|b|b.cells.len()).sum();
         let pieces=blocks.len();
+        let chosen=if guided{guided_goal(&stage,s)}else{None};
+        if let Some(p)=chosen{stage.layers[0].holes=vec![p];}
         let root=State::new(&stage)?;
         let t=Instant::now();
         let r=solve_astar(root.clone(),cap);
@@ -54,13 +90,31 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
             _=>return Err("unexpected solver status".into()),
         }
         let row=json!({"seed":s,"status":r.status,"shortest":shortest,"block_moves":moves,
-            "occupied":occupied,"pieces":pieces,"fixed_pieces":fixed_count,
+            "occupied":occupied,"pieces":pieces,"fixed_pieces":fixed_count,"guided_goal":chosen,
             "visited":r.visited,"expanded":r.expanded,"elapsed_ms":elapsed_ms});
         eprintln!("{}",row);
         rows.push(row);
     }
     println!("{}",serde_json::to_string_pretty(&json!({"cap":cap,"fixed_percent":fixed_percent,
-        "elapsed_ms":start.elapsed().as_millis(),"groups":[{"n":n,"target_percent":percent,
+        "guided":guided,"elapsed_ms":start.elapsed().as_millis(),"groups":[{"n":n,"target_percent":percent,
         "rows":rows,"best":best}]}))?);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn guided_exit_avoids_fixed_cells_and_start(){
+        for seed in 30000..30012{
+            let mut s=dense_candidate(12,80,seed).unwrap();
+            for (i,b) in s.layers[0].blocks.iter_mut().enumerate(){b.fixed=i%2==0;}
+            if let Some(p)=guided_goal(&s,seed){
+                assert_ne!(p,s.start);
+                assert!(!s.layers[0].blocks.iter().any(|b|b.fixed&&b.cells.contains(&p)));
+                s.layers[0].holes=vec![p];
+                assert!(State::new(&s).is_ok());
+            }
+        }
+    }
 }
