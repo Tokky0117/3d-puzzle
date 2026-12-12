@@ -953,6 +953,7 @@ jobs:
           retention-days: 14
 
   wet-witness-proof:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -991,4 +992,57 @@ jobs:
         with:
           name: wet-witness-${{ matrix.seed }}-${{ matrix.mode }}
           path: witness-proof.json
+          retention-days: 14
+
+  wet-window-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 38000
+            mode: window
+            source: current-policy-38014
+            min: 20
+          - seed: 38013
+            mode: window
+            source: current-policy-38014
+            min: 20
+          - seed: 38000
+            mode: window-freeze
+            source: current-policy-38014
+            min: 20
+          - seed: 38013
+            mode: window-freeze
+            source: current-policy-38014
+            min: 20
+          - seed: 38105
+            mode: window-freeze
+            source: wet-10-landing-38100
+            min: 24
+          - seed: 38118
+            mode: window-freeze
+            source: wet-10-landing-38100
+            min: 24
+          - seed: 38122
+            mode: window-freeze
+            source: wet-10-landing-38100
+            min: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exact cost-window proof
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml window_proof_
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_witness_retry
+      - name: Prove or bound wet candidate shortest lengths
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_witness_retry tools/pc-solver/${{ matrix.source }}.json ${{ matrix.seed }} ${{ matrix.mode }} 2000000 3000000 ${{ matrix.min }}) > window-proof.json
+          node tools/pc-solver/verify-wet.mjs window-proof.json
+          cat window-proof.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-window-${{ matrix.seed }}-${{ matrix.mode }}
+          path: window-proof.json
           retention-days: 14
