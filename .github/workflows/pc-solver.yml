@@ -326,3 +326,50 @@ jobs:
           name: strict-${{ matrix.seed }}
           path: strict-result.json
           retention-days: 14
+
+  wet-extend-five:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - percent: 75
+            seed: 15000
+          - percent: 81
+            seed: 16000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append a verified suffix and prove globally
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate extend tools/pc-solver/wet-candidate-11003.json ${{ matrix.percent }} ${{ matrix.seed }} 32 2000000 10000000 18) > wet-extend.json
+          node tools/pc-solver/verify-wet.mjs wet-extend.json
+          cat wet-extend.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-extend-${{ matrix.seed }}
+          path: wet-extend.json
+          retention-days: 14
+  wet-five-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [12007, 12009]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retry previously capped 5-layer seed
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate guided tools/pc-solver/wet-candidate-7005.json 4 5 75 ${{ matrix.seed }} 1 5000000 10000000 18) > wet-five-retry.json
+          node tools/pc-solver/verify-wet.mjs wet-five-retry.json
+          cat wet-five-retry.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-five-retry-${{ matrix.seed }}
+          path: wet-five-retry.json
+          retention-days: 14

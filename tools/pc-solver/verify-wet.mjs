@@ -29,4 +29,12 @@ if(data.rows){for(const row of data.rows){assert.equal(row.report.status,'solved
 else if(data.status==='candidate'){check(data.stage,data);}
 else{assert.equal(data.status,'no-candidate');console.log('no candidate within bounds');}
 
-for(const p of data.pending??[]){assert.equal(p.rise_necessity,'unknown');check(p.stage,p);}
+for(const p of data.pending??[]){
+  assert.ok(p.rise_necessity==='unknown'||p.strict_audit?.status!=='pass');check(p.stage,p);
+}
+for(const p of data.witness_only??[]){
+  assert.equal(p.shortest,null);assert.equal(p.witness.length,p.verifiedMoves);
+  const d=generator.audit(p.stage,p.witness);assert.equal(d.clear,true);
+  assert.equal(d.counts.insert,p.water_inserts);assert.equal(d.counts.rise,p.rises);
+  console.log('JS verified non-optimality-certified witness',p.seed,p.verifiedMoves);
+}

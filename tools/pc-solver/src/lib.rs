@@ -619,14 +619,28 @@ impl KeyCodec {
     }
 }
 pub fn solve_astar(root:State,cap:usize)->Solution{
-    solve_astar_mode(root,cap,false)
+    solve_astar_mode(root,cap,false,None)
 }
 // Remove only transitions whose real automatic frames include a rise.
 // Do not change the settling physics or infer rises from the final layer alone.
 pub fn solve_without_rise(root:State,cap:usize)->Solution{
-    solve_astar_mode(root,cap,true)
+    solve_astar_mode(root,cap,true,None)
 }
-fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
+// The upper bound is admitted only after replaying a legal complete solution
+// from the exact root. It prunes branches, not layers or physical states.
+pub fn solve_astar_with_witness(root:State,cap:usize,witness:&[Action])->Solution{
+    let mut s=root.clone();
+    for &a in witness{
+        let Some(t)=s.apply(a)else{return solve_astar(root,cap);};
+        s=t;
+    }
+    if !s.clear{return solve_astar(root,cap);}
+    let mut result=solve_astar_mode(root,cap,false,Some(witness.len()));
+    // Never contradict a verified witness with an unsolvability claim.
+    if result.status=="unsolvable"{result.status="limit";}
+    result
+}
+fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     let codec=KeyCodec::new(&root);
     // Choose a conservative wet relaxation and the full key; never omit prior layers when water can rise.
@@ -673,6 +687,7 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
             let ng=g+1;
             if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
             let Some(nh)=bound(&next,&k)else{continue;};
+            if upper.is_some_and(|u|ng.saturating_add(nh)>u){continue;}
             // Limit the number of history records, including reopened nodes, to bound memory.
             // Never claim a shortest path or unsolvability after discarding a viable successor.
             if history.len()>=cap{return Solution{status:"limit",path:vec![],visited:best.len(),expanded};}
@@ -1158,5 +1173,37 @@ mod strict_hole_audit_tests{
         assert_eq!(sol.status,"solved");
         assert_eq!(audit_shortest_strict(s.clone(),sol.path.len(),1000).status,"pass");
         assert_eq!(audit_shortest_strict(s,sol.path.len(),0).status,"limit");
+    }
+}
+
+#[cfg(test)]
+mod witnessed_search_tests{
+    use super::*;
+    #[test]
+    fn witnessed_search_matches_unbounded_on_saved_and_small_cases(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        for c in data["cases"].as_array().unwrap(){
+            if !c["shortest"].is_number(){continue;}
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let s=State::new(&stage).unwrap();
+            let plain=solve_astar(s.clone(),100_000);
+            assert_eq!(plain.status,"solved");
+            let bounded=solve_astar_with_witness(s.clone(),100_000,&plain.path);
+            assert_eq!(bounded.status,"solved");
+            assert_eq!(bounded.path.len(),plain.path.len());
+            assert!(bounded.visited<=plain.visited);
+            let invalid=solve_astar_with_witness(s.clone(),100_000,&[]);
+            assert_eq!(invalid.path.len(),plain.path.len());
+            assert_eq!(solve_astar_with_witness(s,0,&plain.path).status,"limit");
+        }
+        let c:serde_json::Value=serde_json::from_str(include_str!("../wet-candidate-11003.json")).unwrap();
+        let st:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+        let path:Vec<Action>=serde_json::from_value(c["witness"].clone()).unwrap();
+        let s=State::new(&st).unwrap();
+        let a=solve_astar(s.clone(),200_000);
+        let b=solve_astar_with_witness(s,200_000,&path);
+        assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");
+        assert_eq!(a.path.len(),b.path.len());assert!(b.visited<=a.visited);
+        println!("16-move reference unbounded={} bounded={}",a.visited,b.visited);
     }
 }

@@ -1,5 +1,5 @@
 // PC-only generator and exact necessity audit. All search is global.
-use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict};
+use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict,solve_astar_with_witness};
 use std::collections::HashSet;
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant};
@@ -252,6 +252,83 @@ fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,atte
         "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,
         "pending":pending,"limited_seeds":limited_seeds,"elapsed_ms":now.elapsed().as_millis()}))
 }
+// Append exactly one layer to a verified source. A local solution is a
+// generation hint only: require a complete replay before bounding global A*.
+fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
+    if !base.water_enabled||base.layers.len()>=5||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid extension arguments".into());}
+    let started=Instant::now();let n=base.n;let z=base.layers.len();
+    let mut end=State::new(base)?;
+    for &a in prefix{end=end.apply(a).ok_or("illegal source witness")?;}
+    let snap=end.snapshot();
+    if snap["clear"]!=true{return Err("source witness must clear".into());}
+    let arrival:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?;
+    let(mut prefix_fail,mut local_fail,mut replay_fail,mut short,mut dry_solved,mut dry_limit,mut full_limit,mut rise_limit,mut rise_solved,mut quality_fail,mut quality_limit)=(0,0,0,0,0,0,0,0,0,0,0);
+    let mut witness_only=Vec::new();let mut pending=Vec::new();
+    for i in 0..attempts{
+        let seed=seed.wrapping_add(i as u64);
+        let mut rng=seed^0xa0761d6478bd642f;
+        let mut stage=base.clone();
+        stage.name=format!("wet-extend-{n}-{}layer-{seed}",z+1);
+        let mut layer=dense_candidate_at(n,pct,seed,Some(arrival))?.layers.remove(0);
+        for b in &mut layer.blocks{b.fixed=next(&mut rng,3)==0;}
+        stage.layers.push(layer);
+        let root=match State::new(&stage){Ok(s)=>s,Err(_)=>{prefix_fail+=1;continue;}};
+        let mut s=root.clone();let mut ok=true;
+        for &a in prefix{if let Some(t)=s.apply(a){s=t;}else{ok=false;break;}}
+        let snap=s.snapshot();
+        if !ok||snap["clear"]==true||snap["ball"]["z"].as_u64()!=Some(z as u64){prefix_fail+=1;continue;}
+        let local=Stage{name:"suffix-hint".into(),n,
+            start:serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?,
+            layers:vec![serde_json::from_value(snap["layers"][z].clone()).map_err(|e|e.to_string())?],water_enabled:false};
+        let local_root=match State::new(&local){Ok(t)=>t,Err(_)=>{local_fail+=1;continue;}};
+        let suffix=solve_astar(local_root,100_000);
+        if suffix.status!="solved"{local_fail+=1;continue;}
+        let mut witness=prefix.to_vec();
+        witness.extend(suffix.path.into_iter().map(|a|match a{
+            Action::Move{i,d,..}=>Action::Move{z,i,d},Action::Rotate{d,..}=>Action::Rotate{z,d},Action::Insert{..}=>unreachable!()
+        }));
+        let candidate_solution=Solution{status:"solved",path:witness.clone(),visited:0,expanded:0};
+        let (water,rises)=match replay(&stage,&candidate_solution,false){
+            Ok((w,r)) if w>0&&r>0=>(w,r),_=>{replay_fail+=1;continue;}
+        };
+        if witness.len()<min{short+=1;continue;}
+        let mut dry=stage.clone();dry.water_enabled=false;
+        let d=solve_astar(State::new(&dry)?,cap);
+        match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;continue;},"unsolvable"=>{},_=>unreachable!()}
+        let full=solve_astar_with_witness(root.clone(),cap,&witness);
+        if full.status!="solved"{
+            full_limit+=1;
+            witness_only.push(json!({"stage":stage,"witness":witness,"verifiedMoves":candidate_solution.path.len(),"shortest":null,
+                "normal":result(&full),"without_water":result(&d),"seed":seed,"water_inserts":water,"rises":rises}));
+            continue;
+        }
+        if full.path.len()<min{short+=1;continue;}
+        let (water,rises)=replay(&stage,&full,false)?;
+        if rises==0{rise_solved+=1;continue;}
+        let restricted=solve_without_rise(root.clone(),proof_cap);
+        if restricted.status=="solved"{rise_solved+=1;continue;}
+        if restricted.status=="limit"{rise_limit+=1;}
+        let strict=audit_shortest_strict(root,full.path.len(),cap);
+        if strict.status=="counterexample"{quality_fail+=1;continue;}
+        if strict.status!="pass"{quality_limit+=1;}
+        let proven=restricted.status=="unsolvable"&&strict.status=="pass";
+        let report=json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"witness":full.path,
+            "shortest":full.path.len(),"water_necessity":"all_solutions",
+            "rise_necessity":if restricted.status=="unsolvable"{"all_solutions"}else{"unknown"},
+            "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),
+            "without_rise":result(&restricted),"strict_audit":strict,"seed":seed,"source":base.name,
+            "initial_witness_moves":witness.len()});
+        if proven{
+            let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(started.elapsed().as_millis());
+            out["witness_only"]=json!(witness_only);out["pending"]=json!(pending);return Ok(out);
+        }
+        pending.push(report);
+    }
+    Ok(json!({"status":"no-candidate","attempted":attempts,"prefix_fail":prefix_fail,"local_fail":local_fail,
+        "replay_fail":replay_fail,"short":short,"dry_solved":dry_solved,"dry_limit":dry_limit,"full_limit":full_limit,
+        "rise_limit":rise_limit,"rise_solved":rise_solved,"quality_fail":quality_fail,"quality_limit":quality_limit,
+        "witness_only":witness_only,"pending":pending,"elapsed_ms":started.elapsed().as_millis()}))
+}
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
     let output=match a.get(1).map(String::as_str){
@@ -266,6 +343,12 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
                 rows.push(json!({"stage":stage,"report":report}));
             }
             json!({"rows":rows})
+        },
+        Some("extend") if a.len()==9=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            extend_one(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?)?
         },
         Some("strict-audit") if a.len()==4=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
@@ -287,7 +370,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
