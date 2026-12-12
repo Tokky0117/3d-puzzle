@@ -667,6 +667,118 @@ fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64
         "short":short,"unused":unused,"rise_solved":rise_solved,"rise_limit":rise_limit,"quality_fail":quality_fail,
         "quality_limit":quality_limit,"pending":pending,"witness_only":witness_only,"elapsed_ms":start.elapsed().as_millis()}))
 }
+// Preserve a certified bottom floor instead of discarding it. Open a
+// one-cell-wide extension into the newly padded ring, and move the goal there.
+// Every mutated board is independently solved and audited.
+fn bottom_ring(source:&Stage,path:&[Action],n:usize,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
+    if source.layers.len()!=3||!source.water_enabled||n!=source.n+2||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid bottom ring arguments".into());}
+    let (base,hint)=pad_core(source,path,n)?;
+    let z=2;let started=Instant::now();
+    // Collect bottom contacts in original floor coordinates, including
+    // intermediate frames, not apparent displacement caused by rotations.
+    let mut t=State::new(&base)?;let mut turn=0i8;
+    let mut contacts=HashSet::new();
+    for &a in &hint{
+        if let Action::Rotate{z:zz,d}=a{if zz==z{turn=(turn+d).rem_euclid(4);}}
+        t=t.apply_traced(a,|f,_|{
+            let snap=f.snapshot();
+            if snap["ball"]["z"]==z{
+                let mut p:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).unwrap();
+                for _ in 0..turn{p=[p[1],n-1-p[0]];}
+                contacts.insert(p);
+            }
+        }).ok_or("invalid padded witness")?;
+    }
+    let ring=|p:[usize;2]|p.iter().any(|&v|v==0||v==n-1);
+    let dist=|p:[usize;2],q:[usize;2]|p[0].abs_diff(q[0])+p[1].abs_diff(q[1]);
+    let mut proposals=Vec::new();let mut dedup=HashSet::new();
+    let mut entries:Vec<_>=contacts.into_iter().collect();entries.sort_unstable();
+    for p in entries{
+        for x in 0..n{for y in 0..n{
+            let q=[x,y];if !ring(q)||dist(p,q)!=1{continue;}
+            for xx in 0..n{for yy in 0..n{
+                let goal=[xx,yy];if !ring(goal)||dist(q,goal)>2{continue;}
+                // Route around a corner only if every newly opened cell
+                // remains in the ring. Straight extensions suffice here.
+                if q[0]!=goal[0]&&q[1]!=goal[1]{continue;}
+                let mut open=vec![q];let mut p=q;
+                while p!=goal{for j in 0..2{if p[j]<goal[j]{p[j]+=1;break;}if p[j]>goal[j]{p[j]-=1;break;}}open.push(p);}
+                if open.iter().any(|&v|!ring(v)){continue;}
+                open.sort_unstable();open.dedup();
+                if dedup.insert((goal,open.clone())){proposals.push((goal,open));}
+            }}
+        }}
+    }
+    proposals.sort_by_key(|(p,c)|(std::cmp::Reverse(c.len()),*p,c.clone()));
+    let mut rows=Vec::new();let mut pending=Vec::new();let mut witness_only=Vec::new();
+    for (id,(goal,open)) in proposals.iter().take(attempts).enumerate(){
+        let mut stage=base.clone();stage.name=format!("wet-bottom-ring-{n}-{id}");
+        stage.layers[z].holes=vec![*goal];
+        // Remove only padding appended by pad_core; preserve every old
+        // piece index, including movable pieces used by the old witness.
+        stage.layers[z].blocks.retain(|b|!(b.fixed&&b.cells.len()==1&&open.contains(&b.cells[0])));
+        let root=State::new(&stage)?;
+        let mut dry=stage.clone();dry.water_enabled=false;
+        let d=solve_astar(State::new(&dry)?,cap);
+        if d.status!="unsolvable"{rows.push(json!({"id":id,"status":if d.status=="solved"{"dry-solved"}else{"dry-limit"}}));continue;}
+        // Reuse as much of the old path as remains legal. If it stops on the
+        // bottom, propose a dry local suffix from the actual settled snapshot.
+        let mut s=root.clone();let mut w=Vec::new();
+        for &a in &hint{
+            if s.snapshot()["clear"]==true{break;}
+            let Some(next)=s.apply(a)else{break;};s=next;w.push(a);
+        }
+        let snap=s.snapshot();
+        if snap["clear"]!=true&&snap["ball"]["z"]==z{
+            let local=Stage{name:"ring-suffix".into(),n,start:serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?,
+                layers:vec![serde_json::from_value(snap["layers"][z].clone()).map_err(|e|e.to_string())?],water_enabled:false};
+            if let Ok(local_root)=State::new(&local){
+                let suffix=solve_astar(local_root,cap.min(300_000));
+                if suffix.status=="solved"{
+                    for a in suffix.path{
+                        let a=match a{Action::Move{i,d,..}=>Action::Move{z,i,d},Action::Rotate{d,..}=>Action::Rotate{z,d},Action::Insert{..}=>unreachable!()};
+                        if s.snapshot()["clear"]==true{break;}
+                        let Some(next)=s.apply(a)else{break;};s=next;w.push(a);
+                    }
+                }
+            }
+        }
+        let has_witness=s.snapshot()["clear"]==true;
+        let full=if has_witness{puzzle_pc::solve_astar_with_witness_window(root.clone(),cap,&w).solution}else{solve_astar(root.clone(),cap)};
+        if full.status!="solved"{
+            if has_witness{
+                let (water,rises)=replay(&stage,&Solution{status:"solved",path:w.clone(),visited:0,expanded:0},false)?;
+                witness_only.push(json!({"stage":stage,"seed":id,"witness":w,"verifiedMoves":w.len(),"shortest":null,"water_inserts":water,"rises":rises,"normal":result(&full)}));
+            }
+            rows.push(json!({"id":id,"status":full.status,"goal":goal,"open":open,"normal":result(&full)}));continue;
+        }
+        let (water,rises)=replay(&stage,&full,false)?;
+        let moves=full.path.iter().filter(|a|matches!(a,Action::Move{z:2,..})).count();
+        let outer=outer_usage(&stage,&full.path,source.n)?;
+        if full.path.len()<min||moves<3||water==0||rises==0||!outer.contains(&z){
+            rows.push(json!({"id":id,"status":"quality-target-missed","shortest":full.path.len(),"bottom_moves":moves,"outer":outer}));continue;
+        }
+        let relaxation=relaxed_no_rise(&stage,proof_cap.min(200_000))?;
+        let rise=if relaxation["status"]=="unsolvable"{json!({"status":"unsolvable","shortest":null,"proof":"relaxed-no-rise-v1"})}else{result(&solve_without_rise(root.clone(),proof_cap))};
+        let strict=audit_shortest_strict(root,full.path.len(),proof_cap);
+        if rise["status"]=="solved"||strict.status=="counterexample"||strict.status=="shorter-than-expected"{
+            rows.push(json!({"id":id,"status":"proof-rejected","rise":rise,"strict":strict}));continue;
+        }
+        let proven=rise["status"]=="unsolvable"&&strict.status=="pass";
+        let report=json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"seed":id,"shortest":full.path.len(),"witness":full.path,
+            "normal":result(&full),"without_water":result(&d),"without_rise":rise,"water_necessity":"all_solutions",
+            "rise_necessity":if rise["status"]=="unsolvable"{"all_solutions"}else{"unknown"},"strict_audit":strict,
+            "water_inserts":water,"rises":rises,"bottom_moves":moves,"outer_ball_layers":outer,"goal":goal,"opened_ring":open,"core_size":source.n});
+        if proven{
+            let mut out=report;out["attempted"]=json!(id+1);out["diagnostics"]=json!(rows);out["pending"]=json!(pending);
+            out["witness_only"]=json!(witness_only);out["elapsed_ms"]=json!(started.elapsed().as_millis());return Ok(out);
+        }
+        pending.push(report);
+    }
+    Ok(json!({"status":"no-candidate","attempted":proposals.len().min(attempts),"proposals":proposals.len(),"core_size":source.n,
+        "diagnostics":rows,"pending":pending,"witness_only":witness_only,"elapsed_ms":started.elapsed().as_millis()}))
+}
+
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
     let output=match a.get(1).map(String::as_str){
@@ -722,6 +834,12 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
                 output["without_water"]=result(&d);output["without_rise"]=result(&r);output["strict_audit"]=json!(strict);
             }else{output["status"]=json!("no-candidate");}
             output
+        },
+        Some("bottom-ring") if a.len()==8=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            bottom_ring(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?)?
         },
         Some("replace-bottom"|"replace-bottom-wide"|"replace-bottom-wide-freeze") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
