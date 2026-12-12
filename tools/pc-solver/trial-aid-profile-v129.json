@@ -1,0 +1,1339 @@
+{
+  "status": "pass",
+  "scope": "one certified shortest witness per stage; no claims about all optimal paths or off-route cells",
+  "rows": [
+    {
+      "id": "current-policy-1094",
+      "shortest": 11,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            2,
+            3
+          ],
+          "firstStopMove": 6
+        },
+        {
+          "z": 0,
+          "p": [
+            3,
+            3
+          ],
+          "firstStopMove": 7
+        },
+        {
+          "z": 1,
+          "p": [
+            3,
+            3
+          ],
+          "firstStopMove": 8
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 8,
+          "direction": "down"
+        },
+        {
+          "afterMove": 10,
+          "direction": "up"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "current-policy-7005",
+      "shortest": 14,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            3,
+            3
+          ],
+          "firstStopMove": 7
+        },
+        {
+          "z": 1,
+          "p": [
+            3,
+            3
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 2,
+          "p": [
+            0,
+            3
+          ],
+          "firstStopMove": 11
+        },
+        {
+          "z": 2,
+          "p": [
+            0,
+            2
+          ],
+          "firstStopMove": 13
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 8,
+          "direction": "down"
+        },
+        {
+          "afterMove": 10,
+          "direction": "up"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "current-policy-20008",
+      "shortest": 18,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            3,
+            4
+          ],
+          "firstStopMove": 6
+        },
+        {
+          "z": 0,
+          "p": [
+            4,
+            4
+          ],
+          "firstStopMove": 7
+        },
+        {
+          "z": 1,
+          "p": [
+            4,
+            4
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 2,
+          "p": [
+            1,
+            4
+          ],
+          "firstStopMove": 11
+        },
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "firstStopMove": 14
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            5
+          ],
+          "firstStopMove": 15
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 16
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 8,
+          "direction": "down"
+        },
+        {
+          "afterMove": 10,
+          "direction": "up"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 14,
+          "direction": "up"
+        },
+        {
+          "afterMove": 15,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 2
+    },
+    {
+      "id": "current-policy-22015",
+      "shortest": 22,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            4,
+            5
+          ],
+          "firstStopMove": 6
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 7
+        },
+        {
+          "z": 1,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 2,
+          "p": [
+            2,
+            5
+          ],
+          "firstStopMove": 11
+        },
+        {
+          "z": 1,
+          "p": [
+            2,
+            5
+          ],
+          "firstStopMove": 16
+        },
+        {
+          "z": 2,
+          "p": [
+            2,
+            2
+          ],
+          "firstStopMove": 17
+        },
+        {
+          "z": 2,
+          "p": [
+            2,
+            1
+          ],
+          "firstStopMove": 19
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            1
+          ],
+          "firstStopMove": 20
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            0
+          ],
+          "firstStopMove": 21
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 8,
+          "direction": "down"
+        },
+        {
+          "afterMove": 10,
+          "direction": "up"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 16,
+          "direction": "up"
+        },
+        {
+          "afterMove": 17,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 2
+    },
+    {
+      "id": "current-policy-top-38014",
+      "shortest": 22,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            3,
+            6
+          ],
+          "firstStopMove": 1
+        },
+        {
+          "z": 0,
+          "p": [
+            3,
+            5
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 9
+        },
+        {
+          "z": 1,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 10
+        },
+        {
+          "z": 1,
+          "p": [
+            2,
+            7
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 2,
+          "p": [
+            7,
+            6
+          ],
+          "firstStopMove": 14
+        },
+        {
+          "z": 2,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 17
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            7
+          ],
+          "firstStopMove": 20
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 10,
+          "direction": "down"
+        },
+        {
+          "afterMove": 12,
+          "direction": "up"
+        },
+        {
+          "afterMove": 13,
+          "direction": "down"
+        },
+        {
+          "afterMove": 14,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "current-policy-38120",
+      "shortest": 25,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            5,
+            6
+          ],
+          "firstStopMove": 6
+        },
+        {
+          "z": 0,
+          "p": [
+            6,
+            6
+          ],
+          "firstStopMove": 7
+        },
+        {
+          "z": 1,
+          "p": [
+            6,
+            6
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            7
+          ],
+          "firstStopMove": 11
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            6
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            6
+          ],
+          "firstStopMove": 18
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            9
+          ],
+          "firstStopMove": 19
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            9
+          ],
+          "firstStopMove": 20
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            9
+          ],
+          "firstStopMove": 24
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 8,
+          "direction": "down"
+        },
+        {
+          "afterMove": 10,
+          "direction": "up"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "current-policy-top-38120",
+      "shortest": 27,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            4,
+            7
+          ],
+          "firstStopMove": 1
+        },
+        {
+          "z": 0,
+          "p": [
+            4,
+            6
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 0,
+          "p": [
+            6,
+            6
+          ],
+          "firstStopMove": 9
+        },
+        {
+          "z": 1,
+          "p": [
+            6,
+            6
+          ],
+          "firstStopMove": 10
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            7
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            6
+          ],
+          "firstStopMove": 15
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            6
+          ],
+          "firstStopMove": 20
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            9
+          ],
+          "firstStopMove": 21
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            9
+          ],
+          "firstStopMove": 22
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            9
+          ],
+          "firstStopMove": 26
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 10,
+          "direction": "down"
+        },
+        {
+          "afterMove": 12,
+          "direction": "up"
+        },
+        {
+          "afterMove": 13,
+          "direction": "down"
+        },
+        {
+          "afterMove": 13,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "current-policy-twelve-38120",
+      "shortest": 25,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            6,
+            7
+          ],
+          "firstStopMove": 6
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 7
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            8
+          ],
+          "firstStopMove": 11
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            7
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            7
+          ],
+          "firstStopMove": 18
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            10
+          ],
+          "firstStopMove": 19
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            10
+          ],
+          "firstStopMove": 20
+        },
+        {
+          "z": 2,
+          "p": [
+            6,
+            10
+          ],
+          "firstStopMove": 24
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 8,
+          "direction": "down"
+        },
+        {
+          "afterMove": 10,
+          "direction": "up"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        },
+        {
+          "afterMove": 11,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "current-policy-twelve-top-38120",
+      "shortest": 27,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            5,
+            8
+          ],
+          "firstStopMove": 1
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            7
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 9
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 10
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            8
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            7
+          ],
+          "firstStopMove": 15
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            7
+          ],
+          "firstStopMove": 20
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            10
+          ],
+          "firstStopMove": 21
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            10
+          ],
+          "firstStopMove": 22
+        },
+        {
+          "z": 2,
+          "p": [
+            6,
+            10
+          ],
+          "firstStopMove": 26
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 10,
+          "direction": "down"
+        },
+        {
+          "afterMove": 12,
+          "direction": "up"
+        },
+        {
+          "afterMove": 13,
+          "direction": "down"
+        },
+        {
+          "afterMove": 13,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 1
+    },
+    {
+      "id": "reference-400",
+      "shortest": 53,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            7,
+            9
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            6
+          ],
+          "firstStopMove": 14
+        },
+        {
+          "z": 1,
+          "p": [
+            2,
+            5
+          ],
+          "firstStopMove": 18
+        },
+        {
+          "z": 1,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 29
+        },
+        {
+          "z": 1,
+          "p": [
+            5,
+            4
+          ],
+          "firstStopMove": 32
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            5
+          ],
+          "firstStopMove": 34
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            7
+          ],
+          "firstStopMove": 47
+        },
+        {
+          "z": 2,
+          "p": [
+            4,
+            9
+          ],
+          "firstStopMove": 50
+        },
+        {
+          "z": 2,
+          "p": [
+            3,
+            9
+          ],
+          "firstStopMove": 52
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 18,
+          "direction": "down"
+        },
+        {
+          "afterMove": 34,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 0
+    },
+    {
+      "id": "reference-600",
+      "shortest": 59,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            5,
+            9
+          ],
+          "firstStopMove": 1
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            5
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            6
+          ],
+          "firstStopMove": 12
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            7
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 1,
+          "p": [
+            2,
+            8
+          ],
+          "firstStopMove": 18
+        },
+        {
+          "z": 1,
+          "p": [
+            0,
+            8
+          ],
+          "firstStopMove": 21
+        },
+        {
+          "z": 1,
+          "p": [
+            0,
+            9
+          ],
+          "firstStopMove": 22
+        },
+        {
+          "z": 1,
+          "p": [
+            1,
+            8
+          ],
+          "firstStopMove": 36
+        },
+        {
+          "z": 1,
+          "p": [
+            3,
+            8
+          ],
+          "firstStopMove": 37
+        },
+        {
+          "z": 1,
+          "p": [
+            3,
+            7
+          ],
+          "firstStopMove": 40
+        },
+        {
+          "z": 1,
+          "p": [
+            4,
+            7
+          ],
+          "firstStopMove": 44
+        },
+        {
+          "z": 2,
+          "p": [
+            5,
+            3
+          ],
+          "firstStopMove": 45
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 18,
+          "direction": "down"
+        },
+        {
+          "afterMove": 45,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 0
+    },
+    {
+      "id": "dry-12-2layer-56",
+      "shortest": 56,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            10,
+            11
+          ],
+          "firstStopMove": 1
+        },
+        {
+          "z": 0,
+          "p": [
+            9,
+            11
+          ],
+          "firstStopMove": 4
+        },
+        {
+          "z": 0,
+          "p": [
+            6,
+            11
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 0,
+          "p": [
+            3,
+            11
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 0,
+          "p": [
+            4,
+            11
+          ],
+          "firstStopMove": 16
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            11
+          ],
+          "firstStopMove": 17
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            9
+          ],
+          "firstStopMove": 18
+        },
+        {
+          "z": 0,
+          "p": [
+            8,
+            9
+          ],
+          "firstStopMove": 21
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            9
+          ],
+          "firstStopMove": 27
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 28
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            5
+          ],
+          "firstStopMove": 32
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            4
+          ],
+          "firstStopMove": 34
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            2
+          ],
+          "firstStopMove": 49
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            3
+          ],
+          "firstStopMove": 53
+        },
+        {
+          "z": 1,
+          "p": [
+            5,
+            3
+          ],
+          "firstStopMove": 54
+        },
+        {
+          "z": 1,
+          "p": [
+            5,
+            2
+          ],
+          "firstStopMove": 55
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 32,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 0
+    },
+    {
+      "id": "dry-12-3layer-98",
+      "shortest": 98,
+      "stopCandidates": [
+        {
+          "z": 0,
+          "p": [
+            10,
+            11
+          ],
+          "firstStopMove": 1
+        },
+        {
+          "z": 0,
+          "p": [
+            9,
+            11
+          ],
+          "firstStopMove": 4
+        },
+        {
+          "z": 0,
+          "p": [
+            6,
+            11
+          ],
+          "firstStopMove": 8
+        },
+        {
+          "z": 0,
+          "p": [
+            3,
+            11
+          ],
+          "firstStopMove": 13
+        },
+        {
+          "z": 0,
+          "p": [
+            4,
+            11
+          ],
+          "firstStopMove": 16
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            11
+          ],
+          "firstStopMove": 17
+        },
+        {
+          "z": 0,
+          "p": [
+            5,
+            9
+          ],
+          "firstStopMove": 18
+        },
+        {
+          "z": 0,
+          "p": [
+            8,
+            9
+          ],
+          "firstStopMove": 21
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            9
+          ],
+          "firstStopMove": 27
+        },
+        {
+          "z": 0,
+          "p": [
+            7,
+            7
+          ],
+          "firstStopMove": 28
+        },
+        {
+          "z": 1,
+          "p": [
+            7,
+            5
+          ],
+          "firstStopMove": 32
+        },
+        {
+          "z": 1,
+          "p": [
+            9,
+            5
+          ],
+          "firstStopMove": 33
+        },
+        {
+          "z": 1,
+          "p": [
+            9,
+            8
+          ],
+          "firstStopMove": 45
+        },
+        {
+          "z": 2,
+          "p": [
+            8,
+            3
+          ],
+          "firstStopMove": 46
+        },
+        {
+          "z": 2,
+          "p": [
+            8,
+            4
+          ],
+          "firstStopMove": 54
+        },
+        {
+          "z": 2,
+          "p": [
+            9,
+            4
+          ],
+          "firstStopMove": 57
+        },
+        {
+          "z": 2,
+          "p": [
+            9,
+            5
+          ],
+          "firstStopMove": 58
+        },
+        {
+          "z": 2,
+          "p": [
+            10,
+            5
+          ],
+          "firstStopMove": 59
+        },
+        {
+          "z": 2,
+          "p": [
+            11,
+            5
+          ],
+          "firstStopMove": 75
+        },
+        {
+          "z": 2,
+          "p": [
+            11,
+            6
+          ],
+          "firstStopMove": 76
+        },
+        {
+          "z": 2,
+          "p": [
+            11,
+            4
+          ],
+          "firstStopMove": 92
+        },
+        {
+          "z": 2,
+          "p": [
+            11,
+            7
+          ],
+          "firstStopMove": 96
+        },
+        {
+          "z": 2,
+          "p": [
+            10,
+            7
+          ],
+          "firstStopMove": 97
+        }
+      ],
+      "transitions": [
+        {
+          "afterMove": 32,
+          "direction": "down"
+        },
+        {
+          "afterMove": 46,
+          "direction": "down"
+        }
+      ],
+      "witnessWaterInserts": 0
+    }
+  ]
+}
