@@ -1,0 +1,22 @@
+{
+  "candidates": [],
+  "cap": 6000,
+  "min": 5,
+  "mode": "initial-water",
+  "stats": {
+    "attempted": 1023,
+    "dry_invalid": 34,
+    "dry_limit": 26,
+    "dry_solved": 150,
+    "individual_optional": 3,
+    "limit": 30,
+    "no_positions": 1,
+    "no_witness_rise": 1,
+    "rise_optional": 1,
+    "rise_proof_limit": 1,
+    "short": 2,
+    "unsolvable": 481,
+    "unstable_or_invalid": 294
+  },
+  "status": "no-candidate"
+}
