@@ -22,17 +22,19 @@ button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-i
 #boardarea{position:relative;width:1px;height:1px;touch-action:none}#board{width:100%;height:100%;display:block;touch-action:none}
 .turn{position:absolute;bottom:0;left:8%;width:84%;height:17%;min-height:0;background:transparent;border:0;padding:0;touch-action:none;color:#58766d}
 .turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
-#controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#evaluation{color:#79613e;font-variant-numeric:tabular-nums}#evaluation[hidden]{display:none}#pwa-status{color:#777}
+#controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#evaluation{color:#79613e;font-variant-numeric:tabular-nums}#evaluation[hidden]{display:none}#aidcontrols{display:flex;gap:6px}#aidcontrols[hidden],#aidstatus[hidden]{display:none}#aidcontrols button{flex:1;min-height:34px;padding:4px;font-size:12px}#aidstatus{color:#79613e}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 21</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
+</style></head><body><main><header><h1>多層積み木パズル｜試作 22</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
 import {makeEngine,stages as legacyStages} from "./engine.mjs";
 import {trialStages} from "./trial-stages.mjs";
 import {createProgressStore} from "./trial-progress.mjs";
 import {trialLevels} from "./trial-levels.mjs";
 import {createDiscoveryStore} from "./hole-discovery.mjs";
+import {createAidStore,MAX_CHECKPOINT_MOVES} from "./trial-aids.mjs";
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
 const discoveries=createDiscoveryStore(storage,trialStages);
+const aids=createAidStore(storage,trialStages);
 const stages=[...legacyStages,...trialStages];
 function wallShape(n,angle=0){
  const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2;
@@ -114,6 +116,11 @@ function geometry(){
   const outer=circle(x+.5,y+.5,1.006,.34),inner=circle(x+.5,y+.5,1.006,.27);
   for(let i=0;i<outer.length;i++){if(i%6>=3)continue;const j=(i+1)%outer.length;face(marks,[outer[i],outer[j],inner[j],inner[i]],color('#705c45'));}
  }}
+ // Provisional colored goal markers; no effect on collision or hole discovery.
+ if(isActive&&preview.aidMarkers){for(const {kind,p:[x,y]} of preview.aidMarkers){
+  const h=occ([x,y])?1.009:.016,outer=circle(x+.5,y+.5,h,.44),inner=circle(x+.5,y+.5,h,.37);
+  for(let i=0;i<outer.length;i++){const j=(i+1)%outer.length;face(marks,[outer[i],outer[j],inner[j],inner[i]],color(kind==='undo'?'#42805b':'#a77135'));}
+ }}
  for(const m of [mesh,mask,shadow,waterMesh,marks])transform(m,n,angle,0,0,offset);
  const walls=rim(n,angle);wood(walls,[n/2,n/2],angle+turn,.55,z*.47);transform(walls,n,0,0,0,offset);for(const v of walls)mesh.push(v);
  return {mesh,mask,shadow,waterMesh,marks,holes:holes.length};}
@@ -157,8 +164,8 @@ function dragMath(){
  return {rotation,translation,dirs,commitRotate:a=>Math.abs(a)>=Math.PI/4,commitMove:p=>p>=.5};
 }
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
-let idx=10,s=E.initialFormal(stages[10]),view=0,history=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
-function draw(){if(renderer)renderer.draw(s,view,{...preview,legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[],coveredHoles:!busy&&!gesture?discoveries.covered(stages[idx].id,s,view):[]});}
+let idx=10,s=E.initialFormal(stages[10]),view=0,history=[],actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
+function draw(){if(renderer)renderer.draw(s,view,{...preview,legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[],coveredHoles:!busy&&!gesture?discoveries.covered(stages[idx].id,s,view):[],aidMarkers:!busy&&!gesture?aids.markers(stages[idx].id,s,view):[]});}
 function selectLayer(z){if(busy||gesture||navGesture||!Number.isInteger(z)||z<0||z>=s.layers.length)return;view=z;waterMode=false;message='';preview={};render();}
 function wheelIndex(start,dy,count,direct=false){return Math.max(0,Math.min(count-1,Math.round(start+(direct?dy:-dy)/28)));}
 function wheelTravel(start,dy,count,direct=false){const delta=direct?-dy:dy;return Math.max(-(count-1-start)*28,Math.min(start*28,delta));}
@@ -173,7 +180,17 @@ nav.addEventListener('pointerup',e=>finishNav(e));nav.addEventListener('pointerc
 nav.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const z=Math.max(0,Math.min(s.layers.length-1,view+(e.key==='ArrowUp'?-1:1)));selectLayer(z);track.children[z]?.focus();});
 function legalWaterHoles(state,z){if(z!==0)return [];return state.layers[0].holes.filter(p=>E.legal(state,{kind:'insert',z:0,p}));}
 function sync(){const locked=view>s.ball.z;const wb=$('#water');wb.hidden=false;wb.disabled=busy||!!gesture||!!navGesture||s.clear||!s.waterEnabled||view!==0||!legalWaterHoles(s,view).length;wb.setAttribute('aria-pressed',String(waterMode));$('#moves').textContent=s.moves+'手';syncStack();$('#stage').disabled=busy||!!gesture||!!navGesture;$('#turn').disabled=busy||!!navGesture||locked||s.clear;$('#undo').disabled=busy||!!gesture||!!navGesture||!history.length;$('#reset').disabled=busy||!!gesture||!!navGesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボールの現在層より下':waterMode?'投入する穴をタップ':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');const id=stages[idx].id;
- if(!busy&&!gesture)discoveries.observe(id,s);
+ if(!busy&&!gesture){
+  discoveries.observe(id,s);
+  aids.observe(id,s);
+ }
+ const blocked=busy||!!gesture||!!navGesture;
+ $('#undo').disabled=blocked||!history.length||!aids.enabled(id,'undo');
+ $('#undo').textContent=aids.enabled(id,'undo')?'一手戻す':'一手戻す（未解禁）';
+ $('#aidcontrols').hidden=!id;$('#aidstatus').hidden=!id;
+ $('#savepoint').disabled=blocked||s.clear||!aids.enabled(id,'checkpoint')||actions.length>MAX_CHECKPOINT_MOVES;
+ $('#restorepoint').disabled=blocked||!aids.hasPoint(id);
+ if(id)$('#aidstatus').textContent=(aids.enabled(id,'undo')?'Undo解禁済':'緑のマスで停止：Undo')+' ／ '+(aids.enabled(id,'checkpoint')?'セーブ解禁済':'茶のマスで停止：セーブ')+(aids.hasPoint(id)?'（保存あり）':'')+(!aids.available?'　端末保存不可':'');
  const rated=!busy&&s.clear?progress.clear(id,s.moves):null;
  $('#result').textContent=s.clear?'クリア！ '+s.moves+'手'+(rated?'　'+'★'.repeat(rated.stars)+'☆'.repeat(3-rated.stars):''):'';
  const goals=progress.goals(id),panel=$('#evaluation');panel.hidden=!goals;
@@ -227,7 +244,7 @@ async function animateWet(result,start){
  s=result.state;
 }
 async function insertWater(p){if(busy||gesture)return;const q=E.tryAct(s,{kind:'insert',z:0,p});if(q.status!=='ok'){message=q.status==='cycle'?'自動移動が循環するため無効':'投入できません';render();return;}
- history.push(E.clone(s));busy=true;message='';s=q.frames[0].state;render();try{await animateWet(q,s);}finally{preview={};busy=false;message='';render();}}
+ history.push(E.clone(s));actions.push({kind:'insert',z:0,p:p.slice()});busy=true;message='';s=q.frames[0].state;render();try{await animateWet(q,s);}finally{preview={};busy=false;message='';render();}}
 $('#water').onclick=()=>{if(busy||gesture||navGesture||$('#water').disabled)return;waterMode=!waterMode;message='';render();};
 
 async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)return;if(!cancel)update(e);const g=gesture;gesture=null;busy=true;sync();
@@ -236,7 +253,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
  const original=ballPos(s),originalZ=s.ball.z,rotatesBall=g.kind==='rotate'&&originalZ===view;
  if(g.kind==='rotate'){let end=result?g.sign*Math.PI/2:0;await tween(result?Math.max(240,700*Math.abs(end-g.angle)/(Math.PI/2)):240,t=>preview={angle:g.angle+(end-g.angle)*t});}else{let end=result?1:0,[dx,dy]=DM.dirs[g.d];await tween(result?Math.max(160,330*Math.abs(end-g.progress)):180,t=>{let k=g.progress+(end-g.progress)*t;preview={i:g.i,dx:dx*k,dy:dy*k};});}
  if(!result){preview={};return;}
- history.push(E.clone(s));if(a.kind==='rotate'){const turn=((s.layers[a.z].woodTurn||0)+a.d+4)%4;for(const frame of result.frames)frame.state.layers[a.z].woodTurn=turn;result.state.layers[a.z].woodTurn=turn;}s=result.frames[0].state;
+ history.push(E.clone(s));actions.push(a);if(a.kind==='rotate'){const turn=((s.layers[a.z].woodTurn||0)+a.d+4)%4;for(const frame of result.frames)frame.state.layers[a.z].woodTurn=turn;result.state.layers[a.z].woodTurn=turn;}s=result.frames[0].state;
  let current=rotatesBall?M.rotate(original,s.n,g.sign*Math.PI/2):original;
  const groups=M.runs(result.frames.slice(1));
  // Carry the exact position from the rotation preview into the snapped board.
@@ -279,12 +296,14 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
  }finally{preview={};busy=false;message='';render();}
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
-function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;history=[];preview={};message='';render();}
+function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;history=[];actions=[];preview={};message='';render();}
 for(const [label,items,offset] of [['既存試作',legacyStages,0],['証明済み試遊',trialStages,legacyStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name+(v.id&&trialLevels[v.id]?'｜暫定Lv.'+trialLevels[v.id]:'');group.append(o);});$('#stage').append(group);}
 const requested=new URLSearchParams(location.search).get('stage');
 if(requested){const selected=stages.findIndex(v=>v.id===requested);if(selected>=0){idx=selected;s=E.initialFormal(stages[idx]);}}
 $('#stage').value=String(idx);
-$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#undo').onclick=()=>{if(!busy&&!gesture&&!navGesture&&history.length){s=history.pop();waterMode=false;message='';preview={};render();}};$('#reset').onclick=restart;
+$('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#undo').onclick=()=>{if(!busy&&!gesture&&!navGesture&&history.length&&aids.enabled(stages[idx].id,'undo')){s=history.pop();actions.pop();view=s.ball.z;waterMode=false;message='';preview={};render();}};$('#reset').onclick=restart;
+$('#savepoint').onclick=()=>{if(busy||gesture||navGesture||$('#savepoint').disabled)return;if(aids.save(stages[idx].id,s,actions)){message='セーブ地点を保存しました';render();}};
+$('#restorepoint').onclick=()=>{if(busy||gesture||navGesture||$('#restorepoint').disabled)return;const restored=aids.restore(stages[idx].id,E);if(!restored){message='保存地点を復元できません';render();return;}s=restored.state;history=restored.history;actions=restored.actions;view=s.ball.z;waterMode=false;preview={};message='セーブ地点に復元しました';render();};
 try{renderer=createRenderer(canvas);new ResizeObserver(resize).observe($('#boardpane'));resize();render();}catch(e){message='3D描画を開始できません：'+e.message;busy=true;sync();}
 
 </script><script>
