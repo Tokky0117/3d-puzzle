@@ -339,7 +339,18 @@ impl FixedOrbit {
 fn compact_piece_words(l:&BoardLayer)->usize{
     l.pieces.iter().filter(|p|!p.fixed).count()+usize::from(l.pieces.iter().any(|p|p.fixed))
 }
-struct KeyCodec { ids:HashMap<Mask,u16>, wet:bool, fixed_orbits:Vec<FixedOrbit> }
+// Hole masks rotate as a unit and never translate or change membership.
+fn hole_orbits(root:&State)->Vec<[Mask;4]>{
+    root.layers.iter().map(|l|{
+        let mut orbit=[l.holes;4];
+        for d in 1..4{orbit[d]=rotated(root.n,orbit[d-1],1);}
+        orbit
+    }).collect()
+}
+fn hole_index(orbit:&[Mask;4],holes:Mask)->u16{
+    orbit.iter().position(|&m|m==holes).expect("hole geometry outside rotation orbit") as u16
+}
+struct KeyCodec { ids:HashMap<Mask,u16>, wet:bool, fixed_orbits:Vec<FixedOrbit>, hole_orbits:Option<Vec<[Mask;4]>> }
 impl KeyCodec {
     fn new(root:&State)->Self{
         let n=root.n;
@@ -366,7 +377,12 @@ impl KeyCodec {
         let ids=if masks.len()<=u16::MAX as usize+1{
             masks.into_iter().enumerate().map(|(i,m)|(m,i as u16)).collect()
         }else{HashMap::new()};
-        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=Mask::ZERO),fixed_orbits:root.layers.iter().map(|l|FixedOrbit::new(n,l)).collect()}
+        Self{ids,wet:root.water_enabled||root.layers.iter().any(|l|l.water!=Mask::ZERO),fixed_orbits:root.layers.iter().map(|l|FixedOrbit::new(n,l)).collect(),hole_orbits:None}
+    }
+    fn new_search(root:&State)->Self{
+        let mut codec=Self::new(root);
+        if codec.wet{codec.hole_orbits=Some(hole_orbits(root));}
+        codec
     }
     fn append_pieces(&self,z:usize,l:&BoardLayer,v:&mut Vec<u16>){
         let orbit=&self.fixed_orbits[z];
@@ -377,11 +393,13 @@ impl KeyCodec {
     }
     fn key(&self,s:&State)->Box<[u16]>{
         let words=(s.n*s.n+15)/16;
-        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|words+(if self.wet{words}else{0})+compact_piece_words(l)).sum::<usize>());
+        let hw=if self.hole_orbits.is_some(){1}else{words};
+        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|hw+(if self.wet{words}else{0})+compact_piece_words(l)).sum::<usize>());
         // Keep the existing four-word key header for cache offsets. History is not a logical discriminator.
         v.extend([s.bz as u16,s.bp.trailing_zeros()as u16,0,s.clear as u16]);
         for (z,l) in s.layers.iter().enumerate(){
-            for k in 0..words{v.push(l.holes.word16(k));}
+            if let Some(orbits)=&self.hole_orbits{v.push(hole_index(&orbits[z],l.holes));}
+            else{for k in 0..words{v.push(l.holes.word16(k));}}
             if self.wet{for k in 0..words{v.push(l.water.word16(k));}}
             self.append_pieces(z,l,&mut v);
         }
@@ -394,20 +412,23 @@ impl KeyCodec {
 // frontier node rather than nested Vecs of 192-bit masks and piece structs.
 struct FrontierCodec {
     n:usize, water_enabled:bool, words:usize,
-    fixed:Vec<Vec<bool>>, masks:Vec<Mask>, fixed_orbits:Vec<FixedOrbit>
+    fixed:Vec<Vec<bool>>, masks:Vec<Mask>, fixed_orbits:Vec<FixedOrbit>, hole_orbits:Option<Vec<[Mask;4]>>
 }
 impl FrontierCodec{
     fn new(root:&State,key:&KeyCodec)->Self{
         let mut masks=vec![Mask::ZERO;key.ids.len()];
         for (&m,&id) in &key.ids{masks[id as usize]=m;}
         Self{n:root.n,water_enabled:root.water_enabled,words:(root.n*root.n+15)/16,
-            fixed:root.layers.iter().map(|l|l.pieces.iter().map(|p|p.fixed).collect()).collect(),masks,fixed_orbits:key.fixed_orbits.clone()}
+            fixed:root.layers.iter().map(|l|l.pieces.iter().map(|p|p.fixed).collect()).collect(),masks,fixed_orbits:key.fixed_orbits.clone(),hole_orbits:key.hole_orbits.clone()}
     }
     fn pack(&self,s:&State,key:&KeyCodec)->Box<[u16]>{
-        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|2*self.words+compact_piece_words(l)).sum::<usize>());
+        let hw=if self.hole_orbits.is_some(){1}else{self.words};
+        let mut v=Vec::with_capacity(4+s.layers.iter().map(|l|hw+self.words+compact_piece_words(l)).sum::<usize>());
         v.extend([s.bz as u16,s.bp.trailing_zeros() as u16,s.reached as u16,s.clear as u16]);
         for (z,l) in s.layers.iter().enumerate(){
-            for m in [l.holes,l.water]{for i in 0..self.words{v.push(m.word16(i));}}
+            if let Some(orbits)=&self.hole_orbits{v.push(hole_index(&orbits[z],l.holes));}
+            else{for i in 0..self.words{v.push(l.holes.word16(i));}}
+            for i in 0..self.words{v.push(l.water.word16(i));}
             let orbit=&self.fixed_orbits[z];
             if orbit.width()>0{v.push(orbit.orientation(l) as u16);}
             v.extend(l.pieces.iter().filter(|p|!p.fixed).map(|p|key.ids[&p.mask]));
@@ -423,7 +444,8 @@ impl FrontierCodec{
         };
         let mut layers=Vec::with_capacity(self.fixed.len());
         for (z,flags) in self.fixed.iter().enumerate(){
-            let holes=read_mask(&mut i);let water=read_mask(&mut i);
+            let holes=if let Some(orbits)=&self.hole_orbits{let m=orbits[z][v[i] as usize];i+=1;m}else{read_mask(&mut i)};
+            let water=read_mask(&mut i);
             let orbit=&self.fixed_orbits[z];
             let orientation=if orbit.width()>0{let d=v[i] as usize;i+=1;d}else{0};
             let mut fixed_masks=orbit.patterns[orientation].iter();
@@ -648,24 +670,28 @@ fn no_rise_bound(s:&State)->Option<usize>{
 // irrelevant to the real state. Each layer's cache has fixed piece counts.
 // Hole rotation orbits are invariant for the entire search.
 struct WetBoundCache{
-    words:usize, offsets:Vec<usize>, counts:Vec<usize>, entry_orbits:Vec<Mask>,
+    words:usize, hole_words:usize, offsets:Vec<usize>, counts:Vec<usize>, entry_orbits:Vec<Mask>,
     maps:Vec<HashMap<Box<[u16]>,Option<usize>>>,
     hits:usize, misses:usize,
 }
 impl WetBoundCache{
-    fn new(root:&State)->Self{
+    fn new(root:&State)->Self{Self::with_hole_words(root,(root.n*root.n+15)/16)}
+    fn for_codec(root:&State,codec:&KeyCodec)->Self{
+        if codec.hole_orbits.is_some(){Self::with_hole_words(root,1)}else{Self::new(root)}
+    }
+    fn with_hole_words(root:&State,hole_words:usize)->Self{
         let words=(root.n*root.n+15)/16;
         let mut offset=4;
         let mut offsets=Vec::new();let mut counts=Vec::new();
         let mut entry_orbits=vec![Mask::ZERO;root.layers.len()];
         for (z,l) in root.layers.iter().enumerate(){
-            let count=compact_piece_words(l);offsets.push(offset);counts.push(count);offset+=2*words+count;
+            let count=compact_piece_words(l);offsets.push(offset);counts.push(count);offset+=hole_words+words+count;
             if z+1<root.layers.len(){
                 let mut m=l.holes;
                 for _ in 0..4{entry_orbits[z+1]|=m;m=rotated(root.n,m,1);}
             }
         }
-        Self{words,offsets,counts,entry_orbits,maps:(0..root.layers.len()).map(|_|HashMap::new()).collect(),hits:0,misses:0}
+        Self{words,hole_words,offsets,counts,entry_orbits,maps:(0..root.layers.len()).map(|_|HashMap::new()).collect(),hits:0,misses:0}
     }
     fn bound(&mut self,s:&State,key:&[u16],forbid_rise:bool)->Option<usize>{
         if s.clear{return Some(0);}
@@ -676,9 +702,9 @@ impl WetBoundCache{
             // Distinguish future-layer entry orbit, current ball plus orbit, and
             // no-rise current-layer bound. The ball index fits in 0..144.
             let marker=if !local{u16::MAX}else if dry{256+s.bp.trailing_zeros() as u16}else{s.bp.trailing_zeros() as u16};
-            let off=self.offsets[z];let piece_start=off+2*self.words;
-            let mut k=Vec::with_capacity(1+self.words+self.counts[z]);
-            k.push(marker);k.extend_from_slice(&key[off..off+self.words]);
+            let off=self.offsets[z];let piece_start=off+self.hole_words+self.words;
+            let mut k=Vec::with_capacity(1+self.hole_words+self.counts[z]);
+            k.push(marker);k.extend_from_slice(&key[off..off+self.hole_words]);
             k.extend_from_slice(&key[piece_start..piece_start+self.counts[z]]);
             let map=&mut self.maps[z];
             let cost=if let Some(&v)=map.get(k.as_slice()){
@@ -810,14 +836,14 @@ mod window_proof_tests{
 }
 fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
-    let codec=KeyCodec::new(&root);
+    let codec=KeyCodec::new_search(&root);
     // Choose a conservative wet relaxation and the full key; never omit prior layers when water can rise.
     if (codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()))||cap>u32::MAX as usize{
         if forbid_rise{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
         return solve(root,cap);
     }
     let wet=codec.wet;
-    let mut memo=WetBoundCache::new(&root);
+    let mut memo=WetBoundCache::for_codec(&root,&codec);
     let mut bound=|s:&State,k:&[u16]|if wet{memo.bound(s,k,forbid_rise)}else{dry_bound(s)};
     let key=|s:&State|if wet{codec.key(s)}else{codec.dry_key(s)};
     let root_key=key(&root);
@@ -1278,11 +1304,11 @@ pub struct StrictAudit{
 pub fn audit_shortest_strict(root:State,shortest:usize,cap:usize)->StrictAudit{
     let output=|status,visited,expanded,goals,counterexample|StrictAudit{status,visited,expanded,goals,counterexample};
     if cap==0||cap>u32::MAX as usize{return output("limit",0,0,0,vec![]);}
-    let codec=KeyCodec::new(&root);
+    let codec=KeyCodec::new_search(&root);
     if codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()){return output("limit",0,0,0,vec![]);}
     let frontier=FrontierCodec::new(&root,&codec);
     let table=HoleTable::new(&root);
-    let mut memo=WetBoundCache::new(&root);
+    let mut memo=WetBoundCache::for_codec(&root,&codec);
     let augmented=|s:&State,m:&HoleMarks|{
         let mut k=codec.key(s).into_vec();
         let rot=m.rotation.iter().enumerate().fold(0u16,|v,(i,&r)|v|((r as u16)<<(2*i)));
@@ -1782,9 +1808,9 @@ impl DepthProbe<'_>{
 }
 pub fn solve_depth_probe(root:State,max_moves:usize,work_cap:usize,table_cap:usize)->Solution{
     if work_cap==0||table_cap==0||max_moves>128{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
-    let codec=KeyCodec::new(&root);
+    let codec=KeyCodec::new_search(&root);
     if codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()){return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
-    let mut p=DepthProbe{codec:&codec,memo:WetBoundCache::new(&root),best:HashMap::new(),path:vec![],
+    let mut p=DepthProbe{codec:&codec,memo:WetBoundCache::for_codec(&root,&codec),best:HashMap::new(),path:vec![],
         max_moves,work_cap,table_cap,expanded:0,peak_entries:0};
     let status=p.visit(root,0);
     Solution{status,path:if status=="solved"{p.path}else{vec![]},visited:p.peak_entries,expanded:p.expanded}
@@ -1846,5 +1872,42 @@ mod depth_window_tests{
             checked+=1;
         }
         assert!(checked>0);
+    }
+}
+
+
+#[cfg(test)]
+mod hole_orbit_compression_tests{
+    use super::*;
+    #[test]
+    fn hole_orbit_compression_preserves_keys_frontier_and_bound(){
+        for data in [include_str!("../current-policy-20008.json"),include_str!("../current-policy-22015.json"),include_str!("../current-policy-38014.json")]{
+            let c:serde_json::Value=serde_json::from_str(data).unwrap();
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let path:Vec<Action>=serde_json::from_value(c["witness"].clone()).unwrap();
+            let mut s=State::new(&stage).unwrap();
+            let plain=KeyCodec::new(&s);
+            let compact=KeyCodec::new_search(&s);
+            let frontier=FrontierCodec::new(&s,&compact);
+            let mut memo=WetBoundCache::for_codec(&s,&compact);
+            let mut old_memo=WetBoundCache::new(&s);
+            let mut old_to_new=HashMap::new();let mut new_to_old=HashMap::new();
+            let saved=stage.layers.len()*((stage.n*stage.n+15)/16-1);
+            for a in path{
+                for t in std::iter::once(s.clone()).chain(s.actions().into_iter().map(|b|s.apply(b).unwrap())){
+                    let old=plain.key(&t);let k=compact.key(&t);
+                    assert_eq!(old.len()-k.len(),saved);
+                    let packed=frontier.pack(&t,&compact);
+                    assert_eq!(packed.len(),k.len());
+                    assert_eq!(frontier.unpack(&packed).snapshot(),t.snapshot());
+                    assert_eq!(memo.bound(&t,&k,false),old_memo.bound(&t,&old,false));
+                    assert_eq!(memo.bound(&t,&k,true),old_memo.bound(&t,&old,true));
+                    if let Some(v)=old_to_new.insert(old.clone(),k.clone()){assert_eq!(v,k);}
+                    if let Some(v)=new_to_old.insert(k,old.clone()){assert_eq!(v,old);}
+                }
+                s=s.apply(a).unwrap();
+            }
+            assert!(s.clear);
+        }
     }
 }
