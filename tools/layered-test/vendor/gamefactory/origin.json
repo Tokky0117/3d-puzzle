@@ -4,5 +4,13 @@
   "version": "0.1.0-experimental",
   "source": "libraries/js/v0.1/core.mjs",
   "gitBlobSha": "b5361102edc309578f1a6034b4cb911e9174f225",
-  "local": "core.mjs"
+  "local": "core.mjs",
+  "additional": [
+    {
+      "source": "libraries/js/v0.1/graphics.mjs",
+      "commit": "448c923debfacbea7eff2cef70338431be2b935b",
+      "gitBlobSha": "98b202407d147f83b13696f74772a0e1c75d74e2",
+      "local": "graphics.mjs"
+    }
+  ]
 }
