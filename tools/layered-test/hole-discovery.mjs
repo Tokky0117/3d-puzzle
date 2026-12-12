@@ -1,3 +1,4 @@
+import {createGameStorage} from './gamefactory-storage.mjs';
 // Permanent discoveries use original floor coordinates, independent of rotation/Undo.
 export const HOLE_KEY='layered-puzzle:discovered-holes:v1';
 export function floorPoint(n,p,turn=0){
@@ -10,19 +11,18 @@ const key=(z,p)=>z+':'+p.join(',');
 const occupied=(l,p)=>l.blocks.some(b=>b.cells.some(c=>c[0]===p[0]&&c[1]===p[1]));
 export function createDiscoveryStore(storage,stages){
  const allowed=new Map(stages.filter(s=>s.id).map(s=>[s.id,new Set(s.layers.flatMap((l,z)=>l.holes.map(p=>key(z,p))))]));
- let available=!!storage;const records=new Map();
- try{
-  const saved=JSON.parse(storage?.getItem(HOLE_KEY)||'null');
+ const io=createGameStorage(storage,HOLE_KEY,{invalidReadUnavailable:true}),records=new Map();
+ {
+  const saved=io.read();
   if(saved?.version===1&&saved.records&&typeof saved.records==='object'){
    for(const [id,valid] of allowed){const row=saved.records[id];if(Array.isArray(row))records.set(id,new Set(row.filter(k=>valid.has(k))));}
   }
- }catch{available=false;}
+ }
  function persist(){
-  try{if(!storage)throw Error('storage unavailable');storage.setItem(HOLE_KEY,JSON.stringify({version:1,records:Object.fromEntries([...records].map(([id,set])=>[id,[...set].sort()]))}));available=true;}
-  catch{available=false;}
+  io.write({version:1,records:Object.fromEntries([...records].map(([id,set])=>[id,[...set].sort()]))});
  }
  return {
-  get available(){return available;},
+  get available(){return io.available;},
   observe(id,state){
    const valid=allowed.get(id);if(!valid)return false;
    const set=records.get(id)??new Set();let changed=false;
