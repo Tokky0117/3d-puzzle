@@ -5,7 +5,7 @@ on:
     branches: [prototype]
     paths:
       - 'tools/pc-solver/**'
-      - 'tools/layered-test/engine.mjs'
+      - 'tools/layered-test/**'
       - '.github/workflows/pc-solver.yml'
 permissions:
   contents: read
@@ -1323,6 +1323,7 @@ jobs:
           retention-days: 14
 
   wet-twelve-certificates:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -1348,6 +1349,7 @@ jobs:
           retention-days: 14
 
   wet-twelve-top-retry:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -1365,3 +1367,17 @@ jobs:
           name: twelve-top-retry
           path: twelve-top-retry.json
           retention-days: 14
+
+  trial-catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify certified trial stage data and legal replay
+        run: node tools/layered-test/trial-stages-test.mjs
+      - name: Check trial page and service worker syntax
+        run: |
+          node --check tools/layered-test/sw.js
+          node --check tools/layered-test/trial-stages.mjs
+          node --input-type=module -e 'import fs from "node:fs";const h=fs.readFileSync("tools/layered-test/index.html","utf8");const m=h.match(/<script type="module">([\s\S]*?)<\/script>/);if(!m)throw Error("missing module");fs.writeFileSync("/tmp/trial-page.mjs",m[1]);'
+          node --check /tmp/trial-page.mjs
