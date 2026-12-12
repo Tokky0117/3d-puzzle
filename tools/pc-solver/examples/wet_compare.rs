@@ -1,4 +1,4 @@
-use puzzle_pc::{State,Stage,solve,solve_astar};
+use puzzle_pc::{State,Stage,Solution,solve,solve_astar};
 use serde_json::{json,Value};
 use std::time::Instant;
 
@@ -16,7 +16,7 @@ fn main(){
     for stage in stages{
         let root=State::new(&stage).unwrap();
         let mut rows=Vec::new();
-        for (mode,solver) in [("bfs",solve as fn(State,usize)->_),("astar",solve_astar as fn(State,usize)->_)]{
+        for (mode,solver) in [("bfs",solve as fn(State,usize)->Solution),("astar",solve_astar as fn(State,usize)->Solution)]{
             let start=Instant::now();
             let sol=solver(root.clone(),cap);
             let elapsed_us=start.elapsed().as_micros();
