@@ -377,6 +377,7 @@ jobs:
           retention-days: 14
 
   wet-large-core-extension:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -414,6 +415,7 @@ jobs:
           retention-days: 14
 
   wet-witness-retry:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -434,3 +436,23 @@ jobs:
           name: wet-witness-retry-${{ matrix.seed }}
           path: retry.json
           retention-days: 14
+
+  wet-directional-bound-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare directional entry bound with previous bound
+        run: |
+          git fetch --depth=1 origin 2a7d8e3285a26b3d355872a1a731918b9803dff4
+          git worktree add --detach "$RUNNER_TEMP/baseline" FETCH_HEAD
+          cp tools/pc-solver/examples/wet_generate.rs "$RUNNER_TEMP/baseline/tools/pc-solver/examples/wet_generate.rs"
+          cargo build --release --manifest-path "$RUNNER_TEMP/baseline/tools/pc-solver/Cargo.toml" --example wet_generate
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          for seed in 12009 17007; do
+            src="tools/pc-solver/wet-candidate-$seed.json"
+            if [ "$seed" = 17007 ]; then src="tools/pc-solver/wet-witness-$seed.json"; fi
+            (ulimit -v 12582912; /usr/bin/time -f "old seed=$seed peak_RSS_kib=%M elapsed_s=%e" "$RUNNER_TEMP/baseline/tools/pc-solver/target/release/examples/wet_generate" compare-bound "$src" 2000000) > old-$seed.json
+            (ulimit -v 12582912; /usr/bin/time -f "new seed=$seed peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate compare-bound "$src" 2000000) > new-$seed.json
+            node -e 'const seed=process.argv[1],a=require("./old-"+seed+".json"),b=require("./new-"+seed+".json");if(a.normal.status==="solved"&&b.normal.status==="solved"&&a.normal.shortest!==b.normal.shortest)throw Error("shortest mismatch");if(seed==="12009"&&(a.normal.shortest!==23||b.normal.shortest!==23))throw Error("reference shortest not verified");console.log(JSON.stringify({seed,old:a,new:b}))' "$seed"
+          done

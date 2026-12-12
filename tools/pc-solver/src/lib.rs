@@ -506,7 +506,49 @@ fn dry_local_bound(s:&State)->Option<usize>{
 // piece may be traversed in its entirety for cost one. Thus the relaxed cost
 // per layer cannot exceed actual future block moves on that layer, even if
 // the moves are made before entering it. Distinct layers' costs can be summed.
+// For a small set of entry candidates, keep their individual coordinates
+// rather than merging them before estimating rotation cost. Entries are
+// deliberately relaxed to the complete orbit of the previous floor's holes.
+// For the last entrance before the first downward crossing, the actual entry
+// in current layer-local coordinates is in that orbit. All layer rotations
+// between the root and that crossing count, including rotations before entry.
+// Net displacement with negative local y requires a direction reversal
+// (>=2 quarter turns from the root orientation); nonzero x needs >=1.
+// Those rotations and the distinct movable pieces traversed are disjoint
+// action costs. Fixed cells cannot be entered in layer-local coordinates.
+// A movable block covering an entry must itself be moved at least once.
+// For large entry sets retain the cheaper previous relaxation.
 fn wet_layer_bound(n:usize,l:&BoardLayer,entries:Mask)->Option<usize>{
+    if entries.count_ones()>8{return wet_layer_bound_flood(n,l,entries);}
+    let fixed=l.pieces.iter().filter(|p|p.fixed).fold(Mask::ZERO,|m,p|m|p.mask);
+    let free=all(n)&!l.occupied();
+    let movable:Vec<Mask>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
+    let lc=left(n);let rc=lc<<(n-1);
+    let neighbors=|m:Mask|((m&!lc)>>1)|((m&!rc)<<1)|(m>>n)|(m<<n);
+    let mut best=usize::MAX;
+    for [bx,by] in points(n,entries&!fixed&all(n)){
+        let p=bit(n,[bx,by]).unwrap();
+        let mut reached=p;let mut cost=0usize;
+        if let Some(&piece)=movable.iter().find(|&&m|m&p!=Mask::ZERO){
+            reached=piece;cost=1;
+        }
+        loop{
+            loop{let next=reached|(neighbors(reached)&free);if next==reached{break;}reached=next;}
+            for [x,y] in points(n,reached&l.holes){
+                let turns=if y<by{2}else if x!=bx{1}else{0};
+                best=best.min(cost+turns);
+            }
+            if cost>=best{break;}
+            let adjacent=neighbors(reached)|reached;
+            let mut next=reached;
+            for &m in &movable{if adjacent&m!=Mask::ZERO{next|=m;}}
+            if next==reached{break;}
+            reached=next;cost+=1;
+        }
+    }
+    if best==usize::MAX{None}else{Some(best)}
+}
+fn wet_layer_bound_flood(n:usize,l:&BoardLayer,entries:Mask)->Option<usize>{
     let fixed=l.pieces.iter().filter(|p|p.fixed).fold(Mask::ZERO,|m,p|m|p.mask);
     let free=all(n)&!l.occupied();
     let movable:Vec<Mask>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
@@ -881,8 +923,9 @@ mod wet_tests {
             layers:vec![Layer{holes:vec![[2,0]],blocks:vec![Block{fixed:false,cells:vec![[2,0]]}]},
             Layer{holes:vec![[1,1]],blocks:vec![Block{fixed:false,cells:vec![[1,1]]}]}],water_enabled:true};
         let s=State::new(&stage).unwrap();
-        // Two mandatory block moves plus two turns to reach the top hole behind the ball.
-        assert_eq!(wet_bound(&s),Some(4));
+        // Two mandatory block moves, two top-floor turns, and at least
+        // one second-floor turn from any corner to the center.
+        assert_eq!(wet_bound(&s),Some(5));
         let a=solve_astar(s.clone(),100_000);let b=solve(s,100_000);
         assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");assert_eq!(a.path.len(),b.path.len());
     }
@@ -1227,5 +1270,38 @@ mod witnessed_search_tests{
         assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");
         assert_eq!(a.path.len(),b.path.len());assert!(b.visited<=a.visited);
         println!("16-move reference unbounded={} bounded={}",a.visited,b.visited);
+    }
+}
+
+#[cfg(test)]
+mod entry_bound_tests{
+    use super::*;
+    #[test]
+    fn directional_entry_bound_never_weakens_flood_bound(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        let mut checked=0;
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            if !stage.water_enabled{continue;}
+            let mut s=State::new(&stage).unwrap();
+            for step in c["steps"].as_array().unwrap(){
+                for t in std::iter::once(s.clone()).chain(s.actions().into_iter().map(|a|s.apply(a).unwrap())){
+                    for z in t.bz..t.layers.len(){
+                        let mut entries=if z==t.bz{t.bp}else{Mask::ZERO};
+                        if z>0{let mut h=t.layers[z-1].holes;for _ in 0..4{entries|=h;h=rotated(t.n,h,1);}}
+                        let old=wet_layer_bound_flood(t.n,&t.layers[z],entries);
+                        let new=wet_layer_bound(t.n,&t.layers[z],entries);
+                        match (old,new){
+                            (Some(a),Some(b))=>assert!(a<=b),
+                            (None,Some(_))=>panic!("unexpected new reachable relaxation"),
+                            _=>{}
+                        }
+                        checked+=1;
+                    }
+                }
+                s=s.apply(serde_json::from_value(step["action"].clone()).unwrap()).unwrap();
+            }
+        }
+        assert!(checked>100);
     }
 }
