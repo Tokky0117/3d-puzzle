@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {makeEngine} from '../layered-test/engine.mjs';
+const E=makeEngine(),report=JSON.parse(readFileSync(process.argv[2],'utf8'));
+assert.equal(report.mode,'initial-water');
+assert.ok(Array.isArray(report.candidates));
+assert.equal(report.status,report.candidates.length?'experimental-candidates':'no-candidate');
+assert.equal(report.stats.accepted??0,report.candidates.length);
+function restricted(root,cap,forbidRise=false){
+ const q=[{s:root,g:0}],seen=new Set([E.key(root)]);
+ for(let i=0;i<q.length;i++){
+  const {s,g}=q[i];if(s.clear)return {status:'solved',shortest:g};
+  let limited=false;
+  for(const a of E.actions(s)){
+   assert.notEqual(a.kind,'insert');
+   const r=E.tryAct(s,a);if(r.status!=='ok'||forbidRise&&r.frames.some(f=>f.kind==='rise'))continue;
+   const key=E.key(r.state);if(seen.has(key))continue;
+   if(seen.size>=cap){limited=true;continue;}
+   seen.add(key);q.push({s:r.state,g:g+1});
+  }
+  if(limited)return {status:'limit'};
+ }
+ return {status:'unsolvable'};
+}
+for(const c of report.candidates){
+ const st=c.stage;assert.equal(st.waterEnabled,false);assert.equal(st.initialWaters.length,1);assert.equal(c.shortest,c.witness.length);assert.ok(c.shortest>=report.min);
+ assert.equal(c.normal.status,'solved');assert.equal(c.without_initial_water.status,'unsolvable');assert.equal(c.without_rise.status,'unsolvable');
+ let s=E.initialFormal(st),rises=0,falls=0,breaks=0;
+ for(const a of c.witness){assert.notEqual(a.kind,'insert');const r=E.tryAct(s,a);assert.equal(r.status,'ok');for(const f of r.frames){if(f.kind==='rise')rises++;if(f.kind==='fall')falls++;if(f.kind==='ice-break')breaks++;}s=r.state;}
+ assert.ok(s.clear);assert.equal(rises,c.rises);assert.ok(rises>0);assert.equal(falls,c.falls);assert.equal(breaks,c.breaks);
+ // Independently check proof where bounded JS search completes. Limit stays unknown.
+ const normal=restricted(E.initialFormal(st),report.cap);
+ const dry=restricted(E.initialFormal({...st,initialWaters:[]}),report.cap);
+ const noRise=restricted(E.initialFormal(st),report.cap,true);
+ if(normal.status!=='limit'){assert.equal(normal.status,'solved');assert.equal(normal.shortest,c.shortest);}
+ if(dry.status!=='limit')assert.equal(dry.status,'unsolvable');
+ if(noRise.status!=='limit')assert.equal(noRise.status,'unsolvable');
+ console.log(JSON.stringify({name:st.name,shortest:c.shortest,normal,dry,noRise}));
+}
+console.log(JSON.stringify({status:'pass',candidates:report.candidates.length,stats:report.stats}));
