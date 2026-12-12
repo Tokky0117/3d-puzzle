@@ -5,33 +5,65 @@ use std::{env,fs,collections::BTreeMap};
 
 type Stats=BTreeMap<String,usize>;
 fn bump(stats:&mut Stats,k:&str){*stats.entry(k.into()).or_default()+=1;}
+// Game-specific adoption policy: the restriction must rule out every
+// equally short or shorter clear. A longer alternative is welcome.
+#[derive(Debug,PartialEq,Eq)]
+enum Advantage{Essential,Shortens,Optional,Unknown}
+fn advantage(status:&str,restricted:usize,normal:usize)->Advantage{
+ match status{
+  "unsolvable"=>Advantage::Essential,
+  "solved" if restricted>normal=>Advantage::Shortens,
+  "solved"=>Advantage::Optional,
+  _=>Advantage::Unknown
+ }
+}
+fn water_advantage(proof:&puzzle_pc::Solution,normal:usize,stats:&mut Stats,label:&str)->bool{
+ match advantage(proof.status,proof.path.len(),normal){
+  Advantage::Essential|Advantage::Shortens=>true,
+  Advantage::Optional=>{bump(stats,&format!("{label}_optional"));false},
+  Advantage::Unknown=>{bump(stats,&format!("{label}_limit"));false}
+ }
+}
+#[cfg(test)]
+mod adoption_policy_tests{
+ use super::*;
+ #[test]fn only_proven_shortest_advantage_counts(){
+  assert_eq!(advantage("unsolvable",0,5),Advantage::Essential);
+  assert_eq!(advantage("solved",6,5),Advantage::Shortens);
+  assert_eq!(advantage("solved",5,5),Advantage::Optional);
+  assert_eq!(advantage("solved",4,5),Advantage::Optional);
+  assert_eq!(advantage("limit",0,5),Advantage::Unknown);
+  assert_eq!(advantage("invalid",0,5),Advantage::Unknown);
+ }
+}
 fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,require_break:bool)->Option<Value>{
  bump(stats,"attempted");
  let waters=stage.initial_waters.as_ref().unwrap();
  assert!(!stage.water_enabled&&!waters.is_empty());
  let Ok(root)=IceState::new(stage)else{bump(stats,"unstable_or_invalid");return None;};
- // Each counterfactual must start from a valid settled board, and exhaust its
- // reachable states. No inference from a limit or invalid start.
+ // Each counterfactual must start from a valid settled board. It must
+ // be proved unsolvable, or have an exact longer shortest solution.
+ // No inference from a limit or invalid start.
  let mut dry=stage.clone();dry.initial_waters=Some(vec![]);
  let Ok(dry)=IceState::new(&dry)else{bump(stats,"dry_invalid");return None;};
- let dry=solve_ice(dry,cap,true);
- if dry.status!="unsolvable"{bump(stats,if dry.status=="limit"{"dry_limit"}else{"dry_solved"});return None;}
  let sol=solve_ice(root.clone(),cap,true);
  if sol.status!="solved"{bump(stats,sol.status);return None;}
  if sol.path.len()<min{bump(stats,"short");return None;}
+ let dry=solve_ice(dry,cap,true);
+ if !water_advantage(&dry,sol.path.len(),stats,"dry"){return None;}
  let mut s=root.clone();let mut rises=0;let mut falls=0;let mut breaks=0;
  for &a in &sol.path{s=s.apply_traced(a,true,|_,k|match k{"rise"=>rises+=1,"fall"=>falls+=1,"ice-break"=>breaks+=1,_=>{}}).unwrap();}
  assert!(s.is_clear());
  if rises==0{bump(stats,"no_witness_rise");return None;}
  let no_rise=solve_ice_restricted(root.clone(),cap,IceRestrictions{forbid_rise:true,..Default::default()});
- if no_rise.status!="unsolvable"{bump(stats,if no_rise.status=="limit"{"rise_proof_limit"}else{"rise_optional"});return None;}
+ if !water_advantage(&no_rise,sol.path.len(),stats,"rise"){return None;}
  let mut individual=Vec::new();
  for i in 0..waters.len(){
   let result=if waters.len()==1{serde_json::to_value(&dry).unwrap()}else{
    let mut reduced=stage.clone();reduced.initial_waters.as_mut().unwrap().remove(i);
    let Ok(root)=IceState::new(&reduced)else{bump(stats,"individual_invalid");return None;};
    let proof=solve_ice(root,cap,true);
-   if proof.status!="unsolvable"{bump(stats,if proof.status=="limit"{"individual_limit"}else{"individual_optional"});return None;}
+   if !water_advantage(&proof,sol.path.len(),stats,"individual"){return None;}
    serde_json::to_value(proof).unwrap()
   };
   individual.push(json!({"index":i,"removed":waters[i],"result":result}));
@@ -47,6 +79,9 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,requir
   if result.status!="pass"{bump(stats,match result.status{"limit"=>"audit_limit","counterexample"=>"audit_counterexample",_=>"audit_unverified"});return None;}
   Some(result)
  }else{None};
+ if dry.status=="solved"{bump(stats,"accepted_dry_longer");}
+ if no_rise.status=="solved"{bump(stats,"accepted_no_rise_longer");}
+ if individual.iter().any(|v|v["result"]["status"]=="solved"){bump(stats,"accepted_individual_longer");}
  bump(stats,"accepted");
  Some(json!({"stage":stage,"shortest":sol.path.len(),"witness":sol.path,"normal":sol,
  "without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"without_break":without_break,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":if strict{"pass"}else{"not-run"},"audit":audit}))
@@ -165,5 +200,5 @@ fn main(){
   }
   (cap,min)
  };
- println!("{}",serde_json::to_string_pretty(&json!({"mode":"initial-water","strict":strict,"require_break":require_break,"audit_cap":60000,"cap":cap,"min":min,"stats":stats,"candidates":candidates,"status":if candidates.is_empty(){"no-candidate"}else{"experimental-candidates"}})).unwrap());
+ println!("{}",serde_json::to_string_pretty(&json!({"mode":"initial-water","water_policy":"optimal-only","strict":strict,"require_break":require_break,"audit_cap":60000,"cap":cap,"min":min,"stats":stats,"candidates":candidates,"status":if candidates.is_empty(){"no-candidate"}else{"experimental-candidates"}})).unwrap());
 }
