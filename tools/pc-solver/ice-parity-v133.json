@@ -1,0 +1,80 @@
+{
+  "cases": 20,
+  "actions": 395,
+  "frames": 880,
+  "breaks": 13,
+  "proofs": 20,
+  "limits": 0,
+  "rows": [
+    {
+      "name": "氷試遊 A｜助走して破壊",
+      "normal": "solved",
+      "shortest": 1,
+      "noBreak": "unsolvable",
+      "noBreakShortest": null
+    },
+    {
+      "name": "氷試遊 B｜隣接・移動と助走",
+      "normal": "solved",
+      "shortest": 2,
+      "noBreak": "unsolvable",
+      "noBreakShortest": null
+    },
+    {
+      "name": "氷試遊 B｜隣接・移動と助走",
+      "normal": "solved",
+      "shortest": 2,
+      "noBreak": "unsolvable",
+      "noBreakShortest": null
+    },
+    {
+      "name": "氷試遊 A｜助走して破壊",
+      "normal": "solved",
+      "shortest": 1,
+      "noBreak": "unsolvable",
+      "noBreakShortest": null
+    },
+    {
+      "name": "氷試遊 C｜連続落下で破壊",
+      "normal": "solved",
+      "shortest": 1,
+      "noBreak": "solved",
+      "noBreakShortest": 6
+    },
+    {
+      "name": "fall-without-runup",
+      "normal": "solved",
+      "shortest": 5,
+      "noBreak": "solved",
+      "noBreakShortest": 6
+    },
+    {
+      "name": "fall-then-side-contact",
+      "normal": "solved",
+      "shortest": 3,
+      "noBreak": "solved",
+      "noBreakShortest": 3
+    },
+    {
+      "name": "solid-floor-before-ice",
+      "normal": "solved",
+      "shortest": 4,
+      "noBreak": "solved",
+      "noBreakShortest": 5
+    },
+    {
+      "name": "chain-ice",
+      "normal": "solved",
+      "shortest": 1,
+      "noBreak": "solved",
+      "noBreakShortest": 3
+    },
+    {
+      "name": "removed-piece-index",
+      "normal": "solved",
+      "shortest": 2,
+      "noBreak": "solved",
+      "noBreakShortest": 2
+    }
+  ]
+}
