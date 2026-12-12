@@ -103,3 +103,30 @@ jobs:
             cat "/tmp/$mode-bench.txt" "/tmp/$mode-time.txt"
           done
           node -e 'const fs=require("fs"),assert=require("assert/strict");const read=m=>JSON.parse(fs.readFileSync("/tmp/"+m+"-bench.txt","utf8").split("\n").find(l=>l.startsWith("GF_BENCH ")).slice(9));const old=read("old"),next=read("new");assert.deepEqual(next.result,old.result);console.log(JSON.stringify({oldMedianMs:old.median_ms,newMedianMs:next.median_ms,ratio:next.median_ms/old.median_ms,oldProcess:fs.readFileSync("/tmp/old-time.txt","utf8").trim(),newProcess:fs.readFileSync("/tmp/new-time.txt","utf8").trim(),result:next.result}));'
+  initial-water-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: two-layer
+            source: tools/pc-solver/current-policy-1094.json
+            min: 4
+          - name: three-layer
+            source: tools/pc-solver/current-policy-7005.json
+            min: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and verify bounded fixed-water candidates
+        run: |
+          mkdir -p /tmp/initial-water
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- "${{ matrix.source }}" 48 30000 "${{ matrix.min }}" > /tmp/initial-water/report.json
+          node tools/pc-solver/verify-initial-water-generation.mjs /tmp/initial-water/report.json
+          cat /tmp/initial-water/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: initial-water-${{ matrix.name }}
+          path: /tmp/initial-water
+          if-no-files-found: ignore
