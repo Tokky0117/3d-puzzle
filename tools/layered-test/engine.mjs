@@ -12,7 +12,17 @@ function makeEngine(){
   if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");
  }
  function initialFormal(stage){if(!Array.isArray(stage.layers)||stage.layers.length>3||stage.n>12)throw Error('formal stage maximum 12x12, 3 layers');return initial(stage);}
- function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},waters:[],waterEnabled:!!stage.waterEnabled,reached:0,moves:0,clear:false};validate(s);if(s.layers.some(l=>l.blocks.some(b=>b.ice)))s.iceMode=true;if(settle(clone(s)).length)throw Error("unstable start");return s;}
+ function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},waters:[],waterEnabled:!!stage.waterEnabled,reached:0,moves:0,clear:false};validate(s);
+  if(Object.hasOwn(stage,'initialWaters')){
+   if(s.waterEnabled||!Array.isArray(stage.initialWaters))throw Error('invalid initial water mode');
+   const used=new Set();
+   for(const [i,w] of stage.initialWaters.entries()){
+    if(!w||!Number.isInteger(w.z)||w.z<0||w.z>=s.layers.length||!inside(s,w.p)||occupied(s.layers[w.z],w.p))throw Error('invalid initial water');
+    const k=poskey(w.z,w.p);if(used.has(k))throw Error('duplicate initial water');used.add(k);
+    s.waters.push({id:i+1,z:w.z,p:w.p.slice()});
+   }
+  }
+  if(s.layers.some(l=>l.blocks.some(b=>b.ice)))s.iceMode=true;if(settle(clone(s)).length)throw Error("unstable start");return s;}
  // Game rules select the reusable layered-grid physics preset.
  const {plan,canRise,settle}=createLayeredGridPhysics({
   clone,key,slideDelta:[0,1],allowsFall:(s,o)=>hole(s.layers[o.z],o.p),
