@@ -6,14 +6,14 @@ assert.equal(report.mode,'initial-water');
 assert.ok(Array.isArray(report.candidates));
 assert.equal(report.status,report.candidates.length?'experimental-candidates':'no-candidate');
 assert.equal(report.stats.accepted??0,report.candidates.length);
-function restricted(root,cap,forbidRise=false){
+function restricted(root,cap,forbidRise=false,forbidBreak=false){
  const q=[{s:root,g:0}],seen=new Set([E.key(root)]);
  for(let i=0;i<q.length;i++){
   const {s,g}=q[i];if(s.clear)return {status:'solved',shortest:g};
   let limited=false;
   for(const a of E.actions(s)){
    assert.notEqual(a.kind,'insert');
-   const r=E.tryAct(s,a);if(r.status!=='ok'||forbidRise&&r.frames.some(f=>f.kind==='rise'))continue;
+   const r=E.tryAct(s,a);if(r.status!=='ok'||forbidRise&&r.frames.some(f=>f.kind==='rise')||forbidBreak&&r.frames.some(f=>f.kind==='ice-break'))continue;
    const key=E.key(r.state);if(seen.has(key))continue;
    if(seen.size>=cap){limited=true;continue;}
    seen.add(key);q.push({s:r.state,g:g+1});
@@ -43,6 +43,16 @@ for(const c of report.candidates){
   if(result.status!=='limit')assert.equal(result.status,'unsolvable');
   each.push(result);
  }
- console.log(JSON.stringify({name:st.name,shortest:c.shortest,normal,dry,noRise,each}));
+ let noBreak=null;
+ if(report.require_break){
+  assert.ok(breaks>0);assert.equal(c.without_break.status,'unsolvable');
+  noBreak=restricted(E.initialFormal(st),report.cap,false,true);
+  if(noBreak.status!=='limit')assert.equal(noBreak.status,'unsolvable');
+ }
+ if(report.strict){
+  assert.equal(c.strict_hole_audit,'pass');assert.equal(c.audit.status,'pass');
+  assert.ok(c.audit.goals>0);assert.ok(c.audit.visited<=report.audit_cap);
+ }
+ console.log(JSON.stringify({name:st.name,shortest:c.shortest,normal,dry,noRise,each,noBreak,strict:c.strict_hole_audit}));
 }
 console.log(JSON.stringify({status:'pass',candidates:report.candidates.length,stats:report.stats}));
