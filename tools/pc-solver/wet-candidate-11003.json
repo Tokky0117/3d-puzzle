@@ -1,0 +1,500 @@
+{
+  "attempted": 4,
+  "controlled_ring": false,
+  "elapsed_ms": 10107,
+  "hint_preserved": true,
+  "normal": {
+    "expanded": 16907,
+    "shortest": 16,
+    "status": "solved",
+    "visited": 36865
+  },
+  "pending": [],
+  "ring_used": false,
+  "rise_necessity": "all_solutions",
+  "rises": 1,
+  "seed": 11003,
+  "shortest": 16,
+  "source": "guided-wet-4-2layer-75-25-1094-4-3-7005",
+  "stage": {
+    "layers": [
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                1
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                0
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                3,
+                2
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                1,
+                0
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                1
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                3
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                1
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                3,
+                0
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                1,
+                3
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                1,
+                3
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                3,
+                0
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                0,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                3
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            3,
+            1
+          ]
+        ]
+      }
+    ],
+    "n": 4,
+    "name": "guided-guided-wet-4-2layer-75-25-1094-4-3-7005-4-4-11003",
+    "start": [
+      1,
+      3
+    ],
+    "waterEnabled": true
+  },
+  "status": "candidate",
+  "water_inserts": 1,
+  "water_necessity": "all_solutions",
+  "without_rise": {
+    "expanded": 714776,
+    "shortest": null,
+    "status": "unsolvable",
+    "visited": 714776
+  },
+  "without_water": {
+    "expanded": 332,
+    "shortest": null,
+    "status": "unsolvable",
+    "visited": 332
+  },
+  "witness": [
+    {
+      "d": 3,
+      "i": 5,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 3,
+      "i": 5,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 3,
+      "i": 5,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 0,
+      "i": 2,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 0,
+      "i": 4,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 0,
+      "i": 3,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 1,
+      "kind": "rotate",
+      "z": 0
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 0
+    },
+    {
+      "d": 1,
+      "i": 7,
+      "kind": "move",
+      "z": 1
+    },
+    {
+      "kind": "insert",
+      "p": [
+        3,
+        3
+      ],
+      "z": 0
+    },
+    {
+      "d": 1,
+      "kind": "rotate",
+      "z": 0
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 2
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 2
+    },
+    {
+      "d": 3,
+      "i": 1,
+      "kind": "move",
+      "z": 2
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 3
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 3
+    }
+  ]
+}

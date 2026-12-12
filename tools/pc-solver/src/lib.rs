@@ -990,3 +990,173 @@ mod bound_cache_tests{
         assert!(checked>100&&hits>0);
     }
 }
+
+// Strict diagnostic audit, matching the provisional JS strict criterion:
+// all original holes crossed by the ball, at most one distinct water-supported
+// bypass. No exception for water-only holes is inferred. This is a bounded
+// search for a counterexample among ALL optimal paths, not path sampling.
+#[derive(Clone)]
+struct HoleMarks{
+    rotation:[u8;5], visited:Vec<u16>, support:u16
+}
+const NO_SUPPORT:u16=u16::MAX;
+const MANY_SUPPORT:u16=u16::MAX-1;
+struct HoleTable{
+    ids:Vec<Vec<Vec<u16>>>,total:usize,multiple:Vec<bool>
+}
+impl HoleTable{
+    fn new(root:&State)->Self{
+        let mut total=0;let mut ids=Vec::new();let mut multiple=Vec::new();
+        for l in &root.layers{
+            let ps=points(root.n,l.holes);
+            multiple.push(ps.len()>1);
+            let mut rotations=vec![vec![u16::MAX;root.n*root.n];4];
+            for (i,&p) in ps.iter().enumerate(){
+                let mut m=bit(root.n,p).unwrap();
+                for row in &mut rotations{
+                    row[m.trailing_zeros()]= (total+i) as u16;
+                    m=rotated(root.n,m,1);
+                }
+            }
+            total+=ps.len();ids.push(rotations);
+        }
+        Self{ids,total,multiple}
+    }
+    fn empty(&self)->HoleMarks{HoleMarks{rotation:[0;5],visited:vec![0;(self.total+15)/16],support:NO_SUPPORT}}
+    fn id(&self,m:&HoleMarks,z:usize,p:Mask)->u16{
+        // Even single-hole layers rotate; their sole identity is independent
+        // of rotation and can be read from any occupied original hole cell.
+        if !self.multiple[z]{return *self.ids[z][0].iter().find(|&&id|id!=u16::MAX).unwrap();}
+        self.ids[z][m.rotation[z] as usize][p.trailing_zeros()]
+    }
+    fn mark(&self,m:&mut HoleMarks,z:usize,p:Mask,support:bool){
+        let id=self.id(m,z,p);
+        assert_ne!(id,u16::MAX,"trace hole identity mismatch");
+        if support{
+            if m.support==NO_SUPPORT{m.support=id;}
+            else if m.support!=id{m.support=MANY_SUPPORT;}
+        }else{m.visited[id as usize/16]|=1<<(id%16);}
+    }
+    fn strict(&self,m:&HoleMarks)->bool{
+        m.support!=MANY_SUPPORT&&(0..self.total).all(|i|m.visited[i/16]&(1<<(i%16))!=0)
+    }
+}
+// Same stationary-water test as JS generator.audit. Evaluate the hypothetical
+// fall from the pre-slide state, including simultaneous water motion.
+fn water_support_at_ball(s:&State)->bool{
+    let z=s.bz;let p=s.bp;
+    if s.clear||s.layers[z].holes&p==Mask::ZERO{return false;}
+    let mut moving_below=Mask::ZERO;
+    for j in (z..s.layers.len()).rev(){
+        let l=&s.layers[j];
+        let mut moving=l.water&l.holes;
+        let mut stationary_below=Mask::ZERO;
+        if j+1<s.layers.len(){
+            stationary_below=s.layers[j+1].water&!moving_below;
+            moving&=!(s.layers[j+1].occupied()|stationary_below);
+        }
+        if j==z{return ((l.water&!moving)|stationary_below)&p!=Mask::ZERO;}
+        moving_below=moving;
+    }
+    false
+}
+fn audited_move(s:&State,a:Action,m:&HoleMarks,table:&HoleTable)->(State,HoleMarks){
+    let mut marks=m.clone();
+    if let Action::Rotate{z,d}=a{if table.multiple[z]{
+        marks.rotation[z]=((marks.rotation[z] as i8+d).rem_euclid(4)) as u8;
+    }}
+    let mut prev:Option<(usize,Mask,bool)>=None;
+    let next=s.apply_legal(a,|t,k|{
+        if let Some((z,p,supported))=prev{
+            match k{
+                "fall"|"goal"=>table.mark(&mut marks,z,p,false),
+                "rise"=>table.mark(&mut marks,t.bz,t.bp,false),
+                "slide" if supported=>table.mark(&mut marks,z,p,true),
+                _=>{}
+            }
+        }
+        prev=Some((t.bz,t.bp,water_support_at_ball(t)));
+    });
+    (next,marks)
+}
+#[derive(Debug,Serialize)]
+pub struct StrictAudit{
+    pub status:&'static str,pub visited:usize,pub expanded:usize,pub goals:usize,
+    pub counterexample:Vec<Action>
+}
+// 'pass' is conditional on the supplied known shortest length being correct.
+// A state is merged only with identical geometry AND audit history. Reaching
+// it earlier dominates a later arrival for the <= shortest search.
+pub fn audit_shortest_strict(root:State,shortest:usize,cap:usize)->StrictAudit{
+    let output=|status,visited,expanded,goals,counterexample|StrictAudit{status,visited,expanded,goals,counterexample};
+    if cap==0||cap>u32::MAX as usize{return output("limit",0,0,0,vec![]);}
+    let codec=KeyCodec::new(&root);
+    if codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()){return output("limit",0,0,0,vec![]);}
+    let frontier=FrontierCodec::new(&root,&codec);
+    let table=HoleTable::new(&root);
+    let mut memo=WetBoundCache::new(&root);
+    let augmented=|s:&State,m:&HoleMarks|{
+        let mut k=codec.key(s).into_vec();
+        let rot=m.rotation.iter().enumerate().fold(0u16,|v,(i,&r)|v|((r as u16)<<(2*i)));
+        k.push(rot);k.push(m.support);k.extend_from_slice(&m.visited);k.into_boxed_slice()
+    };
+    let marks=table.empty();
+    let mut seen=HashSet::from([augmented(&root,&marks)]);
+    let mut queue=VecDeque::from([(0u32,0usize,frontier.pack(&root,&codec),marks)]);
+    let mut history=vec![[0u32,0u32]];
+    let mut expanded=0;let mut goals=0;
+    while let Some((i,g,packed,marks))=queue.pop_front(){
+        let s=frontier.unpack(&packed);
+        if s.clear{
+            goals+=1;
+            if g<shortest||!table.strict(&marks){
+                let mut j=i;let mut path=Vec::new();
+                while j!=0{let [p,a]=history[j as usize];path.push(unpack_move(a));j=p;}
+                path.reverse();
+                return output(if g<shortest{"shorter-than-expected"}else{"counterexample"},seen.len(),expanded,goals,path);
+            }
+            continue;
+        }
+        if g>=shortest{continue;}
+        expanded+=1;
+        for a in s.actions(){
+            // Same dry simplification as A*. Wet searches retain every reached layer.
+            let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
+            if !codec.wet&&z!=s.bz{continue;}
+            let (t,m)=audited_move(&s,a,&marks,&table);
+            let ng=g+1;
+            let k=augmented(&t,&m);
+            if seen.contains(&k){continue;}
+            let h=if codec.wet{memo.bound(&t,&codec.key(&t),false)}else{dry_bound(&t)};
+            if h.is_none_or(|v|ng+v>shortest){continue;}
+            if seen.len()>=cap{return output("limit",seen.len(),expanded,goals,vec![]);}
+            seen.insert(k);
+            let j=history.len() as u32;history.push([i,pack_move(a)]);
+            queue.push_back((j,ng,frontier.pack(&t,&codec),m));
+        }
+    }
+    output(if goals>0{"pass"}else{"no-optimal-goal"},seen.len(),expanded,goals,vec![])
+}
+
+#[cfg(test)]
+mod strict_hole_audit_tests{
+    use super::*;
+    #[test]
+    fn known_hole_histories_and_bounded_audit(){
+        for (json,expected) in [(include_str!("../wet-candidate-1094.json"),true),(include_str!("../wet-candidate-2107.json"),false),
+            (include_str!("../wet-candidate-7005.json"),true),(include_str!("../wet-candidate-11003.json"),true)]{
+            let c:serde_json::Value=serde_json::from_str(json).unwrap();
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let path:Vec<Action>=serde_json::from_value(c["witness"].clone()).unwrap();
+            let mut s=State::new(&stage).unwrap();
+            let table=HoleTable::new(&s);let mut marks=table.empty();
+            for a in path{(s,marks)=audited_move(&s,a,&marks,&table);}
+            assert!(s.clear);assert_eq!(table.strict(&marks),expected);
+        }
+        let stage=Stage{name:"simple".into(),n:3,start:[0,2],layers:vec![Layer{holes:vec![[2,2]],blocks:vec![]}],water_enabled:false};
+        let s=State::new(&stage).unwrap();let sol=solve_astar(s.clone(),1000);
+        assert_eq!(sol.status,"solved");
+        assert_eq!(audit_shortest_strict(s.clone(),sol.path.len(),1000).status,"pass");
+        assert_eq!(audit_shortest_strict(s,sol.path.len(),0).status,"limit");
+    }
+}

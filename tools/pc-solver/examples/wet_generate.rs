@@ -1,5 +1,5 @@
 // PC-only generator and exact necessity audit. All search is global.
-use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise};
+use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict};
 use std::collections::HashSet;
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant};
@@ -267,6 +267,19 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }
             json!({"rows":rows})
         },
+        Some("strict-audit") if a.len()==4=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let shortest=src["shortest"].as_u64().ok_or("missing shortest")? as usize;
+            let cap:usize=a[3].parse()?;
+            let root=State::new(&stage)?;
+            let exact=solve_astar(root.clone(),cap);
+            if exact.status=="solved"&&exact.path.len()==shortest{
+                json!({"stage":stage.name,"shortest":shortest,"audit":audit_shortest_strict(root,shortest,cap)})
+            }else{
+                json!({"stage":stage.name,"shortest":shortest,"audit":{"status":"shortest-unverified","normal":result(&exact)}})
+            }
+        },
         Some("guided")|Some("guided-ring") if a.len()==11=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
@@ -274,7 +287,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())

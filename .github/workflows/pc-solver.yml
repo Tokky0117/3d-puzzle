@@ -29,7 +29,7 @@ jobs:
           cat wet-audit.json
       - name: Verify saved wet candidates
         run: |
-          for seed in 1094 7005; do
+          for seed in 1094 7005 11003; do
             node tools/pc-solver/verify-wet.mjs tools/pc-solver/wet-candidate-$seed.json
             node -e 'const fs=require("fs");fs.writeFileSync("wet-stage.json",JSON.stringify(require("./tools/pc-solver/wet-candidate-"+process.argv[1]+".json").stage))' "$seed"
             cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- audit wet-stage.json 1000000 > wet-check.json
@@ -247,6 +247,7 @@ jobs:
           node -e 'const a=require("./baseline-wet.json"),b=require("./packed-wet.json");for(const k of ["status","normal","without_water","without_rise","water_necessity","rise_necessity"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error("comparison mismatch "+k);if(b.normal.shortest!==10||b.rise_necessity!=="all_solutions")throw Error("expected reference proof");console.log(JSON.stringify({baseline:a,packed:b}))'
 
   wet-guided:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -302,4 +303,26 @@ jobs:
         with:
           name: wet-guided-${{ matrix.n }}-${{ matrix.layers }}-${{ matrix.seed }}
           path: wet-guided.json
+          retention-days: 14
+
+  wet-strict-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1094, 2107, 7005, 11003]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit every shortest route against strict hole conditions
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate strict-audit tools/pc-solver/wet-candidate-${{ matrix.seed }}.json 2000000) > strict-result.json
+          node tools/pc-solver/verify-strict.mjs tools/pc-solver/wet-candidate-${{ matrix.seed }}.json strict-result.json
+          cat strict-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strict-${{ matrix.seed }}
+          path: strict-result.json
           retention-days: 14
