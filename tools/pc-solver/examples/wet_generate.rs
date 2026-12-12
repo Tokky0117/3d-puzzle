@@ -72,7 +72,7 @@ fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,ca
     }
     let now=Instant::now();
     let(mut unstable,mut dry_solved,mut dry_limit,mut full_limit,mut unsolvable,mut short,mut rise_solved,mut rise_limit)=(0,0,0,0,0,0,0,0);
-    let mut pending=Vec::new();
+    let mut pending=Vec::new();let mut limited_seeds=Vec::new();
     for i in 0..attempts{
         let seed=seed.wrapping_add(i as u64);
         let stage=candidate(n,depth,pct,fixed,seed)?;
@@ -80,9 +80,9 @@ fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,ca
         // For all-solution necessity we can reject dry solutions before expensive wet search.
         let mut dry=stage.clone();dry.water_enabled=false;
         let d=solve_astar(State::new(&dry)?,cap);
-        match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;continue;},"unsolvable"=>{},_=>unreachable!()}
+        match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;limited_seeds.push(json!({"seed":seed,"phase":"dry"}));continue;},"unsolvable"=>{},_=>unreachable!()}
         let full=solve_astar(root.clone(),cap);
-        match full.status{"limit"=>{full_limit+=1;continue;},"unsolvable"=>{unsolvable+=1;continue;},"solved"=>{},_=>unreachable!()}
+        match full.status{"limit"=>{full_limit+=1;limited_seeds.push(json!({"seed":seed,"phase":"normal"}));continue;},"unsolvable"=>{unsolvable+=1;continue;},"solved"=>{},_=>unreachable!()}
         if full.path.len()<min{short+=1;continue;}
         let (water,rises)=replay(&stage,&full,false)?;
         // An actual shortest witness without a rise is already a counterexample.
@@ -107,10 +107,10 @@ fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,ca
         return Ok(json!({"status":"candidate","stage":stage,"witness":full.path,"shortest":full.path.len(),
            "water_necessity":"all_solutions","rise_necessity":"all_solutions","water_inserts":water,"rises":rises,
            "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),
-           "seed":seed,"attempted":i+1,"elapsed_ms":now.elapsed().as_millis(),"pending":pending}));
+           "seed":seed,"attempted":i+1,"elapsed_ms":now.elapsed().as_millis(),"pending":pending,"limited_seeds":limited_seeds}));
     }
     Ok(json!({"status":"no-candidate","attempted":attempts,"unstable":unstable,"dry_solved":dry_solved,"dry_limit":dry_limit,
-       "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,"pending":pending,"elapsed_ms":now.elapsed().as_millis()}))
+       "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,"pending":pending,"limited_seeds":limited_seeds,"elapsed_ms":now.elapsed().as_millis()}))
 }
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();

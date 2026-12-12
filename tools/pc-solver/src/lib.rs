@@ -351,6 +351,48 @@ impl KeyCodec {
         v.into_boxed_slice()
     }
 }
+// Frontier storage is separate from the canonical unordered visited key.
+// Keep piece IDs in original order so parent actions remain replayable.
+// Wet A* retains full logical state, but uses one compact allocation per
+// frontier node rather than nested Vecs of 192-bit masks and piece structs.
+struct FrontierCodec {
+    n:usize, water_enabled:bool, words:usize,
+    fixed:Vec<Vec<bool>>, masks:Vec<Mask>
+}
+impl FrontierCodec{
+    fn new(root:&State,key:&KeyCodec)->Self{
+        let mut masks=vec![Mask::ZERO;key.ids.len()];
+        for (&m,&id) in &key.ids{masks[id as usize]=m;}
+        Self{n:root.n,water_enabled:root.water_enabled,words:(root.n*root.n+15)/16,
+            fixed:root.layers.iter().map(|l|l.pieces.iter().map(|p|p.fixed).collect()).collect(),masks}
+    }
+    fn pack(&self,s:&State,key:&KeyCodec)->Box<[u16]>{
+        let mut v=Vec::with_capacity(4+self.fixed.iter().map(|l|2*self.words+l.len()).sum::<usize>());
+        v.extend([s.bz as u16,s.bp.trailing_zeros() as u16,s.reached as u16,s.clear as u16]);
+        for l in &s.layers{
+            for m in [l.holes,l.water]{for i in 0..self.words{v.push(m.word16(i));}}
+            v.extend(l.pieces.iter().map(|p|key.ids[&p.mask]));
+        }
+        v.into_boxed_slice()
+    }
+    fn unpack(&self,v:&[u16])->State{
+        let mut i=4;
+        let read_mask=|i:&mut usize|{
+            let mut m=Mask::ZERO;
+            for j in 0..self.words{m|=Mask::from_usize(v[*i] as usize)<<(j*16);*i+=1;}
+            m
+        };
+        let mut layers=Vec::with_capacity(self.fixed.len());
+        for flags in &self.fixed{
+            let holes=read_mask(&mut i);let water=read_mask(&mut i);
+            let pieces=flags.iter().map(|&fixed|{let mask=self.masks[v[i] as usize];i+=1;Piece{mask,fixed}}).collect();
+            layers.push(BoardLayer{holes,pieces,water});
+        }
+        debug_assert_eq!(i,v.len());
+        State{n:self.n,water_enabled:self.water_enabled,layers,bz:v[0] as usize,
+            bp:Mask::ONE<<(v[1] as usize),reached:v[2] as usize,clear:v[3]!=0}
+    }
+}
 // 10 payload bits (8-bit piece index + 2-bit direction, or two 4-bit coordinates),
 // 8 layer bits, then action kind. A 144-cell board has at most 144 pieces.
 fn pack_move(a:Action)->u32{
@@ -538,16 +580,21 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
     let bound=|s:&State|if wet&&forbid_rise{no_rise_bound(s)}else if wet{wet_bound(s)}else{dry_bound(s)};
     let key=|s:&State|if wet{codec.key(s)}else{codec.dry_key(s)};
     let Some(h)=bound(&root)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
-    struct Node{state:State,g:usize}
+    // Keep dry A* unchanged; compact only the wet frontier.
+    enum Stored{Full(State),Packed(Box<[u16]>)}
+    let frontier=FrontierCodec::new(&root,&codec);
+    let store=|s:State|if wet{Stored::Packed(frontier.pack(&s,&codec))}else{Stored::Full(s)};
+    struct Node{state:Stored,g:usize}
     let mut best:HashMap<Box<[u16]>,(usize,u32)>=HashMap::new();
     best.insert(key(&root),(0,0));
     let mut history:Vec<[u32;2]>=vec![[0,0]];
     let mut open:BinaryHeap<Reverse<(usize,usize,u32)>>=BinaryHeap::new();
     let mut nodes:HashMap<u32,Node>=HashMap::new();
-    open.push(Reverse((h,h,0)));nodes.insert(0,Node{state:root,g:0});
+    open.push(Reverse((h,h,0)));nodes.insert(0,Node{state:store(root),g:0});
     let mut expanded=0;
     while let Some(Reverse((_,_,i)))=open.pop(){
         let Some(Node{state,g})=nodes.remove(&i)else{continue;};
+        let state=match state{Stored::Full(s)=>s,Stored::Packed(v)=>frontier.unpack(&v)};
         if best.get(&key(&state))!=Some(&(g,i)){continue;}
         if state.clear{
             let mut path=Vec::new();let mut j=i;
@@ -572,7 +619,7 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
             let j=history.len()as u32;
             if let Some((_,old))=best.insert(k,(ng,j)){nodes.remove(&old);}
             history.push([i,pack_move(a)]);
-            nodes.insert(j,Node{state:next,g:ng});open.push(Reverse((ng+nh,nh,j)));
+            nodes.insert(j,Node{state:store(next),g:ng});open.push(Reverse((ng+nh,nh,j)));
         }
     }
     Solution{status:"unsolvable",path:vec![],visited:best.len(),expanded}
@@ -823,5 +870,33 @@ mod necessity_tests {
             checked+=1;
         }
         assert_eq!(checked,3);assert!(had_rise);
+    }
+}
+
+#[cfg(test)]
+mod frontier_codec_tests{
+    use super::*;
+    #[test]
+    fn packed_frontier_preserves_piece_order_and_water(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let mut s=State::new(&stage).unwrap();
+            let key=KeyCodec::new(&s);let codec=FrontierCodec::new(&s,&key);
+            for step in c["steps"].as_array().unwrap(){
+                let t=codec.unpack(&codec.pack(&s,&key));
+                assert_eq!(s.snapshot(),t.snapshot());
+                assert_eq!(key.key(&s),key.key(&t));
+                let a:Action=serde_json::from_value(step["action"].clone()).unwrap();
+                s=s.apply(a).unwrap();assert_eq!(s.snapshot(),t.apply(a).unwrap().snapshot());
+            }
+            assert_eq!(s.snapshot(),codec.unpack(&codec.pack(&s,&key)).snapshot());
+        }
+        let stage=Stage{name:"wide packed".into(),n:12,start:[11,11],
+            layers:vec![Layer{holes:vec![[10,11]],blocks:vec![]},
+                        Layer{holes:vec![[0,0]],blocks:vec![]}],water_enabled:true};
+        let s=State::new(&stage).unwrap().apply(Action::Insert{z:0,p:[10,11]}).unwrap();
+        let key=KeyCodec::new(&s);let codec=FrontierCodec::new(&s,&key);
+        assert_eq!(s.snapshot(),codec.unpack(&codec.pack(&s,&key)).snapshot());
     }
 }

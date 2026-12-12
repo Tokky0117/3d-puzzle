@@ -130,7 +130,7 @@ jobs:
 
   wet-generation:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -162,6 +162,24 @@ jobs:
             cap: 100000
             min: 10
             proof_cap: 1000000
+          - n: 5
+            layers: 2
+            percent: 76
+            fixed: 30
+            seed: 4000
+            attempts: 128
+            cap: 100000
+            min: 12
+            proof_cap: 1000000
+          - n: 6
+            layers: 3
+            percent: 75
+            fixed: 40
+            seed: 5000
+            attempts: 96
+            cap: 100000
+            min: 12
+            proof_cap: 1000000
     steps:
       - uses: actions/checkout@v4
       - name: Generate globally proven wet candidate
@@ -169,9 +187,35 @@ jobs:
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- generate ${{ matrix.n }} ${{ matrix.layers }} ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} ${{ matrix.min }} ${{ matrix.proof_cap }} > wet-candidate.json
           node tools/pc-solver/verify-wet.mjs wet-candidate.json
           cat wet-candidate.json
+      - name: Targeted 5M and 10M state retries
+        if: ${{ matrix.n >= 5 }}
+        run: |
+          BIN=tools/pc-solver/target/release/examples/wet_generate
+          mkdir -p retries
+          # Retry at most two deterministic seeds with a known bounded-search failure.
+          node -e 'const d=require("./wet-candidate.json");console.log([...(d.pending||[]),...(d.limited_seeds||[]).filter(x=>x.phase==="normal")].slice(0,2).map(x=>x.seed).join("\\n"))' > retries/seeds.txt
+          while read -r seed; do
+            [ -n "$seed" ] || continue
+            for cap in 5000000 10000000; do
+              out="retries/seed-${seed}-${cap}.json"
+              # Stop the process rather than risk exhausting the entire 16GB runner.
+              # A killed/failed run is not an unsolvability result.
+              if (ulimit -v 12582912; /usr/bin/time -f "seed=$seed cap=$cap peak_RSS_kib=%M elapsed_s=%e" "$BIN" generate ${{ matrix.n }} ${{ matrix.layers }} ${{ matrix.percent }} ${{ matrix.fixed }} "$seed" 1 "$cap" ${{ matrix.min }} "$cap") > "$out"; then
+                node tools/pc-solver/verify-wet.mjs "$out"
+                cat "$out"
+                if node -e 'const d=require("./"+process.argv[1]);process.exit(d.status==="candidate"||!d.full_limit&&!d.rise_limit&&!d.dry_limit?0:1)' "$out"; then break; fi
+              else
+                echo "Resource limit or process failure for seed $seed cap $cap; proof unknown"
+                rm -f "$out"
+                break
+              fi
+            done
+          done < retries/seeds.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: wet-${{ matrix.n }}-${{ matrix.layers }}-${{ matrix.seed }}
-          path: wet-candidate.json
+          path: |
+            wet-candidate.json
+            retries/
           retention-days: 14
