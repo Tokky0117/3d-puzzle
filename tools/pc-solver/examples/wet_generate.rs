@@ -733,14 +733,20 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }else{
                 let mut dry=stage.clone();dry.water_enabled=false;
                 let d=solve_astar(State::new(&dry)?,proof_cap);
-                let restricted=solve_without_rise(root.clone(),proof_cap);
+                let relaxation=relaxed_no_rise(&stage,proof_cap.min(200_000))?;
+                let restricted=if relaxation["status"]=="unsolvable"{
+                    let visited=relaxation["layers"].as_array().unwrap().iter().map(|r|r["visited"].as_u64().unwrap() as usize).sum();
+                    let expanded=relaxation["layers"].as_array().unwrap().iter().map(|r|r["expanded"].as_u64().unwrap() as usize).sum();
+                    Solution{status:"unsolvable",path:vec![],visited,expanded}
+                }else{solve_without_rise(root.clone(),proof_cap)};
                 let strict=audit_shortest_strict(root,full.path.len(),cap);
                 let (water,rises)=replay(&stage,&full,false)?;
                 let proven=d.status=="unsolvable"&&restricted.status=="unsolvable"&&strict.status=="pass";
                 json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"seed":src["seed"],"shortest":full.path.len(),
                     "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),
                     "water_necessity":necessity(&full,&d),"rise_necessity":necessity(&full,&restricted),
-                    "witness":full.path,"water_inserts":water,"rises":rises,"strict_audit":strict})
+                    "witness":full.path,"water_inserts":water,"rises":rises,"strict_audit":strict,
+                    "rise_proof":if relaxation["status"]=="unsolvable"{"relaxed-no-rise-v1"}else{"global-astar"},"relaxation":relaxation})
             }
         },
         Some("strict-audit") if a.len()==4=>{
