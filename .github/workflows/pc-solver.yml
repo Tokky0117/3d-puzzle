@@ -552,6 +552,7 @@ jobs:
           done
 
   wet-outer-hole:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -577,4 +578,39 @@ jobs:
         with:
           name: wet-outer-${{ matrix.seed }}
           path: wet-outer.json
+          retention-days: 14
+
+  dry-single-12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - percent: 80
+            fixed: 35
+            seed: 30000
+          - percent: 80
+            fixed: 45
+            seed: 30000
+          - percent: 80
+            fixed: 55
+            seed: 30000
+          - percent: 85
+            fixed: 45
+            seed: 30000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile bounded single-layer scan
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_scan
+      - name: Scan 12x12 single-layer dry candidates
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_scan 12 ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} 12 500000) > dry-single.json
+          node tools/pc-solver/verify-benchmark.mjs dry-single.json
+          cat dry-single.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dry-single-12-${{ matrix.percent }}-${{ matrix.fixed }}
+          path: dry-single.json
           retention-days: 14
