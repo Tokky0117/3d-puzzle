@@ -1,0 +1,59 @@
+{
+  "run": 48923495112,
+  "reports": [
+    {
+      "name": "dry-goal-12-2layer-34000",
+      "rows": [
+        {
+          "astar_shortest": 32,
+          "astar_status": "solved",
+          "certified_shortest": 32,
+          "elapsed_ms": 7661,
+          "visited": 329124,
+          "z": 0
+        },
+        {
+          "astar_shortest": null,
+          "astar_status": "limit",
+          "certified_shortest": 24,
+          "elapsed_ms": 40628,
+          "visited": 1999995,
+          "z": 1
+        }
+      ],
+      "shortest": 56,
+      "status": "incomplete"
+    },
+    {
+      "name": "dry-goal-12-3layer-34100",
+      "rows": [
+        {
+          "astar_shortest": 32,
+          "astar_status": "solved",
+          "certified_shortest": 32,
+          "elapsed_ms": 10871,
+          "visited": 329124,
+          "z": 0
+        },
+        {
+          "astar_shortest": 14,
+          "astar_status": "solved",
+          "certified_shortest": 14,
+          "elapsed_ms": 12953,
+          "visited": 328657,
+          "z": 1
+        },
+        {
+          "astar_shortest": null,
+          "astar_status": "limit",
+          "certified_shortest": 52,
+          "elapsed_ms": 55657,
+          "visited": 1981141,
+          "z": 2
+        }
+      ],
+      "shortest": 98,
+      "status": "incomplete"
+    }
+  ]
+}
