@@ -22,6 +22,11 @@ jobs:
       - name: Wet BFS versus full-state A-star
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_compare
+      - name: Water and rise necessity audit
+        run: |
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- fixtures 100000 > wet-audit.json
+          node tools/pc-solver/verify-wet.mjs wet-audit.json
+          cat wet-audit.json
       - name: Wide board JS/Rust frame parity
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wide_parity > wide-parity.json
@@ -121,4 +126,49 @@ jobs:
         with:
           name: reference-${{ matrix.percent }}-${{ matrix.fixed }}-${{ matrix.seed }}
           path: reference/
+          retention-days: 14
+
+  wet-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - n: 4
+            layers: 2
+            percent: 75
+            fixed: 25
+            seed: 1000
+            attempts: 128
+            cap: 50000
+            min: 6
+          - n: 4
+            layers: 3
+            percent: 75
+            fixed: 35
+            seed: 2000
+            attempts: 128
+            cap: 100000
+            min: 8
+          - n: 5
+            layers: 3
+            percent: 80
+            fixed: 40
+            seed: 3000
+            attempts: 96
+            cap: 100000
+            min: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate globally proven wet candidate
+        run: |
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- generate ${{ matrix.n }} ${{ matrix.layers }} ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} ${{ matrix.min }} > wet-candidate.json
+          node tools/pc-solver/verify-wet.mjs wet-candidate.json
+          cat wet-candidate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-${{ matrix.n }}-${{ matrix.layers }}-${{ matrix.seed }}
+          path: wet-candidate.json
           retention-days: 14

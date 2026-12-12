@@ -500,10 +500,19 @@ impl KeyCodec {
     }
 }
 pub fn solve_astar(root:State,cap:usize)->Solution{
+    solve_astar_mode(root,cap,false)
+}
+// Remove only transitions whose real automatic frames include a rise.
+// Do not change the settling physics or infer rises from the final layer alone.
+pub fn solve_without_rise(root:State,cap:usize)->Solution{
+    solve_astar_mode(root,cap,true)
+}
+fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     let codec=KeyCodec::new(&root);
     // Choose a conservative wet relaxation and the full key; never omit prior layers when water can rise.
     if (codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()))||cap>u32::MAX as usize{
+        if forbid_rise{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
         return solve(root,cap);
     }
     let wet=codec.wet;
@@ -531,7 +540,10 @@ pub fn solve_astar(root:State,cap:usize)->Solution{
         for a in state.actions(){
             let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
             if !wet&&z!=state.bz{continue;}
-            let next=state.apply_legal(a,|_,_|{});let k=key(&next);
+            let mut rose=false;
+            let next=state.apply_legal(a,|_,kind|{if kind=="rise"{rose=true;}});
+            if forbid_rise&&rose{continue;}
+            let k=key(&next);
             let ng=g+1;
             if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
             let Some(nh)=bound(&next)else{continue;};
@@ -737,5 +749,59 @@ mod action_cache_tests {
                 s=next;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod necessity_tests {
+    use super::*;
+    // Independent exhaustive BFS using the uncompressed full state key and public
+    // traced transition API. Only a real "rise" frame excludes an edge.
+    fn no_rise_bfs(root:State,cap:usize)->(&'static str,usize){
+        let mut seen=HashSet::from([root.key()]);
+        let mut q=VecDeque::from([(root,0usize)]);
+        while let Some((s,g))=q.pop_front(){
+            if s.clear{return ("solved",g);}
+            for a in s.actions(){
+                let mut rise=false;
+                let t=s.apply_traced(a,|_,kind|rise|=kind=="rise").unwrap();
+                if rise||seen.contains(&t.key()){continue;}
+                if seen.len()>=cap{return ("limit",0);}
+                seen.insert(t.key());q.push_back((t,g+1));
+            }
+        }
+        ("unsolvable",0)
+    }
+    #[test]
+    fn restricted_search_matches_independent_bfs(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        let mut checked=0;let mut had_rise=false;
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            if !stage.water_enabled||!c["shortest"].is_number(){continue;}
+            let s=State::new(&stage).unwrap();
+            let ordinary=solve_astar(s.clone(),100_000);
+            assert_eq!(ordinary.status,"solved");
+            let (status,length)=no_rise_bfs(s.clone(),100_000);
+            let restricted=solve_without_rise(s.clone(),100_000);
+            if status!="limit"&&restricted.status!="limit"{
+                assert_eq!(restricted.status,status);
+                if status=="solved"{assert_eq!(restricted.path.len(),length);}
+            }
+            if restricted.status=="solved"{
+                let mut t=s.clone();
+                for a in restricted.path{
+                    t=t.apply_traced(a,|_,kind|assert_ne!(kind,"rise")).unwrap();
+                }
+                assert!(t.clear);
+            }
+            let mut t=s;
+            for a in ordinary.path{
+                t=t.apply_traced(a,|_,kind|had_rise|=kind=="rise").unwrap();
+            }
+            assert_eq!(solve_without_rise(State::new(&stage).unwrap(),0).status,"limit");
+            checked+=1;
+        }
+        assert_eq!(checked,3);assert!(had_rise);
     }
 }
