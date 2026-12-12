@@ -70,15 +70,31 @@ jobs:
 
   difficulty-reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - percent: 80
             seed: 42
+            fixed: 0
+            attempts: 16
+            cap: 1000000
+          - percent: 75
+            seed: 200
+            fixed: 25
+            attempts: 32
+            cap: 500000
+          - percent: 80
+            seed: 400
+            fixed: 35
+            attempts: 32
+            cap: 500000
           - percent: 85
-            seed: 100
+            seed: 600
+            fixed: 40
+            attempts: 32
+            cap: 500000
     steps:
       - uses: actions/checkout@v4
       - name: Bounded 10x10 three-layer reference candidate
@@ -86,10 +102,10 @@ jobs:
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml
           BIN=tools/pc-solver/target/release/puzzle-pc
           mkdir -p reference
-          "$BIN" generate-multi 10 3 ${{ matrix.percent }} ${{ matrix.seed }} 16 100000 12 > reference/generation.json
+          "$BIN" generate-multi 10 3 ${{ matrix.percent }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} 12 ${{ matrix.fixed }} > reference/generation.json
           node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("reference/generation.json"));if(c.status==="candidate")fs.writeFileSync("reference/stage.json",JSON.stringify(c.stage));'
           if [ -f reference/stage.json ]; then
-            /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" astar reference/stage.json 1000000 > reference/astar.json
+            /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" astar reference/stage.json 2000000 > reference/astar.json
             node tools/pc-solver/difficulty-profile.mjs candidate reference/generation.json reference/astar.json > reference/profile.json
           else
             node tools/pc-solver/difficulty-profile.mjs candidate reference/generation.json > reference/profile.json
@@ -98,6 +114,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reference-${{ matrix.percent }}-${{ matrix.seed }}
+          name: reference-${{ matrix.percent }}-${{ matrix.fixed }}-${{ matrix.seed }}
           path: reference/
           retention-days: 14
