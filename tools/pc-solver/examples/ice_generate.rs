@@ -1,3 +1,4 @@
+use puzzle_pc::gamefactory_generation::{necessity,Necessity};
 use puzzle_pc::{Action,dense_candidate,ice::{IceStage,IceState,IceBlock,IceLayer,IceRestrictions,solve_ice,solve_ice_restricted}};
 use serde_json::{json,Value};
 use std::{fs,env};
@@ -17,13 +18,13 @@ fn check(stage:&IceStage,cap:usize,min:usize,wet:bool,stats:&mut Value)->Option<
  }
  if !s.is_clear()||breaks==0{bump(stats,"no_witness_break");return None;}
  let no_break=solve_ice_restricted(root.clone(),cap,IceRestrictions{forbid_break:true,..Default::default()});
- if no_break.status!="unsolvable"{bump(stats,if no_break.status=="limit"{"break_proof_limit"}else{"break_optional"});return None;}
+ match necessity(no_break.status){Necessity::Required=>{},Necessity::Unknown=>{bump(stats,"break_proof_limit");return None;},Necessity::Optional=>{bump(stats,"break_optional");return None;}}
  let mut water=None;let mut rise=None;
  if wet{
   let w=solve_ice_restricted(root.clone(),cap,IceRestrictions{forbid_water:true,..Default::default()});
-  if w.status!="unsolvable"{bump(stats,if w.status=="limit"{"water_proof_limit"}else{"water_optional"});return None;}
+  match necessity(w.status){Necessity::Required=>{},Necessity::Unknown=>{bump(stats,"water_proof_limit");return None;},Necessity::Optional=>{bump(stats,"water_optional");return None;}}
   let r=solve_ice_restricted(root,cap,IceRestrictions{forbid_rise:true,..Default::default()});
-  if r.status!="unsolvable"{bump(stats,if r.status=="limit"{"rise_proof_limit"}else{"rise_optional"});return None;}
+  match necessity(r.status){Necessity::Required=>{},Necessity::Unknown=>{bump(stats,"rise_proof_limit");return None;},Necessity::Optional=>{bump(stats,"rise_optional");return None;}}
   water=Some(w);rise=Some(r);
  }
  let inserts=sol.path.iter().filter(|a|matches!(a,Action::Insert{..})).count();
