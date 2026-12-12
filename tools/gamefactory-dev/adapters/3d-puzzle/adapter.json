@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "game": "3d-puzzle",
+  "roles": {
+    "gameplay": "ルール・状態遷移",
+    "graphics": "描画・投影",
+    "motion": "モーション",
+    "stage-generation": "ステージ生成",
+    "stage-quality": "品質評価",
+    "solver": "探索・照合",
+    "design": "UI（実機未接続）",
+    "input": "操作基礎",
+    "sound": "音声（未接続）",
+    "integration": "共通部品・PWA・統合検証",
+    "save": "端末保存・復元"
+  },
+  "profiles": {
+    "quick": [
+      "vendor-check",
+      "physics-unit",
+      "physics-parity",
+      "graphics-unit",
+      "graphics-parity",
+      "motion",
+      "rules",
+      "water",
+      "projection",
+      "walls",
+      "render",
+      "catalogue",
+      "progress",
+      "discovery",
+      "aids",
+      "pwa-shell"
+    ],
+    "quality": [
+      "quality-replay",
+      "fixtures"
+    ],
+    "solver": [
+      "rust-tests",
+      "ice-parity",
+      "search-smoke"
+    ],
+    "integration": [
+      "vendor-check",
+      "physics-unit",
+      "physics-parity",
+      "graphics-unit",
+      "graphics-parity",
+      "motion",
+      "rules",
+      "water",
+      "projection",
+      "walls",
+      "render",
+      "catalogue",
+      "progress",
+      "discovery",
+      "aids",
+      "pwa-shell",
+      "quality-replay",
+      "fixtures",
+      "rust-tests",
+      "ice-parity",
+      "search-smoke"
+    ],
+    "full": [
+      "vendor-check",
+      "physics-unit",
+      "physics-parity",
+      "graphics-unit",
+      "graphics-parity",
+      "motion",
+      "rules",
+      "water",
+      "projection",
+      "walls",
+      "render",
+      "catalogue",
+      "progress",
+      "discovery",
+      "aids",
+      "pwa-shell",
+      "quality-replay",
+      "fixtures",
+      "rust-tests",
+      "ice-parity",
+      "search-smoke",
+      "exhaustive"
+    ],
+    "legacy-generation": [
+      "generator",
+      "quality-test"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "rules",
+      "role": "gameplay",
+      "argv": [
+        "node",
+        "tools/layered-test/test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "water",
+      "role": "gameplay",
+      "argv": [
+        "node",
+        "tools/layered-test/water-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/water-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "projection",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/projection-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/projection-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "walls",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/wall-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/wall-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "render",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/render-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/render-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "motion",
+      "role": "motion",
+      "argv": [
+        "node",
+        "tools/layered-test/motion-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/motion-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "generator",
+      "role": "stage-generation",
+      "argv": [
+        "node",
+        "tools/layered-test/generator-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/generator-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "quality-test",
+      "role": "stage-quality",
+      "argv": [
+        "node",
+        "tools/layered-test/quality-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/quality-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 180
+    },
+    {
+      "id": "exhaustive",
+      "role": "stage-quality",
+      "argv": [
+        "node",
+        "tools/layered-test/exhaustive-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/exhaustive-test.mjs",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 900
+    },
+    {
+      "id": "fixtures",
+      "role": "solver",
+      "argv": [
+        "node",
+        "tools/pc-solver/verify-fixtures.mjs"
+      ],
+      "requires": [
+        "tools/pc-solver/verify-fixtures.mjs",
+        "tools/pc-solver/fixtures.json",
+        "tools/layered-test/engine.mjs"
+      ],
+      "timeout": 180
+    },
+    {
+      "id": "rust-tests",
+      "role": "solver",
+      "argv": [
+        "cargo",
+        "test",
+        "--release",
+        "--manifest-path",
+        "tools/pc-solver/Cargo.toml"
+      ],
+      "requires": [
+        "tools/pc-solver/Cargo.toml"
+      ],
+      "timeout": 900
+    },
+    {
+      "id": "solver-smoke",
+      "role": "solver",
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--manifest-path",
+        "tools/pc-solver/Cargo.toml",
+        "--",
+        "solve",
+        "tools/pc-solver/dense-5x5.json",
+        "100000"
+      ],
+      "requires": [
+        "tools/pc-solver/Cargo.toml",
+        "tools/pc-solver/dense-5x5.json"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "vendor-check",
+      "role": "integration",
+      "argv": [
+        "python",
+        "tools/gamefactory-check.py",
+        "vendor"
+      ],
+      "requires": [
+        "tools/gamefactory-check.py",
+        "tools/layered-test/vendor/gamefactory/origin.json",
+        "tools/pc-solver/src/vendor/gamefactory/origin.json",
+        "tools/pc-solver/vendor/gamefactory/origin.json"
+      ],
+      "timeout": 30
+    },
+    {
+      "id": "physics-unit",
+      "role": "gameplay",
+      "argv": [
+        "node",
+        "tools/layered-test/gamefactory-physics-unit-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/gamefactory-physics-unit-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "physics-parity",
+      "role": "gameplay",
+      "argv": [
+        "node",
+        "tools/layered-test/gamefactory-physics-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/gamefactory-physics-test.mjs"
+      ],
+      "timeout": 180
+    },
+    {
+      "id": "graphics-unit",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/gamefactory-graphics-unit-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/gamefactory-graphics-unit-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "graphics-parity",
+      "role": "graphics",
+      "argv": [
+        "node",
+        "tools/layered-test/gamefactory-graphics-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/gamefactory-graphics-test.mjs"
+      ],
+      "timeout": 180
+    },
+    {
+      "id": "catalogue",
+      "role": "stage-quality",
+      "argv": [
+        "node",
+        "tools/layered-test/trial-stages-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/trial-stages-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "progress",
+      "role": "save",
+      "argv": [
+        "node",
+        "tools/layered-test/trial-progress-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/trial-progress-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "discovery",
+      "role": "save",
+      "argv": [
+        "node",
+        "tools/layered-test/hole-discovery-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/hole-discovery-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "aids",
+      "role": "save",
+      "argv": [
+        "node",
+        "tools/layered-test/trial-aids-test.mjs"
+      ],
+      "requires": [
+        "tools/layered-test/trial-aids-test.mjs"
+      ],
+      "timeout": 120
+    },
+    {
+      "id": "pwa-shell",
+      "role": "integration",
+      "argv": [
+        "python",
+        "tools/gamefactory-check.py",
+        "shell"
+      ],
+      "requires": [
+        "tools/gamefactory-check.py",
+        "tools/layered-test/index.html",
+        "tools/layered-test/sw.js"
+      ],
+      "timeout": 30
+    },
+    {
+      "id": "quality-replay",
+      "role": "stage-quality",
+      "argv": [
+        "python",
+        "tools/gamefactory-check.py",
+        "quality"
+      ],
+      "requires": [
+        "tools/gamefactory-check.py",
+        "tools/pc-solver/difficulty-profile.mjs",
+        "tools/pc-solver/trial-difficulty-v128.json",
+        "tools/pc-solver/ice-generation-dry-4-v134.json",
+        "tools/pc-solver/Cargo.toml"
+      ],
+      "timeout": 480
+    },
+    {
+      "id": "ice-parity",
+      "role": "solver",
+      "argv": [
+        "python",
+        "tools/gamefactory-check.py",
+        "ice"
+      ],
+      "requires": [
+        "tools/gamefactory-check.py",
+        "tools/pc-solver/ice-fixtures.mjs",
+        "tools/pc-solver/verify-ice.mjs",
+        "tools/pc-solver/Cargo.toml"
+      ],
+      "timeout": 480
+    },
+    {
+      "id": "search-smoke",
+      "role": "solver",
+      "argv": [
+        "python",
+        "tools/gamefactory-check.py",
+        "smoke"
+      ],
+      "requires": [
+        "tools/gamefactory-check.py",
+        "tools/pc-solver/dense-5x5.json",
+        "tools/pc-solver/Cargo.toml"
+      ],
+      "timeout": 180
+    }
+  ]
+}
