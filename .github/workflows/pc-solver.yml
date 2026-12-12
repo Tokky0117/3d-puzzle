@@ -581,6 +581,7 @@ jobs:
           retention-days: 14
 
   dry-single-next:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -635,4 +636,43 @@ jobs:
         with:
           name: dry-single-next-${{ matrix.label }}
           path: dry-single.json
+          retention-days: 14
+
+  wet-rise-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 27002
+            full: 0
+          - seed: 27009
+            full: 0
+          - seed: 27012
+            full: 10000000
+          - seed: 27017
+            full: 10000000
+          - seed: 27020
+            full: 0
+          - seed: 27028
+            full: 0
+          - seed: 27031
+            full: 10000000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test bounded no-rise search
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml bounded_no_rise
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example rise_retry
+      - name: Prove no-rise necessity within optimum and optionally for all solutions
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/rise_retry tools/pc-solver/wet-outer-27000-report.json ${{ matrix.seed }} 1000000 ${{ matrix.full }}) > rise-retry.json
+          node tools/pc-solver/verify-wet.mjs rise-retry.json
+          cat rise-retry.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-rise-retry-${{ matrix.seed }}
+          path: rise-retry.json
           retention-days: 14
