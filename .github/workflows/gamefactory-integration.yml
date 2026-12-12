@@ -5,6 +5,8 @@ on:
     paths:
       - 'tools/layered-test/**'
       - 'tools/pc-solver/**'
+      - 'tools/gamefactory-check.py'
+      - 'tools/gamefactory-dev/**'
       - '.github/workflows/gamefactory-integration.yml'
 permissions:
   contents: read
@@ -17,57 +19,74 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify pinned common library
+      - name: GameFactory quick profile
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/layered-test/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); for(const entry of [m,...(m.additional??[])]){const b=fs.readFileSync(dir+entry.local); const actual=crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"); if(actual!==entry.gitBlobSha)throw Error("vendor mismatch: "+entry.local); console.log(entry.local,actual);}'
-      - name: Motion and input parity and game regression
+          python tools/gamefactory-dev/harness/run.py check quick --game 3d-puzzle --root .
+          python tools/gamefactory-dev/harness/run.py run quick --game 3d-puzzle --root . --log-root "${RUNNER_TEMP}/gamefactory"
+      - name: Show task reports
+        if: always()
         run: |
-          node tools/layered-test/gamefactory-physics-unit-test.mjs
-          node tools/layered-test/gamefactory-physics-test.mjs
-          node tools/layered-test/gamefactory-graphics-unit-test.mjs
-          node tools/layered-test/gamefactory-graphics-test.mjs
-          node tools/layered-test/motion-test.mjs
-          node tools/layered-test/test.mjs
-          node tools/layered-test/water-test.mjs
-          node tools/layered-test/projection-test.mjs
-          node tools/layered-test/wall-test.mjs
-          node tools/layered-test/render-test.mjs
-          node tools/layered-test/trial-stages-test.mjs
-          node tools/layered-test/trial-progress-test.mjs
-          node tools/layered-test/hole-discovery-test.mjs
-          node tools/layered-test/trial-aids-test.mjs
-          node --check tools/layered-test/sw.js
-          node --input-type=module -e 'import fs from "node:fs"; const s=fs.readFileSync("tools/layered-test/index.html","utf8"); const m=s.match(/<script type="module">([\s\S]*?)<\/script>/); if(!m)throw Error("module script missing"); fs.writeFileSync("/tmp/gamefactory-page.mjs",m[1]);'
-          node --check /tmp/gamefactory-page.mjs
+          if [ -d "${RUNNER_TEMP}/gamefactory" ]; then
+            find "${RUNNER_TEMP}/gamefactory" -name report.json -exec cat {} \;
+            find "${RUNNER_TEMP}/gamefactory" -name '*.log' -exec sh -c 'echo "=== $1"; tail -n 20 "$1"' sh {} \;
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gamefactory-quick
+          path: ${{ runner.temp }}/gamefactory
+          if-no-files-found: ignore
   rust-ice-parity:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Rust search unit and solver regression
+      - name: Verify pinned sources and Rust library unit tests
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/pc-solver/src/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); for(const e of [m,...(m.additional??[])]){const b=fs.readFileSync(dir+e.local); if(crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!==e.gitBlobSha)throw Error("Rust vendor mismatch: "+e.local);}'
+          python tools/gamefactory-check.py vendor
           rustc --edition=2021 --test tools/pc-solver/src/vendor/gamefactory/search.rs -o /tmp/gamefactory-search-test
           /tmp/gamefactory-search-test
-          cargo test --release --manifest-path tools/pc-solver/Cargo.toml
-      - name: Independent Rust and JS physics and search parity
+          rustc --edition=2021 --test tools/pc-solver/src/vendor/gamefactory/generation.rs -o /tmp/gamefactory-generation-test
+          /tmp/gamefactory-generation-test
+      - name: GameFactory solver profile
         run: |
-          node tools/pc-solver/ice-fixtures.mjs > /tmp/ice-fixtures.json
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example ice_parity -- /tmp/ice-fixtures.json > /tmp/ice-rust.json
-          node tools/pc-solver/verify-ice.mjs /tmp/ice-rust.json
+          python tools/gamefactory-dev/harness/run.py check solver --game 3d-puzzle --root .
+          python tools/gamefactory-dev/harness/run.py run solver --game 3d-puzzle --root . --log-root "${RUNNER_TEMP}/gamefactory"
+      - name: Show task reports
+        if: always()
+        run: |
+          if [ -d "${RUNNER_TEMP}/gamefactory" ]; then
+            find "${RUNNER_TEMP}/gamefactory" -name report.json -exec cat {} \;
+            find "${RUNNER_TEMP}/gamefactory" -name '*.log' -exec sh -c 'echo "=== $1"; tail -n 20 "$1"' sh {} \;
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gamefactory-solver
+          path: ${{ runner.temp }}/gamefactory
+          if-no-files-found: ignore
   generation-quality:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Quality and seeded generation regression
+      - name: GameFactory quality profile
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/pc-solver/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); const b=fs.readFileSync(dir+m.local); if(crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!==m.gitBlobSha)throw Error("quality vendor mismatch");'
-          node tools/pc-solver/gamefactory-quality-unit-test.mjs
-          node tools/pc-solver/difficulty-profile.mjs catalogue > /tmp/difficulty.json
-          node tools/pc-solver/gamefactory-report-parity.mjs difficulty /tmp/difficulty.json tools/pc-solver/trial-difficulty-v128.json
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example ice_generate -- dry 4 44000 96 30000 4 > /tmp/ice-gen.json
-          node tools/pc-solver/gamefactory-report-parity.mjs ice-generation /tmp/ice-gen.json tools/pc-solver/ice-generation-dry-4-v134.json
+          python tools/gamefactory-dev/harness/run.py check quality --game 3d-puzzle --root .
+          python tools/gamefactory-dev/harness/run.py run quality --game 3d-puzzle --root . --log-root "${RUNNER_TEMP}/gamefactory"
+      - name: Show task reports
+        if: always()
+        run: |
+          if [ -d "${RUNNER_TEMP}/gamefactory" ]; then
+            find "${RUNNER_TEMP}/gamefactory" -name report.json -exec cat {} \;
+            find "${RUNNER_TEMP}/gamefactory" -name '*.log' -exec sh -c 'echo "=== $1"; tail -n 20 "$1"' sh {} \;
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gamefactory-quality
+          path: ${{ runner.temp }}/gamefactory
+          if-no-files-found: ignore
       - name: Search time and peak RSS comparison (bounded, informational)
         run: |
           cargo test --release --manifest-path tools/pc-solver/Cargo.toml --lib --no-run --message-format=json > /tmp/test-build.jsonl
