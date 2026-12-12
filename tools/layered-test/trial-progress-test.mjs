@@ -3,7 +3,14 @@ import {readFileSync} from 'node:fs';
 import {trialStages} from './trial-stages.mjs';
 import {trialShortest,thresholds,rateClear,readProgress,recordClear,visibleGoals,createProgressStore,STORAGE_KEY} from './trial-progress.mjs';
 
-assert.equal(Object.keys(trialShortest).length,trialStages.length);
+import {certifiedSpecialShortest,certifiedSpecialStages} from './certified-special-stages.mjs';
+assert.equal(Object.keys(trialShortest).length,trialStages.length+certifiedSpecialStages.length);
+for(const [id,shortest] of Object.entries(certifiedSpecialShortest)){
+ assert.equal(thresholds(id).shortest,shortest);assert.equal(rateClear(id,shortest),3);
+ assert.equal(rateClear(id,Math.ceil(shortest*13/10)+1),1);
+ const records=Object.create(null);recordClear(records,id,shortest);
+ assert.equal(visibleGoals(readProgress(JSON.stringify({version:1,records})),id).bestStars,3);
+}
 let checks=0;
 for(const {id} of trialStages){
  const c=JSON.parse(readFileSync(new URL('../pc-solver/'+id+'.json',import.meta.url),'utf8'));
