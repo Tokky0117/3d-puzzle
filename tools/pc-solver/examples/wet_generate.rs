@@ -1,5 +1,6 @@
 // PC-only generator and exact necessity audit. All search is global.
-use puzzle_pc::{Action,Stage,State,Solution,dense_candidate,solve_astar,solve_without_rise};
+use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise};
+use std::collections::HashSet;
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant};
 
@@ -112,6 +113,111 @@ fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,ca
     Ok(json!({"status":"no-candidate","attempted":attempts,"unstable":unstable,"dry_solved":dry_solved,"dry_limit":dry_limit,
        "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,"pending":pending,"limited_seeds":limited_seeds,"elapsed_ms":now.elapsed().as_millis()}))
 }
+// Guided candidates preserve a proven puzzle as a starting point, not as
+// a proof. All candidates are searched globally again. Expanding by an even
+// number of cells preserves the old rotation center; outer-ring pieces
+// are randomized rather than sealing off the old puzzle with a fixed wall.
+fn guided_variant(base:&Stage,base_path:&[Action],n:usize,depth:usize,pct:usize,seed:u64)->Result<(Stage,Vec<Action>),String>{
+    let mut rng=seed^0xc96c5795d7870f42;
+    let mut s=base.clone();let pad=(n-base.n)/2;
+    let mut path=base_path.to_vec();
+    s.name=format!("guided-{}-{n}-{depth}-{seed}",base.name);
+    if pad>0{
+        s.n=n;s.start=[base.start[0]+pad,base.start[1]+pad];
+        for l in &mut s.layers{
+            for p in &mut l.holes{p[0]+=pad;p[1]+=pad;}
+            for b in &mut l.blocks{for p in &mut b.cells{p[0]+=pad;p[1]+=pad;}}
+            let mut ring:Vec<[usize;2]>=(0..n*n).map(|i|[i%n,i/n]).filter(|p|
+                p[0]<pad||p[0]>=n-pad||p[1]<pad||p[1]>=n-pad).collect();
+            for i in (1..ring.len()).rev(){let j=next(&mut rng,i+1);ring.swap(i,j);}
+            let occupied:usize=l.blocks.iter().map(|b|b.cells.len()).sum();
+            let add=(n*n*pct/100).saturating_sub(occupied).min(ring.len());
+            for &p in &ring[..add]{l.blocks.push(Block{fixed:next(&mut rng,3)!=0,cells:vec![p]});}
+        }
+        for a in &mut path{if let Action::Insert{p,..}=a{p[0]+=pad;p[1]+=pad;}}
+    }else if depth==base.layers.len()||seed%2==0{
+        // One local edit: toggle mobility, shift a piece, or shift a hole.
+        // State::new rejects overlaps, invalid starts, and unstable geometry.
+        let z=next(&mut rng,s.layers.len());
+        let l=&mut s.layers[z];
+        match next(&mut rng,3){
+            0 if !l.blocks.is_empty()=>{let i=next(&mut rng,l.blocks.len());l.blocks[i].fixed=!l.blocks[i].fixed;},
+            1 if !l.blocks.is_empty()=>{
+                let i=next(&mut rng,l.blocks.len());let [dx,dy]=[[0i32,-1],[1,0],[0,1],[-1,0]][next(&mut rng,4)];
+                let moved:Vec<_>=l.blocks[i].cells.iter().map(|p|[p[0] as i32+dx,p[1] as i32+dy]).collect();
+                if moved.iter().all(|p|p.iter().all(|&v|v>=0&&v<n as i32)){
+                    l.blocks[i].cells=moved.into_iter().map(|p|[p[0]as usize,p[1]as usize]).collect();
+                }
+            },
+            _=>{let i=next(&mut rng,l.holes.len());l.holes[i]=[next(&mut rng,n),next(&mut rng,n)];}
+        }
+    }
+    if depth>base.layers.len(){
+        // Reserve the original solution's exit in the first added layer.
+        // This is only a generation hint, not a restriction on entrance.
+        let mut t=State::new(base)?;
+        for &a in base_path{t=t.apply(a).ok_or("invalid source witness")?;}
+        if t.snapshot()["clear"]!=true{return Err("source witness did not clear".into());}
+        let p:[usize;2]=serde_json::from_value(t.snapshot()["ball"]["p"].clone()).map_err(|e|e.to_string())?;
+        for z in base.layers.len()..depth{
+            let arrival=if z==base.layers.len(){Some([p[0]+pad,p[1]+pad])}else{None};
+            let mut l=dense_candidate_at(n,pct,seed.wrapping_add(z as u64*100003),arrival)?.layers.remove(0);
+            for b in &mut l.blocks{b.fixed=next(&mut rng,3)==0;}
+            s.layers.push(l);
+        }
+    }
+    Ok((s,path))
+}
+fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
+    if !base.water_enabled||n<base.n||n>12||(n-base.n)%2!=0||depth<base.layers.len()||depth>5||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid guided generation arguments".into());}
+    let now=Instant::now();
+    let mut seen=HashSet::new();
+    let mut original=base.clone();original.name.clear();
+    seen.insert(serde_json::to_string(&original).map_err(|e|e.to_string())?);
+    let(mut invalid,mut duplicate,mut hint_pass,mut hint_fail,mut dry_solved,mut dry_limit,mut full_limit,mut unsolvable,mut short,mut rise_solved,mut rise_limit)=(0,0,0,0,0,0,0,0,0,0,0);
+    let mut pending=Vec::new();let mut limited_seeds=Vec::new();
+    for i in 0..attempts{
+        let seed=seed.wrapping_add(i as u64);
+        let (stage,hint)=guided_variant(base,path,n,depth,pct,seed)?;
+        let root=match State::new(&stage){Ok(s)=>s,Err(_)=>{invalid+=1;continue;}};
+        let mut identity=stage.clone();identity.name.clear();
+        if !seen.insert(serde_json::to_string(&identity).map_err(|e|e.to_string())?){duplicate+=1;continue;}
+        // Check whether the old route is still legal and reaches the old exit
+        // or new layers. A failed hint does not prove impossibility: retain
+        // a deterministic subset for full search to avoid excessive bias.
+        let mut s=root.clone();let mut rises=0;let mut ok=true;
+        for a in hint{
+            match s.apply_traced(a,|_,k|{if k=="rise"{rises+=1;}}){Some(t)=>s=t,None=>{ok=false;break;}}
+        }
+        ok=ok&&rises>0&&(s.snapshot()["clear"]==true||s.snapshot()["ball"]["z"].as_u64().unwrap_or(0)>=base.layers.len() as u64);
+        if ok{hint_pass+=1;}else{hint_fail+=1;if i%4!=0{continue;}}
+        let mut dry=stage.clone();dry.water_enabled=false;
+        let d=solve_astar(State::new(&dry)?,cap);
+        match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;limited_seeds.push(seed);continue;},"unsolvable"=>{},_=>unreachable!()}
+        let full=solve_astar(root.clone(),cap);
+        match full.status{"limit"=>{full_limit+=1;limited_seeds.push(seed);continue;},"unsolvable"=>{unsolvable+=1;continue;},"solved"=>{},_=>unreachable!()}
+        if full.path.len()<min{short+=1;continue;}
+        let (water,rises)=replay(&stage,&full,false)?;
+        if rises==0{rise_solved+=1;continue;}
+        let restricted=solve_without_rise(root,proof_cap);
+        match restricted.status{"solved"=>{rise_solved+=1;continue;},"limit"=>{rise_limit+=1;},"unsolvable"=>{},_=>unreachable!()}
+        let proven=restricted.status=="unsolvable";
+        if water==0||rises==0{return Err("necessity contradicts witness".into());}
+        let report=json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,
+            "witness":full.path,"shortest":full.path.len(),"water_necessity":"all_solutions",
+            "rise_necessity":if proven{"all_solutions"}else{"unknown"},"water_inserts":water,"rises":rises,
+            "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),
+            "seed":seed,"source":base.name,"hint_preserved":ok});
+        if proven{
+            let mut out=report;out["attempted"]=json!(i+1);out["pending"]=json!(pending);
+            out["elapsed_ms"]=json!(now.elapsed().as_millis());return Ok(out);
+        }else{pending.push(report);}
+    }
+    Ok(json!({"status":"no-candidate","attempted":attempts,"invalid":invalid,"duplicate":duplicate,
+        "hint_pass":hint_pass,"hint_fail":hint_fail,"dry_solved":dry_solved,"dry_limit":dry_limit,
+        "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,
+        "pending":pending,"limited_seeds":limited_seeds,"elapsed_ms":now.elapsed().as_millis()}))
+}
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
     let output=match a.get(1).map(String::as_str){
@@ -127,8 +233,14 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }
             json!({"rows":rows})
         },
+        Some("guided") if a.len()==11=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?)?
+        },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP]".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | guided SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())

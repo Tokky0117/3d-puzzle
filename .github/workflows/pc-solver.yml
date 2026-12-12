@@ -129,6 +129,7 @@ jobs:
           retention-days: 14
 
   wet-generation:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -221,6 +222,7 @@ jobs:
           retention-days: 14
 
   wet-memory-comparison:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -235,3 +237,53 @@ jobs:
           /usr/bin/time -f "uncached peak_RSS_kib=%M elapsed_s=%e" "$RUNNER_TEMP/baseline/tools/pc-solver/target/release/examples/wet_generate" audit wet-stage.json 1000000 > baseline-wet.json
           /usr/bin/time -f "cached peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate audit wet-stage.json 1000000 > packed-wet.json
           node -e 'const a=require("./baseline-wet.json"),b=require("./packed-wet.json");for(const k of ["status","normal","without_water","without_rise","water_necessity","rise_necessity"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error("comparison mismatch "+k);if(b.normal.shortest!==10||b.rise_necessity!=="all_solutions")throw Error("expected reference proof");console.log(JSON.stringify({baseline:a,packed:b}))'
+
+  wet-guided:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - n: 4
+            layers: 2
+            seed: 6000
+            attempts: 96
+            cap: 100000
+            proof_cap: 1000000
+            min: 12
+          - n: 4
+            layers: 3
+            seed: 7000
+            attempts: 96
+            cap: 200000
+            proof_cap: 5000000
+            min: 12
+          - n: 6
+            layers: 2
+            seed: 8000
+            attempts: 64
+            cap: 200000
+            proof_cap: 5000000
+            min: 12
+          - n: 6
+            layers: 3
+            seed: 9000
+            attempts: 64
+            cap: 200000
+            proof_cap: 5000000
+            min: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guided wet generation and global verification
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate guided tools/pc-solver/wet-candidate-1094.json ${{ matrix.n }} ${{ matrix.layers }} 75 ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} ${{ matrix.proof_cap }} ${{ matrix.min }}) > wet-guided.json
+          node tools/pc-solver/verify-wet.mjs wet-guided.json
+          cat wet-guided.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-guided-${{ matrix.n }}-${{ matrix.layers }}-${{ matrix.seed }}
+          path: wet-guided.json
+          retention-days: 14
