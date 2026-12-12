@@ -31,7 +31,7 @@ for(const stage of trialStages){
   rows.push({id,n:stage.n,layers:stage.layers.length,shortest:c.shortest,water,falls,rises});
 }
 const html=read('index.html'),sw=read('sw.js');
-assert.ok(html.includes('const stages=[...legacyStages,...trialStages,...iceStages]'));
+assert.ok(html.includes('const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages]'));
 assert.ok(html.includes("get('stage')"));
 assert.ok(sw.includes("'trial-stages.mjs'"));
 assert.ok(stages.length>=15);
