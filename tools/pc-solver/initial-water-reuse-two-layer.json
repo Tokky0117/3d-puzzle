@@ -1,0 +1,12 @@
+{
+  "mode": "initial-water",
+  "cap": 30000,
+  "min": 4,
+  "stats": {
+    "attempted": 8,
+    "dry_unsolvable": 1,
+    "unsolvable": 8
+  },
+  "candidates": [],
+  "status": "no-candidate"
+}
