@@ -668,11 +668,14 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }else{output["status"]=json!("no-candidate");}
             output
         },
-        Some("replace-bottom") if a.len()==10=>{
+        Some("replace-bottom"|"replace-bottom-wide") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
-            let mut stage:Stage=serde_json::from_value(src["stage"].clone())?;
-            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
-            let core:usize=a[3].parse()?;
+            let source:Stage=serde_json::from_value(src["stage"].clone())?;
+            let source_path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            let (mut stage,path,core)=if a[1]=="replace-bottom-wide"{
+                let (padded,hint)=pad_core(&source,&source_path,a[3].parse()?)?;
+                (padded,hint,source.n)
+            }else{(source,source_path,a[3].parse::<usize>()?)};
             if stage.layers.len()!=3||!stage.water_enabled||core>=stage.n||(stage.n-core)%2!=0||core<2{return Err("invalid bottom replacement".into());}
             // Find the first real downward crossing into the bottom floor.
             // Never simulate the prefix on a board with the bottom missing:
@@ -692,13 +695,13 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let old_lower=stage.layers.pop().ok_or("missing bottom")?;
             extend_one(&stage,&path[..count],a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(core),Some((arrival,old_lower)))?
         },
-        Some("expand-outer") if a.len()==10=>{
+        Some("expand-outer"|"expand-open") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
             let layers:Vec<usize>=a[4].split(',').map(str::parse).collect::<Result<_,_>>()?;
             let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
-            open_core(&padded,&hint,stage.n,&layers,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,true)?
+            open_core(&padded,&hint,stage.n,&layers,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[1]=="expand-outer")?
         },
         Some("open-core"|"outer-hole") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
@@ -760,7 +763,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | expand-outer SOURCE.json N LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | replace-bottom SOURCE.json CORE_SIZE OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | expand-outer/expand-open SOURCE.json N LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | replace-bottom SOURCE.json CORE_SIZE OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | replace-bottom-wide SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
