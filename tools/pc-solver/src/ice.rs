@@ -1,0 +1,208 @@
+//! Exact bounded BFS for ice experiments. The optimized non-ice codecs,
+//! bounds and certificates assume an immutable piece inventory; do not
+//! route ice stages through those solvers.
+use super::*;
+
+fn is_false(v:&bool)->bool{!*v}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IceBlock{
+    pub fixed:bool,
+    pub cells:Vec<Point>,
+    #[serde(default,skip_serializing_if="is_false")]
+    pub ice:bool,
+}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct IceLayer{pub holes:Vec<Point>,pub blocks:Vec<IceBlock>}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct IceStage{
+    pub name:String,pub n:usize,pub start:Point,pub layers:Vec<IceLayer>,
+    #[serde(default,rename="waterEnabled")]pub water_enabled:bool,
+}
+#[derive(Clone,Debug)]
+pub struct IceState{
+    inner:State,
+    // Aligned with the actual piece indices. Removal preserves survivor order.
+    ice:Vec<Vec<bool>>,
+}
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Hash)]
+enum Direction{Fall,Slide}
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Hash)]
+enum Phase{Fall,Slide,Rise}
+impl IceState{
+    pub fn new(stage:&IceStage)->Result<Self,String>{
+        if stage.layers.iter().flat_map(|l|&l.blocks).any(|b|b.ice&&(b.fixed||b.cells.len()!=1)){
+            return Err("ice must be a movable single cell".into());
+        }
+        let ordinary=Stage{name:stage.name.clone(),n:stage.n,start:stage.start,water_enabled:stage.water_enabled,
+            layers:stage.layers.iter().map(|l|Layer{holes:l.holes.clone(),blocks:l.blocks.iter()
+                .map(|b|Block{fixed:b.fixed,cells:b.cells.clone()}).collect()}).collect()};
+        // With no preceding displacement a stable initial state is identical
+        // to a stable ordinary state; no initial collision can break ice.
+        let inner=State::new(&ordinary)?;
+        Ok(Self{inner,ice:stage.layers.iter().map(|l|l.blocks.iter().map(|b|b.ice).collect()).collect()})
+    }
+    fn key(&self)->Vec<Mask>{
+        let mut key=self.inner.key();
+        // Ordinary key already preserves fixed/movable piece shapes.
+        // Each ice piece is a disjoint singleton. Its occupied mask
+        // identifies the ice subset independently of arbitrary indices.
+        for (l,flags) in self.inner.layers.iter().zip(&self.ice){
+            key.push(l.pieces.iter().zip(flags).filter(|(_,ice)|**ice)
+                .fold(Mask::ZERO,|m,(p,_)|m|p.mask));
+        }
+        key
+    }
+    pub fn snapshot(&self)->serde_json::Value{
+        let mut v=self.inner.snapshot();
+        for (z,flags) in self.ice.iter().enumerate(){
+            for (i,&ice) in flags.iter().enumerate(){
+                if ice{v["layers"][z]["blocks"][i]["ice"]=serde_json::json!(true);}
+            }
+        }
+        v
+    }
+    pub fn ice_count(&self)->usize{
+        self.ice.iter().flatten().filter(|&&v|v).count()
+    }
+    pub fn is_clear(&self)->bool{self.inner.clear}
+    pub fn legal(&self,a:Action)->bool{self.inner.legal(a)}
+    pub fn actions(&self)->Vec<Action>{self.inner.actions()}
+    pub fn apply(&self,a:Action,allow_break:bool)->Option<Self>{self.apply_traced(a,allow_break,|_,_|{})}
+    pub fn apply_traced<F:FnMut(&Self,&str)>(&self,a:Action,allow_break:bool,mut trace:F)->Option<Self>{
+        if !self.legal(a){return None;}
+        let mut s=self.clone();
+        let t=&mut s.inner;
+        let kind=match a{
+            Action::Rotate{z,d}=>{
+                let l=&mut t.layers[z];l.holes=rotated(t.n,l.holes,d);l.water=rotated(t.n,l.water,d);
+                for p in &mut l.pieces{p.mask=rotated(t.n,p.mask,d);}
+                if t.bz==z{t.bp=rotated(t.n,t.bp,d);}
+                "rotate"
+            },
+            Action::Move{z,i,d}=>{let p=&mut t.layers[z].pieces[i];p.mask=shifted(t.n,p.mask,d).unwrap();"move"},
+            Action::Insert{z,p}=>{t.layers[z].water|=bit(t.n,p).unwrap();"insert"},
+        };
+        trace(&s,kind);
+        s.settle(allow_break,trace).then_some(s)
+    }
+    fn occupancy(&self)->[Mask;5]{
+        let mut occ=[Mask::ZERO;5];
+        for (z,l) in self.inner.layers.iter().enumerate(){occ[z]=l.occupied();}
+        occ
+    }
+    fn break_ice(&mut self,d:Direction,occ:&mut [Mask;5])->bool{
+        let t=&self.inner;let z=t.bz;
+        let (target,p)=match d{
+            Direction::Fall=>{
+                if z+1>=t.layers.len()||t.layers[z].holes&t.bp==Mask::ZERO{return false;}
+                (z+1,t.bp)
+            },
+            Direction::Slide=>{let Some(p)=shifted(t.n,t.bp,2)else{return false;};(z,p)},
+        };
+        let Some(i)=t.layers[target].pieces.iter().zip(&self.ice[target])
+            .position(|(piece,&ice)|ice&&piece.mask&p!=Mask::ZERO)else{return false;};
+        // Same rule as JS: removing ice must enable the ball to move.
+        // Evaluate the original simultaneous water-support rule on a copy.
+        let mut trial=t.clone();
+        trial.layers[target].pieces.remove(i);
+        let mut next_occ=*occ;next_occ[target]&=!p;
+        let expected=match d{Direction::Fall=>"fall",Direction::Slide=>"slide"};
+        if trial.step(d==Direction::Fall,&next_occ)!=Some(expected){return false;}
+        self.inner.layers[target].pieces.remove(i);
+        self.ice[target].remove(i);
+        *occ=next_occ;true
+    }
+    fn settle<F:FnMut(&Self,&str)>(&mut self,allow_break:bool,mut trace:F)->bool{
+        let mut occ=self.occupancy();
+        let mut phase=Phase::Fall;let mut momentum=None;
+        let mut seen=HashSet::new();
+        while !self.inner.clear{
+            if !seen.insert((phase,momentum,self.key())){return false;}
+            match phase{
+                Phase::Fall=>{
+                    if allow_break&&momentum==Some(Direction::Fall)&&self.break_ice(Direction::Fall,&mut occ){
+                        momentum=None;trace(self,"ice-break");continue;
+                    }
+                    let k=self.inner.step(true,&occ);
+                    if k==Some("fall")||k==Some("goal"){momentum=Some(Direction::Fall);}
+                    else if momentum==Some(Direction::Fall){momentum=None;}
+                    if let Some(k)=k{trace(self,k);continue;}
+                    phase=Phase::Slide;
+                },
+                Phase::Slide=>{
+                    if allow_break&&momentum==Some(Direction::Slide)&&self.break_ice(Direction::Slide,&mut occ){
+                        momentum=None;trace(self,"ice-break");phase=Phase::Fall;continue;
+                    }
+                    let k=self.inner.step(false,&occ);
+                    momentum=if k==Some("slide"){Some(Direction::Slide)}else{None};
+                    if let Some(k)=k{trace(self,k);phase=Phase::Fall;continue;}
+                    phase=Phase::Rise;
+                },
+                Phase::Rise=>{
+                    if self.inner.rise(){momentum=None;trace(self,"rise");continue;}
+                    if let Some(k)=self.inner.step(false,&occ){
+                        momentum=if k=="slide"{Some(Direction::Slide)}else{None};
+                        trace(self,k);phase=Phase::Fall;continue;
+                    }
+                    break;
+                }
+            }
+        }
+        true
+    }
+}
+// Baseline exact BFS, with explicit state cap. No heuristic or fixed-inventory
+// packing is used until the new state representation is validated.
+pub fn solve_ice(root:IceState,cap:usize,allow_break:bool)->Solution{
+    if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
+    struct Node{state:IceState,parent:usize,action:Option<Action>}
+    let mut seen=HashSet::new();seen.insert(root.key());
+    let mut nodes=vec![Node{state:root,parent:0,action:None}];let mut i=0;
+    while i<nodes.len(){
+        if nodes[i].state.is_clear(){
+            let mut path=Vec::new();let mut j=i;
+            while let Some(a)=nodes[j].action{path.push(a);j=nodes[j].parent;}
+            path.reverse();return Solution{status:"solved",path,visited:seen.len(),expanded:i};
+        }
+        let mut limited=false;
+        for a in nodes[i].state.actions(){
+            let Some(next)=nodes[i].state.apply(a,allow_break)else{continue;};
+            let k=next.key();if seen.contains(&k){continue;}
+            if seen.len()>=cap{limited=true;continue;}
+            seen.insert(k);nodes.push(Node{state:next,parent:i,action:Some(a)});
+        }
+        if limited{return Solution{status:"limit",path:vec![],visited:seen.len(),expanded:i+1};}
+        i+=1;
+    }
+    Solution{status:"unsolvable",path:vec![],visited:seen.len(),expanded:i}
+}
+
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn directional_collision_and_limit(){
+        let s:IceStage=serde_json::from_str(r#"{"name":"fall","n":4,"start":[0,3],"layers":[{"holes":[[1,3]],"blocks":[]},{"holes":[[0,1]],"blocks":[]},{"holes":[[0,1]],"blocks":[{"fixed":false,"ice":true,"cells":[[0,1]]}]}]}"#).unwrap();
+        let root=IceState::new(&s).unwrap();
+        let mut frames=Vec::new();
+        let next=root.apply_traced(Action::Rotate{z:0,d:1},true,|_,k|frames.push(k.to_owned())).unwrap();
+        assert_eq!(frames,["rotate","slide","fall","ice-break","fall","goal"]);
+        assert!(next.is_clear());assert_eq!(next.ice_count(),0);assert_eq!(root.ice_count(),1);
+        assert_eq!(solve_ice(root.clone(),10000,true).path.len(),1);
+        assert_eq!(solve_ice(root.clone(),1,true).status,"limit");
+        let mut no_fall=s.clone();no_fall.layers.remove(1);
+        let contact=IceState::new(&no_fall).unwrap().apply(Action::Rotate{z:0,d:1},true).unwrap();
+        assert_eq!(contact.ice_count(),1);assert!(!contact.is_clear());
+        let mut invalid=s;invalid.layers[2].blocks[0].fixed=true;
+        assert!(IceState::new(&invalid).is_err());
+    }
+    #[test]
+    fn key_distinguishes_ice_and_ordinary_singletons(){
+        let s:IceStage=serde_json::from_str(r#"{"name":"identity","n":4,"start":[0,3],"layers":[{"holes":[[3,3]],"blocks":[{"fixed":false,"ice":true,"cells":[[1,0]]},{"fixed":false,"cells":[[2,0]]}]}]}"#).unwrap();
+        let a=IceState::new(&s).unwrap();let mut b=a.clone();b.ice[0].swap(0,1);
+        assert_ne!(a.key(),b.key());
+        b.ice[0].swap(0,1);b.ice[0].swap(0,1);b.inner.layers[0].pieces.swap(0,1);
+        assert_eq!(a.key(),b.key());
+    }
+}
