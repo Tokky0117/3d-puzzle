@@ -1,5 +1,5 @@
 // PC-only generator and exact necessity audit. All search is global.
-use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict,solve_astar_with_witness,relaxed_no_rise};
+use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict,solve_astar_with_witness,relaxed_no_rise,dry_goal_scan};
 use std::collections::HashSet;
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant};
@@ -272,17 +272,33 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
         let mut layer=dense_candidate_at(n,pct,seed,Some(arrival))?.layers.remove(0);
         for b in &mut layer.blocks{b.fixed=next(&mut rng,3)==0;}
         stage.layers.push(layer);
+        // A dry first-contact scan is only a proposal for the new exit.
+        // Actual wet arrival, witness and all global proofs are checked below.
+        let mut preferred=None;
+        if core_size.is_some(){
+            let local=Stage{name:"exit-proposal".into(),n,start:arrival,
+                layers:vec![stage.layers[z].clone()],water_enabled:false};
+            if State::new(&local).is_ok(){
+                let scan=dry_goal_scan(&local,cap.min(200_000))?;
+                if let Some(h)=scan["best"]["stage"]["layers"][0]["holes"][0].as_array(){
+                    if h.len()==2{
+                        preferred=Some([h[0].as_u64().unwrap() as usize,h[1].as_u64().unwrap() as usize]);
+                    }
+                }
+            }
+        }
         // Reuse the same packing for several exit holes on a large floor.
         // A local solution is only a hint; pick the longest verified one,
         // and perform the same full-state proof as before.
         let original_hole=stage.layers[z].holes[0];
         let mut holes=vec![original_hole];
+        if let Some(p)=preferred{if p!=original_hole{holes.push(p);}}
         if core_size.is_some(){
             let mut options:Vec<_>=(0..n*n).map(|i|[i%n,i/n])
                 .filter(|&p|p!=arrival&&p!=original_hole).collect();
             for j in (1..options.len()).rev(){let k=next(&mut rng,j+1);options.swap(j,k);}
             options.sort_by_key(|p|std::cmp::Reverse(p[0].abs_diff(arrival[0])+p[1].abs_diff(arrival[1])));
-            holes.extend(options.into_iter().take(3));
+            for p in options.into_iter().take(3){if !holes.contains(&p){holes.push(p);}}
         }
         let mut best:Option<(Stage,State,Vec<Action>,usize,usize)>=None;
         for hole in holes{
@@ -344,7 +360,12 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
             }
             if !outside||moves<3{unused_outer+=1;continue;}
         }
-        let restricted=solve_without_rise(root.clone(),proof_cap);
+        let relaxation=relaxed_no_rise(&stage,proof_cap.min(200_000))?;
+        let restricted=if relaxation["status"]=="unsolvable"{
+            let visited=relaxation["layers"].as_array().unwrap().iter().map(|r|r["visited"].as_u64().unwrap() as usize).sum();
+            let expanded=relaxation["layers"].as_array().unwrap().iter().map(|r|r["expanded"].as_u64().unwrap() as usize).sum();
+            Solution{status:"unsolvable",path:vec![],visited,expanded}
+        }else{solve_without_rise(root.clone(),proof_cap)};
         if restricted.status=="solved"{rise_solved+=1;continue;}
         if restricted.status=="limit"{rise_limit+=1;}
         let strict=audit_shortest_strict(root,full.path.len(),cap);
@@ -356,7 +377,8 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
             "rise_necessity":if restricted.status=="unsolvable"{"all_solutions"}else{"unknown"},
             "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),
             "without_rise":result(&restricted),"strict_audit":strict,"seed":seed,"source":base.name,
-            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials});
+            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials,
+            "rise_proof":if relaxation["status"]=="unsolvable"{"relaxed-no-rise-v1"}else{"global-astar"},"relaxation":relaxation});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(started.elapsed().as_millis());
             out["witness_only"]=json!(witness_only);out["pending"]=json!(pending);return Ok(out);
@@ -605,6 +627,34 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }else{output["status"]=json!("no-candidate");}
             output
         },
+        Some("replace-bottom") if a.len()==10=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let mut stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            let core:usize=a[3].parse()?;
+            if stage.layers.len()!=3||!stage.water_enabled||core>=stage.n||(stage.n-core)%2!=0||core<2{return Err("invalid bottom replacement".into());}
+            // Derive the prefix from the original puzzle, then require the
+            // truncated board to clear at exactly that action. If it clears
+            // earlier due to removing the lower floor, do not reuse it.
+            let mut state=State::new(&stage)?;
+            let mut count=None;
+            for (i,&action) in path.iter().enumerate(){
+                state=state.apply(action).ok_or("illegal source path")?;
+                if state.snapshot()["ball"]["z"]==2{count=Some(i+1);break;}
+            }
+            let count=count.ok_or("no bottom arrival")?;
+            stage.layers.pop();
+            let mut t=State::new(&stage)?;
+            let mut valid=true;
+            for &action in &path[..count]{
+                if let Some(next)=t.apply(action){t=next;}else{valid=false;break;}
+            }
+            if !valid||t.snapshot()["clear"]!=true||t.snapshot()["ball"]["p"]!=state.snapshot()["ball"]["p"]{
+                json!({"status":"no-candidate","reason":"prefix-not-preserved","attempted":0})
+            }else{
+                extend_one(&stage,&path[..count],a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(core))?
+            }
+        },
         Some("expand-outer") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
@@ -673,7 +723,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | expand-outer SOURCE.json N LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | expand-outer SOURCE.json N LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | replace-bottom SOURCE.json CORE_SIZE OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
