@@ -1721,3 +1721,130 @@ mod relaxed_no_rise_tests{
         assert_eq!(relaxed_no_rise(&stage,1).unwrap()["status"],"unknown");
     }
 }
+
+// Depth-bounded, exact DFS with a bounded transposition table. The table
+// records the smallest path length seen in this probe. Reaching an identical
+// state with no more remaining moves cannot introduce a new solution. A
+// wholesale cache eviction only removes pruning; it cannot remove a path.
+// The work cap counts expanded nodes, including repeated expansions, rather
+// than A* history records. An exhausted probe is a proof; a work cap is not.
+struct DepthProbe<'a>{
+    codec:&'a KeyCodec,
+    memo:WetBoundCache,
+    best:HashMap<Box<[u16]>,usize>,
+    path:Vec<Action>,
+    max_moves:usize,
+    work_cap:usize,
+    table_cap:usize,
+    expanded:usize,
+    peak_entries:usize,
+}
+impl DepthProbe<'_>{
+    fn key(&self,s:&State)->Box<[u16]>{
+        if self.codec.wet{self.codec.key(s)}else{self.codec.dry_key(s)}
+    }
+    fn bound(&mut self,s:&State,k:&[u16])->Option<usize>{
+        if self.codec.wet{self.memo.bound(s,k,false)}else{dry_bound(s)}
+    }
+    fn visit(&mut self,s:State,g:usize)->&'static str{
+        if s.clear{return "solved";}
+        if g>=self.max_moves{return "unsolvable";}
+        let k=self.key(&s);
+        if self.best.get(&k).is_some_and(|&old|old<=g){return "unsolvable";}
+        if self.bound(&s,&k).is_none_or(|h|g.saturating_add(h)>self.max_moves){return "unsolvable";}
+        if self.expanded>=self.work_cap{return "limit";}
+        if self.best.len()>=self.table_cap{self.best.clear();}
+        self.best.insert(k,g);self.peak_entries=self.peak_entries.max(self.best.len());
+        self.expanded+=1;
+        let mut children=Vec::new();
+        for a in s.actions(){
+            let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
+            if !self.codec.wet&&z!=s.bz{continue;}
+            let t=s.apply_legal(a,|_,_|{});
+            if t.clear{self.path.push(a);return "solved";}
+            let key=self.key(&t);
+            if self.best.get(&key).is_some_and(|&old|old<=g+1){continue;}
+            let Some(h)=self.bound(&t,&key)else{continue;};
+            if g+1+h>self.max_moves{continue;}
+            children.push((h,a,t));
+        }
+        // Stable tie order for reproducible witness selection.
+        children.sort_by_key(|c|c.0);
+        for (_,a,t) in children{
+            self.path.push(a);
+            let r=self.visit(t,g+1);
+            if r=="solved"{return r;}
+            self.path.pop();
+            if r=="limit"{return r;}
+        }
+        "unsolvable"
+    }
+}
+pub fn solve_depth_probe(root:State,max_moves:usize,work_cap:usize,table_cap:usize)->Solution{
+    if work_cap==0||table_cap==0||max_moves>128{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
+    let codec=KeyCodec::new(&root);
+    if codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()){return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
+    let mut p=DepthProbe{codec:&codec,memo:WetBoundCache::new(&root),best:HashMap::new(),path:vec![],
+        max_moves,work_cap,table_cap,expanded:0,peak_entries:0};
+    let status=p.visit(root,0);
+    Solution{status,path:if status=="solved"{p.path}else{vec![]},visited:p.peak_entries,expanded:p.expanded}
+}
+
+// Unlike an A* probe, the first DFS witness need not be optimal. Retain it
+// as a new upper bound and continue until all shorter lengths are excluded.
+// Do not infer a lower bound from a capped probe.
+pub fn solve_depth_with_witness_window(root:State,work_cap:usize,table_cap:usize,witness:&[Action])->WindowProof{
+    let mut s=root.clone();
+    for &a in witness{
+        let Some(t)=s.apply(a)else{return WindowProof{solution:Solution{status:"limit",path:vec![],visited:0,expanded:0},lower_bound:0,probes:vec![]};};
+        s=t;
+    }
+    if !s.clear{return WindowProof{solution:Solution{status:"limit",path:vec![],visited:0,expanded:0},lower_bound:0,probes:vec![]};}
+    let mut best=witness.to_vec();let mut lo=0usize;let mut hi=best.len().checked_sub(1);
+    let mut probes=Vec::new();let mut visited=0;let mut expanded=0usize;
+    while let Some(top)=hi{
+        if lo>top{break;}
+        let depth=lo+(top-lo)/2;
+        let r=solve_depth_probe(root.clone(),depth,work_cap,table_cap);
+        visited=visited.max(r.visited);expanded=expanded.saturating_add(r.expanded);
+        probes.push(WindowProbe{max_moves:depth,status:r.status,visited:r.visited,expanded:r.expanded});
+        match r.status{
+            "solved"=>{best=r.path;hi=best.len().checked_sub(1);},
+            "unsolvable"=>{lo=depth+1;},
+            _=>{hi=depth.checked_sub(1);},
+        }
+    }
+    WindowProof{solution:Solution{status:if lo==best.len(){"solved"}else{"limit"},path:best,visited,expanded},lower_bound:lo,probes}
+}
+
+#[cfg(test)]
+mod depth_window_tests{
+    use super::*;
+    #[test]
+    fn depth_window_matches_exact_search_and_eviction_is_safe(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        let mut checked=0;
+        for c in data["cases"].as_array().unwrap(){
+            let Some(expected)=c["shortest"].as_u64()else{continue;};
+            if expected>12{continue;}
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let root=State::new(&stage).unwrap();
+            let exact=solve_astar(root.clone(),100_000);
+            assert_eq!(exact.status,"solved");
+            assert_eq!(exact.path.len(),expected as usize);
+            let proof=solve_depth_with_witness_window(root.clone(),100_000,20_000,&exact.path);
+            assert_eq!(proof.solution.status,"solved");
+            assert_eq!(proof.lower_bound,expected as usize);
+            let tiny=solve_depth_with_witness_window(root.clone(),100,1,&exact.path);
+            assert!(tiny.lower_bound<=expected as usize);
+            if tiny.solution.status=="solved"{assert_eq!(tiny.solution.path.len(),expected as usize);}
+            if expected>0{
+                assert_eq!(solve_depth_probe(root.clone(),expected as usize-1,100_000,20_000).status,"unsolvable");
+            }
+            let zero=solve_depth_with_witness_window(root,0,100,&exact.path);
+            assert!(zero.lower_bound<=expected as usize);
+            checked+=1;
+        }
+        assert!(checked>0);
+    }
+}
