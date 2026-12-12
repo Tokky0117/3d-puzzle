@@ -422,6 +422,51 @@ fn dry_bound(s:&State)->Option<usize>{
     }
     if best==usize::MAX{None}else{Some(best.max(1))}
 }
+// Wet puzzles keep all layers, all water and the reached history. The following
+// relaxation is only a lower bound, NOT a decomposition of the search state.
+// For every layer from the current ball to the exit, consider the first future
+// downward crossing out of that layer. Its last entrance before that crossing
+// is either the current ball or a fall from above. In layer-local coordinates
+// a fall can enter any rotation of an upper hole; we give all those choices
+// for free, including re-entry after rising. Rotations, water, gravity,
+// stops, collisions of moved pieces and future-layer locks are relaxed away.
+// Fixed pieces remain obstacles. Any initially occupied movable-piece cell
+// visited by the ball requires at least one move of that piece. Each connected
+// piece may be traversed in its entirety for cost one. Thus the relaxed cost
+// per layer cannot exceed actual future block moves on that layer, even if
+// the moves are made before entering it. Distinct layers' costs can be summed.
+fn wet_layer_bound(n:usize,l:&BoardLayer,entries:Mask)->Option<usize>{
+    let fixed=l.pieces.iter().filter(|p|p.fixed).fold(Mask::ZERO,|m,p|m|p.mask);
+    let free=all(n)&!l.occupied();
+    let movable:Vec<Mask>=l.pieces.iter().filter(|p|!p.fixed).map(|p|p.mask).collect();
+    let lc=left(n);let rc=lc<<(n-1);
+    let neighbors=|m:Mask|((m&!lc)>>1)|((m&!rc)<<1)|(m>>n)|(m<<n);
+    let mut reached=entries&!fixed&all(n);
+    let mut cost=0;
+    loop{
+        loop{let next=reached|(neighbors(reached)&free);if next==reached{break;}reached=next;}
+        if reached&l.holes!=Mask::ZERO{return Some(cost);}
+        let adjacent=neighbors(reached)|reached;
+        let mut next=reached;
+        for &m in &movable{if adjacent&m!=Mask::ZERO{next|=m;}}
+        if next==reached{return None;}
+        reached=next;cost+=1;
+    }
+}
+fn wet_bound(s:&State)->Option<usize>{
+    if s.clear{return Some(0);}
+    let mut total=0;
+    for z in s.bz..s.layers.len(){
+        let mut entries=if z==s.bz{s.bp}else{Mask::ZERO};
+        if z>0{
+            let mut h=s.layers[z-1].holes;
+            for _ in 0..4{entries|=h;h=rotated(s.n,h,1);}
+        }
+        total+=wet_layer_bound(s.n,&s.layers[z],entries)?;
+    }
+    Some(total.max(1))
+}
+
 impl KeyCodec {
     fn dry_key(&self,s:&State)->Box<[u16]>{
         // Current and untouched future layers only. Future layers are retained explicitly
@@ -441,14 +486,17 @@ impl KeyCodec {
 pub fn solve_astar(root:State,cap:usize)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     let codec=KeyCodec::new(&root);
-    // The dry bound and ignoring past layers are not sound in the presence of rising water.
-    if codec.wet||(codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()))||cap>u32::MAX as usize{
+    // Choose a conservative wet relaxation and the full key; never omit prior layers when water can rise.
+    if (codec.ids.is_empty()&&root.layers.iter().any(|l|!l.pieces.is_empty()))||cap>u32::MAX as usize{
         return solve(root,cap);
     }
-    let Some(h)=dry_bound(&root)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
+    let wet=codec.wet;
+    let bound=|s:&State|if wet{wet_bound(s)}else{dry_bound(s)};
+    let key=|s:&State|if wet{codec.key(s)}else{codec.dry_key(s)};
+    let Some(h)=bound(&root)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
     struct Node{state:State,g:usize}
     let mut best:HashMap<Box<[u16]>,(usize,u32)>=HashMap::new();
-    best.insert(codec.dry_key(&root),(0,0));
+    best.insert(key(&root),(0,0));
     let mut history:Vec<[u32;2]>=vec![[0,0]];
     let mut open:BinaryHeap<Reverse<(usize,usize,u32)>>=BinaryHeap::new();
     let mut nodes:HashMap<u32,Node>=HashMap::new();
@@ -456,7 +504,7 @@ pub fn solve_astar(root:State,cap:usize)->Solution{
     let mut expanded=0;
     while let Some(Reverse((_,_,i)))=open.pop(){
         let Some(Node{state,g})=nodes.remove(&i)else{continue;};
-        if best.get(&codec.dry_key(&state))!=Some(&(g,i)){continue;}
+        if best.get(&key(&state))!=Some(&(g,i)){continue;}
         if state.clear{
             let mut path=Vec::new();let mut j=i;
             while j!=0{let [parent,a]=history[j as usize];path.push(unpack_move(a));j=parent;}
@@ -466,11 +514,11 @@ pub fn solve_astar(root:State,cap:usize)->Solution{
         // Dry ball can never return to an earlier layer; its actions cannot help the goal.
         for a in state.actions(){
             let z=match a{Action::Rotate{z,..}|Action::Move{z,..}|Action::Insert{z,..}=>z};
-            if z!=state.bz{continue;}
-            let next=state.apply(a).unwrap();let k=codec.dry_key(&next);
+            if !wet&&z!=state.bz{continue;}
+            let next=state.apply(a).unwrap();let k=key(&next);
             let ng=g+1;
             if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
-            let Some(nh)=dry_bound(&next)else{continue;};
+            let Some(nh)=bound(&next)else{continue;};
             // Limit the number of history records, including reopened nodes, to bound memory.
             // Never claim a shortest path or unsolvability after discarding a viable successor.
             if history.len()>=cap{return Solution{status:"limit",path:vec![],visited:best.len(),expanded};}
@@ -580,5 +628,71 @@ mod wide_internal_tests {
         assert_ne!(c.dry_key(&s),c.dry_key(&t));
         t=s.clone();t.layers[0].water=bit(12,[10,11]).unwrap();
         assert_ne!(c.key(&s),c.key(&t));
+    }
+}
+
+#[cfg(test)]
+mod wet_tests {
+    use super::*;
+    #[test]
+    fn wet_bound_matches_exact_remaining_costs(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        let mut checked=0;let mut risen=false;let mut with_water=false;
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            if !stage.water_enabled{continue;}
+            let mut s=State::new(&stage).unwrap();
+            for (i,step) in c["steps"].as_array().unwrap().iter().enumerate(){
+                if i%3==0{
+                    let b=solve(s.clone(),30_000);
+                    let a=solve_astar(s.clone(),30_000);
+                    if b.status=="solved"{
+                        assert!(wet_bound(&s).unwrap()<=b.path.len(),"{} {}",c["name"],i);
+                        if a.status!="limit"{assert_eq!(a.status,"solved");assert_eq!(a.path.len(),b.path.len());}
+                    }else if b.status=="unsolvable"{assert_ne!(a.status,"solved");}
+                    if a.status=="solved"{
+                        let mut t=s.clone();
+                        for action in a.path{t=t.apply(action).unwrap();}
+                        assert!(t.clear);
+                    }
+                    checked+=1;
+                    risen|=s.bz<s.reached;
+                    with_water|=s.layers.iter().any(|l|l.water!=Mask::ZERO);
+                }
+                let action:Action=serde_json::from_value(step["action"].clone()).unwrap();
+                s=s.apply(action).unwrap();
+            }
+        }
+        assert!(checked>=20&&with_water);
+        // A dedicated check below also exercises states immediately following a rise,
+        // even if the sampled indices above did not land on such a state.
+        for c in data["cases"].as_array().unwrap(){
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            if !stage.water_enabled{continue;}
+            let mut s=State::new(&stage).unwrap();
+            for step in c["steps"].as_array().unwrap(){
+                let action:Action=serde_json::from_value(step["action"].clone()).unwrap();
+                s=s.apply(action).unwrap();
+                if s.bz<s.reached&&!s.clear{
+                    risen=true;
+                    let b=solve(s.clone(),50_000);let a=solve_astar(s.clone(),50_000);
+                    if b.status=="solved"{
+                        assert!(wet_bound(&s).unwrap()<=b.path.len());
+                        if a.status!="limit"{assert_eq!(a.status,"solved");assert_eq!(a.path.len(),b.path.len());}
+                    }
+                }
+            }
+        }
+        assert!(risen,"fixture must include a settled state after returning to an earlier layer");
+    }
+    #[test]
+    fn wet_bound_counts_mandatory_block_moves(){
+        let stage=Stage{name:"covered goals".into(),n:3,start:[0,2],
+            layers:vec![Layer{holes:vec![[2,0]],blocks:vec![Block{fixed:false,cells:vec![[2,0]]}]},
+            Layer{holes:vec![[1,1]],blocks:vec![Block{fixed:false,cells:vec![[1,1]]}]}],water_enabled:true};
+        let s=State::new(&stage).unwrap();
+        assert_eq!(wet_bound(&s),Some(2));
+        let a=solve_astar(s.clone(),100_000);let b=solve(s,100_000);
+        assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");assert_eq!(a.path.len(),b.path.len());
     }
 }
