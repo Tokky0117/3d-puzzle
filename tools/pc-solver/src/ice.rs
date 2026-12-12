@@ -4,6 +4,7 @@
 use super::*;
 
 fn is_false(v:&bool)->bool{!*v}
+fn initial_waters<'de,D:serde::Deserializer<'de>>(d:D)->Result<Option<Vec<InitialWater>>,D::Error>{Vec::<InitialWater>::deserialize(d).map(Some)}
 #[derive(Clone,Debug,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IceBlock{
@@ -18,6 +19,8 @@ pub struct IceLayer{pub holes:Vec<Point>,pub blocks:Vec<IceBlock>}
 pub struct IceStage{
     pub name:String,pub n:usize,pub start:Point,pub layers:Vec<IceLayer>,
     #[serde(default,rename="waterEnabled")]pub water_enabled:bool,
+    #[serde(default,rename="initialWaters",deserialize_with="initial_waters",skip_serializing_if="Option::is_none")]
+    pub initial_waters:Option<Vec<InitialWater>>,
 }
 #[derive(Clone,Debug)]
 pub struct IceState{
@@ -39,7 +42,8 @@ impl IceState{
                 .map(|b|Block{fixed:b.fixed,cells:b.cells.clone()}).collect()}).collect()};
         // With no preceding displacement a stable initial state is identical
         // to a stable ordinary state; no initial collision can break ice.
-        let inner=State::new(&ordinary)?;
+        if stage.initial_waters.is_some()&&stage.water_enabled{return Err("invalid initial water mode".into());}
+        let inner=State::new_with_waters(&ordinary,stage.initial_waters.as_deref().unwrap_or(&[]))?;
         Ok(Self{inner,ice:stage.layers.iter().map(|l|l.blocks.iter().map(|b|b.ice).collect()).collect()})
     }
     fn key(&self)->Vec<Mask>{
