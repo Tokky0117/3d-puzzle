@@ -580,37 +580,59 @@ jobs:
           path: wet-outer.json
           retention-days: 14
 
-  dry-single-12:
+  dry-single-next:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - percent: 80
+          - label: compare
+            percent: 80
+            fixed: 45
+            seed: 30000
+            attempts: 12
+            cap: 500000
+            mode: ''
+          - label: guided-80
+            percent: 80
+            fixed: 45
+            seed: 31000
+            attempts: 16
+            cap: 500000
+            mode: guided
+          - label: guided-85
+            percent: 85
+            fixed: 45
+            seed: 31000
+            attempts: 16
+            cap: 500000
+            mode: guided
+          - label: retry
+            percent: 80
             fixed: 35
-            seed: 30000
-          - percent: 80
-            fixed: 45
-            seed: 30000
-          - percent: 80
-            fixed: 55
-            seed: 30000
-          - percent: 85
-            fixed: 45
-            seed: 30000
+            seed: 30004
+            attempts: 5
+            cap: 2000000
+            mode: ''
     steps:
       - uses: actions/checkout@v4
-      - name: Compile bounded single-layer scan
-        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_scan
+      - name: Compile and test guided exit selection
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml --example dry_scan
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example dry_scan
       - name: Scan 12x12 single-layer dry candidates
         run: |
-          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_scan 12 ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} 12 500000) > dry-single.json
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/dry_scan 12 ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} ${{ matrix.mode }}) > dry-single.json
           node tools/pc-solver/verify-benchmark.mjs dry-single.json
           cat dry-single.json
+      - name: Compare exact dry frontier results against v1.06
+        if: matrix.label == 'compare'
+        run: |
+          node -e 'const old=require("./tools/pc-solver/dry-12-scan-v106.json").reports.find(r=>r.fixed_percent===45&&r.groups[0].target_percent===80).groups[0],now=require("./dry-single.json").groups[0];if(old.rows.length!==now.rows.length)throw Error("row count mismatch");for(let i=0;i<old.rows.length;i++)for(const k of ["seed","status","shortest","visited","expanded","block_moves"])if(old.rows[i][k]!==now.rows[i][k])throw Error("result mismatch "+i+" "+k);if(JSON.stringify(old.best)!==JSON.stringify(now.best))throw Error("best witness mismatch");console.log("Exact dry scan parity verified");'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dry-single-12-${{ matrix.percent }}-${{ matrix.fixed }}
+          name: dry-single-next-${{ matrix.label }}
           path: dry-single.json
           retention-days: 14
