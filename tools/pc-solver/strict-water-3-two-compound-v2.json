@@ -1,0 +1,20 @@
+{
+  "audit_cap": 60000,
+  "candidates": [],
+  "cap": 10000,
+  "min": 5,
+  "mode": "initial-water",
+  "require_break": true,
+  "stats": {
+    "attempted": 48,
+    "dry_limit": 1,
+    "dry_optional": 1,
+    "individual_optional": 1,
+    "no_witness_break": 39,
+    "no_witness_rise": 3,
+    "unsolvable": 3
+  },
+  "status": "no-candidate",
+  "strict": true,
+  "water_policy": "optimal-only"
+}
