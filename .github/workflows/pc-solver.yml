@@ -1435,3 +1435,33 @@ jobs:
             ice-parity.json
             ice-parity-summary.json
           retention-days: 14
+
+  ice-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dry-4
+            args: dry 4 44000 96 30000 4
+          - name: dry-5
+            args: dry 5 44100 64 30000 6
+          - name: wet-2
+            args: wet tools/pc-solver/current-policy-1094.json 32 30000 8
+          - name: wet-3
+            args: wet tools/pc-solver/current-policy-7005.json 32 30000 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and prove bounded ice candidates
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example ice_generate
+          (ulimit -v 4194304; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/ice_generate ${{ matrix.args }}) > ice-generation.json
+          node tools/pc-solver/verify-ice-generation.mjs ice-generation.json
+          cat ice-generation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ice-generation-${{ matrix.name }}
+          path: ice-generation.json
+          retention-days: 14
