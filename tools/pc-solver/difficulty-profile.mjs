@@ -2,19 +2,20 @@
 import {readFileSync} from 'node:fs';
 import {makeEngine} from '../layered-test/engine.mjs';
 import {trialStages} from '../layered-test/trial-stages.mjs';
+import {choiceMetrics,weightedScore,scaledLevel,ratioCeiling} from './vendor/gamefactory/quality.mjs';
 const E=makeEngine();
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 // Experimental calibration only. Freeze this constant until the reference is reviewed.
 const draftReferenceScore=59+0.5*45+2*2.6383200940430305+3*2;
 function draftEvaluation(m){
   if(!m.shortestVerified)return {draftRawScore:null,draftLevel:null,draftStar2Moves:null};
-  const score=m.shortest+0.5*m.preparationMoves+2*m.meanLog2Choices+3*m.layerFalls+3*m.waterInserts+5*m.layerRises;
-  return {draftRawScore:score,draftLevel:Math.max(1,Math.round(100*score/draftReferenceScore)),draftStar2Moves:Math.ceil(13*m.shortest/10)};
+  const score=weightedScore([[m.shortest,1],[m.preparationMoves,.5],[m.meanLog2Choices,2],[m.layerFalls,3],[m.waterInserts,3],[m.layerRises,5]]);
+  return {draftRawScore:score,draftLevel:scaledLevel(score,draftReferenceScore),draftStar2Moves:ratioCeiling(m.shortest,13,10)};
 }
 
 function profile(stage,path,shortestVerified=false){
   let s=E.initial(stage),previous=null;
-  let branchSum=0,branchLogSum=0,prepare=0,streak=0,maxPrepare=0,falls=0,rises=0,water=0,rotates=0,moves=0;
+  let prepare=0,streak=0,maxPrepare=0,falls=0,rises=0,water=0,rotates=0,moves=0;
   const branches=[];
   for(const [index,a] of path.entries()){
     if(s.clear)throw Error('action after clear at '+index);
@@ -28,8 +29,6 @@ function profile(stage,path,shortestVerified=false){
       if(nk!==k&&nk!==previous)choices.add(nk);
     }
     branches.push(choices.size);
-    branchSum+=choices.size;
-    branchLogSum+=Math.log2(Math.max(1,choices.size));
     const r=E.tryAct(s,a);
     if(r.status!=='ok')throw Error('illegal solution action at '+index);
     if(a.kind==='insert')water++;
@@ -52,8 +51,7 @@ function profile(stage,path,shortestVerified=false){
     blockMoves:moves,rotations:rotates,waterInserts:water,
     layerFalls:falls,layerRises:rises,layerTransitions:falls+rises,
     preparationMoves:prepare,maxPreparationRun:maxPrepare,
-    meanDistinctChoices:n?branchSum/n:0,
-    meanLog2Choices:n?branchLogSum/n:0,
+    ...choiceMetrics(branches),
     distinctChoicesByMove:branches,
     occupiedRatio:stage.layers.map(l=>l.blocks.reduce((sum,b)=>sum+b.cells.length,0)/(stage.n*stage.n)),
     level:null
