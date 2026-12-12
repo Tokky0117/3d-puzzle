@@ -4,6 +4,12 @@ use std::{env,fs,time::Instant};
 
 fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize, cap:usize, min:usize)
     ->Result<serde_json::Value,String>{
+    generate_multi_fixed(n,depth,percent,seed,attempts,cap,min,0)
+}
+
+fn generate_multi_fixed(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize, cap:usize, min:usize, fixed_percent:usize)
+    ->Result<serde_json::Value,String>{
+    if fixed_percent>100{return Err("fixed piece percentage 0..100".into());}
     if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&percent)
         ||attempts==0||cap==0||min==0 {
         return Err("size 2..12, layers 2..5, occupancy 50..95; attempts, cap and min must be positive".into());
@@ -20,7 +26,17 @@ fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize,
         for trial in 0..attempts {
             let candidate_seed=next_seed;
             next_seed=next_seed.wrapping_add(1);
-            let candidate=dense_candidate_at(n,percent,candidate_seed,arrival)?;
+            let mut candidate=dense_candidate_at(n,percent,candidate_seed,arrival)?;
+            // Deterministic shuffle of piece indices, independent of placement RNG.
+            let blocks=&mut candidate.layers[0].blocks;
+            let mut order:Vec<usize>=(0..blocks.len()).collect();
+            let mut rng=candidate_seed^0x9e3779b97f4a7c15;
+            for i in (1..order.len()).rev(){
+                rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1);
+                order.swap(i,((rng>>32)as usize)%(i+1));
+            }
+            let fixed_count=blocks.len()*fixed_percent/100;
+            for &i in &order[..fixed_count]{blocks[i].fixed=true;}
             let root=match State::new(&candidate){
                 Ok(s)=>s,
                 Err(e) if e=="unstable start"=>{unstable+=1;continue;},
@@ -50,7 +66,7 @@ fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize,
             if z==0{stage.start=candidate.start;}
             let occupied:usize=candidate.layers[0].blocks.iter().map(|b|b.cells.len()).sum();
             reports.push(json!({"z":z,"seed":candidate_seed,"entrance":candidate.start,"exit":exit,
-                "occupied_cells":occupied,"pieces":candidate.layers[0].blocks.len(),
+                "occupied_cells":occupied,"pieces":candidate.layers[0].blocks.len(),"fixed_pieces":fixed_count,
                 "local_shortest":sol.path.len(),"block_moves":moves,"visited":sol.visited,
                 "attempted":trial+1,"unstable":unstable,"limited":limited,
                 "unsolvable":unsolvable,"rejected":rejected}));
@@ -61,7 +77,7 @@ fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize,
         }
         if !accepted{
             return Ok(json!({"status":"no-candidate","failed_layer":z,"completed_layers":reports,
-                "attempted":attempts,"unstable":unstable,"limited":limited,
+                "attempted":attempts,"fixed_percent":fixed_percent,"unstable":unstable,"limited":limited,
                 "unsolvable":unsolvable,"rejected":rejected}));
         }
     }
@@ -88,7 +104,7 @@ fn generate_multi(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize,
         }else if after["clear"]!=true{return Err("combined witness did not clear".into());}
     }
     Ok(json!({"status":"candidate","stage":stage,"witness":witness,
-        "verifiedMoves":witness.len(),"shortest":null,"layers":reports}))
+        "verifiedMoves":witness.len(),"shortest":null,"fixed_percent":fixed_percent,"layers":reports}))
 }
 
 fn run()->Result<(),Box<dyn std::error::Error>>{
@@ -122,10 +138,10 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
         }
 
         Some("generate-multi")=>{
-            if a.len()!=9{return Err("generate-multi N LAYERS PERCENT SEED ATTEMPTS CAP MIN_MOVES_PER_LAYER".into());}
+            if a.len()!=9&&a.len()!=10{return Err("generate-multi N LAYERS PERCENT SEED ATTEMPTS CAP MIN_MOVES_PER_LAYER [FIXED_PERCENT]".into());}
             let now=Instant::now();
-            let mut report=generate_multi(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,
-                a[6].parse()?,a[7].parse()?,a[8].parse()?)?;
+            let mut report=generate_multi_fixed(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,
+                a[6].parse()?,a[7].parse()?,a[8].parse()?,a.get(9).map(|v|v.parse::<usize>()).transpose()?.unwrap_or(0))?;
             report["elapsed_ms"]=json!(now.elapsed().as_millis());
             println!("{}",serde_json::to_string_pretty(&report)?);
         }
@@ -146,6 +162,18 @@ mod tests{
         assert_eq!(r["status"],"no-candidate");
         assert_eq!(r["failed_layer"],0);
         assert!(r.get("stage").is_none());
+    }
+    #[test]
+    fn multi_fixed_percentage(){
+        assert!(generate_multi_fixed(4,3,75,42,1,100,1,101).is_err());
+        let r=generate_multi_fixed(4,3,75,42,256,20_000,2,25).unwrap();
+        assert_eq!(r["status"],"candidate","{r}");
+        let stage:Stage=serde_json::from_value(r["stage"].clone()).unwrap();
+        for layer in &stage.layers{assert_eq!(layer.blocks.iter().filter(|b|b.fixed).count(),layer.blocks.len()*25/100);}
+        let mut state=State::new(&stage).unwrap();
+        let path:Vec<Action>=serde_json::from_value(r["witness"].clone()).unwrap();
+        for a in path{state=state.apply(a).unwrap();}
+        assert_eq!(state.snapshot()["clear"],true);
     }
     #[test]
     fn multi_three_and_five_layers(){
