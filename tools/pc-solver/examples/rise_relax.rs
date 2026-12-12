@@ -1,4 +1,4 @@
-use puzzle_pc::{relaxed_no_rise,Stage,State,Action};
+use puzzle_pc::{relaxed_no_rise,solve_without_rise_within,Stage,State,Action};
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant};
 
@@ -22,7 +22,14 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
             out["rise_necessity"]=json!("all_solutions");
             out["without_rise"]=json!({"status":"unsolvable","shortest":null,"proof":"relaxed-no-rise-v1"});
             if out["water_necessity"]=="all_solutions"&&out["strict_audit"]["status"]=="pass"{out["status"]=json!("candidate");}
-        }else{out["rise_necessity"]=json!("all_shortest");out["status"]=json!("pending");}
+        }else{
+            let bounded=solve_without_rise_within(State::new(&stage)?,cap,witness.len());
+            out["bounded"]=json!(bounded);
+            out["rise_necessity"]=json!(match bounded.status{
+                "no_solution_within"=>"all_shortest","solved"=>"not_required_for_shortest",_=>"unknown"
+            });
+            out["status"]=json!("pending");
+        }
         eprintln!("{}",json!({"seed":out["seed"],"status":out["status"],"relaxation":proof,"elapsed_ms":out["relaxation_ms"]}));
         rows.push(out);
     }
