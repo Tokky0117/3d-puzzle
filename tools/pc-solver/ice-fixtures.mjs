@@ -13,7 +13,7 @@ add({...c,name:'fall-then-side-contact',layers:[c.layers[0],{holes:[[3,3]],block
 add({...c,name:'solid-floor-before-ice',layers:[c.layers[0],{...c.layers[1],holes:[[3,3]]},c.layers[2]]},[rotate(1)],true);
 add({name:'chain-ice',n:5,start:[0,4],layers:[{holes:[[4,4]],blocks:[{ice:true,fixed:false,cells:[[2,4]]},{ice:true,fixed:false,cells:[[3,4]]}]}]},[rotate(1)],true);
 // The second ice moves after the first is removed; survivor indices must match.
-add({name:'removed-piece-index',n:5,start:[0,4],layers:[{holes:[[0,0]],blocks:[{ice:true,fixed:false,cells:[[2,4]]},{fixed:false,cells:[[2,0]]},{ice:true,fixed:false,cells:[[4,0]]}]}]},[rotate(1),move(0,1)],true);
+add({name:'removed-piece-index',n:5,start:[0,4],layers:[{holes:[[0,0]],blocks:[{ice:true,fixed:false,cells:[[2,4]]},{fixed:false,cells:[[2,0]]},{ice:true,fixed:false,cells:[[4,0]]}]}]},[rotate(1),move(0,3)],true);
 let rng=124031;const rnd=n=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng%n;};
 // Deterministic legal walks across sizes and water/no-water variants.
 // Choose stages with stable initial ball and several movable ice/ordinary cells.
