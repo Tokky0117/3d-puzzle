@@ -110,18 +110,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: two-layer
-            source: tools/pc-solver/current-policy-1094.json
-            min: 4
-          - name: three-layer
-            source: tools/pc-solver/current-policy-7005.json
-            min: 6
+          - name: fresh-2-layer-one
+            args: fresh 3 2 65000 1024 6000 4 1
+          - name: fresh-3-layer-one
+            args: fresh 3 3 66000 1024 6000 5 1
+          - name: fresh-3-layer-two
+            args: fresh 3 3 67000 1024 6000 5 2
     steps:
       - uses: actions/checkout@v4
       - name: Generate and verify bounded fixed-water candidates
         run: |
           mkdir -p /tmp/initial-water
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- "${{ matrix.source }}" 48 30000 "${{ matrix.min }}" > /tmp/initial-water/report.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- ${{ matrix.args }} > /tmp/initial-water/report.json
           node tools/pc-solver/verify-initial-water-generation.mjs /tmp/initial-water/report.json
           cat /tmp/initial-water/report.json
       - uses: actions/upload-artifact@v4
