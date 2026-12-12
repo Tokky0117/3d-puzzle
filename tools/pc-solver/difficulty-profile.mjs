@@ -1,6 +1,7 @@
 // PC-only difficulty measurement. No calibrated level until a reference and weights are approved.
 import {readFileSync} from 'node:fs';
 import {makeEngine} from '../layered-test/engine.mjs';
+import {trialStages} from '../layered-test/trial-stages.mjs';
 const E=makeEngine();
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 // Experimental calibration only. Freeze this constant until the reference is reviewed.
@@ -106,6 +107,18 @@ if(mode==='fixtures'){
     rows.push(profile(c.stage,sol.path,true));
   }
   console.log(JSON.stringify({metricVersion:1,rows},null,2));
+}else if(mode==='catalogue'){
+  const rows=[];
+  for(const stage of trialStages){
+    const c=JSON.parse(readFileSync(new URL('./'+stage.id+'.json',import.meta.url),'utf8'));
+    const {id,name,...geometry}=stage,{name:sourceName,...sourceGeometry}=c.stage;
+    if(JSON.stringify(geometry)!==JSON.stringify(sourceGeometry))throw Error('trial stage mismatch '+id);
+    if(c.status!=='candidate'||c.shortest!==c.witness.length)throw Error('missing certificate '+id);
+    const certified=stage.waterEnabled?c.normal?.status==='solved'&&c.normal?.shortest===c.shortest&&c.water_necessity==='all_solutions'&&c.rise_necessity==='all_solutions'&&c.strict_audit?.status==='pass':verifyCertificate(c);
+    if(!certified)throw Error('unverified stage '+id);
+    rows.push({id,...profile(c.stage,c.witness,true)});
+  }
+  console.log(JSON.stringify({metricVersion:1,calibration:'draft',rows},null,2));
 }else if(mode==='candidate'){
   const c=read(input);
   if(c.status!=='candidate'){
@@ -121,5 +134,5 @@ if(mode==='fixtures'){
     console.log(JSON.stringify({metricVersion:1,status:'candidate',solverStatus:exact?.status??'not-run',proof:certified?c.proof:exact?.status==='solved'?'global-astar':null,metrics,witnessMetrics},null,2));
   }
 }else{
-  throw Error('Usage: difficulty-profile.mjs fixtures FIXTURES.json | candidate MULTI.json [ASTAR.json]');
+  throw Error('Usage: difficulty-profile.mjs fixtures FIXTURES.json | candidate MULTI.json [ASTAR.json] | catalogue');
 }
