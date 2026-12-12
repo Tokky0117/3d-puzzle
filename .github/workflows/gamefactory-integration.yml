@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rust search unit and solver regression
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/pc-solver/src/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); const b=fs.readFileSync(dir+m.local); if(crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!==m.gitBlobSha)throw Error("Rust vendor mismatch");'
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/pc-solver/src/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); for(const e of [m,...(m.additional??[])]){const b=fs.readFileSync(dir+e.local); if(crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!==e.gitBlobSha)throw Error("Rust vendor mismatch: "+e.local);}'
           rustc --edition=2021 --test tools/pc-solver/src/vendor/gamefactory/search.rs -o /tmp/gamefactory-search-test
           /tmp/gamefactory-search-test
           cargo test --release --manifest-path tools/pc-solver/Cargo.toml
@@ -55,3 +55,25 @@ jobs:
           node tools/pc-solver/ice-fixtures.mjs > /tmp/ice-fixtures.json
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example ice_parity -- /tmp/ice-fixtures.json > /tmp/ice-rust.json
           node tools/pc-solver/verify-ice.mjs /tmp/ice-rust.json
+  generation-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quality and seeded generation regression
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/pc-solver/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); const b=fs.readFileSync(dir+m.local); if(crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!==m.gitBlobSha)throw Error("quality vendor mismatch");'
+          node tools/pc-solver/gamefactory-quality-unit-test.mjs
+          node tools/pc-solver/difficulty-profile.mjs catalogue > /tmp/difficulty.json
+          node tools/pc-solver/gamefactory-report-parity.mjs difficulty /tmp/difficulty.json tools/pc-solver/trial-difficulty-v128.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example ice_generate -- dry 4 44000 96 30000 4 > /tmp/ice-gen.json
+          node tools/pc-solver/gamefactory-report-parity.mjs ice-generation /tmp/ice-gen.json tools/pc-solver/ice-generation-dry-4-v134.json
+      - name: Search time and peak RSS comparison (bounded, informational)
+        run: |
+          cargo test --release --manifest-path tools/pc-solver/Cargo.toml --lib --no-run --message-format=json > /tmp/test-build.jsonl
+          BIN=$(node -e 'const fs=require("fs");const rows=fs.readFileSync("/tmp/test-build.jsonl","utf8").trim().split("\n").map(JSON.parse);const x=rows.find(x=>x.reason==="compiler-artifact"&&x.profile.test&&x.target.kind.includes("lib")&&x.executable);if(!x)throw Error("test binary missing");console.log(x.executable);')
+          for mode in old new; do
+            /usr/bin/time -f 'elapsed_s=%e peak_rss_kib=%M' -o "/tmp/$mode-time.txt" env GF_BENCH="$mode" "$BIN" --ignored --exact gamefactory_search_benchmark::compare_baseline --nocapture > "/tmp/$mode-bench.txt"
+            cat "/tmp/$mode-bench.txt" "/tmp/$mode-time.txt"
+          done
+          node -e 'const fs=require("fs"),assert=require("assert/strict");const read=m=>JSON.parse(fs.readFileSync("/tmp/"+m+"-bench.txt","utf8").split("\n").find(l=>l.startsWith("GF_BENCH ")).slice(9));const old=read("old"),next=read("new");assert.deepEqual(next.result,old.result);console.log(JSON.stringify({oldMedianMs:old.median_ms,newMedianMs:next.median_ms,ratio:next.median_ms/old.median_ms,oldProcess:fs.readFileSync("/tmp/old-time.txt","utf8").trim(),newProcess:fs.readFileSync("/tmp/new-time.txt","utf8").trim(),result:next.result}));'
