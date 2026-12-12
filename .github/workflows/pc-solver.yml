@@ -1195,6 +1195,7 @@ jobs:
           retention-days: 14
 
   wet-twelve-generate:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -1219,4 +1220,50 @@ jobs:
         with:
           name: wet-twelve-${{ matrix.seed }}
           path: wet-twelve.json
+          retention-days: 14
+
+  floor-coverage-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile floor-local profile
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_top_corridor
+      - name: Profile saved dry and wet stages
+        run: |
+          for stage in dry-12-3layer-98 current-policy-38014 current-policy-38120; do
+            tools/pc-solver/target/release/examples/wet_top_corridor profile tools/pc-solver/$stage.json > $stage-coverage.json
+            cat $stage-coverage.json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: floor-coverage-profile
+          path: '*-coverage.json'
+          retention-days: 14
+
+  wet-top-corridor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - seed: 38014
+            min: 20
+          - seed: 38120
+            min: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile top corridor generator
+        run: cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_top_corridor
+      - name: Generate exterior starts and reprove wet stages
+        run: |
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_top_corridor generate tools/pc-solver/current-policy-${{ matrix.seed }}.json 4 24 1000000 2000000 ${{ matrix.min }}) > top-corridor.json
+          node tools/pc-solver/verify-wet.mjs top-corridor.json
+          cat top-corridor.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-top-corridor-${{ matrix.seed }}
+          path: top-corridor.json
           retention-days: 14
