@@ -37,9 +37,11 @@ fn water_above_bit_63(){
 fn twelve_by_twelve_five_layers(){
     let mut stage=dry(12);stage.layers.resize(5,stage.layers[0].clone());
     let root=State::new(&stage).unwrap();
-    let r=solve_astar(root.clone(),10000);
-    assert_eq!(r.status,"solved");assert_eq!(r.path.len(),5);
-    let mut s=root;for a in r.path{s=s.apply(a).unwrap();}
-    assert_eq!(s.snapshot()["clear"],true);
+    // A rotation can allow several aligned holes to be traversed in one action.
+    for r in [solve_baseline(root.clone(),100_000),solve(root.clone(),100_000),solve_astar(root.clone(),100_000)]{
+        assert_eq!(r.status,"solved");assert_eq!(r.path.len(),4);
+        let mut s=root.clone();for a in r.path{s=s.apply(a).unwrap();}
+        assert_eq!(s.snapshot()["clear"],true);
+    }
     stage.layers.push(stage.layers[0].clone());assert!(State::new(&stage).is_err());
 }
