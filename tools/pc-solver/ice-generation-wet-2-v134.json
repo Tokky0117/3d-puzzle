@@ -1,0 +1,10 @@
+{
+  "candidates": [],
+  "mode": "wet",
+  "stats": {
+    "attempted": 9,
+    "break_optional": 1,
+    "no_witness_break": 8
+  },
+  "status": "no-candidate"
+}
