@@ -1,0 +1,48 @@
+{
+  "run": 48924645050,
+  "reports": [
+    {
+      "attempted": 32,
+      "dry_limit": 0,
+      "dry_solved": 0,
+      "duplicate": 3,
+      "elapsed_ms": 1955,
+      "full_limit": 0,
+      "invalid": 1,
+      "pending": [],
+      "quality_fail": 0,
+      "quality_limit": 0,
+      "rise_limit": 0,
+      "rise_solved": 0,
+      "short": 6,
+      "status": "no-candidate",
+      "unsolvable": 0,
+      "unused": 22,
+      "witness_only": []
+    },
+    {
+      "attempted": 0,
+      "reason": "prefix-not-preserved",
+      "status": "no-candidate"
+    },
+    {
+      "attempted": 24,
+      "dry_limit": 0,
+      "dry_solved": 11,
+      "duplicate": 0,
+      "elapsed_ms": 7531,
+      "full_limit": 0,
+      "invalid": 0,
+      "pending": [],
+      "quality_fail": 0,
+      "quality_limit": 0,
+      "rise_limit": 0,
+      "rise_solved": 0,
+      "short": 0,
+      "status": "no-candidate",
+      "unsolvable": 13,
+      "unused": 0,
+      "witness_only": []
+    }
+  ]
+}
