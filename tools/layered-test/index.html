@@ -24,12 +24,15 @@ button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-i
 .turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
 #controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#evaluation{color:#79613e;font-variant-numeric:tabular-nums}#evaluation[hidden]{display:none}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 20</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
+</style></head><body><main><header><h1>多層積み木パズル｜試作 21</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
 import {makeEngine,stages as legacyStages} from "./engine.mjs";
 import {trialStages} from "./trial-stages.mjs";
 import {createProgressStore} from "./trial-progress.mjs";
+import {trialLevels} from "./trial-levels.mjs";
+import {createDiscoveryStore} from "./hole-discovery.mjs";
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
+const discoveries=createDiscoveryStore(storage,trialStages);
 const stages=[...legacyStages,...trialStages];
 function wallShape(n,angle=0){
  const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2;
@@ -106,6 +109,11 @@ function geometry(){
  const ball=state.ball;
  if(ball.z===z&&!state.clear){let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;const isHole=holes.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1]);if(!isHole)y+=.18;else if(state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1])))zz-=.12;if((state.waters||[]).some(w=>w.z===z&&w.p[0]===ball.p[0]&&w.p[1]===ball.p[1])){zz=floatingHeight(state,z,ball.p,R);y=ball.p[1]+.5;}if(preview.ball&&(preview.ballZ??view)===z){[x,y,zz]=preview.ball;}sphere(mesh,x,y,zz,R,color('#dfad6c'));if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}}
  if(isActive&&preview.legalHoles){for(const [x,y] of preview.legalHoles){const outer=circle(x+.5,y+.5,.012,.49),inner=circle(x+.5,y+.5,.012,.40);for(let i=0;i<outer.length;i++){const j=(i+1)%outer.length;face(marks,[outer[i],outer[j],inner[j],inner[i]],color('#2688bb'));}}}
+ // Previously exposed holes remain identifiable on the covering block.
+ if(isActive&&preview.coveredHoles){for(const [x,y] of preview.coveredHoles){
+  const outer=circle(x+.5,y+.5,1.006,.34),inner=circle(x+.5,y+.5,1.006,.27);
+  for(let i=0;i<outer.length;i++){if(i%6>=3)continue;const j=(i+1)%outer.length;face(marks,[outer[i],outer[j],inner[j],inner[i]],color('#705c45'));}
+ }}
  for(const m of [mesh,mask,shadow,waterMesh,marks])transform(m,n,angle,0,0,offset);
  const walls=rim(n,angle);wood(walls,[n/2,n/2],angle+turn,.55,z*.47);transform(walls,n,0,0,0,offset);for(const v of walls)mesh.push(v);
  return {mesh,mask,shadow,waterMesh,marks,holes:holes.length};}
@@ -150,7 +158,7 @@ function dragMath(){
 }
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
 let idx=10,s=E.initialFormal(stages[10]),view=0,history=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
-function draw(){if(renderer)renderer.draw(s,view,{...preview,legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[]});}
+function draw(){if(renderer)renderer.draw(s,view,{...preview,legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[],coveredHoles:!busy&&!gesture?discoveries.covered(stages[idx].id,s,view):[]});}
 function selectLayer(z){if(busy||gesture||navGesture||!Number.isInteger(z)||z<0||z>=s.layers.length)return;view=z;waterMode=false;message='';preview={};render();}
 function wheelIndex(start,dy,count,direct=false){return Math.max(0,Math.min(count-1,Math.round(start+(direct?dy:-dy)/28)));}
 function wheelTravel(start,dy,count,direct=false){const delta=direct?-dy:dy;return Math.max(-(count-1-start)*28,Math.min(start*28,delta));}
@@ -165,10 +173,11 @@ nav.addEventListener('pointerup',e=>finishNav(e));nav.addEventListener('pointerc
 nav.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const z=Math.max(0,Math.min(s.layers.length-1,view+(e.key==='ArrowUp'?-1:1)));selectLayer(z);track.children[z]?.focus();});
 function legalWaterHoles(state,z){if(z!==0)return [];return state.layers[0].holes.filter(p=>E.legal(state,{kind:'insert',z:0,p}));}
 function sync(){const locked=view>s.ball.z;const wb=$('#water');wb.hidden=false;wb.disabled=busy||!!gesture||!!navGesture||s.clear||!s.waterEnabled||view!==0||!legalWaterHoles(s,view).length;wb.setAttribute('aria-pressed',String(waterMode));$('#moves').textContent=s.moves+'手';syncStack();$('#stage').disabled=busy||!!gesture||!!navGesture;$('#turn').disabled=busy||!!navGesture||locked||s.clear;$('#undo').disabled=busy||!!gesture||!!navGesture||!history.length;$('#reset').disabled=busy||!!gesture||!!navGesture;$('#status').textContent=message||(busy?'自動移動中…':locked?'閲覧専用：ボールの現在層より下':waterMode?'投入する穴をタップ':'積み木をドラッグ／弓状矢印を左右にドラッグして回転');const id=stages[idx].id;
+ if(!busy&&!gesture)discoveries.observe(id,s);
  const rated=!busy&&s.clear?progress.clear(id,s.moves):null;
  $('#result').textContent=s.clear?'クリア！ '+s.moves+'手'+(rated?'　'+'★'.repeat(rated.stars)+'☆'.repeat(3-rated.stars):''):'';
  const goals=progress.goals(id),panel=$('#evaluation');panel.hidden=!goals;
- if(goals)panel.textContent='評価（暫定） '+ '★'.repeat(goals.bestStars)+'☆'.repeat(3-goals.bestStars)+'　自己ベスト '+(goals.bestMoves??'—')+'手　星2 '+(goals.star2??'?')+'手／星3 '+(goals.star3??'?')+'手'+(!progress.available?'　端末保存不可':'');
+ if(goals)panel.textContent='暫定Lv.'+trialLevels[id]+'　'+ '★'.repeat(goals.bestStars)+'☆'.repeat(3-goals.bestStars)+'　自己ベスト '+(goals.bestMoves??'—')+'手　星2 '+(goals.star2??'?')+'手／星3 '+(goals.star3??'?')+'手'+(!progress.available||!discoveries.available?'　端末保存不可':'');
 }
 function render(){sync();draw();}
 function resize(){let wrap=$('#boardpane'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
@@ -271,7 +280,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
 function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;history=[];preview={};message='';render();}
-for(const [label,items,offset] of [['既存試作',legacyStages,0],['証明済み試遊',trialStages,legacyStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name;group.append(o);});$('#stage').append(group);}
+for(const [label,items,offset] of [['既存試作',legacyStages,0],['証明済み試遊',trialStages,legacyStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name+(v.id&&trialLevels[v.id]?'｜暫定Lv.'+trialLevels[v.id]:'');group.append(o);});$('#stage').append(group);}
 const requested=new URLSearchParams(location.search).get('stage');
 if(requested){const selected=stages.findIndex(v=>v.id===requested);if(selected>=0){idx=selected;s=E.initialFormal(stages[idx]);}}
 $('#stage').value=String(idx);
