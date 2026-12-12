@@ -27,6 +27,12 @@ jobs:
         run: |
           node tools/pc-solver/difficulty-profile.mjs fixtures tools/pc-solver/fixtures.json > difficulty-existing.json
           cat difficulty-existing.json
+      - name: Stored reference certificates and draft calibration
+        run: |
+          node tools/pc-solver/difficulty-profile.mjs candidate tools/pc-solver/reference-400.json > reference-400-profile.json
+          node tools/pc-solver/difficulty-profile.mjs candidate tools/pc-solver/reference-600.json > reference-600-profile.json
+          node -e 'const fs=require("fs");for(const [seed,shortest,level,star2] of [[400,53,94,69],[600,59,100,77]]){const p=JSON.parse(fs.readFileSync("reference-"+seed+"-profile.json")).metrics;if(!p.shortestVerified||p.shortest!==shortest||p.draftLevel!==level||p.draftStar2Moves!==star2)throw Error("reference calibration mismatch "+seed);console.log(seed,p.shortest,p.draftLevel,p.draftStar2Moves)}'
+          cat reference-400-profile.json reference-600-profile.json
       - name: Wide dense benchmark (bounded)
         run: |
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example search_compare
@@ -69,6 +75,7 @@ jobs:
           node tools/pc-solver/verify-astar.mjs astar-results.jsonl multilayer-result.json
 
   difficulty-reference:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
