@@ -38,8 +38,11 @@ for(const c of report.candidates){
  const st=c.stage;assert.equal(st.waterEnabled,false);assert.ok(st.initialWaters.length>=1);assert.equal(c.without_each_water.length,st.initialWaters.length);assert.equal(c.shortest,c.witness.length);assert.ok(c.shortest>=report.min);
  assert.equal(c.normal.status,'solved');checkProof(c.without_initial_water,c.shortest,optimalOnly);checkProof(c.without_rise,c.shortest,optimalOnly);
  let s=E.initialFormal(st),rises=0,falls=0,breaks=0;
- for(const a of c.witness){assert.notEqual(a.kind,'insert');const r=E.tryAct(s,a);assert.equal(r.status,'ok');for(const f of r.frames){if(f.kind==='rise')rises++;if(f.kind==='fall')falls++;if(f.kind==='ice-break')breaks++;}s=r.state;}
- assert.ok(s.clear);assert.equal(rises,c.rises);assert.ok(rises>0);assert.equal(falls,c.falls);assert.equal(breaks,c.breaks);
+ const turns=st.layers.map(()=>0),used=new Set(),outer=new Set();
+ const measure=state=>{if(!c.outer_usage)return;const {z,p}=state.ball;let [x,y]=p;for(let i=0;i<turns[z];i++)[x,y]=[y,st.n-1-x];const k=z+':'+x+','+y;used.add(k);const {core,offset}=c.outer_usage;if(x<offset||y<offset||x>=offset+core||y>=offset+core)outer.add(k);};measure(s);
+ for(const a of c.witness){assert.notEqual(a.kind,'insert');const r=E.tryAct(s,a);assert.equal(r.status,'ok');if(a.kind==='rotate')turns[a.z]=(turns[a.z]+a.d+4)%4;for(const f of r.frames){measure(f.state);if(f.kind==='rise')rises++;if(f.kind==='fall')falls++;if(f.kind==='ice-break')breaks++;}s=r.state;}
+ assert.ok(s.clear);if(c.outer_usage){assert.equal(st.n,c.outer_usage.core+2);assert.equal(used.size,c.outer_usage.visited_cells);assert.equal(outer.size,c.outer_usage.outer_cells);assert.ok(outer.size>0);assert.equal(new Set([...outer].map(k=>k.split(':')[0])).size,c.outer_usage.outer_layers);}
+ assert.equal(rises,c.rises);assert.ok(rises>0);assert.equal(falls,c.falls);assert.equal(breaks,c.breaks);
  // Independently check proof where bounded JS search completes. Limit stays unknown.
  const normal=restricted(E.initialFormal(st),report.cap);
  const dry=restricted(E.initialFormal({...st,initialWaters:[]}),report.cap);
