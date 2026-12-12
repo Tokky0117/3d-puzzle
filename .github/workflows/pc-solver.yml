@@ -193,7 +193,7 @@ jobs:
           BIN=tools/pc-solver/target/release/examples/wet_generate
           mkdir -p retries
           # Retry at most two deterministic seeds with a known bounded-search failure.
-          node -e 'const d=require("./wet-candidate.json");console.log([...(d.pending||[]),...(d.limited_seeds||[]).filter(x=>x.phase==="normal")].slice(0,2).map(x=>x.seed).join("\\n"))' > retries/seeds.txt
+          node -e 'const d=require("./wet-candidate.json");console.log([...(d.pending||[]),...(d.limited_seeds||[]).filter(x=>x.phase==="normal")].slice(0,2).map(x=>x.seed).join("\n"))' > retries/seeds.txt
           while read -r seed; do
             [ -n "$seed" ] || continue
             for cap in 5000000 10000000; do
@@ -219,3 +219,19 @@ jobs:
             wet-candidate.json
             retries/
           retention-days: 14
+
+  wet-memory-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare full-state and packed-frontier A-star on the same runner
+        run: |
+          node -e 'const fs=require("fs");fs.writeFileSync("wet-stage.json",JSON.stringify(require("./tools/pc-solver/wet-candidate-2107.json").stage))'
+          git fetch --depth=1 origin c038ce00800fba1c71379d6cd4cadcfd5289e1d3
+          git worktree add --detach "$RUNNER_TEMP/baseline" FETCH_HEAD
+          cargo build --release --manifest-path "$RUNNER_TEMP/baseline/tools/pc-solver/Cargo.toml" --example wet_generate
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          /usr/bin/time -f "baseline peak_RSS_kib=%M elapsed_s=%e" "$RUNNER_TEMP/baseline/tools/pc-solver/target/release/examples/wet_generate" audit wet-stage.json 1000000 > baseline-wet.json
+          /usr/bin/time -f "packed peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate audit wet-stage.json 1000000 > packed-wet.json
+          node -e 'const a=require("./baseline-wet.json"),b=require("./packed-wet.json");for(const k of ["status","normal","without_water","without_rise","water_necessity","rise_necessity"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error("comparison mismatch "+k);if(b.normal.shortest!==10||b.rise_necessity!=="all_solutions")throw Error("expected reference proof");console.log(JSON.stringify({baseline:a,packed:b}))'
