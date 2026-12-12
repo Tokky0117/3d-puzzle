@@ -1565,3 +1565,94 @@ mod goal_scan_tests{
         assert!(r["cells"].as_array().unwrap().iter().any(|c|c["goal"]==serde_json::json!([1,3])&&c["shortest"]==1));
     }
 }
+
+// A sound over-approximation of reachability with rises forbidden.
+// Ignore water occupancy, permit every downward crossing to be deferred,
+// and allow a fall at any visited hole (including intermediate slide frames).
+// Prior-layer operations can change only water/availability, never the current
+// floor geometry. Future floors are untouched until their first arrival.
+// Consequently each real no-rise route projects to a path in this relaxation.
+// A cap replaces the incomplete exit set by the entire hole rotation orbit,
+// rather than treating undiscovered exits as impossible.
+pub fn relaxed_no_rise(stage:&Stage,cap:usize)->Result<serde_json::Value,String>{
+    use serde_json::json;
+    if cap==0{return Err("positive relaxation cap required".into());}
+    let root=State::new(stage)?;
+    let n=root.n;
+    let mut entries=root.bp;
+    let mut reports=Vec::new();
+    for (z,layer) in root.layers.iter().enumerate(){
+        let mut orbit=layer.holes;
+        for _ in 0..3{orbit|=rotated(n,orbit,1);}
+        let available=if z+1<root.layers.len(){orbit&!root.layers[z+1].occupied()}else{orbit};
+        let mut exits=Mask::ZERO;
+        let mut seen=HashSet::new();
+        let mut queue=VecDeque::new();
+        let mut capped=false;
+        let mut expanded=0;
+        let mut local=State{n,water_enabled:false,layers:vec![layer.clone()],bz:0,bp:Mask::ZERO,reached:0,clear:false};
+        local.layers[0].water=Mask::ZERO;
+        // Suppress actual exits but observe contact at the entrance and every
+        // settling frame. A real arrival may immediately fall again.
+        for p in points(n,entries&!layer.occupied()){
+            local.bp=bit(n,p).unwrap();local.layers[0].holes=Mask::ZERO;
+            exits|=local.bp&layer.holes&available;
+            local.settle(|s,_|{exits|=s.bp&layer.holes&available;});
+            local.layers[0].holes=layer.holes;
+            let k=local.key();
+            if seen.contains(&k){continue;}
+            if seen.len()>=cap{capped=true;break;}
+            seen.insert(k);queue.push_back(local.clone());
+        }
+        'scan:while !capped&&exits!=available{
+            let Some(state)=queue.pop_front()else{break;};
+            expanded+=1;
+            for a in state.actions(){
+                let holes=match a{Action::Rotate{d,..}=>rotated(n,state.layers[0].holes,d),_=>state.layers[0].holes};
+                let mut suppressed=state.clone();suppressed.layers[0].holes=Mask::ZERO;
+                let mut next=suppressed.apply_legal(a,|frame,_|{exits|=frame.bp&holes&available;});
+                if exits==available{break 'scan;}
+                next.layers[0].holes=holes;
+                let k=next.key();
+                if seen.contains(&k){continue;}
+                if seen.len()>=cap{capped=true;break 'scan;}
+                seen.insert(k);queue.push_back(next);
+            }
+        }
+        let discovered=exits;
+        if capped{exits=available;}
+        reports.push(json!({"z":z,"entries":points(n,entries),"exits":points(n,exits),
+            "discovered_exits":points(n,discovered),"cap_reached":capped,
+            "visited":seen.len(),"expanded":expanded}));
+        if exits==Mask::ZERO{return Ok(json!({"status":"unsolvable","failed_layer":z,"layers":reports}));}
+        entries=exits;
+    }
+    Ok(json!({"status":"unknown","layers":reports}))
+}
+
+#[cfg(test)]
+mod relaxed_no_rise_tests{
+    use super::*;
+    #[test]
+    fn relaxed_no_rise_never_rejects_real_no_rise_solutions(){
+        let mut checked=0;
+        for seed in 100..116{
+            let mut stage=dense_candidate(3,55,seed).unwrap();
+            stage.layers.extend(dense_candidate(3,55,seed+1000).unwrap().layers);
+            stage.water_enabled=true;
+            let exact=solve_without_rise(State::new(&stage).unwrap(),10000);
+            if exact.status=="solved"{
+                checked+=1;
+                for cap in [1,10000]{assert_eq!(relaxed_no_rise(&stage,cap).unwrap()["status"],"unknown");}
+            }
+        }
+        assert!(checked>0);
+    }
+    #[test]
+    fn relaxed_no_rise_detects_fixed_blocked_exit(){
+        let stage=Stage{name:"fixed-exit".into(),n:3,start:[0,2],water_enabled:true,
+            layers:vec![Layer{holes:vec![[1,1]],blocks:vec![Block{fixed:true,cells:vec![[1,1]]}]}]};
+        assert_eq!(relaxed_no_rise(&stage,1000).unwrap()["status"],"unsolvable");
+        assert_eq!(relaxed_no_rise(&stage,1).unwrap()["status"],"unknown");
+    }
+}
