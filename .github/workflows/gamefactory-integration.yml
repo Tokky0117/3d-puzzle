@@ -1,7 +1,7 @@
 name: GameFactory integration
 on:
   push:
-    branches: [gamefactory-integration, prototype]
+    branches: [gamefactory-integration, prototype, initial-water-work]
     paths:
       - 'tools/layered-test/**'
       - 'tools/pc-solver/**'
@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Fixed initial water validation
+        run: node tools/layered-test/initial-water-test.mjs
       - name: GameFactory quick profile
         run: |
           python tools/gamefactory-dev/harness/run.py check quick --game 3d-puzzle --root .
@@ -48,6 +50,11 @@ jobs:
           /tmp/gamefactory-search-test
           rustc --edition=2021 --test tools/pc-solver/src/vendor/gamefactory/generation.rs -o /tmp/gamefactory-generation-test
           /tmp/gamefactory-generation-test
+      - name: Fixed water JS/Rust parity (includes legacy ice fixtures)
+        run: |
+          node tools/pc-solver/initial-water-fixtures.mjs > /tmp/fixed-water-fixtures.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example ice_parity -- /tmp/fixed-water-fixtures.json > /tmp/fixed-water-rust.json
+          node tools/pc-solver/verify-ice.mjs /tmp/fixed-water-rust.json
       - name: GameFactory solver profile
         run: |
           python tools/gamefactory-dev/harness/run.py check solver --game 3d-puzzle --root .
