@@ -483,6 +483,25 @@ fn wet_bound(s:&State)->Option<usize>{
     Some(total.max(1))
 }
 
+// In a no-rise search the ball cannot leave its current layer upward.
+// Before its first fall from that layer it must reach a hole by local sliding
+// and rotations. Water can delay a fall but cannot move the ball sideways or
+// upward within a layer. The dry relaxation therefore bounds this segment.
+// For later layers retain the more permissive wet entry bound, including
+// possible preparation of a reached layer before arrival. Move costs on
+// distinct layers are disjoint.
+fn no_rise_bound(s:&State)->Option<usize>{
+    if s.clear{return Some(0);}
+    let mut total=dry_bound(s)?;
+    for z in s.bz+1..s.layers.len(){
+        let mut h=s.layers[z-1].holes;
+        let mut entries=Mask::ZERO;
+        for _ in 0..4{entries|=h;h=rotated(s.n,h,1);}
+        total+=wet_layer_bound(s.n,&s.layers[z],entries)?;
+    }
+    Some(total)
+}
+
 impl KeyCodec {
     fn dry_key(&self,s:&State)->Box<[u16]>{
         // Current and untouched future layers only. Future layers are retained explicitly
@@ -516,7 +535,7 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool)->Solution{
         return solve(root,cap);
     }
     let wet=codec.wet;
-    let bound=|s:&State|if wet{wet_bound(s)}else{dry_bound(s)};
+    let bound=|s:&State|if wet&&forbid_rise{no_rise_bound(s)}else if wet{wet_bound(s)}else{dry_bound(s)};
     let key=|s:&State|if wet{codec.key(s)}else{codec.dry_key(s)};
     let Some(h)=bound(&root)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
     struct Node{state:State,g:usize}
@@ -784,6 +803,7 @@ mod necessity_tests {
             assert_eq!(ordinary.status,"solved");
             let (status,length)=no_rise_bfs(s.clone(),100_000);
             let restricted=solve_without_rise(s.clone(),100_000);
+            if status=="solved"{assert!(no_rise_bound(&s).unwrap()<=length);}
             if status!="limit"&&restricted.status!="limit"{
                 assert_eq!(restricted.status,status);
                 if status=="solved"{assert_eq!(restricted.path.len(),length);}

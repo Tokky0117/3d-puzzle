@@ -143,6 +143,7 @@ jobs:
             attempts: 128
             cap: 50000
             min: 6
+            proof_cap: 1000000
           - n: 4
             layers: 3
             percent: 75
@@ -151,6 +152,7 @@ jobs:
             attempts: 128
             cap: 100000
             min: 8
+            proof_cap: 1000000
           - n: 5
             layers: 3
             percent: 80
@@ -159,11 +161,12 @@ jobs:
             attempts: 96
             cap: 100000
             min: 10
+            proof_cap: 1000000
     steps:
       - uses: actions/checkout@v4
       - name: Generate globally proven wet candidate
         run: |
-          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- generate ${{ matrix.n }} ${{ matrix.layers }} ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} ${{ matrix.min }} > wet-candidate.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate -- generate ${{ matrix.n }} ${{ matrix.layers }} ${{ matrix.percent }} ${{ matrix.fixed }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} ${{ matrix.min }} ${{ matrix.proof_cap }} > wet-candidate.json
           node tools/pc-solver/verify-wet.mjs wet-candidate.json
           cat wet-candidate.json
       - uses: actions/upload-artifact@v4

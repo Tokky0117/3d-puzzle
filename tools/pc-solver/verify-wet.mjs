@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {makeEngine} from '../layered-test/engine.mjs';
+import {generator} from '../layered-test/generator.mjs';
 import {strict as assert} from 'node:assert';
 const E=makeEngine(),data=JSON.parse(readFileSync(process.argv[2],'utf8'));
 function check(stage,report){
@@ -16,8 +17,16 @@ function check(stage,report){
   assert.equal(water,report.water_inserts);assert.equal(rises,report.rises);
   if(report.water_necessity==='all_solutions')assert.equal(report.without_water.status,'unsolvable');
   if(report.rise_necessity==='all_solutions')assert.equal(report.without_rise.status,'unsolvable');
+  const audit=generator.audit(stage,path);
+  assert.equal(audit.clear,true);
+  const quality={holeCount:audit.holeCount,ballHoles:audit.ballHoles,waterHoles:audit.waterHoles,
+    supportedHoles:audit.supportedHoles,unusedByBall:audit.unusedByBall,
+    allHolesUsed:audit.allHolesUsed,strictWitness:audit.allHolesUsed&&audit.supportedHoles.length<=1};
+  console.log('Hole audit (one shortest path only)',JSON.stringify(quality));
   console.log(stage.name,path.length,'moves',water,'water',rises,'rises',report.water_necessity,report.rise_necessity);
 }
 if(data.rows){for(const row of data.rows){assert.equal(row.report.status,'solved');check(row.stage,row.report);}}
 else if(data.status==='candidate'){check(data.stage,data);}
 else{assert.equal(data.status,'no-candidate');console.log('no candidate within bounds');}
+
+for(const p of data.pending??[]){assert.equal(p.rise_necessity,'unknown');check(p.stage,p);}

@@ -66,12 +66,13 @@ fn candidate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64)->Result<Stage,S
     }
     Ok(stage)
 }
-fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,cap:usize,min:usize)->Result<Value,String>{
-    if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&pct)||fixed>100||attempts==0||cap==0||min==0{
+fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,cap:usize,min:usize,proof_cap:usize)->Result<Value,String>{
+    if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&pct)||fixed>100||attempts==0||cap==0||min==0||proof_cap<cap{
         return Err("invalid generation arguments".into());
     }
     let now=Instant::now();
     let(mut unstable,mut dry_solved,mut dry_limit,mut full_limit,mut unsolvable,mut short,mut rise_solved,mut rise_limit)=(0,0,0,0,0,0,0,0);
+    let mut pending=Vec::new();
     for i in 0..attempts{
         let seed=seed.wrapping_add(i as u64);
         let stage=candidate(n,depth,pct,fixed,seed)?;
@@ -83,17 +84,33 @@ fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,ca
         let full=solve_astar(root.clone(),cap);
         match full.status{"limit"=>{full_limit+=1;continue;},"unsolvable"=>{unsolvable+=1;continue;},"solved"=>{},_=>unreachable!()}
         if full.path.len()<min{short+=1;continue;}
-        let restricted=solve_without_rise(root,cap);
-        match restricted.status{"solved"=>{rise_solved+=1;continue;},"limit"=>{rise_limit+=1;continue;},"unsolvable"=>{},_=>unreachable!()}
         let (water,rises)=replay(&stage,&full,false)?;
+        // An actual shortest witness without a rise is already a counterexample.
+        if rises==0{rise_solved+=1;continue;}
+        let mut restricted=solve_without_rise(root.clone(),cap);
+        if restricted.status=="limit"&&proof_cap>cap{
+            eprintln!("retry promising seed {seed} with {proof_cap} states");
+            restricted=solve_without_rise(root,proof_cap);
+        }
+        match restricted.status{
+            "solved"=>{rise_solved+=1;continue;},
+            "limit"=>{
+                rise_limit+=1;
+                pending.push(json!({"status":"pending","stage":stage,"witness":full.path,"shortest":full.path.len(),
+                  "water_necessity":"all_solutions","rise_necessity":"unknown","water_inserts":water,"rises":rises,
+                  "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),"seed":seed}));
+                continue;
+            },
+            "unsolvable"=>{},_=>unreachable!()
+        }
         if water==0||rises==0{return Err("necessity contradicts witness".into());}
         return Ok(json!({"status":"candidate","stage":stage,"witness":full.path,"shortest":full.path.len(),
            "water_necessity":"all_solutions","rise_necessity":"all_solutions","water_inserts":water,"rises":rises,
            "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),
-           "seed":seed,"attempted":i+1,"elapsed_ms":now.elapsed().as_millis()}));
+           "seed":seed,"attempted":i+1,"elapsed_ms":now.elapsed().as_millis(),"pending":pending}));
     }
     Ok(json!({"status":"no-candidate","attempted":attempts,"unstable":unstable,"dry_solved":dry_solved,"dry_limit":dry_limit,
-       "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,"elapsed_ms":now.elapsed().as_millis()}))
+       "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,"pending":pending,"elapsed_ms":now.elapsed().as_millis()}))
 }
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
@@ -110,8 +127,8 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }
             json!({"rows":rows})
         },
-        Some("generate") if a.len()==10=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN".into())
+        Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP]".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
