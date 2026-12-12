@@ -52,7 +52,7 @@ function makeGenerator(makeEngine){
  }
  function generate(options={}){
   const o={seed:1,n:3,depth:2,waterEnabled:false,holesPerLayer:1,blocksPerLayer:2,maxBlockSize:2,minMoves:4,maxMoves:10,required:[],attempts:200,cap:8000,count:1,requireWaterAdvantage:false,...options};
-  if(!Number.isInteger(o.n)||o.n<2||o.n>8||!Number.isInteger(o.depth)||o.depth<1||o.depth>5||!Number.isInteger(o.holesPerLayer)||o.holesPerLayer<1||o.holesPerLayer>o.n*o.n||!Number.isInteger(o.blocksPerLayer)||o.blocksPerLayer<0||!Number.isInteger(o.maxBlockSize)||o.maxBlockSize<1||!Number.isInteger(o.attempts)||o.attempts<1||!Number.isInteger(o.count)||o.count<1||!Number.isInteger(o.cap)||o.cap<1||o.minMoves<0||o.maxMoves<o.minMoves)throw Error("invalid generator options");
+  if(!Number.isInteger(o.n)||o.n<2||o.n>8||!Number.isInteger(o.depth)||o.depth<1||o.depth>3||!Number.isInteger(o.holesPerLayer)||o.holesPerLayer<1||o.holesPerLayer>o.n*o.n||!Number.isInteger(o.blocksPerLayer)||o.blocksPerLayer<0||!Number.isInteger(o.maxBlockSize)||o.maxBlockSize<1||!Number.isInteger(o.attempts)||o.attempts<1||!Number.isInteger(o.count)||o.count<1||!Number.isInteger(o.cap)||o.cap<1||o.minMoves<0||o.maxMoves<o.minMoves)throw Error("invalid generator options");
   if(!o.waterEnabled&&o.depth>1&&o.holesPerLayer>1)throw Error("Multiple holes per layer require rise for strict ball coverage");
   const random=rng(o.seed),seen=new Set(),accepted=[],stats={attempted:0,invalid:0,duplicate:0,unsolvable:0,limit:0,moveRange:0,holes:0,mechanic:0,waterAdvantage:0,accepted:0};
   for(let i=0;i<o.attempts&&accepted.length<o.count;i++){

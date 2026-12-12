@@ -68,7 +68,7 @@ fn candidate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64)->Result<Stage,S
     Ok(stage)
 }
 fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,cap:usize,min:usize,proof_cap:usize)->Result<Value,String>{
-    if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&pct)||fixed>100||attempts==0||cap==0||min==0||proof_cap<cap{
+    if !(2..=12).contains(&n)||!(2..=3).contains(&depth)||!(50..=95).contains(&pct)||fixed>100||attempts==0||cap==0||min==0||proof_cap<cap{
         return Err("invalid generation arguments".into());
     }
     let now=Instant::now();
@@ -181,7 +181,7 @@ fn guided_variant(base:&Stage,base_path:&[Action],n:usize,depth:usize,pct:usize,
     Ok((s,path))
 }
 fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,controlled_ring:bool)->Result<Value,String>{
-    if !base.water_enabled||n<base.n||n>12||(n-base.n)%2!=0||depth<base.layers.len()||depth>5||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid guided generation arguments".into());}
+    if !base.water_enabled||n<base.n||n>12||(n-base.n)%2!=0||depth<base.layers.len()||depth>3||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid guided generation arguments".into());}
     let now=Instant::now();
     let mut seen=HashSet::new();
     let mut original=base.clone();original.name.clear();
@@ -255,7 +255,7 @@ fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,atte
 // Append exactly one layer to a verified source. A local solution is a
 // generation hint only: require a complete replay before bounding global A*.
 fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,core_size:Option<usize>)->Result<Value,String>{
-    if !base.water_enabled||base.layers.len()>=5||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid extension arguments".into());}
+    if !base.water_enabled||base.layers.len()>=3||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid extension arguments".into());}
     let started=Instant::now();let n=base.n;let z=base.layers.len();
     let mut end=State::new(base)?;
     for &a in prefix{end=end.apply(a).ok_or("illegal source witness")?;}
@@ -412,7 +412,7 @@ fn outer_usage(stage:&Stage,path:&[Action],core:usize)->Result<Vec<usize>,String
 }
 fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
     let n=base.n;
-    if !base.water_enabled||core>=n||(n-core)%2!=0||core<2||open_layers.is_empty()||open_layers.iter().any(|&z|z>=base.layers.len()-1)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid open-core arguments".into());}
+    if base.layers.len()>3||!base.water_enabled||core>=n||(n-core)%2!=0||core<2||open_layers.is_empty()||open_layers.iter().any(|&z|z>=base.layers.len()-1)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid open-core arguments".into());}
     let pad=(n-core)/2;let start=Instant::now();
     let outside=|p:[usize;2]|p.iter().any(|&v|v<pad||v>=n-pad);
     let original_usage=outer_usage(base,path,core)?;

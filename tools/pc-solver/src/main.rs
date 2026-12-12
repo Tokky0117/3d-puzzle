@@ -30,9 +30,9 @@ fn unique_entry(n:usize, upper:&puzzle_pc::Layer, lower:&puzzle_pc::Layer, entry
 fn generate_multi_mode(n:usize, depth:usize, percent:usize, seed:u64, attempts:usize, cap:usize, min:usize, fixed_percent:usize, unique:bool)
     ->Result<serde_json::Value,String>{
     if fixed_percent>100{return Err("fixed piece percentage 0..100".into());}
-    if !(2..=12).contains(&n)||!(2..=5).contains(&depth)||!(50..=95).contains(&percent)
+    if !(2..=12).contains(&n)||!(2..=3).contains(&depth)||!(50..=95).contains(&percent)
         ||attempts==0||cap==0||min==0 {
-        return Err("size 2..12, layers 2..5, occupancy 50..95; attempts, cap and min must be positive".into());
+        return Err("size 2..12, layers 2..3, occupancy 50..95; attempts, cap and min must be positive".into());
     }
     let mut stage=Stage{name:format!("dense-{n}-{depth}layer-{percent}-{seed}"),
         n,start:[0,0],layers:Vec::new(),water_enabled:false};
@@ -185,6 +185,7 @@ mod tests{
     #[test]
     fn multi_invalid_and_limited(){
         assert!(generate_multi(5,1,80,42,10,1000,1).is_err());
+        assert!(generate_multi(5,4,80,42,10,1000,1).is_err());
         assert!(generate_multi(5,6,80,42,10,1000,1).is_err());
         assert!(generate_multi(5,3,80,42,0,1000,1).is_err());
         let r=generate_multi(5,3,80,42,3,1,1).unwrap();
@@ -226,7 +227,7 @@ mod tests{
     }
     #[test]
     fn multi_three_and_five_layers(){
-        for depth in [3,5]{
+        for depth in [2,3]{
             let r=generate_multi(4,depth,75,42,256,20_000,2).unwrap();
             assert_eq!(r["status"],"candidate","{r}");
             assert!(r["shortest"].is_null());

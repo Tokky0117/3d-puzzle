@@ -144,7 +144,7 @@ function dragMath(){
  return {rotation,translation,dirs,commitRotate:a=>Math.abs(a)>=Math.PI/4,commitMove:p=>p>=.5};
 }
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
-let idx=10,s=E.initial(stages[10]),view=0,history=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
+let idx=10,s=E.initialFormal(stages[10]),view=0,history=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
 function draw(){if(renderer)renderer.draw(s,view,{...preview,legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[]});}
 function selectLayer(z){if(busy||gesture||navGesture||!Number.isInteger(z)||z<0||z>=s.layers.length)return;view=z;waterMode=false;message='';preview={};render();}
 function wheelIndex(start,dy,count,direct=false){return Math.max(0,Math.min(count-1,Math.round(start+(direct?dy:-dy)/28)));}
@@ -260,7 +260,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
  }finally{preview={};busy=false;message='';render();}
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
-function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initial(stages[idx]);view=0;history=[];preview={};message='';render();}
+function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;history=[];preview={};message='';render();}
 stages.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name;$('#stage').append(o);});
 $('#stage').value=String(idx);
 $('#stage').onchange=e=>{idx=+e.target.value;restart();};$('#undo').onclick=()=>{if(!busy&&!gesture&&!navGesture&&history.length){s=history.pop();waterMode=false;message='';preview={};render();}};$('#reset').onclick=restart;

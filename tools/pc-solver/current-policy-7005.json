@@ -1,0 +1,407 @@
+{
+  "first_illegal_move": null,
+  "formal_eligible": true,
+  "normal": {
+    "expanded": 790,
+    "shortest": 14,
+    "status": "solved",
+    "visited": 790
+  },
+  "old_shortest": 14,
+  "old_witness_legal": true,
+  "policy": "current-and-upper",
+  "rise_necessity": "all_solutions",
+  "rises": 1,
+  "seed": 7005,
+  "shortest": 14,
+  "stage": {
+    "layers": [
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                1
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                0
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                3,
+                2
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                1,
+                0
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                2,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                1
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                3
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "cells": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                3
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                3,
+                1
+              ]
+            ],
+            "fixed": true
+          },
+          {
+            "cells": [
+              [
+                3,
+                0
+              ]
+            ],
+            "fixed": false
+          },
+          {
+            "cells": [
+              [
+                1,
+                3
+              ]
+            ],
+            "fixed": false
+          }
+        ],
+        "holes": [
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "n": 4,
+    "name": "guided-wet-4-2layer-75-25-1094-4-3-7005",
+    "start": [
+      1,
+      3
+    ],
+    "waterEnabled": true
+  },
+  "status": "candidate",
+  "strict_audit": {
+    "counterexample": [],
+    "expanded": 2219,
+    "goals": 4,
+    "status": "pass",
+    "visited": 2223
+  },
+  "water_inserts": 1,
+  "water_necessity": "all_solutions",
+  "without_rise": {
+    "expanded": 714776,
+    "shortest": null,
+    "status": "unsolvable",
+    "visited": 714776
+  },
+  "without_water": {
+    "expanded": 332,
+    "shortest": null,
+    "status": "unsolvable",
+    "visited": 332
+  },
+  "witness": [
+    {
+      "d": 3,
+      "i": 5,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 3,
+      "i": 5,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 3,
+      "i": 5,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 0,
+      "i": 2,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 0,
+      "i": 4,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 0,
+      "i": 3,
+      "kind": "move",
+      "z": 0
+    },
+    {
+      "d": 1,
+      "kind": "rotate",
+      "z": 0
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 0
+    },
+    {
+      "d": 1,
+      "i": 7,
+      "kind": "move",
+      "z": 1
+    },
+    {
+      "kind": "insert",
+      "p": [
+        3,
+        3
+      ],
+      "z": 0
+    },
+    {
+      "d": 1,
+      "kind": "rotate",
+      "z": 0
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 2
+    },
+    {
+      "d": -1,
+      "kind": "rotate",
+      "z": 2
+    },
+    {
+      "d": 3,
+      "i": 1,
+      "kind": "move",
+      "z": 2
+    }
+  ]
+}

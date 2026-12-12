@@ -31,6 +31,11 @@ jobs:
         run: |
           node tools/layered-test/test.mjs
           node tools/layered-test/water-test.mjs
+      - name: Verify current-policy saved witnesses
+        run: |
+          for seed in 1094 7005 2107 20008 22015; do
+            node tools/pc-solver/verify-wet.mjs tools/pc-solver/current-policy-$seed.json
+          done
       - name: Wide board JS/Rust frame parity
         run: |
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example wide_parity > wide-parity.json
@@ -226,7 +231,7 @@ jobs:
           retention-days: 14
 
   wet-memory-comparison:
-    if: github.event_name == 'workflow_dispatch'
+    if: false # Historical benchmark; prior policy or 4/5 layers
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -243,7 +248,7 @@ jobs:
           node -e 'const a=require("./baseline-wet.json"),b=require("./packed-wet.json");for(const k of ["status","normal","without_water","without_rise","water_necessity","rise_necessity"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error("comparison mismatch "+k);if(b.normal.shortest!==10||b.rise_necessity!=="all_solutions")throw Error("expected reference proof");console.log(JSON.stringify({baseline:a,packed:b}))'
 
   wet-guided:
-    if: github.event_name == 'workflow_dispatch'
+    if: false # Historical benchmark; prior policy or 4/5 layers
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -325,7 +330,7 @@ jobs:
           retention-days: 14
 
   wet-extend-five:
-    if: github.event_name == 'workflow_dispatch'
+    if: false # Historical benchmark; prior policy or 4/5 layers
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -351,7 +356,7 @@ jobs:
           path: wet-extend.json
           retention-days: 14
   wet-five-retry:
-    if: github.event_name == 'workflow_dispatch'
+    if: false # Historical benchmark; prior policy or 4/5 layers
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -412,7 +417,7 @@ jobs:
           retention-days: 14
 
   wet-witness-retry:
-    if: github.event_name == 'workflow_dispatch'
+    if: false # Historical benchmark; prior policy or 4/5 layers
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -435,7 +440,7 @@ jobs:
           retention-days: 14
 
   wet-directional-bound-comparison:
-    if: github.event_name == 'workflow_dispatch'
+    if: false # Historical benchmark; prior policy or 4/5 layers
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -456,7 +461,6 @@ jobs:
           done
 
   wet-open-core:
-    if: false # Revalidate the source under the new rule first
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -474,7 +478,7 @@ jobs:
       - name: Open and use the original fixed border on target floors
         run: |
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
-          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate open-core tools/pc-solver/wet-candidate-20008.json 4 '${{ matrix.layers }}' ${{ matrix.seed }} 32 500000 5000000 14) > wet-open.json
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate open-core tools/pc-solver/current-policy-20008.json 4 '${{ matrix.layers }}' ${{ matrix.seed }} 32 500000 5000000 14) > wet-open.json
           node tools/pc-solver/verify-wet.mjs wet-open.json
           cat wet-open.json
       - uses: actions/upload-artifact@v4
@@ -485,6 +489,7 @@ jobs:
           retention-days: 14
 
   wet-policy-revalidate:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -505,3 +510,21 @@ jobs:
           name: wet-policy-${{ matrix.seed }}
           path: policy-result.json
           retention-days: 14
+
+  wet-policy-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare old and current operation policy with identical solver version
+        run: |
+          git fetch --depth=1 origin d30c5582ebd3009d07deeb76b0fef007fbbf36f5
+          git worktree add --detach "$RUNNER_TEMP/old-policy" FETCH_HEAD
+          cargo build --release --manifest-path "$RUNNER_TEMP/old-policy/tools/pc-solver/Cargo.toml" --example wet_generate
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          for seed in 1094 7005 2107 20008 22015; do
+            src="tools/pc-solver/wet-candidate-$seed.json"
+            (ulimit -v 12582912; /usr/bin/time -f "old seed=$seed peak_RSS_kib=%M elapsed_s=%e" "$RUNNER_TEMP/old-policy/tools/pc-solver/target/release/examples/wet_generate" compare-bound "$src" 2000000) > old-$seed.json
+            (ulimit -v 12582912; /usr/bin/time -f "new seed=$seed peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate compare-bound "$src" 2000000) > new-$seed.json
+            node -e 'const s=process.argv[1],a=require("./old-"+s+".json"),b=require("./new-"+s+".json");console.log(JSON.stringify({seed:s,old:a,new:b}));if(a.normal.status==="solved"&&b.normal.status==="solved"&&b.normal.shortest<a.normal.shortest)throw Error("restriction shortened optimum")' "$seed"
+          done

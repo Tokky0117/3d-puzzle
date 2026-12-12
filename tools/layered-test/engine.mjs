@@ -10,6 +10,7 @@ function makeEngine(){
   }
   if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");
  }
+ function initialFormal(stage){if(!Array.isArray(stage.layers)||stage.layers.length>3||stage.n>12)throw Error('formal stage maximum 12x12, 3 layers');return initial(stage);}
  function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},waters:[],waterEnabled:!!stage.waterEnabled,reached:0,moves:0,clear:false};validate(s);if(settle(clone(s)).length)throw Error("unstable start");return s;}
  // Determine all moves from the unchanged state. Direction is acyclic, so process leading water first.
  function plan(s,kind){
@@ -56,7 +57,7 @@ function makeEngine(){
  function act(s,a){const r=tryAct(s,a);return r.status==="ok"?r:null;}
  function actions(s){if(s.clear)return [];let a=[];for(let z=0;z<=s.ball.z;z++){for(const d of [-1,1])a.push({kind:"rotate",z,d});s.layers[z].blocks.forEach((b,i)=>{if(!b.fixed)for(let d=0;d<4;d++)a.push({kind:"move",z,i,d});});}if(s.waterEnabled)for(const p of s.layers[0].holes)a.push({kind:"insert",z:0,p:p.slice()});return a.filter(x=>legal(s,x));}
  function solve(start,cap=50000){if(!Number.isInteger(cap)||cap<1)throw Error("bad cap");let queue=[{s:clone(start),prev:-1,a:null}],seen=new Set([key(start)]),cycles=0,limited=false;for(let i=0;i<queue.length;i++){let e=queue[i];if(e.s.clear){let path=[];while(e.prev>=0){path.unshift(e.a);e=queue[e.prev];}return {status:"solved",path,visited:seen.size,cycles};}for(const a of actions(e.s)){let r=tryAct(e.s,a);if(r.status==="cycle"){cycles++;continue;}if(r.status!=="ok")continue;let k=key(r.state);if(seen.has(k))continue;if(seen.size>=cap){limited=true;continue;}seen.add(k);queue.push({s:r.state,prev:i,a});}if(limited)return {status:"limit",visited:seen.size,cycles};}return {status:"unsolvable",visited:seen.size,cycles};}
- return {initial,act,tryAct,legal,solve,actions,clone,key,occupied,hole,settle,plan,canRise,waterAt};
+ return {initial,initialFormal,act,tryAct,legal,solve,actions,clone,key,occupied,hole,settle,plan,canRise,waterAt};
 }
 const stages=[
   {
