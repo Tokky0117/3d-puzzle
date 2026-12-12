@@ -130,3 +130,20 @@ jobs:
           name: initial-water-${{ matrix.name }}
           path: /tmp/initial-water
           if-no-files-found: ignore
+  variable-hole-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all shortest paths with finite water and destructible ice
+        run: |
+          mkdir -p /tmp/variable-audit
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example variable_hole_audit -- 60000 tools/pc-solver/initial-water-fresh-2-layer-one.json tools/pc-solver/initial-water-fresh-3-layer-one.json tools/pc-solver/ice-generation-dry-4-v134.json > /tmp/variable-audit/report.json
+          node tools/pc-solver/verify-variable-hole-audit.mjs /tmp/variable-audit/report.json
+          cat /tmp/variable-audit/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: variable-hole-audit
+          path: /tmp/variable-audit
+          if-no-files-found: ignore
