@@ -22,7 +22,7 @@ function profile(stage,path,shortestVerified=false){
     const k=E.key(s), choices=new Set();
     for(const alt of E.actions(s)){
       // In a dry puzzle, past layers cannot affect the ball or future clear.
-      if(!s.waterEnabled&&alt.z!==s.ball.z)continue;
+      if(!s.waterEnabled&&!s.waters.length&&alt.z!==s.ball.z)continue;
       const r=E.tryAct(s,alt);
       if(r.status!=='ok')continue;
       const nk=E.key(r.state);
