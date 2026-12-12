@@ -435,3 +435,8 @@ cargo run --release --manifest-path tools/pc-solver/Cargo.toml -- generate-multi
 ## GameFactory連携・生成と品質評価基礎
 - CI 48958604247 全件成功（Rust単体・旧新BFS比較、JS/Rust氷照合、JS回帰）。GameFactory c000a072a1c2c9841584b95742bfea3729c8b001 の決定論的乱数・必要性分類・分岐/係数集計をPCツールへ版固定同梱。盤面配置、厳格監査、難易度係数、証明条件は従来のゲーム側仕様を維持。
 - 既存13問の難易度レポートとdry-4氷生成実験の完全一致をCIで比較。旧新BFSの高密度5×5・2万状態上限・3回ずつの中央値とプロセス最大RSSを記録する。性能測定は限定的で、A*全体・大型盤面・実PCの保証ではない。新CI未確認。公開PWA変更なし。
+
+## GameFactory制作・検証ハーネス統合
+- CI 48959163331 全件合格。13問評価と氷dry-4生成報告完全一致。高密度5×5旧新BFSの21手・訪問2197・展開1900一致、3回中央値11.59→11.26ms、最大RSS10792→10892KiB（限定測定）。
+- GameFactory 868cebda6a96978cd073cace6fde533f8ed877df のハーネスとアダプターを開発専用の tools/gamefactory-dev に固定同梱し、CIのquick/solver/qualityを同じ定義で実行する。ゲーム側のtools/gamefactory-check.pyは原本一致・PWA静的参照・証明報告一致・氷照合・21手探索の意味的検査を担当。配布シェルに含めず、GameFactoryへの実行時接続不要。
+- 旧生成・品質テストはlegacy-generationに分離、現行integrationに含めない。新CI・制作PC・実機未確認。prototype/main未変更。
