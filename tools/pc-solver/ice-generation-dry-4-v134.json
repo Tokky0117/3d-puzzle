@@ -1,0 +1,185 @@
+{
+  "candidates": [
+    {
+      "breaks": 1,
+      "falls": 0,
+      "normal": {
+        "expanded": 37,
+        "path": [
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 0,
+            "i": 3,
+            "kind": "move",
+            "z": 0
+          },
+          {
+            "d": -1,
+            "kind": "rotate",
+            "z": 0
+          },
+          {
+            "d": 1,
+            "kind": "rotate",
+            "z": 0
+          }
+        ],
+        "status": "solved",
+        "visited": 52
+      },
+      "rises": 0,
+      "shortest": 5,
+      "stage": {
+        "layers": [
+          {
+            "blocks": [
+              {
+                "cells": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ]
+                ],
+                "fixed": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    2
+                  ]
+                ],
+                "fixed": false
+              },
+              {
+                "cells": [
+                  [
+                    3,
+                    2
+                  ]
+                ],
+                "fixed": false,
+                "ice": true
+              },
+              {
+                "cells": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ]
+                ],
+                "fixed": true
+              }
+            ],
+            "holes": [
+              [
+                3,
+                2
+              ]
+            ]
+          }
+        ],
+        "n": 4,
+        "name": "ice-dry-4-44019",
+        "start": [
+          3,
+          3
+        ],
+        "waterEnabled": false
+      },
+      "strict_hole_audit": "not-run",
+      "water_inserts": 0,
+      "without_break": {
+        "expanded": 60,
+        "path": [],
+        "status": "unsolvable",
+        "visited": 60
+      },
+      "without_rise": null,
+      "without_water": null,
+      "witness": [
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": 0,
+          "i": 3,
+          "kind": "move",
+          "z": 0
+        },
+        {
+          "d": -1,
+          "kind": "rotate",
+          "z": 0
+        },
+        {
+          "d": 1,
+          "kind": "rotate",
+          "z": 0
+        }
+      ]
+    }
+  ],
+  "mode": "dry",
+  "stats": {
+    "attempted": 89,
+    "break_optional": 1,
+    "no_witness_break": 1,
+    "short": 8,
+    "unsolvable": 78
+  },
+  "status": "experimental-candidates"
+}
