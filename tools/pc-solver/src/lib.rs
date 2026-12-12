@@ -719,6 +719,14 @@ pub fn solve_astar(root:State,cap:usize)->Solution{
 pub fn solve_without_rise(root:State,cap:usize)->Solution{
     solve_astar_mode(root,cap,true,None)
 }
+// Depth-limited existence test: exhaustion only excludes solutions within
+// max_moves, not all solutions. Never promote a capped search to a proof.
+pub fn solve_without_rise_within(root:State,cap:usize,max_moves:usize)->Solution{
+    let Some(upper)=max_moves.checked_add(1)else{return solve_without_rise(root,cap);};
+    let mut r=solve_astar_mode(root,cap,true,Some(upper));
+    if r.status=="unsolvable"{r.status="no_solution_within";}
+    r
+}
 // The upper bound is admitted only after replaying a legal complete solution
 // from the exact root. It prunes branches, not layers or physical states.
 pub fn solve_astar_with_witness(root:State,cap:usize,witness:&[Action])->Solution{
@@ -1391,5 +1399,24 @@ mod fixed_orbit_tests{
             }
             assert!(s.clear);
         }
+    }
+}
+
+#[cfg(test)]
+mod bounded_rise_tests{
+    use super::*;
+    #[test]
+    fn bounded_no_rise_distinguishes_depth_and_state_caps(){
+        let stage=Stage{name:"bounded-dry".into(),n:3,start:[0,2],water_enabled:false,
+            layers:vec![Layer{holes:vec![[2,2]],blocks:vec![]}]};
+        let root=State::new(&stage).unwrap();
+        let r=solve_without_rise(root.clone(),10000);
+        assert_eq!(r.status,"solved");
+        let m=r.path.len();
+        assert!(m>0);
+        assert_eq!(solve_without_rise_within(root.clone(),10000,m-1).status,"no_solution_within");
+        let b=solve_without_rise_within(root.clone(),10000,m);
+        assert_eq!(b.status,"solved");assert_eq!(b.path.len(),m);
+        assert_eq!(solve_without_rise_within(root,0,m).status,"limit");
     }
 }
