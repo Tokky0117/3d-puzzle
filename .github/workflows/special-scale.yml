@@ -1,0 +1,47 @@
+name: Special mechanic scaling experiments
+on:
+  push:
+    branches: [special-scale-work]
+    paths:
+      - 'tools/pc-solver/**'
+      - '.github/workflows/special-scale.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  larger-puzzles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: fresh-four-two
+            args: strict-fresh 4 2 71000 384 10000 8 1
+          - name: fresh-four-three
+            args: strict-fresh 4 3 72000 384 10000 10 1
+          - name: expand-five-water
+            args: expand water 73000 64 15000 8 4 tools/pc-solver/strict-water-2-fresh-v1.json tools/pc-solver/strict-water-3-repair-v1.json tools/pc-solver/strict-water-3-two-fresh-v2.json
+          - name: expand-five-compound
+            args: expand ice 74000 64 15000 10 4 tools/pc-solver/strict-water-2-compound-v1.json tools/pc-solver/strict-water-3-compound-v1.json
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test generator
+        run: cargo test --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate
+      - name: Generate bounded larger boards and record resource use
+        run: |
+          mkdir -p /tmp/special-scale
+          /usr/bin/time -f 'elapsed_s=%e peak_rss_kib=%M' -o /tmp/special-scale/resources.txt cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example initial_water_generate -- ${{ matrix.args }} > /tmp/special-scale/report.json
+          cat /tmp/special-scale/resources.txt /tmp/special-scale/report.json
+      - name: Independent verification
+        run: |
+          node tools/pc-solver/verify-initial-water-generation.mjs /tmp/special-scale/report.json
+          cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example variable_hole_audit -- 60000 /tmp/special-scale/report.json > /tmp/special-scale/audit.json
+          node -e 'const r=require("/tmp/special-scale/audit.json");if(r.rows.some(x=>x.status!=="pass"))throw Error("strict audit replay failed")'
+          node tools/pc-solver/verify-variable-hole-audit.mjs /tmp/special-scale/audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: special-scale-${{ matrix.name }}
+          path: /tmp/special-scale
+          if-no-files-found: ignore
