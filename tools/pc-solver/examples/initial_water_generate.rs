@@ -1,11 +1,11 @@
 //! Fixed-water candidate search. Legacy insertion certificates are never reused.
-use puzzle_pc::{ice::{IceStage,IceState,IceBlock,IceLayer,IceRestrictions,solve_ice,solve_ice_restricted},InitialWater,Point,gamefactory_generation::SeededRng};
+use puzzle_pc::{ice::{IceStage,IceState,IceBlock,IceLayer,IceRestrictions,solve_ice,solve_ice_restricted,audit_ice_shortest_strict},InitialWater,Point,gamefactory_generation::SeededRng};
 use serde_json::{json,Value};
 use std::{env,fs,collections::BTreeMap};
 
 type Stats=BTreeMap<String,usize>;
 fn bump(stats:&mut Stats,k:&str){*stats.entry(k.into()).or_default()+=1;}
-fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats)->Option<Value>{
+fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,require_break:bool)->Option<Value>{
  bump(stats,"attempted");
  let waters=stage.initial_waters.as_ref().unwrap();
  assert!(!stage.water_enabled&&!waters.is_empty());
@@ -23,7 +23,7 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats)->Option<Value>{
  for &a in &sol.path{s=s.apply_traced(a,true,|_,k|match k{"rise"=>rises+=1,"fall"=>falls+=1,"ice-break"=>breaks+=1,_=>{}}).unwrap();}
  assert!(s.is_clear());
  if rises==0{bump(stats,"no_witness_rise");return None;}
- let no_rise=solve_ice_restricted(root,cap,IceRestrictions{forbid_rise:true,..Default::default()});
+ let no_rise=solve_ice_restricted(root.clone(),cap,IceRestrictions{forbid_rise:true,..Default::default()});
  if no_rise.status!="unsolvable"{bump(stats,if no_rise.status=="limit"{"rise_proof_limit"}else{"rise_optional"});return None;}
  let mut individual=Vec::new();
  for i in 0..waters.len(){
@@ -36,9 +36,20 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats)->Option<Value>{
   };
   individual.push(json!({"index":i,"removed":waters[i],"result":result}));
  }
+ let without_break=if require_break{
+  if breaks==0{bump(stats,"no_witness_break");return None;}
+  let result=solve_ice_restricted(root.clone(),cap,IceRestrictions{forbid_break:true,..Default::default()});
+  if result.status!="unsolvable"{bump(stats,if result.status=="limit"{"break_limit"}else{"break_optional"});return None;}
+  Some(result)
+ }else{None};
+ let audit=if strict{
+  let result=audit_ice_shortest_strict(root,sol.path.len(),60000);
+  if result.status!="pass"{bump(stats,match result.status{"limit"=>"audit_limit","counterexample"=>"audit_counterexample",_=>"audit_unverified"});return None;}
+  Some(result)
+ }else{None};
  bump(stats,"accepted");
  Some(json!({"stage":stage,"shortest":sol.path.len(),"witness":sol.path,"normal":sol,
- "without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":"not-run"}))
+ "without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"without_break":without_break,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":if strict{"pass"}else{"not-run"},"audit":audit}))
 }
 fn empty(layer:&IceLayer,p:Point)->bool{!layer.blocks.iter().any(|b|b.cells.contains(&p))}
 fn positions(base:&IceStage)->Vec<InitialWater>{
@@ -48,7 +59,7 @@ fn positions(base:&IceStage)->Vec<InitialWater>{
  }}}
  out
 }
-fn fresh(n:usize,depth:usize,seed:u64,count:usize)->Option<IceStage>{
+fn fresh(n:usize,depth:usize,seed:u64,count:usize,single_hole:bool)->Option<IceStage>{
  let mut rng=SeededRng::new(seed);
  // Small rotating mazes with mostly fixed obstacles and occasional movable
  // singletons. Upper floors have two exits; the last floor only one.
@@ -59,7 +70,7 @@ fn fresh(n:usize,depth:usize,seed:u64,count:usize)->Option<IceStage>{
    if rng.index(100)<45 {blocks.push(IceBlock{fixed:rng.index(100)<90,cells:vec![[x,y]],ice:false});}
   }}
   let mut holes=Vec::new();
-  while holes.len()<if z+1==depth{1}else{2}{
+  while holes.len()<if single_hole||z+1==depth{1}else{2}{
    let p=[rng.index(n),rng.index(n)];if !holes.contains(&p){holes.push(p);}
   }
   layers.push(IceLayer{holes,blocks});
@@ -80,13 +91,67 @@ fn fresh(n:usize,depth:usize,seed:u64,count:usize)->Option<IceStage>{
 fn main(){
  let args:Vec<String>=env::args().collect();
  let mut stats=Stats::new();let mut candidates=Vec::new();
- let (cap,min)=if args[1]=="fresh"{
+ let strict=matches!(args[1].as_str(),"strict-fresh"|"repair"|"compound");
+ let require_break=args[1]=="compound";
+ let (cap,min)=if args[1]=="fresh"||args[1]=="strict-fresh"{
   let n:usize=args[2].parse().unwrap();let depth:usize=args[3].parse().unwrap();let seed:u64=args[4].parse().unwrap();let attempts:usize=args[5].parse().unwrap();
   let cap:usize=args[6].parse().unwrap();let min:usize=args[7].parse().unwrap();let count:usize=args[8].parse().unwrap();
   assert!((2..=5).contains(&n)&&(2..=3).contains(&depth)&&(1..=2).contains(&count)&&attempts<=2048&&cap<=30000);
   for i in 0..attempts{
-   let Some(stage)=fresh(n,depth,seed.wrapping_add(i as u64),count)else{bump(&mut stats,"no_positions");continue;};
-   if let Some(c)=prove(&stage,cap,min,&mut stats){candidates.push(c);if candidates.len()>=2{break;}}
+   let Some(stage)=fresh(n,depth,seed.wrapping_add(i as u64),count,strict)else{bump(&mut stats,"no_positions");continue;};
+   if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=2{break;}}
+  }
+  (cap,min)
+ }else if args[1]=="repair"||args[1]=="compound"{
+  // Re-prove every modification. Never inherit the source certificate.
+  let attempts:usize=args[2].parse().unwrap();let cap:usize=args[3].parse().unwrap();let min:usize=args[4].parse().unwrap();
+  assert!(attempts<=512&&cap<=30000);
+  let mut tried=0;
+  'files:for path in &args[5..]{
+   let input:Value=serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+   for source in input["candidates"].as_array().unwrap(){
+    let base:IceStage=serde_json::from_value(source["stage"].clone()).unwrap();
+    let mut variants=Vec::new();
+    if require_break{
+     if source["strict_hole_audit"]!="pass"{continue;}
+     for (z,l) in base.layers.iter().enumerate(){
+      for (i,b) in l.blocks.iter().enumerate(){
+       if b.cells.len()!=1||b.ice{continue;}
+       let mut st=base.clone();st.layers[z].blocks[i].ice=true;st.layers[z].blocks[i].fixed=false;
+       st.name=format!("{}-ice-replace-{z}-{i}",base.name);variants.push(st);
+      }
+     }
+     // Also add ice to originally vacant cells, excluding initial objects.
+     for w in positions(&base){
+      if (w.z==0&&w.p==base.start)||base.initial_waters.as_ref().unwrap().iter().any(|q|q.z==w.z&&q.p==w.p){continue;}
+      let mut st=base.clone();st.layers[w.z].blocks.push(IceBlock{fixed:false,cells:vec![w.p],ice:true});
+      st.name=format!("{}-ice-add-{}-{}-{}",base.name,w.z,w.p[0],w.p[1]);variants.push(st);
+     }
+    }else{
+     // Enumerate all non-empty subsets of original holes on every floor.
+     // Last floor has only one hole. Small source boards have <=2 per floor.
+     let mut stages=vec![base.clone()];
+     for z in 0..base.layers.len(){
+      let holes=&base.layers[z].holes;
+      assert!(holes.len()<=4);
+      let mut next=Vec::new();
+      for st in stages{
+       for mask in 1..(1usize<<holes.len()){
+        let mut t=st.clone();
+        t.layers[z].holes=holes.iter().enumerate().filter(|(i,_)|mask&(1<<i)!=0).map(|(_,p)|*p).collect();
+        t.name=format!("{}-h{z}-{mask}",st.name);next.push(t);
+       }
+      }
+      stages=next;
+     }
+     variants=stages.into_iter().filter(|s|s.layers.iter().zip(&base.layers).any(|(a,b)|a.holes.len()<b.holes.len())).collect();
+    }
+    for stage in variants{
+     if tried>=attempts{break 'files;}
+     tried+=1;
+     if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=4{break 'files;}}
+    }
+   }
   }
   (cap,min)
  }else{
@@ -96,9 +161,9 @@ fn main(){
   base.water_enabled=false;base.initial_waters=Some(vec![]);
   for w in positions(&base).into_iter().take(attempts){
    let mut stage=base.clone();stage.name=format!("{}-initial-water-{}-{}-{}",base.name,w.z,w.p[0],w.p[1]);stage.initial_waters=Some(vec![w]);
-   if let Some(c)=prove(&stage,cap,min,&mut stats){candidates.push(c);if candidates.len()>=2{break;}}
+   if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=2{break;}}
   }
   (cap,min)
  };
- println!("{}",serde_json::to_string_pretty(&json!({"mode":"initial-water","cap":cap,"min":min,"stats":stats,"candidates":candidates,"status":if candidates.is_empty(){"no-candidate"}else{"experimental-candidates"}})).unwrap());
+ println!("{}",serde_json::to_string_pretty(&json!({"mode":"initial-water","strict":strict,"require_break":require_break,"audit_cap":60000,"cap":cap,"min":min,"stats":stats,"candidates":candidates,"status":if candidates.is_empty(){"no-candidate"}else{"experimental-candidates"}})).unwrap());
 }
