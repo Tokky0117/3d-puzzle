@@ -1,6 +1,7 @@
+import {createLayeredGridPhysics,sameCell as same,insideGrid as inside,occupiedCell as occupied,holeAt as hole,atCell as at,supportingBodyAt as waterAt,positionKey as poskey} from './vendor/gamefactory/grid-physics.mjs';
 function makeEngine(){
- const clone=s=>JSON.parse(JSON.stringify(s)),same=(a,b)=>a[0]===b[0]&&a[1]===b[1],dirs=[[0,-1],[1,0],[0,1],[-1,0]],inside=(s,p)=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n),occupied=(l,p,except=-1)=>l.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))),hole=(l,p)=>l.holes.some(c=>same(c,p)),at=(a,z,p)=>a.z===z&&same(a.p,p),waterAt=(s,z,p)=>(s.waters||[]).find(w=>at(w,z,p));
- const poskey=(z,p)=>z+':'+p.join(','),waterKey=s=>(s.waters||[]).map(w=>poskey(w.z,w.p)).sort(),key=s=>JSON.stringify([s.ball,s.clear,!!s.waterEnabled,waterKey(s),s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>s.iceMode?[!!b.fixed,!!b.ice,b.cells.map(String).sort()]:b.cells.map(String).sort())])]);
+ const clone=s=>JSON.parse(JSON.stringify(s)),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+ const waterKey=s=>(s.waters||[]).map(w=>poskey(w.z,w.p)).sort(),key=s=>JSON.stringify([s.ball,s.clear,!!s.waterEnabled,waterKey(s),s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>s.iceMode?[!!b.fixed,!!b.ice,b.cells.map(String).sort()]:b.cells.map(String).sort())])]);
  function validate(s){
   if(!Number.isInteger(s.n)||s.n<2||!Array.isArray(s.layers)||!s.layers.length||s.ball.z!==0)throw Error("bad stage");
   for(const [z,l] of s.layers.entries()){
@@ -12,63 +13,13 @@ function makeEngine(){
  }
  function initialFormal(stage){if(!Array.isArray(stage.layers)||stage.layers.length>3||stage.n>12)throw Error('formal stage maximum 12x12, 3 layers');return initial(stage);}
  function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},waters:[],waterEnabled:!!stage.waterEnabled,reached:0,moves:0,clear:false};validate(s);if(s.layers.some(l=>l.blocks.some(b=>b.ice)))s.iceMode=true;if(settle(clone(s)).length)throw Error("unstable start");return s;}
- // Determine all moves from the unchanged state. Direction is acyclic, so process leading water first.
- function plan(s,kind){
-  const fall=kind==="fall",last=s.layers.length-1,waters=s.waters||[],map=new Map(waters.map(w=>[poskey(w.z,w.p),w])),eligible=new Map();
-  const dest=o=>fall?{z:o.z+1,p:o.p.slice()}:{z:o.z,p:[o.p[0],o.p[1]+1]};
-  const basic=o=>{if(fall&&!hole(s.layers[o.z],o.p))return false;let q=dest(o);return fall&&o.z===last||q.z<=last&&inside(s,q.p)&&!occupied(s.layers[q.z],q.p);};
-  const ordered=waters.slice().sort((a,b)=>fall?b.z-a.z:b.p[1]-a.p[1]);
-  for(const w of ordered){const q=dest(w),next=map.get(poskey(q.z,q.p));eligible.set(w.id,basic(w)&&(!next||eligible.get(next.id)===true));}
-  let ball=basic(s.ball);
-  if(fall&&ball){const q=dest(s.ball),below=map.get(poskey(q.z,q.p)),together=map.get(poskey(s.ball.z,s.ball.p));if(below&&!eligible.get(below.id)||together&&!eligible.get(together.id))ball=false;}
-  return {kind,ball,water:waters.filter(w=>eligible.get(w.id)).map(w=>w.id),dest};
- }
- function apply(s,p){
-  const moving=new Set(p.water),last=s.layers.length-1,events=[];
-  s.waters=(s.waters||[]).flatMap(w=>{if(!moving.has(w.id))return [w];let q=p.dest(w);events.push({id:w.id,from:{z:w.z,p:w.p.slice()},to:q.z>last?null:q});return q.z>last?[]:[{id:w.id,...q}];});
-  let ballMove=null;if(p.ball){let from=clone(s.ball),q=p.dest(s.ball);if(q.z>last){s.clear=true;ballMove={from,to:null};}else{s.ball=q;s.reached=Math.max(s.reached,q.z);ballMove={from,to:clone(q)};}}
-  return {kind:p.ball?(s.clear?'goal':p.kind):'water-'+p.kind,state:clone(s),ballMove,waterMoves:events};
- }
- function canRise(s){let b=s.ball;return b.z>0&&!!waterAt(s,b.z,b.p)&&hole(s.layers[b.z-1],b.p)&&!occupied(s.layers[b.z-1],b.p);}
- function settle(s){
-  s.waters??=[];const events=[],seen=new Set();let phase="fall",momentum=null;
-  // Direction is transient within one automatic movement run, never carried
-  // across player operations or inferred from rotation. Only the ball's
-  // actual one-cell downward or horizontal movement creates impact.
-  function breakIce(p){
-   if(!s.iceMode||momentum!==p.kind||p.ball)return false;
-   const q=p.dest(s.ball);
-   if(p.kind==="fall"&&!hole(s.layers[s.ball.z],s.ball.p))return false;
-   if(q.z>=s.layers.length||!inside(s,q.p))return false;
-   const l=s.layers[q.z],i=l.blocks.findIndex(b=>b.ice&&b.cells.some(c=>same(c,q.p)));
-   if(i<0)return false;
-   const [ice]=l.blocks.splice(i,1);
-   // A different obstruction (e.g. water support) must not count as impact.
-   if(!plan(s,p.kind).ball){l.blocks.splice(i,0,ice);return false;}
-   events.push({kind:"ice-break",state:clone(s),ballMove:null,waterMoves:[],iceBreak:{z:q.z,p:q.p.slice()}});
-   momentum=null;return true;
-  }
-  while(!s.clear){
-   const k=phase+(s.iceMode?String(momentum):"")+key(s);if(seen.has(k)){let e=Error("automatic movement cycle");e.code="CYCLE";throw e;}seen.add(k);
-   if(phase==="fall"){
-    const p=plan(s,"fall");
-    if(breakIce(p))continue;
-    if(p.ball)momentum="fall";
-    else if(momentum==="fall")momentum=null;
-    if(p.ball||p.water.length){events.push(apply(s,p));continue;}
-    phase="slide";continue;
-   }
-   if(phase==="slide"){
-    const p=plan(s,"slide");
-    if(breakIce(p)){phase="fall";continue;}
-    momentum=p.ball?"slide":null;
-    if(p.ball||p.water.length){events.push(apply(s,p));phase="fall";continue;}
-    phase="rise";continue;
-   }
-   if(canRise(s)){momentum=null;let from=clone(s.ball);s.ball.z--;events.push({kind:"rise",state:clone(s),ballMove:{from,to:clone(s.ball)},waterMoves:[]});continue;}
-   const p=plan(s,"slide");if(p.ball||p.water.length){momentum=p.ball?"slide":null;events.push(apply(s,p));phase="fall";continue;}break;
-  }return events;
- }
+ // Game rules select the reusable layered-grid physics preset.
+ const {plan,canRise,settle}=createLayeredGridPhysics({
+  clone,key,slideDelta:[0,1],allowsFall:(s,o)=>hole(s.layers[o.z],o.p),
+  allowsExit:()=>true,allowsRise:(s,b)=>hole(s.layers[b.z-1],b.p),
+  impactEnabled:s=>!!s.iceMode,isBreakable:b=>!!b.ice,impactDirections:['fall','slide'],
+  breakEvent:(s,q,copy)=>({kind:"ice-break",state:copy(s),ballMove:null,waterMoves:[],iceBreak:{z:q.z,p:q.p.slice()}})
+ });
  function legal(s,a){
   if(s.clear||!a||!Number.isInteger(a.z)||a.z<0||a.z>=s.layers.length||a.z>s.ball.z)return false;
   const l=s.layers[a.z];if(a.kind==="rotate")return a.d===1||a.d===-1;
