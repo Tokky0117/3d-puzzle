@@ -24,24 +24,25 @@ button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-i
 .turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
 #controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#evaluation{color:#79613e;font-variant-numeric:tabular-nums}#evaluation[hidden]{display:none}#aidcontrols{display:flex;gap:6px}#aidcontrols[hidden],#aidstatus[hidden]{display:none}#aidcontrols button{flex:1;min-height:34px;padding:4px;font-size:12px}#aidstatus{color:#79613e}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 25</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
+</style></head><body><main><header><h1>多層積み木パズル｜試作 26</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
 import {makeEngine,stages as legacyStages} from "./engine.mjs";
 import {dragMath,motionMath} from "./gamefactory-motion.mjs";
 import {bowAngle,makeView,geometry,createRenderer,floatingHeight,waterCap} from "./gamefactory-graphics.mjs";
 import {trialStages} from "./trial-stages.mjs";
 import {iceStages} from "./ice-stages.mjs";
 import {initialWaterStages} from "./initial-water-stages.mjs";
+import {certifiedSpecialStages} from "./certified-special-stages.mjs";
 import {createProgressStore} from "./trial-progress.mjs";
 import {trialLevels} from "./trial-levels.mjs";
 import {createDiscoveryStore} from "./hole-discovery.mjs";
 import {createAidStore,MAX_CHECKPOINT_MOVES} from "./trial-aids.mjs";
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
-const discoveries=createDiscoveryStore(storage,trialStages);
+const discoveries=createDiscoveryStore(storage,[...trialStages,...certifiedSpecialStages]);
 const aids=createAidStore(storage,trialStages);
-const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages];
+const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages];
 const E=makeEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
-let idx=stages.length-initialWaterStages.length,s=E.initialFormal(stages[idx]),view=0,history=[],actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
+let idx=stages.length-certifiedSpecialStages.length,s=E.initialFormal(stages[idx]),view=0,history=[],actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
 function draw(){if(renderer)renderer.draw(s,view,{...preview,legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[],coveredHoles:!busy&&!gesture?discoveries.covered(stages[idx].id,s,view):[],aidMarkers:!busy&&!gesture?aids.markers(stages[idx].id,s,view):[]});}
 function selectLayer(z){if(busy||gesture||navGesture||!Number.isInteger(z)||z<0||z>=s.layers.length)return;view=z;waterMode=false;message='';preview={};render();}
 function wheelIndex(start,dy,count,direct=false){return Math.max(0,Math.min(count-1,Math.round(start+(direct?dy:-dy)/28)));}
@@ -64,14 +65,14 @@ function sync(){const locked=view>s.ball.z;const wb=$('#water');wb.hidden=!s.wat
  const blocked=busy||!!gesture||!!navGesture;
  $('#undo').disabled=blocked||!history.length||!aids.enabled(id,'undo');
  $('#undo').textContent=aids.enabled(id,'undo')?'一手戻す':'一手戻す（未解禁）';
- $('#aidcontrols').hidden=!id;$('#aidstatus').hidden=!id;
+ const aidTrial=trialStages.some(v=>v.id===id);$('#aidcontrols').hidden=!aidTrial;$('#aidstatus').hidden=!aidTrial;
  $('#savepoint').disabled=blocked||s.clear||!aids.enabled(id,'checkpoint')||actions.length>MAX_CHECKPOINT_MOVES;
  $('#restorepoint').disabled=blocked||!aids.hasPoint(id);
- if(id)$('#aidstatus').textContent=(aids.enabled(id,'undo')?'Undo解禁済':'緑のマスで停止：Undo')+' ／ '+(aids.enabled(id,'checkpoint')?'セーブ解禁済':'茶のマスで停止：セーブ')+(aids.hasPoint(id)?'（保存あり）':'')+(!aids.available?'　端末保存不可':'');
+ if(aidTrial)$('#aidstatus').textContent=(aids.enabled(id,'undo')?'Undo解禁済':'緑のマスで停止：Undo')+' ／ '+(aids.enabled(id,'checkpoint')?'セーブ解禁済':'茶のマスで停止：セーブ')+(aids.hasPoint(id)?'（保存あり）':'')+(!aids.available?'　端末保存不可':'');
  const rated=!busy&&s.clear?progress.clear(id,s.moves):null;
  $('#result').textContent=s.clear?'クリア！ '+s.moves+'手'+(rated?'　'+'★'.repeat(rated.stars)+'☆'.repeat(3-rated.stars):''):'';
  const goals=progress.goals(id),panel=$('#evaluation');panel.hidden=!goals;
- if(goals)panel.textContent='暫定Lv.'+trialLevels[id]+'　'+ '★'.repeat(goals.bestStars)+'☆'.repeat(3-goals.bestStars)+'　自己ベスト '+(goals.bestMoves??'—')+'手　星2 '+(goals.star2??'?')+'手／星3 '+(goals.star3??'?')+'手'+(!progress.available||!discoveries.available?'　端末保存不可':'');
+ if(goals)panel.textContent=(trialLevels[id]?'暫定Lv.'+trialLevels[id]+'　':'')+ '★'.repeat(goals.bestStars)+'☆'.repeat(3-goals.bestStars)+'　自己ベスト '+(goals.bestMoves??'—')+'手　星2 '+(goals.star2??'?')+'手／星3 '+(goals.star3??'?')+'手'+(!progress.available||!discoveries.available?'　端末保存不可':'');
 }
 function render(){sync();draw();}
 function resize(){let wrap=$('#boardpane'),area=$('#boardarea'),size=Math.max(1,Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)));area.style.width=size+'px';area.style.height=size+'px';draw();}
@@ -168,7 +169,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
 function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;history=[];actions=[];preview={};message='';render();}
-for(const [label,items,offset] of [['旧方式・既存試作',legacyStages,0],['旧方式・証明済み試遊',trialStages,legacyStages.length],['氷ブロック試遊',iceStages,legacyStages.length+trialStages.length],['新方式・初期水球試遊',initialWaterStages,legacyStages.length+trialStages.length+iceStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name+(v.id&&trialLevels[v.id]?'｜暫定Lv.'+trialLevels[v.id]:'');group.append(o);});$('#stage').append(group);}
+for(const [label,items,offset] of [['旧方式・既存試作',legacyStages,0],['旧方式・証明済み試遊',trialStages,legacyStages.length],['氷ブロック試遊',iceStages,legacyStages.length+trialStages.length],['新方式・初期水球試遊',initialWaterStages,legacyStages.length+trialStages.length+iceStages.length],['新方式・証明済み水球・氷',certifiedSpecialStages,stages.length-certifiedSpecialStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name+(v.id&&trialLevels[v.id]?'｜暫定Lv.'+trialLevels[v.id]:'');group.append(o);});$('#stage').append(group);}
 const requested=new URLSearchParams(location.search).get('stage');
 if(requested){const selected=stages.findIndex(v=>v.id===requested);if(selected>=0){idx=selected;s=E.initialFormal(stages[idx]);}}
 $('#stage').value=String(idx);
