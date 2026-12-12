@@ -881,7 +881,8 @@ mod wet_tests {
             layers:vec![Layer{holes:vec![[2,0]],blocks:vec![Block{fixed:false,cells:vec![[2,0]]}]},
             Layer{holes:vec![[1,1]],blocks:vec![Block{fixed:false,cells:vec![[1,1]]}]}],water_enabled:true};
         let s=State::new(&stage).unwrap();
-        assert_eq!(wet_bound(&s),Some(2));
+        // Two mandatory block moves plus two turns to reach the top hole behind the ball.
+        assert_eq!(wet_bound(&s),Some(4));
         let a=solve_astar(s.clone(),100_000);let b=solve(s,100_000);
         assert_eq!(a.status,"solved");assert_eq!(b.status,"solved");assert_eq!(a.path.len(),b.path.len());
     }
