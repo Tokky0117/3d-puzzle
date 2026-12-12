@@ -1,5 +1,5 @@
 //! Fixed-water candidate search. Legacy insertion certificates are never reused.
-use puzzle_pc::{ice::{IceStage,IceState,IceBlock,IceLayer,IceRestrictions,solve_ice,solve_ice_restricted,audit_ice_shortest_strict},InitialWater,Point,gamefactory_generation::SeededRng};
+use puzzle_pc::{ice::{IceStage,IceState,IceBlock,IceLayer,IceRestrictions,solve_ice,solve_ice_restricted,solve_ice_within,audit_ice_shortest_strict},InitialWater,Point,gamefactory_generation::SeededRng};
 use serde_json::{json,Value};
 use std::{env,fs,collections::BTreeMap};
 
@@ -12,6 +12,7 @@ enum Advantage{Essential,Shortens,Optional,Unknown}
 fn advantage(status:&str,restricted:usize,normal:usize)->Advantage{
  match status{
   "unsolvable"=>Advantage::Essential,
+  "no_clear_within"=>Advantage::Shortens,
   "solved" if restricted>normal=>Advantage::Shortens,
   "solved"=>Advantage::Optional,
   _=>Advantage::Unknown
@@ -33,8 +34,16 @@ mod adoption_policy_tests{
   assert_eq!(advantage("solved",5,5),Advantage::Optional);
   assert_eq!(advantage("solved",4,5),Advantage::Optional);
   assert_eq!(advantage("limit",0,5),Advantage::Unknown);
+  assert_eq!(advantage("no_clear_within",0,5),Advantage::Shortens);
   assert_eq!(advantage("invalid",0,5),Advantage::Unknown);
  }
+}
+// Preserve exact alternate lengths where available; if the unbounded
+// counterfactual hits the state cap, attempt the sufficient optimality window.
+fn compare_water(root:IceState,cap:usize,normal:usize,r:IceRestrictions)->puzzle_pc::Solution{
+ let full=solve_ice_restricted(root.clone(),cap,r);
+ if full.status!="limit"{return full;}
+ solve_ice_within(root,cap,normal,r)
 }
 fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,require_break:bool)->Option<Value>{
  bump(stats,"attempted");
@@ -42,27 +51,27 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,requir
  assert!(!stage.water_enabled&&!waters.is_empty());
  let Ok(root)=IceState::new(stage)else{bump(stats,"unstable_or_invalid");return None;};
  // Each counterfactual must start from a valid settled board. It must
- // be proved unsolvable, or have an exact longer shortest solution.
- // No inference from a limit or invalid start.
+ // be proved unsolvable, have a longer exact solution, or be exhaustively
+ // excluded within the certified normal shortest depth. A cap is not proof.
  let mut dry=stage.clone();dry.initial_waters=Some(vec![]);
  let Ok(dry)=IceState::new(&dry)else{bump(stats,"dry_invalid");return None;};
  let sol=solve_ice(root.clone(),cap,true);
  if sol.status!="solved"{bump(stats,sol.status);return None;}
  if sol.path.len()<min{bump(stats,"short");return None;}
- let dry=solve_ice(dry,cap,true);
+ let dry=compare_water(dry,cap,sol.path.len(),IceRestrictions::default());
  if !water_advantage(&dry,sol.path.len(),stats,"dry"){return None;}
  let mut s=root.clone();let mut rises=0;let mut falls=0;let mut breaks=0;
  for &a in &sol.path{s=s.apply_traced(a,true,|_,k|match k{"rise"=>rises+=1,"fall"=>falls+=1,"ice-break"=>breaks+=1,_=>{}}).unwrap();}
  assert!(s.is_clear());
  if rises==0{bump(stats,"no_witness_rise");return None;}
- let no_rise=solve_ice_restricted(root.clone(),cap,IceRestrictions{forbid_rise:true,..Default::default()});
+ let no_rise=compare_water(root.clone(),cap,sol.path.len(),IceRestrictions{forbid_rise:true,..Default::default()});
  if !water_advantage(&no_rise,sol.path.len(),stats,"rise"){return None;}
  let mut individual=Vec::new();
  for i in 0..waters.len(){
   let result=if waters.len()==1{serde_json::to_value(&dry).unwrap()}else{
    let mut reduced=stage.clone();reduced.initial_waters.as_mut().unwrap().remove(i);
    let Ok(root)=IceState::new(&reduced)else{bump(stats,"individual_invalid");return None;};
-   let proof=solve_ice(root,cap,true);
+   let proof=compare_water(root,cap,sol.path.len(),IceRestrictions::default());
    if !water_advantage(&proof,sol.path.len(),stats,"individual"){return None;}
    serde_json::to_value(proof).unwrap()
   };
@@ -82,9 +91,10 @@ fn prove(stage:&IceStage,cap:usize,min:usize,stats:&mut Stats,strict:bool,requir
  if dry.status=="solved"{bump(stats,"accepted_dry_longer");}
  if no_rise.status=="solved"{bump(stats,"accepted_no_rise_longer");}
  if individual.iter().any(|v|v["result"]["status"]=="solved"){bump(stats,"accepted_individual_longer");}
+ if dry.status=="no_clear_within"||no_rise.status=="no_clear_within"||individual.iter().any(|v|v["result"]["status"]=="no_clear_within"){bump(stats,"accepted_window_proof");}
  bump(stats,"accepted");
  Some(json!({"stage":stage,"shortest":sol.path.len(),"witness":sol.path,"normal":sol,
- "without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"without_break":without_break,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":if strict{"pass"}else{"not-run"},"audit":audit}))
+ "water_proof_window":sol.path.len(),"without_initial_water":dry,"without_each_water":individual,"without_rise":no_rise,"without_break":without_break,"rises":rises,"falls":falls,"breaks":breaks,"strict_hole_audit":if strict{"pass"}else{"not-run"},"audit":audit}))
 }
 fn empty(layer:&IceLayer,p:Point)->bool{!layer.blocks.iter().any(|b|b.cells.contains(&p))}
 fn positions(base:&IceStage)->Vec<InitialWater>{
