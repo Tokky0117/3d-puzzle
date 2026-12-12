@@ -76,24 +76,19 @@ jobs:
       matrix:
         include:
           - percent: 80
-            seed: 42
-            fixed: 0
-            attempts: 16
-            cap: 1000000
-          - percent: 75
-            seed: 200
-            fixed: 25
-            attempts: 32
-            cap: 500000
-          - percent: 80
             seed: 400
             fixed: 35
-            attempts: 32
+            attempts: 64
             cap: 500000
           - percent: 85
             seed: 600
             fixed: 40
-            attempts: 32
+            attempts: 64
+            cap: 500000
+          - percent: 85
+            seed: 800
+            fixed: 45
+            attempts: 64
             cap: 500000
     steps:
       - uses: actions/checkout@v4
@@ -102,7 +97,7 @@ jobs:
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml
           BIN=tools/pc-solver/target/release/puzzle-pc
           mkdir -p reference
-          "$BIN" generate-multi 10 3 ${{ matrix.percent }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} 12 ${{ matrix.fixed }} > reference/generation.json
+          "$BIN" generate-multi 10 3 ${{ matrix.percent }} ${{ matrix.seed }} ${{ matrix.attempts }} ${{ matrix.cap }} 12 ${{ matrix.fixed }} unique-entry > reference/generation.json
           node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("reference/generation.json"));if(c.status==="candidate")fs.writeFileSync("reference/stage.json",JSON.stringify(c.stage));'
           if [ -f reference/stage.json ]; then
             /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" "$BIN" astar reference/stage.json 2000000 > reference/astar.json
