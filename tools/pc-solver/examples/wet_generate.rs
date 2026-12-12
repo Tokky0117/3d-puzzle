@@ -254,7 +254,7 @@ fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,atte
 }
 // Append exactly one layer to a verified source. A local solution is a
 // generation hint only: require a complete replay before bounding global A*.
-fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,core_size:Option<usize>,replacement:Option<([usize;2],puzzle_pc::Layer)>)->Result<Value,String>{
+fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,core_size:Option<usize>,replacement:Option<([usize;2],puzzle_pc::Layer)>,freeze_unused:bool)->Result<Value,String>{
     if !base.water_enabled||base.layers.len()>=3||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid extension arguments".into());}
     let started=Instant::now();let n=base.n;let z=base.layers.len();
     let arrival:[usize;2]=if let Some((p,_))=&replacement{*p}else{
@@ -369,15 +369,29 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
                 best=Some((stage.clone(),root,witness,water,rises));
             }
         }
-        let Some((stage,root,witness,water,rises))=best else{continue;};
+        let Some((mut stage,mut root,witness,water,rises))=best else{continue;};
+        let mut frozen_by_layer=vec![0;stage.layers.len()];
+        if freeze_unused{
+            for (zz,layer) in stage.layers.iter_mut().enumerate(){
+                let moved:HashSet<_>=witness.iter().filter_map(|a|match *a{Action::Move{z,i,..} if z==zz=>Some(i),_=>None}).collect();
+                for (i,b) in layer.blocks.iter_mut().enumerate(){
+                    if !b.fixed&&!moved.contains(&i){b.fixed=true;frozen_by_layer[zz]+=1;}
+                }
+            }
+            stage.name.push_str("-freeze-all-unused");
+            if replay(&stage,&Solution{status:"solved",path:witness.clone(),visited:0,expanded:0},false)?!=(water,rises){
+                return Err("frozen stage changed witness physics".into());
+            }
+            root=State::new(&stage)?;
+        }
         let mut dry=stage.clone();dry.water_enabled=false;
         let d=solve_astar(State::new(&dry)?,cap);
         match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;continue;},"unsolvable"=>{},_=>unreachable!()}
-        let full=solve_astar_with_witness(root.clone(),cap,&witness);
+        let full=if freeze_unused{puzzle_pc::solve_astar_with_witness_window(root.clone(),cap,&witness).solution}else{solve_astar_with_witness(root.clone(),cap,&witness)};
         if full.status!="solved"{
             full_limit+=1;
             witness_only.push(json!({"stage":stage,"witness":witness,"verifiedMoves":witness.len(),"shortest":null,
-                "normal":result(&full),"without_water":result(&d),"seed":seed,"water_inserts":water,"rises":rises}));
+                "normal":result(&full),"without_water":result(&d),"seed":seed,"water_inserts":water,"rises":rises,"frozen_by_layer":frozen_by_layer}));
             continue;
         }
         if full.path.len()<min{short+=1;continue;}
@@ -409,7 +423,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
         }else{solve_without_rise(root.clone(),proof_cap)};
         if restricted.status=="solved"{rise_solved+=1;continue;}
         if restricted.status=="limit"{rise_limit+=1;}
-        let strict=audit_shortest_strict(root,full.path.len(),cap);
+        let strict=audit_shortest_strict(root,full.path.len(),if freeze_unused{proof_cap}else{cap});
         if strict.status=="counterexample"{quality_fail+=1;continue;}
         if strict.status!="pass"{quality_limit+=1;}
         let proven=restricted.status=="unsolvable"&&strict.status=="pass";
@@ -418,7 +432,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
             "rise_necessity":if restricted.status=="unsolvable"{"all_solutions"}else{"unknown"},
             "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),
             "without_rise":result(&restricted),"strict_audit":strict,"seed":seed,"source":base.name,
-            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials,"replacement":replacement.is_some(),
+            "initial_witness_moves":witness.len(),"core_size":core_size,"hole_trials":hole_trials,"replacement":replacement.is_some(),"frozen_by_layer":frozen_by_layer,"freeze_unused":freeze_unused,
             "rise_proof":if relaxation["status"]=="unsolvable"{"relaxed-no-rise-v1"}else{"global-astar"},"relaxation":relaxation});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(started.elapsed().as_millis());
@@ -429,7 +443,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
     Ok(json!({"status":"no-candidate","attempted":attempts,"prefix_fail":prefix_fail,"local_fail":local_fail,
         "replay_fail":replay_fail,"short":short,"dry_solved":dry_solved,"dry_limit":dry_limit,"full_limit":full_limit,
         "rise_limit":rise_limit,"rise_solved":rise_solved,"quality_fail":quality_fail,"quality_limit":quality_limit,
-        "witness_only":witness_only,"pending":pending,"unused_outer":unused_outer,"hole_trials":hole_trials,"elapsed_ms":started.elapsed().as_millis()}))
+        "witness_only":witness_only,"pending":pending,"unused_outer":unused_outer,"hole_trials":hole_trials,"core_size":core_size,"freeze_unused":freeze_unused,"elapsed_ms":started.elapsed().as_millis()}))
 }
 // A deliberately limited construction benchmark: preserve the small wet
 // core with fixed outer cells, then add a genuinely larger dense floor.
@@ -631,14 +645,14 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
-            extend_one(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,None,None)?
+            extend_one(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,None,None,false)?
         },
         Some("extend-core") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
             let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
-            extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n),None)?
+            extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n),None,false)?
         },
         Some("revalidate") if a.len()==4=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
@@ -668,11 +682,11 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }else{output["status"]=json!("no-candidate");}
             output
         },
-        Some("replace-bottom"|"replace-bottom-wide") if a.len()==10=>{
+        Some("replace-bottom"|"replace-bottom-wide"|"replace-bottom-wide-freeze") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let source:Stage=serde_json::from_value(src["stage"].clone())?;
             let source_path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
-            let (mut stage,path,core)=if a[1]=="replace-bottom-wide"{
+            let (mut stage,path,core)=if a[1].starts_with("replace-bottom-wide"){
                 let (padded,hint)=pad_core(&source,&source_path,a[3].parse()?)?;
                 (padded,hint,source.n)
             }else{(source,source_path,a[3].parse::<usize>()?)};
@@ -693,7 +707,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let count=count.ok_or("no bottom arrival")?;
             let arrival=arrival.ok_or("no bottom fall frame")?;
             let old_lower=stage.layers.pop().ok_or("missing bottom")?;
-            extend_one(&stage,&path[..count],a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(core),Some((arrival,old_lower)))?
+            extend_one(&stage,&path[..count],a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(core),Some((arrival,old_lower)),a[1]=="replace-bottom-wide-freeze")?
         },
         Some("expand-outer"|"expand-open") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
