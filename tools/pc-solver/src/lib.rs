@@ -52,6 +52,7 @@ impl std::ops::ShlAssign<usize> for Mask{fn shl_assign(&mut self,s:usize){*self=
 
 pub type Point = [usize; 2];
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Block { pub fixed: bool, pub cells: Vec<Point> }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Layer { pub holes: Vec<Point>, pub blocks: Vec<Block> }
@@ -1920,5 +1921,15 @@ mod hole_orbit_compression_tests{
             }
             assert!(s.clear);
         }
+    }
+}
+
+#[cfg(test)]
+mod unsupported_ice_tests {
+    use super::*;
+    #[test]
+    fn pc_solver_rejects_ice_instead_of_treating_as_ordinary_fixed_block() {
+        let input=r#"{"name":"ice","n":4,"start":[0,3],"layers":[{"holes":[[3,3]],"blocks":[{"fixed":true,"ice":true,"cells":[[2,3]]}]}]}"#;
+        assert!(serde_json::from_str::<Stage>(input).is_err());
     }
 }
