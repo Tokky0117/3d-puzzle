@@ -1,3 +1,5 @@
+#[path="vendor/gamefactory/search.rs"]
+mod gamefactory_search;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, HashMap, VecDeque, BinaryHeap};
 use std::cmp::Reverse;
@@ -288,6 +290,13 @@ impl State {
 pub struct Solution{pub status:&'static str,pub path:Vec<Action>,pub visited:usize,pub expanded:usize}
 // Original implementation retained for controlled benchmarks and regression checks.
 pub fn solve_baseline(root:State,cap:usize)->Solution{
+    from_search_result(gamefactory_search::bounded_bfs(root,cap,State::key,|s|s.clear,State::actions,|s,a|Some(s.apply(a).unwrap())))
+}
+fn from_search_result(r:gamefactory_search::SearchResult<Action>)->Solution{
+    Solution{status:r.status,path:r.path,visited:r.visited,expanded:r.expanded}
+}
+#[cfg(test)]
+fn solve_baseline_reference(root:State,cap:usize)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     struct Node{state:State,parent:usize,action:Option<Action>}
     let mut seen=HashSet::new();seen.insert(root.key());
@@ -493,9 +502,8 @@ pub fn solve(root:State,cap:usize)->Solution{
     let mut expanded=0;
     while let Some((i,state))=queue.pop_front(){
         if state.clear{
-            let mut path=Vec::new();let mut j=i;
-            while j!=0{let [parent,a]=history[j as usize];path.push(unpack_move(a));j=parent;}
-            path.reverse();return Solution{status:"solved",path,visited:seen.len(),expanded};
+            let path=gamefactory_search::reconstruct_packed(&history,i,unpack_move);
+            return Solution{status:"solved",path,visited:seen.len(),expanded};
         }
         let mut limited=false;
         for a in state.actions(){
@@ -880,9 +888,8 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->
         let state=match state{Stored::Full(s)=>s,Stored::Packed(v)=>frontier.unpack(&v)};
         if best.get(&key(&state))!=Some(&(g,i)){continue;}
         if state.clear{
-            let mut path=Vec::new();let mut j=i;
-            while j!=0{let [parent,a]=history[j as usize];path.push(unpack_move(a));j=parent;}
-            path.reverse();return Solution{status:"solved",path,visited:best.len(),expanded};
+            let path=gamefactory_search::reconstruct_packed(&history,i,unpack_move);
+            return Solution{status:"solved",path,visited:best.len(),expanded};
         }
         expanded+=1;
         // Dry ball can never return to an earlier layer; its actions cannot help the goal.
@@ -1936,3 +1943,19 @@ mod unsupported_ice_tests {
 
 // Separate solver for mutable ice inventory; existing optimized solvers remain unchanged.
 pub mod ice;
+
+#[cfg(test)]
+mod gamefactory_search_parity {
+ use super::*;
+ #[test]fn baseline_status_path_and_counters(){
+  let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+  for c in data["cases"].as_array().unwrap(){
+   let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+   let root=State::new(&stage).unwrap();
+   for cap in [0,1,2,10,100,2000]{
+    let a=solve_baseline(root.clone(),cap);let b=solve_baseline_reference(root.clone(),cap);
+    assert_eq!(serde_json::to_value(a).unwrap(),serde_json::to_value(b).unwrap(),"{} cap {}",stage.name,cap);
+   }
+  }
+ }
+}
