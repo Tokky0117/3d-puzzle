@@ -299,7 +299,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
         stage.layers.push(layer);
         // A dry first-contact scan is only a proposal for the new exit.
         // Actual wet arrival, witness and all global proofs are checked below.
-        let mut preferred=None;
+        let mut preferred=None;let mut guided_holes=Vec::new();
         if core_size.is_some(){
             // A temporarily covered hole cannot clear before the prefix ends.
             // Use the actual stable arrival after real wet settling to propose
@@ -317,10 +317,32 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
                 if !ok||snap["clear"]==true||snap["ball"]["z"].as_u64()!=Some(z as u64){prefix_fail+=1;continue;}
                 proposal_start=serde_json::from_value(snap["ball"]["p"].clone()).map_err(|e|e.to_string())?;
             }
-            let local=Stage{name:"exit-proposal".into(),n,start:proposal_start,
+            let mut local=Stage{name:"exit-proposal".into(),n,start:proposal_start,
                 layers:vec![stage.layers[z].clone()],water_enabled:false};
+            // A covered placeholder prevents the random exit from making
+            // the otherwise stable arrival invalid. First-contact BFS chooses
+            // actual reachable goals, including outer-ring contacts.
+            if freeze_unused{
+                if let Some(b)=local.layers[0].blocks.iter().find(|b|b.fixed){
+                    let p=b.cells[0];local.layers[0].holes=vec![p];
+                }
+            }
             if State::new(&local).is_ok(){
-                let scan=dry_goal_scan(&local,cap.min(200_000))?;
+                let scan=dry_goal_scan(&local,cap.min(if freeze_unused{500_000}else{200_000}))?;
+                if freeze_unused{
+                    let core=core_size.unwrap();let pad=(n-core)/2;
+                    let mut ranked=Vec::new();
+                    for c in scan["cells"].as_array().unwrap(){
+                        let p:[usize;2]=serde_json::from_value(c["goal"].clone()).map_err(|e|e.to_string())?;
+                        let moves=c["block_moves"].as_u64().unwrap() as usize;
+                        let depth=c["shortest"].as_u64().unwrap() as usize;
+                        if moves>=3&&prefix.len()+depth>=min&&p.iter().any(|&v|v<pad||v>=n-pad){
+                            ranked.push((depth,moves,p));
+                        }
+                    }
+                    ranked.sort_unstable_by(|a,b|b.cmp(a));
+                    guided_holes.extend(ranked.into_iter().take(4).map(|(_,_,p)|p));
+                }
                 if let Some(h)=scan["best"]["stage"]["layers"][0]["holes"][0].as_array(){
                     if h.len()==2{
                         preferred=Some([h[0].as_u64().unwrap() as usize,h[1].as_u64().unwrap() as usize]);
@@ -334,6 +356,7 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
         let original_hole=stage.layers[z].holes[0];
         let mut holes=vec![original_hole];
         if let Some(p)=preferred{if p!=original_hole{holes.push(p);}}
+        for p in guided_holes{if !holes.contains(&p){holes.push(p);}}
         if core_size.is_some(){
             let mut options:Vec<_>=(0..n*n).map(|i|[i%n,i/n])
                 .filter(|&p|p!=arrival&&p!=original_hole).collect();
@@ -365,6 +388,24 @@ fn extend_one(base:&Stage,prefix:&[Action],pct:usize,seed:u64,attempts:usize,cap
                 Ok((w,r)) if w>0&&r>0=>(w,r),_=>{replay_fail+=1;continue;}
             };
             if witness.len()<min{short+=1;continue;}
+            // In the guided generator, avoid spending a full proof on a
+            // witness that already fails the required outer-use criterion.
+            // The chosen shortest witness will be checked again below.
+            if freeze_unused{
+                let pad=(n-core_size.unwrap())/2;let mut outside=false;let mut moves=0;
+                let mut t=root.clone();
+                for &a in &witness{
+                    if matches!(a,Action::Move{z:zz,..} if zz==z){moves+=1;}
+                    t=t.apply_traced(a,|f,_|{
+                        let snap=f.snapshot();
+                        if snap["ball"]["z"].as_u64()==Some(z as u64){
+                            let p:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).unwrap();
+                            if p.iter().any(|&v|v<pad||v>=n-pad){outside=true;}
+                        }
+                    }).ok_or("invalid guided witness")?;
+                }
+                if !outside||moves<3{unused_outer+=1;continue;}
+            }
             if best.as_ref().is_none_or(|b|witness.len()>b.2.len()){
                 best=Some((stage.clone(),root,witness,water,rises));
             }
