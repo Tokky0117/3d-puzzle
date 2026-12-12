@@ -1,17 +1,17 @@
 function makeEngine(){
  const clone=s=>JSON.parse(JSON.stringify(s)),same=(a,b)=>a[0]===b[0]&&a[1]===b[1],dirs=[[0,-1],[1,0],[0,1],[-1,0]],inside=(s,p)=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n),occupied=(l,p,except=-1)=>l.blocks.some((b,i)=>i!==except&&b.cells.some(c=>same(c,p))),hole=(l,p)=>l.holes.some(c=>same(c,p)),at=(a,z,p)=>a.z===z&&same(a.p,p),waterAt=(s,z,p)=>(s.waters||[]).find(w=>at(w,z,p));
- const poskey=(z,p)=>z+':'+p.join(','),waterKey=s=>(s.waters||[]).map(w=>poskey(w.z,w.p)).sort(),key=s=>JSON.stringify([s.ball,s.clear,!!s.waterEnabled,waterKey(s),s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>b.cells.map(String).sort())])]);
+ const poskey=(z,p)=>z+':'+p.join(','),waterKey=s=>(s.waters||[]).map(w=>poskey(w.z,w.p)).sort(),key=s=>JSON.stringify([s.ball,s.clear,!!s.waterEnabled,waterKey(s),s.layers.map(l=>[l.holes.map(String).sort(),l.blocks.map(b=>s.iceMode?[!!b.fixed,!!b.ice,b.cells.map(String).sort()]:b.cells.map(String).sort())])]);
  function validate(s){
   if(!Number.isInteger(s.n)||s.n<2||!Array.isArray(s.layers)||!s.layers.length||s.ball.z!==0)throw Error("bad stage");
   for(const [z,l] of s.layers.entries()){
    if(!l.holes.length||(z===s.layers.length-1&&l.holes.length!==1)||l.holes.some(p=>!inside(s,p))||new Set(l.holes.map(String)).size!==l.holes.length)throw Error("bad holes");
    const all=l.blocks.flatMap(b=>b.cells);if(all.some(p=>!inside(s,p))||new Set(all.map(String)).size!==all.length)throw Error("bad blocks");
-   for(const b of l.blocks){if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block");}
+   for(const b of l.blocks){if(b.ice!==undefined&&typeof b.ice!=="boolean")throw Error("bad ice flag");if(b.ice&&(!b.fixed||b.cells.length!==1))throw Error("ice must be a fixed single cell");if(!b.cells.length)throw Error("empty block");let seen=[b.cells[0]];for(let i=0;i<seen.length;i++)for(const p of b.cells)if(!seen.some(q=>same(p,q))&&Math.abs(p[0]-seen[i][0])+Math.abs(p[1]-seen[i][1])===1)seen.push(p);if(seen.length!==b.cells.length)throw Error("disconnected block");}
   }
   if(!inside(s,s.ball.p)||occupied(s.layers[0],s.ball.p))throw Error("bad start");
  }
  function initialFormal(stage){if(!Array.isArray(stage.layers)||stage.layers.length>3||stage.n>12)throw Error('formal stage maximum 12x12, 3 layers');return initial(stage);}
- function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},waters:[],waterEnabled:!!stage.waterEnabled,reached:0,moves:0,clear:false};validate(s);if(settle(clone(s)).length)throw Error("unstable start");return s;}
+ function initial(stage){let s={n:stage.n,layers:clone(stage.layers),ball:{z:0,p:clone(stage.start)},waters:[],waterEnabled:!!stage.waterEnabled,reached:0,moves:0,clear:false};validate(s);if(s.layers.some(l=>l.blocks.some(b=>b.ice)))s.iceMode=true;if(settle(clone(s)).length)throw Error("unstable start");return s;}
  // Determine all moves from the unchanged state. Direction is acyclic, so process leading water first.
  function plan(s,kind){
   const fall=kind==="fall",last=s.layers.length-1,waters=s.waters||[],map=new Map(waters.map(w=>[poskey(w.z,w.p),w])),eligible=new Map();
@@ -31,13 +31,24 @@ function makeEngine(){
  }
  function canRise(s){let b=s.ball;return b.z>0&&!!waterAt(s,b.z,b.p)&&hole(s.layers[b.z-1],b.p)&&!occupied(s.layers[b.z-1],b.p);}
  function settle(s){
-  s.waters??=[];const events=[],seen=new Set();let phase="fall";
+  s.waters??=[];const events=[],seen=new Set();let phase="fall",slid=false;
   while(!s.clear){
-   const k=phase+key(s);if(seen.has(k)){let e=Error("automatic movement cycle");e.code="CYCLE";throw e;}seen.add(k);
-   if(phase==="fall"){let p=plan(s,"fall");if(p.ball||p.water.length){events.push(apply(s,p));continue;}phase="slide";continue;}
-   if(phase==="slide"){let p=plan(s,"slide");if(p.ball||p.water.length){events.push(apply(s,p));phase="fall";continue;}phase="rise";continue;}
-   if(canRise(s)){let from=clone(s.ball);s.ball.z--;events.push({kind:"rise",state:clone(s),ballMove:{from,to:clone(s.ball)},waterMoves:[]});continue;}
-   const p=plan(s,"slide");if(p.ball||p.water.length){events.push(apply(s,p));phase="fall";continue;}break;
+   const k=phase+(s.iceMode?String(slid):"")+key(s);if(seen.has(k)){let e=Error("automatic movement cycle");e.code="CYCLE";throw e;}seen.add(k);
+   if(phase==="fall"){let p=plan(s,"fall");if(p.ball||p.water.length){if(p.ball)slid=false;events.push(apply(s,p));continue;}phase="slide";continue;}
+   if(phase==="slide"){
+    let p=plan(s,"slide");
+    // Ice breaks only after the ball actually travelled horizontally during
+    // this uninterrupted run. Rotation, stationary contact and water alone
+    // are not impacts. Replan all simultaneous movement after removal.
+    if(s.iceMode&&slid&&!p.ball){
+     const z=s.ball.z,q=p.dest(s.ball).p,l=s.layers[z],i=l.blocks.findIndex(b=>b.ice&&b.cells.some(c=>same(c,q)));
+     if(i>=0){l.blocks.splice(i,1);events.push({kind:"ice-break",state:clone(s),ballMove:null,waterMoves:[],iceBreak:{z,p:q.slice()}});slid=false;phase="fall";continue;}
+    }
+    if(p.ball||p.water.length){slid=p.ball;events.push(apply(s,p));phase="fall";continue;}
+    slid=false;phase="rise";continue;
+   }
+   if(canRise(s)){slid=false;let from=clone(s.ball);s.ball.z--;events.push({kind:"rise",state:clone(s),ballMove:{from,to:clone(s.ball)},waterMoves:[]});continue;}
+   const p=plan(s,"slide");if(p.ball||p.water.length){slid=p.ball;events.push(apply(s,p));phase="fall";continue;}break;
   }return events;
  }
  function legal(s,a){
