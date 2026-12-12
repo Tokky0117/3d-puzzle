@@ -1,5 +1,5 @@
 // PC-only generator and exact necessity audit. All search is global.
-use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict,solve_astar_with_witness};
+use puzzle_pc::{Action,Block,Stage,State,Solution,dense_candidate,dense_candidate_at,solve_astar,solve_without_rise,audit_shortest_strict,solve_astar_with_witness,relaxed_no_rise};
 use std::collections::HashSet;
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant};
@@ -519,7 +519,14 @@ fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64
         }
         let (water,rises)=replay(&stage,&full,false)?;
         if rises==0{rise_solved+=1;continue;}
-        let restricted=solve_without_rise(root.clone(),proof_cap);
+        // Exhaustion of the over-approximation is a global impossibility
+        // certificate; otherwise fall back to the original exact search.
+        let relaxation=relaxed_no_rise(&stage,proof_cap.min(200_000))?;
+        let restricted=if relaxation["status"]=="unsolvable"{
+            let visited=relaxation["layers"].as_array().unwrap().iter().map(|r|r["visited"].as_u64().unwrap() as usize).sum();
+            let expanded=relaxation["layers"].as_array().unwrap().iter().map(|r|r["expanded"].as_u64().unwrap() as usize).sum();
+            Solution{status:"unsolvable",path:vec![],visited,expanded}
+        }else{solve_without_rise(root.clone(),proof_cap)};
         if restricted.status=="solved"{rise_solved+=1;continue;}
         if restricted.status=="limit"{rise_limit+=1;}
         let strict=audit_shortest_strict(root,full.path.len(),cap);
@@ -529,7 +536,8 @@ fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64
         let report=json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"witness":full.path,
             "shortest":full.path.len(),"seed":seed,"source":base.name,"core_size":core,"outer_ball_layers":usage,
             "target_outer_layers":open_layers,"relocated_holes":relocate,"water_necessity":"all_solutions","rise_necessity":necessity(&full,&restricted),
-            "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),"strict_audit":strict});
+            "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),"strict_audit":strict,
+            "rise_proof":if relaxation["status"]=="unsolvable"{"relaxed-no-rise-v1"}else{"global-astar"},"relaxation":relaxation});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(start.elapsed().as_millis());
             out["pending"]=json!(pending);out["witness_only"]=json!(witness_only);return Ok(out);
@@ -597,6 +605,14 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }else{output["status"]=json!("no-candidate");}
             output
         },
+        Some("expand-outer") if a.len()==10=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            let layers:Vec<usize>=a[4].split(',').map(str::parse).collect::<Result<_,_>>()?;
+            let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
+            open_core(&padded,&hint,stage.n,&layers,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,true)?
+        },
         Some("open-core"|"outer-hole") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
@@ -657,7 +673,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | expand-outer SOURCE.json N LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
