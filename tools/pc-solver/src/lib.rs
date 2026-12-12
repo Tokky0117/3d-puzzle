@@ -1,3 +1,5 @@
+#[path="vendor/gamefactory/generation.rs"]
+pub mod gamefactory_generation;
 #[path="vendor/gamefactory/search.rs"]
 mod gamefactory_search;
 use serde::{Deserialize, Serialize};
@@ -937,8 +939,8 @@ pub fn dense_candidate(n:usize,percent:usize,seed:u64)->Result<Stage,String>{
 }
 pub fn dense_candidate_at(n:usize,percent:usize,seed:u64,arrival:Option<Point>)->Result<Stage,String>{
     if !(2..=12).contains(&n)||!(50..=95).contains(&percent){return Err("size 2..12, occupancy 50..95".into());}
-    let mut rng=seed;
-    let mut rnd=|max:usize|{rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1);((rng>>32)as usize)%max};
+    let mut rng=gamefactory_generation::SeededRng::new(seed);
+    let mut rnd=|max:usize|rng.index(max);
     let default_start=[rnd(n),n-1];let start=arrival.unwrap_or(default_start);let mut used=bit(n,start).ok_or("arrival outside board")?;
     let catalog=shapes()?;let mut placements=Vec::new();
     for sh in &catalog{for q in orientations(sh){
@@ -1957,5 +1959,27 @@ mod gamefactory_search_parity {
     assert_eq!(serde_json::to_value(a).unwrap(),serde_json::to_value(b).unwrap(),"{} cap {}",stage.name,cap);
    }
   }
+ }
+}
+
+#[cfg(test)]
+mod gamefactory_search_benchmark {
+ use super::*;
+ #[test]#[ignore="explicit release benchmark"]
+ fn compare_baseline(){
+  let mode=std::env::var("GF_BENCH").expect("GF_BENCH=old or new");
+  let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+  let case=data["cases"].as_array().unwrap().iter().find(|c|c["shortest"]==21).unwrap();
+  let stage:Stage=serde_json::from_value(case["stage"].clone()).unwrap();
+  let root=State::new(&stage).unwrap();
+  let mut times=Vec::new();let mut fingerprint=None;
+  for _ in 0..3{
+   let start=std::time::Instant::now();
+   let r=match mode.as_str(){"old"=>solve_baseline_reference(root.clone(),20000),"new"=>solve_baseline(root.clone(),20000),_=>panic!("unknown benchmark mode")};
+   times.push(start.elapsed().as_secs_f64()*1000.0);
+   let v=serde_json::to_value(r).unwrap();if let Some(ref expected)=fingerprint{assert_eq!(expected,&v);}else{fingerprint=Some(v);}
+  }
+  times.sort_by(|a,b|a.total_cmp(b));
+  println!("GF_BENCH {}",serde_json::json!({"mode":mode,"cap":20000,"times_ms":times,"median_ms":times[1],"result":fingerprint.unwrap()}));
  }
 }
