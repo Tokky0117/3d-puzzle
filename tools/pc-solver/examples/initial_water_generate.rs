@@ -123,11 +123,63 @@ fn fresh(n:usize,depth:usize,seed:u64,count:usize,single_hole:bool)->Option<IceS
  }
  Some(stage)
 }
+fn outer_usage(stage:&IceStage,witness:&[puzzle_pc::Action],core:usize)->Option<Value>{
+ let off=(stage.n-core)/2;let n=stage.n;let mut turns=vec![0i8;stage.layers.len()];
+ let mut used=std::collections::BTreeSet::new();let mut outer=std::collections::BTreeSet::new();
+ let mut s=IceState::new(stage).ok()?;
+ let mut mark=|st:&IceState,turns:&[i8]|{
+  let snap=st.snapshot();let z=snap["ball"]["z"].as_u64().unwrap() as usize;
+  let p=snap["ball"]["p"].as_array().unwrap();
+  let (mut x,mut y)=(p[0].as_u64().unwrap() as usize,p[1].as_u64().unwrap() as usize);
+  for _ in 0..turns[z]{(x,y)=(y,n-1-x);}
+  used.insert((z,x,y));
+  if x<off||y<off||x>=off+core||y>=off+core{outer.insert((z,x,y));}
+ };
+ mark(&s,&turns);
+ for &a in witness{
+  if let puzzle_pc::Action::Rotate{z,d}=a{turns[z]=(turns[z]+d).rem_euclid(4);}
+  s=s.apply_traced(a,true,|t,_|mark(t,&turns))?;
+ }
+ if !s.is_clear(){return None;}
+ Some(json!({"core":core,"offset":off,"visited_cells":used.len(),"outer_cells":outer.len(),"outer_layers":outer.iter().map(|&(z,_,_)|z).collect::<std::collections::BTreeSet<_>>().len(),"outer_positions":outer}))
+}
+fn expand(base:&IceStage,seed:u64,open:usize)->Option<IceStage>{
+ let mut rng=SeededRng::new(seed);
+ let n=base.n+2;let mut st=base.clone();st.n=n;
+ st.name=format!("{}-expand-{n}-{seed}",base.name);
+ st.start=[base.start[0]+1,base.start[1]+1];
+ for w in st.initial_waters.as_mut().unwrap(){w.p=[w.p[0]+1,w.p[1]+1];}
+ let mut ring=Vec::new();
+ for y in 0..n{for x in 0..n{if x==0||y==0||x==n-1||y==n-1{ring.push([x,y]);}}}
+ for (z,l) in st.layers.iter_mut().enumerate(){
+  for p in &mut l.holes{*p=[p[0]+1,p[1]+1];}
+  for b in &mut l.blocks{for p in &mut b.cells{*p=[p[0]+1,p[1]+1];}}
+  let mut closed=ring.clone();
+  // Open a contiguous border segment where it touches the central core.
+  let mut choices:Vec<_>=closed.iter().copied().filter(|p|(p[0]==0||p[0]==n-1)^(p[1]==0||p[1]==n-1)).collect();
+  if choices.is_empty(){return None;}
+  let first=choices.swap_remove(rng.index(choices.len()));
+  let mut opened=vec![first];
+  while opened.len()<open{
+   let options:Vec<_>=closed.iter().copied().filter(|p|!opened.contains(p)&&opened.iter().any(|q|p[0].abs_diff(q[0])+p[1].abs_diff(q[1])==1)).collect();
+   if options.is_empty(){break;}
+   opened.push(options[rng.index(options.len())]);
+  }
+  closed.retain(|p|!opened.contains(p));
+  // Ring obstacles are singleton fixed blocks, not movable padding.
+  l.blocks.extend(closed.into_iter().map(|p|IceBlock{fixed:true,ice:false,cells:vec![p]}));
+  if z+1==base.layers.len(){
+   // New goal on opened border forces actual use of the enlargement.
+   l.holes=vec![opened[rng.index(opened.len())]];
+  }
+ }
+ Some(st)
+}
 fn main(){
  let args:Vec<String>=env::args().collect();
  let mut stats=Stats::new();let mut candidates=Vec::new();
- let strict=matches!(args[1].as_str(),"strict-fresh"|"repair"|"compound");
- let require_break=args[1]=="compound";
+ let strict=matches!(args[1].as_str(),"strict-fresh"|"repair"|"compound"|"expand");
+ let require_break=args[1]=="compound"||(args[1]=="expand"&&args[2]=="ice");
  let (cap,min)=if args[1]=="fresh"||args[1]=="strict-fresh"{
   let n:usize=args[2].parse().unwrap();let depth:usize=args[3].parse().unwrap();let seed:u64=args[4].parse().unwrap();let attempts:usize=args[5].parse().unwrap();
   let cap:usize=args[6].parse().unwrap();let min:usize=args[7].parse().unwrap();let count:usize=args[8].parse().unwrap();
@@ -136,6 +188,35 @@ fn main(){
    let Some(stage)=fresh(n,depth,seed.wrapping_add(i as u64),count,strict)else{bump(&mut stats,"no_positions");continue;};
    if let Some(c)=prove(&stage,cap,min,&mut stats,strict,require_break){candidates.push(c);if candidates.len()>=2{break;}}
   }
+  (cap,min)
+ }else if args[1]=="expand"{
+  let seed:u64=args[3].parse().unwrap();let attempts:usize=args[4].parse().unwrap();
+  let cap:usize=args[5].parse().unwrap();let min:usize=args[6].parse().unwrap();let open:usize=args[7].parse().unwrap();
+  assert!(matches!(args[2].as_str(),"water"|"ice")&&attempts<=128&&cap<=30000&&(1..=5).contains(&open));
+  let mut tried=0;
+  let mut bases=Vec::new();
+  for path in &args[8..]{
+   let input:Value=serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+   for source in input["candidates"].as_array().unwrap(){
+    if source["strict_hole_audit"]!="pass"{continue;}
+    let base:IceStage=serde_json::from_value(source["stage"].clone()).unwrap();
+    let ice=base.layers.iter().flat_map(|l|&l.blocks).any(|b|b.ice);
+    if ice==require_break&&base.n<=10&&base.initial_waters.as_ref().is_some_and(|w|!w.is_empty()){bases.push(base);}
+   }
+  }
+  assert!(!bases.is_empty());
+  for i in 0..attempts{
+   let base=&bases[i%bases.len()];tried+=1;
+   let Some(stage)=expand(base,seed.wrapping_add(i as u64),open)else{bump(&mut stats,"no_positions");continue;};
+   if let Some(mut c)=prove(&stage,cap,min,&mut stats,strict,require_break){
+    let path:Vec<puzzle_pc::Action>=serde_json::from_value(c["witness"].clone()).unwrap();
+    let usage=outer_usage(&stage,&path,base.n).unwrap();
+    assert!(usage["outer_cells"].as_u64().unwrap()>0);
+    c["outer_usage"]=usage;c["parent"]=json!(base.name);candidates.push(c);
+    if candidates.len()>=2{break;}
+   }
+  }
+  assert!(tried<=attempts);
   (cap,min)
  }else if args[1]=="repair"||args[1]=="compound"{
   // Re-prove every modification. Never inherit the source certificate.
