@@ -18,9 +18,11 @@ jobs:
           node-version: '22'
       - name: Verify pinned common library
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/layered-test/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); const b=fs.readFileSync(dir+m.local); const actual=crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"); if(actual!==m.gitBlobSha)throw Error("vendor mismatch"); console.log(actual);'
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const dir="tools/layered-test/vendor/gamefactory/"; const m=JSON.parse(fs.readFileSync(dir+"origin.json")); for(const entry of [m,...(m.additional??[])]){const b=fs.readFileSync(dir+entry.local); const actual=crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"); if(actual!==entry.gitBlobSha)throw Error("vendor mismatch: "+entry.local); console.log(entry.local,actual);}'
       - name: Motion and input parity and game regression
         run: |
+          node tools/layered-test/gamefactory-graphics-unit-test.mjs
+          node tools/layered-test/gamefactory-graphics-test.mjs
           node tools/layered-test/motion-test.mjs
           node tools/layered-test/test.mjs
           node tools/layered-test/water-test.mjs
