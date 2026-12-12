@@ -24,9 +24,10 @@ button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-i
 .turn svg{width:100%;height:100%;pointer-events:none;overflow:visible}.turn:disabled{opacity:.25}
 #controls{display:flex;gap:8px}#controls button{flex:1}#water[hidden]{display:none}#water[aria-pressed=true]{background:#c4dfed;border-color:#6597af}footer{display:grid;gap:3px}footer p{margin:0;font-size:11px;line-height:1.35}#result{color:#3b7965;font-weight:700}#result:empty{display:none}#evaluation{color:#79613e;font-variant-numeric:tabular-nums}#evaluation[hidden]{display:none}#aidcontrols{display:flex;gap:6px}#aidcontrols[hidden],#aidstatus[hidden]{display:none}#aidcontrols button{flex:1;min-height:34px;padding:4px;font-size:12px}#aidstatus{color:#79613e}#pwa-status{color:#777}
 @media(orientation:landscape) and (max-height:650px){main{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:6px 12px}#boardwrap{grid-column:1;grid-row:1/5}header{grid-column:2;grid-row:1}#meta{grid-column:2;grid-row:2}#controls{grid-column:2;grid-row:3}footer{grid-column:2;grid-row:4;align-content:start}}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 22</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
+</style></head><body><main><header><h1>多層積み木パズル｜試作 23</h1><select id="stage" aria-label="テストステージ"></select></header><div id="meta"><strong id="moves">0手</strong><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="undo">一手戻す</button><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><p id="pwa-status" role="status"></p></footer></main><script type="module">
 import {makeEngine,stages as legacyStages} from "./engine.mjs";
 import {trialStages} from "./trial-stages.mjs";
+import {iceStages} from "./ice-stages.mjs";
 import {createProgressStore} from "./trial-progress.mjs";
 import {trialLevels} from "./trial-levels.mjs";
 import {createDiscoveryStore} from "./hole-discovery.mjs";
@@ -35,7 +36,7 @@ let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
 const discoveries=createDiscoveryStore(storage,trialStages);
 const aids=createAidStore(storage,trialStages);
-const stages=[...legacyStages,...trialStages];
+const stages=[...legacyStages,...trialStages,...iceStages];
 function wallShape(n,angle=0){
  const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2;
  const rot=([x,y])=>[half+(x-half)*c-(y-half)*s,half+(x-half)*s+(y-half)*c];
@@ -80,7 +81,7 @@ function geometry(){
  let edges=[];for(let i=0;i<pts.length;i++){let a=pts[i],b=pts[(i+1)%pts.length];let ext=a[1]===b[1]?(a[1]===y?exposed[0]:exposed[2]):a[0]===b[0]?(a[0]===x?exposed[3]:exposed[1]):true;if(ext)edges.push([a,b]);}return {x,y,pts,edges};}
  function clip(poly,axis,val,sign){let out=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],da=sign*(a[axis]-val),db=sign*(b[axis]-val);if(da>=-1e-9)out.push(a);if((da>1e-9&&db< -1e-9)||(da< -1e-9&&db>1e-9)){let t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}return out;}
  function distance(p,a,b){let dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
- function block(cells,fixed,selected=false){let m=[],set=new Set(cells.map(String)),has=(x,y)=>set.has(x+','+y),fps=cells.map(([x,y])=>footprint(x,y,has)),edges=fps.flatMap(f=>f.edges),col=color(fixed?'#91694b':selected?'#e9c98e':'#d9b47e');const z=(p)=>B-Math.min(B,...edges.map(([a,b])=>distance(p,a,b)));
+ function block(cells,fixed,selected=false,ice=false){let m=[],set=new Set(cells.map(String)),has=(x,y)=>set.has(x+','+y),fps=cells.map(([x,y])=>footprint(x,y,has)),edges=fps.flatMap(f=>f.edges),col=color(ice?'#8fcee1':fixed?'#91694b':selected?'#e9c98e':'#d9b47e');const z=(p)=>B-Math.min(B,...edges.map(([a,b])=>distance(p,a,b)));
  for(const f of fps){const xs=[f.x,f.x+B,f.x+1-B,f.x+1],ys=[f.y,f.y+B,f.y+1-B,f.y+1];for(let j=0;j<3;j++)for(let i=0;i<3;i++){let p=f.pts;for(const [ax,v,sg] of [[0,xs[i],1],[0,xs[i+1],-1],[1,ys[j],1],[1,ys[j+1],-1]])p=clip(p,ax,v,sg);if(p.length<3)continue;const center=[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];for(let k=0;k<p.length;k++){let a=p[k],b=p[(k+1)%p.length];tri(m,[...center,1-z(center)],[...a,1-z(a)],[...b,1-z(b)],col);tri(m,[...center,z(center)],[...b,z(b)],[...a,z(a)],col);}}
  for(const [a,b] of f.edges)face(m,[[...a,B],[...b,B],[...b,1-B],[...a,1-B]],col);}
  return m;}
@@ -104,7 +105,7 @@ function geometry(){
  return {mesh,mask};}
  function layer(state,z,view,preview={}){const n=state.n,l=state.layers[z],offset=-(z-view)*P,isActive=z===view,angle=isActive?preview.angle||0:0,occ=(p)=>l.blocks.some(b=>b.cells.some(c=>c[0]===p[0]&&c[1]===p[1])),holes=l.holes.filter(p=>!occ(p)),{mesh,mask}=floor(n,holes,z===state.layers.length-1),shadow=[],waterMesh=[],marks=[],turn=(l.woodTurn||0)*Math.PI/2;
  wood(mesh,[n/2,n/2],turn,.35,z*.47);
- for(const [i,b] of l.blocks.entries()){let part=block(b.cells,b.fixed,isActive&&preview.i===i),move=isActive&&preview.i===i?[preview.dx||0,preview.dy||0]:[0,0];wood(part,[b.cells[0][0]+.5,b.cells[0][1]+.5],turn,1,(i+1)*.719+z*.37);transform(part,n,0,...move);for(let k=0;k<part.length;k++)mesh.push(part[k]);for(const [x,y] of b.cells){let cx=x+.5+move[0],cy=y+.5+move[1];if(!holes.some(([hx,hy])=>hx===Math.floor(cx)&&hy===Math.floor(cy)))disc(shadow,cx-.04,cy-.035,.004,.43,color('#645746',.12));}}
+ for(const [i,b] of l.blocks.entries()){let part=block(b.cells,b.fixed,isActive&&preview.i===i,!!b.ice),move=isActive&&preview.i===i?[preview.dx||0,preview.dy||0]:[0,0];wood(part,[b.cells[0][0]+.5,b.cells[0][1]+.5 ],turn,b.ice?0:1,(i+1)*.719+z*.37);transform(part,n,0,...move);for(let k=0;k<part.length;k++)mesh.push(part[k]);for(const [x,y] of b.cells){let cx=x+.5+move[0],cy=y+.5+move[1];if(!holes.some(([hx,hy])=>hx===Math.floor(cx)&&hy===Math.floor(cy)))disc(shadow,cx-.04,cy-.035,.004,.43,color('#645746',.12));}}
  const waters=preview.waters||state.waters||[];
  for(const w of waters){if(w.z!==z)continue;const x=w.draw?w.draw[0]:w.p[0]+.5,y=w.draw?w.draw[1]:w.p[1]+.5,zz=w.draw?w.draw[2]:WR;
  sphere(waterMesh,x,y,zz,WR,color('#65a9cf',.65),w.cap??waterCap(state,w));}
@@ -227,6 +228,7 @@ async function animateWet(result,start){
  const frames=result.frames.slice(1);
  for(let i=0;i<frames.length;){
    let f=frames[i],j=i+1,kind=f.kind;
+   if(kind==='ice-break'){s=f.state;preview={};message='氷ブロックを破壊';render();i++;continue;}
    // Combine only horizontal runs with identical moving objects, no intervening fall.
    const signature=f=>[!!f.ballMove,...f.waterMoves.map(w=>w.id).sort((a,b)=>a-b)].join(',');
    if(kind==='slide'||kind==='water-slide')while(j<frames.length&&frames[j].kind===kind&&signature(frames[j])===signature(f))j++;
@@ -272,6 +274,8 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
      const duration=Math.max(160,260*group.frames.length);
      await tween(duration,t=>showBall(M.lerp(from,to,t),z),t=>M.roll(t,group.next!=='fall'&&group.next!=='goal'));
      s=endFrame.state;current=to;showBall(current,s.ball.z);render();
+   }else if(group.kind==='ice-break'){
+     s=endFrame.state;message='氷ブロックを破壊';showBall(current,s.ball.z);render();
    }else if(group.kind==='fall'||group.kind==='goal'){
      message=group.kind==='fall'?'下の階層へ落下':'ゴールへ落下';sync();
      // Center over the opening without a discontinuous coordinate reset.
@@ -297,7 +301,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
 function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;history=[];actions=[];preview={};message='';render();}
-for(const [label,items,offset] of [['既存試作',legacyStages,0],['証明済み試遊',trialStages,legacyStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name+(v.id&&trialLevels[v.id]?'｜暫定Lv.'+trialLevels[v.id]:'');group.append(o);});$('#stage').append(group);}
+for(const [label,items,offset] of [['既存試作',legacyStages,0],['証明済み試遊',trialStages,legacyStages.length],['氷ブロック試遊',iceStages,legacyStages.length+trialStages.length]]){const group=document.createElement('optgroup');group.label=label;items.forEach((v,i)=>{const o=document.createElement('option');o.value=String(offset+i);o.textContent=v.name+(v.id&&trialLevels[v.id]?'｜暫定Lv.'+trialLevels[v.id]:'');group.append(o);});$('#stage').append(group);}
 const requested=new URLSearchParams(location.search).get('stage');
 if(requested){const selected=stages.findIndex(v=>v.id===requested);if(selected>=0){idx=selected;s=E.initialFormal(stages[idx]);}}
 $('#stage').value=String(idx);
