@@ -14,3 +14,12 @@ for(const c of cases){
  }
 }
 console.log('Wide JS/Rust parity:',cases.length,'cases',actions,'actions',frames,'frames');
+
+const five={name:'wide-12-five-layer',n:12,start:[11,11],
+ layers:Array.from({length:5},()=>({holes:[[0,11]],blocks:[]})),waterEnabled:false};
+const exact=E.solve(E.initial(five),100000);
+deepStrictEqual([exact.status,exact.path?.length],['solved',4]);
+let final=E.initial(five);
+for(const a of exact.path)final=E.act(final,a).state;
+deepStrictEqual(final.clear,true);
+console.log('Independent JS BFS: 12x12 five layers, shortest',exact.path.length);
