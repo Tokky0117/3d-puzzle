@@ -19,16 +19,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: expand-six-water
-            args: expand water 75000 64 20000 10 5 tools/pc-solver/special-scale-fresh-four-two-v1.json
-          - name: expand-seven-water
-            args: expand water 76000 64 20000 10 5 tools/pc-solver/special-scale-expand-five-water-v1.json
-          - name: compound-four
-            args: compound 96 20000 10 tools/pc-solver/special-scale-fresh-four-two-v1.json
-          - name: compound-five
-            args: compound 160 20000 10 tools/pc-solver/special-scale-expand-five-water-v1.json
-          - name: expand-five-compound-retry
-            args: expand ice 74000 64 30000 10 4 tools/pc-solver/strict-water-2-compound-v1.json tools/pc-solver/strict-water-3-compound-v1.json
+          - name: expand-eight-covered
+            args: expand-covered water 77000 128 20000 14 5 tools/pc-solver/special-scale-expand-six-water-v2.json
+          - name: expand-seven-covered
+            args: expand-covered water 78000 128 20000 10 5 tools/pc-solver/special-scale-expand-five-water-v1.json
+          - name: expand-nine-covered
+            args: expand-covered water 79000 128 20000 12 5 tools/pc-solver/special-scale-expand-seven-water-v2.json
+          - name: compound-five-preserve
+            args: expand-preserve ice 80000 128 30000 10 5 tools/pc-solver/strict-water-2-compound-v1.json tools/pc-solver/strict-water-3-compound-v1.json
     steps:
       - uses: actions/checkout@v4
       - name: Build and test generator
