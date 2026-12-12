@@ -105,6 +105,16 @@
       "file": "special-scale-compound-seven-preserve-v4.json",
       "index": 0,
       "id": "cert-fixed-water-3-3-66950-1-h0-1-h1-1-h2-1-ice-add-1-2-0-expand-5-80002-expand-7-83003"
+    },
+    {
+      "file": "special-scale-expand-ten-covered-v4.json",
+      "index": 0,
+      "id": "cert-fixed-water-4-2-71004-1-expand-6-75044-expand-8-77041-expand-10-81021"
+    },
+    {
+      "file": "special-scale-expand-twelve-covered-v4.json",
+      "index": 1,
+      "id": "cert-fixed-water-4-2-71004-1-expand-6-75044-expand-8-77041-expand-10-81045-expand-12-82049"
     }
   ]
 }
