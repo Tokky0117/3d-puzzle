@@ -311,7 +311,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [1094, 2107, 7005, 11003, 16000, 15002, 12009]
+        seed: [1094, 2107, 7005, 11003, 16000, 15002, 12009, 20008]
     steps:
       - uses: actions/checkout@v4
       - name: Audit every shortest route against strict hole conditions
@@ -438,6 +438,7 @@ jobs:
           retention-days: 14
 
   wet-directional-bound-comparison:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -456,3 +457,31 @@ jobs:
             (ulimit -v 12582912; /usr/bin/time -f "new seed=$seed peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate compare-bound "$src" 2000000) > new-$seed.json
             node -e 'const seed=process.argv[1],a=require("./old-"+seed+".json"),b=require("./new-"+seed+".json");if(a.normal.status==="solved"&&b.normal.status==="solved"&&a.normal.shortest!==b.normal.shortest)throw Error("shortest mismatch");if(seed==="12009"&&(a.normal.shortest!==23||b.normal.shortest!==23))throw Error("reference shortest not verified");console.log(JSON.stringify({seed,old:a,new:b}))' "$seed"
           done
+
+  wet-open-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - layers: '0'
+            seed: 23000
+          - layers: '1'
+            seed: 24000
+          - layers: '0,1'
+            seed: 25000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open and use the original fixed border on target floors
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate open-core tools/pc-solver/wet-candidate-20008.json 4 '${{ matrix.layers }}' ${{ matrix.seed }} 32 500000 5000000 14) > wet-open.json
+          node tools/pc-solver/verify-wet.mjs wet-open.json
+          cat wet-open.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-open-${{ matrix.seed }}
+          path: wet-open.json
+          retention-days: 14

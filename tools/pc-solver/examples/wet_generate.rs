@@ -391,6 +391,119 @@ fn pad_core(base:&Stage,path:&[Action],n:usize)->Result<(Stage,Vec<Action>),Stri
     replay(&s,&solution,false)?;
     Ok((s,hint))
 }
+// Expand the playable region of an already globally proven large-board
+// bridge puzzle. Only mutate original fixed singleton border pieces;
+// never relabel unchanged padding as playable space.
+fn outer_usage(stage:&Stage,path:&[Action],core:usize)->Result<Vec<usize>,String>{
+    let n=stage.n;let pad=(n-core)/2;
+    let outside=|p:[usize;2]|p.iter().any(|&v|v<pad||v>=n-pad);
+    let mut used=vec![false;stage.layers.len()];
+    let mut s=State::new(stage)?;
+    for &a in path{
+        s=s.apply_traced(a,|t,_|{
+            let snap=t.snapshot();
+            let z=snap["ball"]["z"].as_u64().unwrap() as usize;
+            let p:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).unwrap();
+            if outside(p){used[z]=true;}
+        }).ok_or("illegal outer-use witness")?;
+    }
+    if s.snapshot()["clear"]!=true{return Err("outer-use witness did not clear".into());}
+    Ok(used.iter().enumerate().filter_map(|(z,&v)|v.then_some(z)).collect())
+}
+fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
+    let n=base.n;
+    if !base.water_enabled||core>=n||(n-core)%2!=0||core<2||open_layers.is_empty()||open_layers.iter().any(|&z|z>=base.layers.len()-1)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid open-core arguments".into());}
+    let pad=(n-core)/2;let start=Instant::now();
+    let outside=|p:[usize;2]|p.iter().any(|&v|v<pad||v>=n-pad);
+    let original_usage=outer_usage(base,path,core)?;
+    let mut seen=HashSet::new();
+    let(mut invalid,mut duplicate,mut dry_solved,mut dry_limit,mut full_limit,mut unsolvable,mut short,mut unused,mut rise_solved,mut rise_limit,mut quality_fail,mut quality_limit)=(0,0,0,0,0,0,0,0,0,0,0,0);
+    let mut pending=Vec::new();let mut witness_only=Vec::new();
+    let mut original=base.clone();original.name.clear();seen.insert(serde_json::to_string(&original).map_err(|e|e.to_string())?);
+    for i in 0..attempts{
+        let seed=seed.wrapping_add(i as u64);let mut rng=seed^0xe7037ed1a0b428db;
+        let mut stage=base.clone();stage.name=format!("wet-open-{n}-{seed}");
+        // Single-cell openings next to the original core; choose one or two
+        // per requested layer. Some variants retain a movable piece instead.
+        // Keep the order of every surviving piece for deterministic replay.
+        let mut index_maps:Vec<Vec<Option<usize>>>=stage.layers.iter().map(|l|(0..l.blocks.len()).map(Some).collect()).collect();
+        for &z in open_layers{
+            let l=&mut stage.layers[z];
+            let mut border:Vec<usize>=l.blocks.iter().enumerate().filter_map(|(j,b)|{
+                if !b.fixed||b.cells.len()!=1{return None;}
+                let [x,y]=b.cells[0];
+                let adjacent=((x==pad-1||x==n-pad)&&(pad..n-pad).contains(&y))||
+                    ((y==pad-1||y==n-pad)&&(pad..n-pad).contains(&x));
+                (outside([x,y])&&adjacent).then_some(j)
+            }).collect();
+            if border.is_empty(){continue;}
+            for j in (1..border.len()).rev(){let k=next(&mut rng,j+1);border.swap(j,k);}
+            let count=(1+next(&mut rng,2)).min(border.len());
+            let mut remove=HashSet::new();
+            for &j in &border[..count]{
+                if next(&mut rng,3)==0{l.blocks[j].fixed=false;}else{remove.insert(j);}
+            }
+            let mut kept=Vec::new();
+            for (j,b) in l.blocks.drain(..).enumerate(){
+                if remove.contains(&j){index_maps[z][j]=None;}
+                else{index_maps[z][j]=Some(kept.len());kept.push(b);}
+            }
+            l.blocks=kept;
+        }
+        let root=match State::new(&stage){Ok(s)=>s,Err(_)=>{invalid+=1;continue;}};
+        let mut identity=stage.clone();identity.name.clear();
+        if !seen.insert(serde_json::to_string(&identity).map_err(|e|e.to_string())?){duplicate+=1;continue;}
+        let mut dry=stage.clone();dry.water_enabled=false;
+        let d=solve_astar(State::new(&dry)?,cap.min(200_000));
+        match d.status{"solved"=>{dry_solved+=1;continue;},"limit"=>{dry_limit+=1;continue;},"unsolvable"=>{},_=>unreachable!()}
+        let hint:Option<Vec<Action>>=path.iter().map(|&a|match a{
+            Action::Move{z,i,d}=>index_maps[z][i].map(|i|Action::Move{z,i,d}),
+            _=>Some(a)
+        }).collect();
+        let hint=hint.unwrap_or_default();
+        let hs=Solution{status:"solved",path:hint.clone(),visited:0,expanded:0};
+        let verified=replay(&stage,&hs,false).ok();
+        let full=if verified.is_some(){solve_astar_with_witness(root.clone(),cap,&hint)}else{solve_astar(root.clone(),cap)};
+        match full.status{
+            "limit"=>{
+                full_limit+=1;
+                if let Some((water,rises))=verified{witness_only.push(json!({"stage":stage,"seed":seed,"witness":hint,"verifiedMoves":hint.len(),"shortest":null,"normal":result(&full),"without_water":result(&d),"water_inserts":water,"rises":rises}));}
+                continue;
+            },
+            "unsolvable"=>{unsolvable+=1;continue;},
+            "solved"=>{},_=>unreachable!()
+        }
+        if full.path.len()<min{short+=1;continue;}
+        let usage=outer_usage(&stage,&full.path,core)?;
+        // Require the ball itself to enter the outer region on every target
+        // floor; using only a border block or water is insufficient.
+        if !open_layers.iter().all(|z|usage.contains(z))||!original_usage.iter().all(|z|usage.contains(z)){
+            unused+=1;continue;
+        }
+        let (water,rises)=replay(&stage,&full,false)?;
+        if rises==0{rise_solved+=1;continue;}
+        let restricted=solve_without_rise(root.clone(),proof_cap);
+        if restricted.status=="solved"{rise_solved+=1;continue;}
+        if restricted.status=="limit"{rise_limit+=1;}
+        let strict=audit_shortest_strict(root,full.path.len(),cap);
+        if strict.status=="counterexample"{quality_fail+=1;continue;}
+        if strict.status!="pass"{quality_limit+=1;}
+        let proven=restricted.status=="unsolvable"&&strict.status=="pass";
+        let report=json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"witness":full.path,
+            "shortest":full.path.len(),"seed":seed,"source":base.name,"core_size":core,"outer_ball_layers":usage,
+            "target_outer_layers":open_layers,"water_necessity":"all_solutions","rise_necessity":necessity(&full,&restricted),
+            "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),"strict_audit":strict});
+        if proven{
+            let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(start.elapsed().as_millis());
+            out["pending"]=json!(pending);out["witness_only"]=json!(witness_only);return Ok(out);
+        }
+        pending.push(report);
+    }
+    Ok(json!({"status":"no-candidate","attempted":attempts,"invalid":invalid,"duplicate":duplicate,
+        "dry_solved":dry_solved,"dry_limit":dry_limit,"full_limit":full_limit,"unsolvable":unsolvable,
+        "short":short,"unused":unused,"rise_solved":rise_solved,"rise_limit":rise_limit,"quality_fail":quality_fail,
+        "quality_limit":quality_limit,"pending":pending,"witness_only":witness_only,"elapsed_ms":start.elapsed().as_millis()}))
+}
 fn run()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
     let output=match a.get(1).map(String::as_str){
@@ -418,6 +531,13 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
             let (padded,hint)=pad_core(&stage,&path,a[3].parse()?)?;
             extend_one(&padded,&hint,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,Some(stage.n))?
+        },
+        Some("open-core") if a.len()==10=>{
+            let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
+            let stage:Stage=serde_json::from_value(src["stage"].clone())?;
+            let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
+            let layers:Vec<usize>=a[4].split(',').map(str::parse).collect::<Result<_,_>>()?;
+            open_core(&stage,&path,a[3].parse()?,&layers,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?)?
         },
         Some("compare-bound") if a.len()==4=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
@@ -472,7 +592,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | open-core SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
