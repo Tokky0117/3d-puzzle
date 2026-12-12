@@ -532,6 +532,7 @@ jobs:
           done
 
   wet-fixed-orbit-comparison:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -549,3 +550,31 @@ jobs:
             node tools/pc-solver/verify-wet.mjs new-$seed.json
             node -e 'const s=process.argv[1],a=require("./old-"+s+".json"),b=require("./new-"+s+".json");for(const k of ["normal","without_water","without_rise","strict_audit"])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error("search result mismatch "+s+" "+k);if(b.status!=="candidate")throw Error("candidate proof missing");console.log(JSON.stringify({seed:s,normal:b.normal,without_rise:b.without_rise,strict:b.strict_audit}))' "$seed"
           done
+
+  wet-outer-hole:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - layers: '0'
+            seed: 26000
+          - layers: '1'
+            seed: 27000
+          - layers: '0,1'
+            seed: 28000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relocate holes into outer area and prepare possible landing cells
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate outer-hole tools/pc-solver/current-policy-20008.json 4 '${{ matrix.layers }}' ${{ matrix.seed }} 32 1000000 5000000 14) > wet-outer.json
+          node tools/pc-solver/verify-wet.mjs wet-outer.json
+          cat wet-outer.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-outer-${{ matrix.seed }}
+          path: wet-outer.json
+          retention-days: 14

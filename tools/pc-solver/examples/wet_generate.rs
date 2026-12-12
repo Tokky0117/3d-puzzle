@@ -410,7 +410,7 @@ fn outer_usage(stage:&Stage,path:&[Action],core:usize)->Result<Vec<usize>,String
     if s.snapshot()["clear"]!=true{return Err("outer-use witness did not clear".into());}
     Ok(used.iter().enumerate().filter_map(|(z,&v)|v.then_some(z)).collect())
 }
-fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
+fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,relocate:bool)->Result<Value,String>{
     let n=base.n;
     if base.layers.len()>3||!base.water_enabled||core>=n||(n-core)%2!=0||core<2||open_layers.is_empty()||open_layers.iter().any(|&z|z>=base.layers.len()-1)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid open-core arguments".into());}
     let pad=(n-core)/2;let start=Instant::now();
@@ -422,12 +422,49 @@ fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64
     let mut original=base.clone();original.name.clear();seen.insert(serde_json::to_string(&original).map_err(|e|e.to_string())?);
     for i in 0..attempts{
         let seed=seed.wrapping_add(i as u64);let mut rng=seed^0xe7037ed1a0b428db;
-        let mut stage=base.clone();stage.name=format!("wet-open-{n}-{seed}");
+        let mut stage=base.clone();stage.name=format!("wet-{}-{n}-{seed}",if relocate{"outer-hole"}else{"open"});
         // Single-cell openings next to the original core; choose one or two
         // per requested layer. Some variants retain a movable piece instead.
         // Keep the order of every surviving piece for deterministic replay.
         let mut index_maps:Vec<Vec<Option<usize>>>=stage.layers.iter().map(|l|(0..l.blocks.len()).map(Some).collect()).collect();
-        for &z in open_layers{
+        // In the relocation variant, shift each chosen hole onto the border
+        // and reserve one compatible landing cell on the next floor.
+        // Coordinates are initial floor coordinates; the actual orientations
+        // and trajectory are always determined by the full solver.
+        let mut forced:Vec<HashSet<usize>>=vec![HashSet::new();stage.layers.len()];
+        let mut relocated=0;
+        if relocate{
+            for &z in open_layers{
+                let old=stage.layers[z].holes[0];
+                let mut options:Vec<_>=stage.layers[z].blocks.iter().enumerate().filter_map(|(j,b)|{
+                    if !b.fixed||b.cells.len()!=1{return None;}
+                    let p=b.cells[0];
+                    (outside(p)&&p[0].abs_diff(old[0])+p[1].abs_diff(old[1])==1).then_some((j,p))
+                }).collect();
+                if options.is_empty(){continue;}
+                let (j,p)=options.swap_remove(next(&mut rng,options.len()));
+                stage.layers[z].holes[0]=p;
+                forced[z].insert(j);relocated+=1;
+                let mut q=p;let mut land=Vec::new();
+                for _ in 0..4{
+                    let covering=stage.layers[z+1].blocks.iter().enumerate().find(|(_,b)|b.cells.contains(&q));
+                    match covering{
+                        None=>land.push((q,None)),
+                        Some((i,b)) if !b.fixed=>land.push((q,None)),
+                        Some((i,b)) if b.cells.len()==1&&outside(q)=>land.push((q,Some(i))),
+                        _=>{}
+                    }
+                    q=[n-1-q[1],q[0]];
+                }
+                if !land.is_empty(){
+                    let (_,remove)=land[next(&mut rng,land.len())];
+                    if let Some(i)=remove{forced[z+1].insert(i);}
+                }
+            }
+            if relocated!=open_layers.len(){invalid+=1;continue;}
+        }
+        for z in 0..stage.layers.len(){
+            if !open_layers.contains(&z)&&forced[z].is_empty(){continue;}
             let l=&mut stage.layers[z];
             let mut border:Vec<usize>=l.blocks.iter().enumerate().filter_map(|(j,b)|{
                 if !b.fixed||b.cells.len()!=1{return None;}
@@ -436,10 +473,10 @@ fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64
                     ((y==pad-1||y==n-pad)&&(pad..n-pad).contains(&x));
                 (outside([x,y])&&adjacent).then_some(j)
             }).collect();
-            if border.is_empty(){continue;}
+            border.retain(|j|!forced[z].contains(j));
             for j in (1..border.len()).rev(){let k=next(&mut rng,j+1);border.swap(j,k);}
-            let count=(1+next(&mut rng,2)).min(border.len());
-            let mut remove=HashSet::new();
+            let count=if open_layers.contains(&z){(1+next(&mut rng,if relocate{3}else{2})).min(border.len())}else{0};
+            let mut remove=forced[z].clone();
             for &j in &border[..count]{
                 if next(&mut rng,3)==0{l.blocks[j].fixed=false;}else{remove.insert(j);}
             }
@@ -491,7 +528,7 @@ fn open_core(base:&Stage,path:&[Action],core:usize,open_layers:&[usize],seed:u64
         let proven=restricted.status=="unsolvable"&&strict.status=="pass";
         let report=json!({"status":if proven{"candidate"}else{"pending"},"stage":stage,"witness":full.path,
             "shortest":full.path.len(),"seed":seed,"source":base.name,"core_size":core,"outer_ball_layers":usage,
-            "target_outer_layers":open_layers,"water_necessity":"all_solutions","rise_necessity":necessity(&full,&restricted),
+            "target_outer_layers":open_layers,"relocated_holes":relocate,"water_necessity":"all_solutions","rise_necessity":necessity(&full,&restricted),
             "water_inserts":water,"rises":rises,"normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),"strict_audit":strict});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["elapsed_ms"]=json!(start.elapsed().as_millis());
@@ -560,12 +597,12 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }else{output["status"]=json!("no-candidate");}
             output
         },
-        Some("open-core") if a.len()==10=>{
+        Some("open-core"|"outer-hole") if a.len()==10=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
             let layers:Vec<usize>=a[4].split(',').map(str::parse).collect::<Result<_,_>>()?;
-            open_core(&stage,&path,a[3].parse()?,&layers,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?)?
+            open_core(&stage,&path,a[3].parse()?,&layers,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[1]=="outer-hole")?
         },
         Some("compare-bound") if a.len()==4=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
@@ -620,7 +657,7 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | extend SOURCE.json OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | extend-core SOURCE.json N OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN | revalidate SOURCE.json CAP | open-core/outer-hole SOURCE.json CORE_SIZE LAYERS SEED ATTEMPTS CAP PROOF_CAP MIN | compare-bound SOURCE.json CAP | prove-witness SOURCE.json CAP PROOF_CAP | strict-audit SOURCE.json CAP | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
