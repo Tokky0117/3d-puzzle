@@ -636,8 +636,10 @@ pub fn solve_astar_with_witness(root:State,cap:usize,witness:&[Action])->Solutio
     }
     if !s.clear{return solve_astar(root,cap);}
     let mut result=solve_astar_mode(root,cap,false,Some(witness.len()));
-    // Never contradict a verified witness with an unsolvability claim.
-    if result.status=="unsolvable"{result.status="limit";}
+    // The bounded search excludes paths of length >= the verified witness.
+    // Exhaustion proves there is no shorter path; reuse the valid witness.
+    // A cap or inconsistent root bound must never be upgraded to a proof.
+    if result.status=="unsolvable"{result.status="solved";result.path=witness.to_vec();}
     result
 }
 fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->Solution{
@@ -653,7 +655,8 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->
     let mut bound=|s:&State,k:&[u16]|if wet{memo.bound(s,k,forbid_rise)}else{dry_bound(s)};
     let key=|s:&State|if wet{codec.key(s)}else{codec.dry_key(s)};
     let root_key=key(&root);
-    let Some(h)=bound(&root,&root_key)else{return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};};
+    let Some(h)=bound(&root,&root_key)else{return Solution{status:if upper.is_some(){"limit"}else{"unsolvable"},path:vec![],visited:1,expanded:0};};
+    if upper.is_some_and(|u|h>=u){return Solution{status:"unsolvable",path:vec![],visited:1,expanded:0};}
     // Keep dry A* unchanged; compact only the wet frontier.
     enum Stored{Full(State),Packed(Box<[u16]>)}
     let frontier=FrontierCodec::new(&root,&codec);
@@ -687,7 +690,7 @@ fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->
             let ng=g+1;
             if best.get(&k).is_some_and(|&(old,_)|old<=ng){continue;}
             let Some(nh)=bound(&next,&k)else{continue;};
-            if upper.is_some_and(|u|ng.saturating_add(nh)>u){continue;}
+            if upper.is_some_and(|u|ng.saturating_add(nh)>=u){continue;}
             // Limit the number of history records, including reopened nodes, to bound memory.
             // Never claim a shortest path or unsolvability after discarding a viable successor.
             if history.len()>=cap{return Solution{status:"limit",path:vec![],visited:best.len(),expanded};}

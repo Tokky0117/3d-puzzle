@@ -311,13 +311,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [1094, 2107, 7005, 11003]
+        seed: [1094, 2107, 7005, 11003, 16000, 15002, 12009]
     steps:
       - uses: actions/checkout@v4
       - name: Audit every shortest route against strict hole conditions
         run: |
           cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
-          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate strict-audit tools/pc-solver/wet-candidate-${{ matrix.seed }}.json 2000000) > strict-result.json
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate strict-audit tools/pc-solver/wet-candidate-${{ matrix.seed }}.json 5000000) > strict-result.json
           node tools/pc-solver/verify-strict.mjs tools/pc-solver/wet-candidate-${{ matrix.seed }}.json strict-result.json
           cat strict-result.json
       - uses: actions/upload-artifact@v4
@@ -328,6 +328,7 @@ jobs:
           retention-days: 14
 
   wet-extend-five:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -353,6 +354,7 @@ jobs:
           path: wet-extend.json
           retention-days: 14
   wet-five-retry:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -372,4 +374,41 @@ jobs:
         with:
           name: wet-five-retry-${{ matrix.seed }}
           path: wet-five-retry.json
+          retention-days: 14
+
+  wet-large-core-extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - n: 6
+            percent: 75
+            seed: 17000
+            cap: 2000000
+            min: 17
+          - n: 6
+            percent: 80
+            seed: 18000
+            cap: 5000000
+            min: 18
+          - n: 8
+            percent: 80
+            seed: 19000
+            cap: 5000000
+            min: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Larger genuinely used suffix after a fixed wet core
+        run: |
+          cargo build --release --manifest-path tools/pc-solver/Cargo.toml --example wet_generate
+          (ulimit -v 12582912; /usr/bin/time -f "peak_RSS_kib=%M elapsed_s=%e" tools/pc-solver/target/release/examples/wet_generate extend-core tools/pc-solver/wet-candidate-1094.json ${{ matrix.n }} ${{ matrix.percent }} ${{ matrix.seed }} 24 ${{ matrix.cap }} 10000000 ${{ matrix.min }}) > wet-core.json
+          node tools/pc-solver/verify-wet.mjs wet-core.json
+          cat wet-core.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wet-core-${{ matrix.seed }}
+          path: wet-core.json
           retention-days: 14
