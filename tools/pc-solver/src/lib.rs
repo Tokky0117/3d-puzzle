@@ -743,6 +743,71 @@ pub fn solve_astar_with_witness(root:State,cap:usize,witness:&[Action])->Solutio
     if result.status=="unsolvable"{result.status="solved";result.path=witness.to_vec();}
     result
 }
+// A broad witness bound can fill the frontier with states whose f value is
+// much larger than the actual optimum. Probe narrower cost windows first.
+// Every completed exclusion is a certified lower bound; a capped probe is
+// never interpreted as an exclusion. Each probe still uses the exact engine.
+#[derive(Debug,Serialize)]
+pub struct WindowProbe{
+    pub max_moves:usize,pub status:&'static str,pub visited:usize,pub expanded:usize,
+}
+#[derive(Debug,Serialize)]
+pub struct WindowProof{
+    pub solution:Solution,pub lower_bound:usize,pub probes:Vec<WindowProbe>,
+}
+pub fn solve_astar_with_witness_window(root:State,cap:usize,witness:&[Action])->WindowProof{
+    let mut s=root.clone();
+    for &a in witness{
+        let Some(t)=s.apply(a)else{return WindowProof{solution:solve_astar(root,cap),lower_bound:0,probes:vec![]};};
+        s=t;
+    }
+    if !s.clear{return WindowProof{solution:solve_astar(root,cap),lower_bound:0,probes:vec![]};}
+    if cap==0{return WindowProof{solution:Solution{status:"limit",path:vec![],visited:0,expanded:0},lower_bound:0,probes:vec![]};}
+    if witness.is_empty(){return WindowProof{solution:Solution{status:"solved",path:vec![],visited:1,expanded:0},lower_bound:0,probes:vec![]};}
+    let mut lo=0usize;let mut hi=witness.len()-1;
+    let mut probes=Vec::new();
+    let mut visited=0;let mut expanded=0;
+    // The candidate thresholds are inclusive; solve_astar_mode's bound is
+    // exclusive. Binary narrowing also makes incomplete audits informative.
+    while lo<=hi{
+        let depth=lo+(hi-lo)/2;
+        let r=solve_astar_mode(root.clone(),cap,false,Some(depth+1));
+        visited=visited.max(r.visited);expanded+=r.expanded;
+        probes.push(WindowProbe{max_moves:depth,status:r.status,visited:r.visited,expanded:r.expanded});
+        match r.status{
+            "solved"=>{let lower_bound=r.path.len();return WindowProof{solution:r,lower_bound,probes};},
+            "unsolvable"=>{lo=depth+1;},
+            _=>{if depth==0{break;}hi=depth-1;},
+        }
+    }
+    let solution=if lo==witness.len(){
+        Solution{status:"solved",path:witness.to_vec(),visited,expanded}
+    }else{Solution{status:"limit",path:vec![],visited,expanded}};
+    WindowProof{solution,lower_bound:lo,probes}
+}
+
+#[cfg(test)]
+mod window_proof_tests{
+    use super::*;
+    #[test]
+    fn window_proof_matches_exact_and_never_overstates_lower_bound(){
+        let data:serde_json::Value=serde_json::from_str(include_str!("../fixtures.json")).unwrap();
+        for c in data["cases"].as_array().unwrap(){
+            if !c["shortest"].is_number(){continue;}
+            let stage:Stage=serde_json::from_value(c["stage"].clone()).unwrap();
+            let root=State::new(&stage).unwrap();
+            let exact=solve_astar(root.clone(),100_000);
+            assert_eq!(exact.status,"solved");
+            for cap in [0,1,100_000]{
+                let w=solve_astar_with_witness_window(root.clone(),cap,&exact.path);
+                assert!(w.lower_bound<=exact.path.len());
+                if w.solution.status=="solved"{assert_eq!(w.solution.path.len(),exact.path.len());}
+                if cap==100_000{assert_eq!(w.solution.status,"solved");}
+                if cap==0{assert_eq!(w.solution.status,"limit");}
+            }
+        }
+    }
+}
 fn solve_astar_mode(root:State,cap:usize,forbid_rise:bool,upper:Option<usize>)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     let codec=KeyCodec::new(&root);
