@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createLayeredGridPhysics,insideGrid,occupiedCell} from './vendor/gamefactory/grid-physics.mjs';
+const clone=structuredClone,key=JSON.stringify,layer=(holes,blocks=[])=>({holes,blocks});
+const physics=createLayeredGridPhysics({clone,key,impactEnabled:()=>true,isBreakable:b=>b.breakable===true});
+const s={n:4,layers:[layer([[0,3]],[{cells:[[0,2]],breakable:true}])],ball:{z:0,p:[0,0]},waters:[],reached:0,clear:false};
+assert.equal(insideGrid(s,[4,0]),false);assert.equal(occupiedCell(s.layers[0],[0,2]),true);
+const events=physics.settle(s);assert.ok(s.clear);assert.deepEqual(events.map(f=>f.kind),['slide','break','slide','slide','goal']);
+const noRun={n:4,layers:[layer([[0,3]],[{cells:[[0,2]],breakable:true}])],ball:{z:0,p:[0,1]},waters:[],reached:0,clear:false};
+assert.deepEqual(physics.settle(noRun),[]);assert.equal(noRun.layers[0].blocks.length,1);
+const wet={n:3,layers:[layer([[1,1]]),layer([[1,1]]),layer([[0,0]])],ball:{z:0,p:[1,1]},waters:[{id:1,z:0,p:[1,1]},{id:2,z:1,p:[1,1]}],reached:0,clear:false};
+assert.deepEqual(physics.plan(wet,'fall').water,[1,2]);assert.equal(physics.plan(wet,'fall').ball,true);
+const rising={n:3,layers:[layer([[1,2]]),layer([[0,0]])],ball:{z:1,p:[1,2]},waters:[{id:1,z:1,p:[1,2]}],reached:1,clear:false};
+assert.equal(physics.canRise(rising),true);assert.equal(physics.settle(rising)[0].kind,'rise');assert.equal(rising.ball.z,0);
+const side=createLayeredGridPhysics({clone,key,slideDelta:[-1,0],allowsExit:()=>false});const t={n:3,layers:[layer([[0,0]])],ball:{z:0,p:[2,0]},waters:[],reached:0,clear:false};side.settle(t);assert.deepEqual(t.ball.p,[0,0]);assert.equal(t.clear,false);
+assert.throws(()=>createLayeredGridPhysics({clone,key,slideDelta:[1,1]}));
+console.log('GameFactory layered-grid physics: movement, support, impact, run-up, direction and exit policy pass');
