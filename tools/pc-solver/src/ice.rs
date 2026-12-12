@@ -164,6 +164,17 @@ pub fn solve_ice_restricted(root:IceState,cap:usize,r:IceRestrictions)->Solution
     search_ice(root,cap,true,r)
 }
 fn search_ice(root:IceState,cap:usize,allow_break:bool,r:IceRestrictions)->Solution{
+    from_search_result(gamefactory_search::bounded_bfs(root,cap,IceState::key,IceState::is_clear,IceState::actions,|s,a|{
+        if r.forbid_water&&matches!(a,Action::Insert{..}){return None;}
+        let mut forbidden=false;
+        let next=s.apply_traced(a,allow_break,|_,kind|{
+            forbidden|=(r.forbid_break&&kind=="ice-break")||(r.forbid_rise&&kind=="rise");
+        })?;
+        if forbidden{None}else{Some(next)}
+    }))
+}
+#[cfg(test)]
+fn search_ice_reference(root:IceState,cap:usize,allow_break:bool,r:IceRestrictions)->Solution{
     if cap==0{return Solution{status:"limit",path:vec![],visited:0,expanded:0};}
     struct Node{state:IceState,parent:usize,action:Option<Action>}
     let mut seen=HashSet::new();seen.insert(root.key());
@@ -219,4 +230,18 @@ mod tests{
         b.ice[0].swap(0,1);b.ice[0].swap(0,1);b.inner.layers[0].pieces.swap(0,1);
         assert_eq!(a.key(),b.key());
     }
+}
+
+#[cfg(test)]
+mod gamefactory_ice_search_parity {
+ use super::*;
+ #[test]fn restricted_and_ordinary_exact_counters(){
+  let stage:IceStage=serde_json::from_str(r#"{"name":"ice-parity","n":4,"start":[0,3],"waterEnabled":true,"layers":[{"holes":[[3,3]],"blocks":[{"fixed":false,"ice":true,"cells":[[2,3]]}]}]}"#).unwrap();
+  let root=IceState::new(&stage).unwrap();
+  for cap in [0,1,2,10,100,2000]{for allow in [false,true]{for mask in 0..8{
+   let r=IceRestrictions{forbid_break:mask&1!=0,forbid_water:mask&2!=0,forbid_rise:mask&4!=0};
+   let a=search_ice(root.clone(),cap,allow,r);let b=search_ice_reference(root.clone(),cap,allow,r);
+   assert_eq!(serde_json::to_value(a).unwrap(),serde_json::to_value(b).unwrap(),"cap {} mask {}",cap,mask);
+  }}}
+ }
 }
