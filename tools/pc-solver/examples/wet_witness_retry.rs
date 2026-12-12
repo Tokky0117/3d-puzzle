@@ -1,4 +1,4 @@
-use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
+use puzzle_pc::{Action,Stage,State,Point,solve_astar,solve_astar_with_witness,solve_astar_with_witness_window,solve_without_rise,relaxed_no_rise,audit_shortest_strict,Solution};
 use serde_json::{json,Value};
 use std::{env,fs,time::Instant,collections::HashSet};
 
@@ -29,9 +29,10 @@ fn replay(stage:&Stage,path:&[Action],core:usize)->Result<(usize,usize,usize,usi
 }
 fn main()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<_>=env::args().collect();
-    if a.len()!=7{return Err("wet_witness_retry REPORT.json SEED raw|freeze CAP STRICT_CAP MIN".into());}
+    if a.len()!=7{return Err("wet_witness_retry REPORT.json SEED raw|freeze|window|window-freeze CAP STRICT_CAP MIN".into());}
     let src:Value=serde_json::from_str(&fs::read_to_string(&a[1])?)?;
-    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"=>false,"freeze"=>true,_=>return Err("invalid mode".into())};
+    let seed:u64=a[2].parse()?;let freeze=match a[3].as_str(){"raw"|"window"=>false,"freeze"|"window-freeze"=>true,_=>return Err("invalid mode".into())};
+    let window=a[3].starts_with("window");
     let cap:usize=a[4].parse()?;let strict_cap:usize=a[5].parse()?;let min:usize=a[6].parse()?;
     if cap==0||strict_cap==0||min==0{return Err("positive limits required".into());}
     let c=src["witness_only"].as_array().ok_or("missing witnesses")?.iter()
@@ -53,7 +54,11 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     if replay(&stage,&path,core)?!=source_counts{return Err("seed path changed".into());}
     let start=Instant::now();
     let root=State::new(&stage)?;
-    let full=solve_astar_with_witness(root.clone(),cap,&path);
+    let (full,window_proof)=if window{
+        let p=solve_astar_with_witness_window(root.clone(),cap,&path);
+        let report=json!({"lower_bound":p.lower_bound,"probes":p.probes});
+        (p.solution,report)
+    }else{(solve_astar_with_witness(root.clone(),cap,&path),Value::Null)};
     let (w,r,m,outer)=source_counts;
     let out=if full.status!="solved"{
         json!({"status":"no-candidate","reason":"shortest-unverified","seed":seed,"frozen":frozen,"normal":result(&full),
@@ -79,6 +84,6 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
             "strict_audit":strict,"relaxation":relax,"water_inserts":w,"rises":r,
             "bottom_moves":m,"bottom_outer_cells":outer,"generation_eligible":eligible})
     };
-    let mut out=out;out["elapsed_ms"]=json!(start.elapsed().as_millis());
+    let mut out=out;out["window_proof"]=window_proof;out["mode"]=json!(a[3]);out["elapsed_ms"]=json!(start.elapsed().as_millis());
     println!("{}",serde_json::to_string_pretty(&out)?);Ok(())
 }
