@@ -19,15 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: expand-ten-covered
-            args: expand-covered water 81000 128 30000 14 5 tools/pc-solver/special-scale-expand-eight-covered-v3.json
-            next: expand-covered water 82000 128 30000 14 5
-          - name: compound-seven-preserve
-            args: expand-preserve ice 83000 128 30000 12 5 tools/pc-solver/special-scale-compound-five-preserve-v3.json
-            next: ''
-          - name: water-seven-preserve
-            args: expand-preserve water 84000 128 30000 10 5 tools/pc-solver/special-scale-expand-five-water-v1.json
-            next: ''
+          - name: compound-nine-preserve
+            args: expand-preserve ice 85000 128 30000 12 5 tools/pc-solver/special-scale-compound-seven-preserve-v4.json
+            next: expand-preserve ice 86000 128 30000 12 5
+          - name: water-nine-three-layer-preserve
+            args: expand-preserve water 87000 128 30000 10 5 tools/pc-solver/special-scale-water-seven-preserve-v4.json
+            next: expand-preserve water 88000 128 30000 10 5
     steps:
       - uses: actions/checkout@v4
       - name: Build and test generator
@@ -47,7 +44,7 @@ jobs:
           cargo run --release --manifest-path tools/pc-solver/Cargo.toml --example variable_hole_audit -- 60000 /tmp/special-scale/report.json > /tmp/special-scale/audit.json
           node -e 'const r=require("/tmp/special-scale/audit.json");if(r.rows.some(x=>x.status!=="pass"))throw Error("strict audit replay failed")'
           node tools/pc-solver/verify-variable-hole-audit.mjs /tmp/special-scale/audit.json
-      - name: Extend certified ten-cell candidates to twelve
+      - name: Extend certified nine-cell candidates to eleven
         if: matrix.next != ''
         run: |
           if node -e 'process.exit(require("/tmp/special-scale/report.json").candidates.length?0:1)'; then
@@ -58,7 +55,7 @@ jobs:
             node -e 'const r=require("/tmp/special-scale/next-audit.json");if(r.rows.some(x=>x.status!=="pass"))throw Error("strict audit replay failed")'
             node tools/pc-solver/verify-variable-hole-audit.mjs /tmp/special-scale/next-audit.json
           else
-            echo 'Twelve-cell expansion skipped: no certified ten-cell parent.'
+            echo 'Eleven-cell expansion skipped: no certified nine-cell parent.'
           fi
       - uses: actions/upload-artifact@v4
         if: always()
