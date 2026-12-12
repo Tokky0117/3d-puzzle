@@ -117,7 +117,7 @@ fn generate(n:usize,depth:usize,pct:usize,fixed:usize,seed:u64,attempts:usize,ca
 // a proof. All candidates are searched globally again. Expanding by an even
 // number of cells preserves the old rotation center; outer-ring pieces
 // are randomized rather than sealing off the old puzzle with a fixed wall.
-fn guided_variant(base:&Stage,base_path:&[Action],n:usize,depth:usize,pct:usize,seed:u64)->Result<(Stage,Vec<Action>),String>{
+fn guided_variant(base:&Stage,base_path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,controlled_ring:bool)->Result<(Stage,Vec<Action>),String>{
     let mut rng=seed^0xc96c5795d7870f42;
     let mut s=base.clone();let pad=(n-base.n)/2;
     let mut path=base_path.to_vec();
@@ -132,7 +132,19 @@ fn guided_variant(base:&Stage,base_path:&[Action],n:usize,depth:usize,pct:usize,
             for i in (1..ring.len()).rev(){let j=next(&mut rng,i+1);ring.swap(i,j);}
             let occupied:usize=l.blocks.iter().map(|b|b.cells.len()).sum();
             let add=(n*n*pct/100).saturating_sub(occupied).min(ring.len());
-            for &p in &ring[..add]{l.blocks.push(Block{fixed:next(&mut rng,3)!=0,cells:vec![p]});}
+            if controlled_ring{
+                // Start from a densely blocked but not sealed ring. Allow at
+                // least one empty cell and movable ring piece on every layer.
+                // Vary openings and mobility, then reject artificial padding
+                // unless a globally shortest witness uses the expansion.
+                let gaps=1+next(&mut rng,3);
+                let count=add.max(ring.len().saturating_sub(gaps)).min(ring.len()-1);
+                for (i,&p) in ring[..count].iter().enumerate(){
+                    l.blocks.push(Block{fixed:i!=0&&next(&mut rng,5)!=0,cells:vec![p]});
+                }
+            }else{
+                for &p in &ring[..add]{l.blocks.push(Block{fixed:next(&mut rng,3)!=0,cells:vec![p]});}
+            }
         }
         for a in &mut path{if let Action::Insert{p,..}=a{p[0]+=pad;p[1]+=pad;}}
     }else if depth==base.layers.len()||seed%2==0{
@@ -168,17 +180,17 @@ fn guided_variant(base:&Stage,base_path:&[Action],n:usize,depth:usize,pct:usize,
     }
     Ok((s,path))
 }
-fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize)->Result<Value,String>{
+fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,attempts:usize,cap:usize,proof_cap:usize,min:usize,controlled_ring:bool)->Result<Value,String>{
     if !base.water_enabled||n<base.n||n>12||(n-base.n)%2!=0||depth<base.layers.len()||depth>5||!(50..=95).contains(&pct)||attempts==0||cap==0||proof_cap<cap||min==0{return Err("invalid guided generation arguments".into());}
     let now=Instant::now();
     let mut seen=HashSet::new();
     let mut original=base.clone();original.name.clear();
     seen.insert(serde_json::to_string(&original).map_err(|e|e.to_string())?);
     let(mut invalid,mut duplicate,mut hint_pass,mut hint_fail,mut dry_solved,mut dry_limit,mut full_limit,mut unsolvable,mut short,mut rise_solved,mut rise_limit)=(0,0,0,0,0,0,0,0,0,0,0);
-    let mut pending=Vec::new();let mut limited_seeds=Vec::new();
+    let mut pending=Vec::new();let mut limited_seeds=Vec::new();let mut ring_unused=0;
     for i in 0..attempts{
         let seed=seed.wrapping_add(i as u64);
-        let (stage,hint)=guided_variant(base,path,n,depth,pct,seed)?;
+        let (stage,hint)=guided_variant(base,path,n,depth,pct,seed,controlled_ring)?;
         let root=match State::new(&stage){Ok(s)=>s,Err(_)=>{invalid+=1;continue;}};
         let mut identity=stage.clone();identity.name.clear();
         if !seen.insert(serde_json::to_string(&identity).map_err(|e|e.to_string())?){duplicate+=1;continue;}
@@ -199,6 +211,27 @@ fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,atte
         if full.path.len()<min{short+=1;continue;}
         let (water,rises)=replay(&stage,&full,false)?;
         if rises==0{rise_solved+=1;continue;}
+        // A larger displayed board is not enough: in controlled expansion,
+        // require a shortest path to actually use the newly available area.
+        let mut ring_used=false;
+        if controlled_ring&&n>base.n{
+            let pad=(n-base.n)/2;let outside=|p:[usize;2]|p.iter().any(|&v|v<pad||v>=n-pad);
+            let mut t=root.clone();
+            for &a in &full.path{
+                if let Action::Move{z,i,..}=a{
+                    if z<base.layers.len()&&i>=base.layers[z].blocks.len(){ring_used=true;}
+                }
+                t=t.apply_traced(a,|s,_|{
+                    let snap=s.snapshot();
+                    let z=snap["ball"]["z"].as_u64().unwrap_or(0) as usize;
+                    if z<base.layers.len(){
+                        let p:[usize;2]=serde_json::from_value(snap["ball"]["p"].clone()).unwrap();
+                        if outside(p){ring_used=true;}
+                    }
+                }).ok_or("invalid expansion witness")?;
+            }
+            if !ring_used{ring_unused+=1;continue;}
+        }
         let restricted=solve_without_rise(root,proof_cap);
         match restricted.status{"solved"=>{rise_solved+=1;continue;},"limit"=>{rise_limit+=1;},"unsolvable"=>{},_=>unreachable!()}
         let proven=restricted.status=="unsolvable";
@@ -207,14 +240,15 @@ fn guided(base:&Stage,path:&[Action],n:usize,depth:usize,pct:usize,seed:u64,atte
             "witness":full.path,"shortest":full.path.len(),"water_necessity":"all_solutions",
             "rise_necessity":if proven{"all_solutions"}else{"unknown"},"water_inserts":water,"rises":rises,
             "normal":result(&full),"without_water":result(&d),"without_rise":result(&restricted),
-            "seed":seed,"source":base.name,"hint_preserved":ok});
+            "seed":seed,"source":base.name,"hint_preserved":ok,"ring_used":ring_used,
+            "controlled_ring":controlled_ring});
         if proven{
             let mut out=report;out["attempted"]=json!(i+1);out["pending"]=json!(pending);
             out["elapsed_ms"]=json!(now.elapsed().as_millis());return Ok(out);
         }else{pending.push(report);}
     }
     Ok(json!({"status":"no-candidate","attempted":attempts,"invalid":invalid,"duplicate":duplicate,
-        "hint_pass":hint_pass,"hint_fail":hint_fail,"dry_solved":dry_solved,"dry_limit":dry_limit,
+        "hint_pass":hint_pass,"hint_fail":hint_fail,"ring_unused":ring_unused,"dry_solved":dry_solved,"dry_limit":dry_limit,
         "full_limit":full_limit,"unsolvable":unsolvable,"short":short,"rise_solved":rise_solved,"rise_limit":rise_limit,
         "pending":pending,"limited_seeds":limited_seeds,"elapsed_ms":now.elapsed().as_millis()}))
 }
@@ -233,14 +267,14 @@ fn run()->Result<(),Box<dyn std::error::Error>>{
             }
             json!({"rows":rows})
         },
-        Some("guided") if a.len()==11=>{
+        Some("guided")|Some("guided-ring") if a.len()==11=>{
             let src:Value=serde_json::from_str(&fs::read_to_string(&a[2])?)?;
             let stage:Stage=serde_json::from_value(src["stage"].clone())?;
             let path:Vec<Action>=serde_json::from_value(src["witness"].clone())?;
-            guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?)?
+            guided(&stage,&path,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a[10].parse()?,a[1]=="guided-ring")?
         },
         Some("generate") if a.len()==10||a.len()==11=>generate(a[2].parse()?,a[3].parse()?,a[4].parse()?,a[5].parse()?,a[6].parse()?,a[7].parse()?,a[8].parse()?,a[9].parse()?,a.get(10).unwrap_or(&a[8]).parse()?)?,
-        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | guided SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
+        _=>return Err("Usage: wet_generate audit STAGE.json CAP | fixtures CAP | generate N DEPTH OCCUPANCY FIXED_PERCENT SEED ATTEMPTS CAP MIN [PROOF_CAP] | guided|guided-ring SOURCE.json N DEPTH OCCUPANCY SEED ATTEMPTS CAP PROOF_CAP MIN".into())
     };
     println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
