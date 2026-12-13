@@ -143,6 +143,57 @@ for(const options of scaleCases){
  // Exploratory batches may be empty, but these baseline fixtures must remain certified.
 }
 
+// Bounded exploratory matrix. A zero-yield batch is reported, never
+// promoted as a certified stage. The original fixed-seed scale tests remain strict.
+assert.throws(()=>generateNaturalStages({n:4,depth:2,layout:'guided-compound',required:['ice-break']}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({n:3,depth:2,layout:'guided-compound',required:['ice-break','wind']}),/invalid natural stage generator options/);
+const compoundCases=[
+ {id:'scatter-6x3-ice-wind',n:6,depth:3,cap:8000,attempts:6,layout:'scatter',required:['ice-break','wind'],movableSize:2},
+ {id:'guided-6x3-ice-wind',n:6,depth:3,cap:8000,attempts:4,layout:'guided-compound',required:['ice-break','wind'],movableSize:1},
+ {id:'guided-8x4-ice-wind',n:8,depth:4,cap:12000,attempts:4,layout:'guided-compound',required:['ice-break','wind'],movableSize:1},
+ {id:'guided-12x5-ice-wind',n:12,depth:5,cap:24000,attempts:3,layout:'guided-compound',required:['ice-break','wind'],movableSize:1},
+ {id:'guided-6x3-cave-ice-wind',n:6,depth:3,cap:12000,attempts:4,layout:'guided-compound',required:['ice-break','wind','cave-exit'],movableSize:2},
+];
+for(const {id,...options} of compoundCases){
+ const run=spawnSync(process.execPath,['--input-type=module','-e',generationWorker,JSON.stringify({
+  seed:24,count:1,minMoves:5,maxMoves:24,experimentalDepth:options.depth>3,...options,
+ })],{encoding:'utf8',maxBuffer:16*1024*1024,timeout:180000});
+ if(run.error||run.status!==0)throw Error(id+': '+String(run.error??run.stderr));
+ const {batch,ms,peakRssMiB}=JSON.parse(run.stdout);
+ const {stats,stages}=batch;
+ const rejected=Object.entries(stats).filter(([key])=>key!=='attempted').reduce((sum,[,v])=>sum+v,0);
+ assert.equal(stats.attempted,rejected+stages.length,id+' accounting');
+ assert.ok(stats.attempted<=options.attempts);
+ for(const {stage,shortest,path,search,proofs} of stages){
+  assert.equal(stage.layers.length,options.depth);
+  assert.equal(stage.n,options.n);
+  const solved=verify(stage,options.cap);
+  assert.deepEqual({status:solved.status,visited:solved.visited,expanded:solved.expanded},search);
+  assert.equal(solved.status,'solved');
+  assert.equal(solved.path.length,shortest);
+  assert.deepEqual(solved.path,path);
+  assert.deepEqual(proofs.map(p=>p.event),options.required);
+  for(const {event,maxMoves,without} of proofs){
+   assert.ok(solved.events.includes(event));
+   assert.equal(maxMoves,shortest);
+   const restricted=verify(stage,options.cap,{avoidEvent:event,maxMoves});
+   assert.equal(restricted.status,'no-solution-within-depth');
+   assert.deepEqual({status:restricted.status,visited:restricted.visited,expanded:restricted.expanded},without);
+   proofCount++;
+  }
+  stageCount++;
+ }
+ console.log('Natural compound generation:',JSON.stringify({id,options:batch.options,stats,accepted:stages.length,
+  ms,peakRssMiB,stages:stages.map(({stage,shortest,path,search,proofs})=>({
+   stage,shortest,path,search,proofs,quality:{
+    movableBlocks:stage.layers.reduce((sum,l)=>sum+l.blocks.filter(b=>!b.fixed).length,0),
+    fixedBlocks:stage.layers.reduce((sum,l)=>sum+l.blocks.filter(b=>b.fixed).length,0),
+    caveCells:stage.layers.reduce((sum,l)=>sum+(l.caves??[]).reduce((a,c)=>a+c.cells.length,0),0),
+    blockMoves:path.filter(a=>a.kind==='move').length,rotations:path.filter(a=>a.kind==='rotate').length,
+   }
+  }))}));
+}
+
 // Diagnose hot functions separately from the unprofiled generation timing.
 const gameUrl=new URL('./natural-game.mjs',import.meta.url).href;
 const physicsUrl=new URL('./natural-physics.mjs',import.meta.url).href;
