@@ -11,10 +11,11 @@ import sys
 import time
 import tomllib
 from pathlib import Path
-from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, successors, apply, actions
+from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, successors, apply, labeled_successors
 from vendor.disk_bfs import solve, encode
 from vendor.disk_astar import solve as astar
 from vendor.disk_proof import solve as shared_proof
+from vendor.transition_pool import TransitionPool
 from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
@@ -57,7 +58,7 @@ def load_config(path):
     exact_keys(b,("fill_percent","movable_percent","shapes"),"blocks")
     exact_keys(g,("ice","water","stone","cave","wind"),"gimmicks")
     exact_keys(p,("required_events","min_moves"),"proof")
-    exact_keys(st,("keep_search_databases","transaction_batch"),"storage")
+    exact_keys(st,("keep_search_databases","transaction_batch","transition_workers"),"storage")
     n=whole(stage["size"],"size",3,12); depth=whole(stage["layers"],"layers",1,5)
     count=whole(stage.get("count",1),"count",1,1000000)
     seed=whole(stage.get("seed",1),"seed",0,2**64-1)
@@ -96,7 +97,9 @@ def load_config(path):
     if type(keep) is not bool: raise ValueError("keep_search_databases must be boolean")
     construction=stage.get("construction","random")
     if construction not in ("random","witness"): raise ValueError("invalid stage.construction")
-    return dict(size=n,layers=depth,count=count,seed=seed,construction=construction,ordinary_cells=cells,
+    transition_workers=st.get("transition_workers",1)
+    if type(transition_workers) is not int or transition_workers<1: raise ValueError("transition_workers must be positive")
+    return dict(size=n,layers=depth,count=count,seed=seed,construction=construction,transition_workers=transition_workers,ordinary_cells=cells,
         movable_cells=mobile,shapes=shapes,gimmicks=gimmicks,required_events=required,
         min_moves=whole(p.get("min_moves",1),"min_moves",1,1000000),
         keep_search_databases=keep,transaction_batch=whole(st.get("transaction_batch",128),"transaction_batch",1,10000))
@@ -187,7 +190,7 @@ def prepare_candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py",HERE/"vendor/transition_pool.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -229,9 +232,17 @@ def generate(c,folder,guard=None):
     folder=Path(folder)
     with exclusive_output(folder):
         if guard is not None: guard.check(force=True)
+        workers=c.get("transition_workers",1)
+        if type(workers) is not int or workers<1:
+            raise ValueError("transition_workers must be positive")
+        if workers>1:
+            if c.get("search_mode","bfs")!="binary-proof":
+                raise ValueError("transition_workers>1 requires --search binary-proof")
+            with TransitionPool(labeled_successors,workers) as pool:
+                return _generate(c,folder,guard,pool.expand)
         return _generate(c,folder,guard)
 
-def _generate(c,folder,guard=None):
+def _generate(c,folder,guard=None,batch_successors=None):
     identity=digest({"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2])})
     manifest=folder/"run.json"
     if manifest.exists():
@@ -255,11 +266,11 @@ def _generate(c,folder,guard=None):
                           int(stale.name)<run["next_candidate"]) if fair else int(stale.name)<run["next_candidate"]
                 if obsolete: shutil.rmtree(stale)
     if fair:
-        return _generate_fair(c,folder,manifest,run,identity,guard)
+        return _generate_fair(c,folder,manifest,run,identity,guard,batch_successors)
     while len(run["accepted"])<c["count"]:
         i=run["next_candidate"]
         if guard is not None: guard.check()
-        status,record=_evaluate_candidate(c,folder,run,i,identity,guard=guard)
+        status,record=_evaluate_candidate(c,folder,run,i,identity,guard=guard,batch_successors=batch_successors)
         _record_completion(folder,run,status,record)
         run["next_candidate"]=i+c.get("candidate_stride",1)
         atomic_json(manifest,run)
@@ -267,7 +278,7 @@ def _generate(c,folder,guard=None):
         print("candidate",i,status,"accepted",len(run["accepted"]),"/",c["count"],flush=True)
     return run
 
-def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None):
+def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_successors=None):
     stage,witness=prepare_candidate(c,i); status="packing"; record=None
     work=folder/"work"/str(i)
     if stage is not None:
@@ -305,15 +316,11 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None):
                         if mode.startswith("binary-"):
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
                         if mode=="binary-proof":
-                            def labeled(s):
-                                for action in actions(s):
-                                    child,events=apply(s,action)
-                                    if not child["failed"]:
-                                        yield action,child,events
                             # The shared search certifies all shortest paths at once.
                             args.pop("max_depth")
                             args.pop("record_path")
-                            args.update(successors=labeled,required_events=c["required_events"])
+                            args.update(successors=labeled_successors,required_events=c["required_events"],
+                                        batch_successors=batch_successors)
                             result=shared_proof(dbpath,root,**args)
                         elif mode in ("astar","binary-astar"):
                             if heuristic is None: heuristic=RelaxedRotations(root)
@@ -378,7 +385,7 @@ def _screen_candidate(c,i):
         priority=(int(witness is None),*priority)
     return priority,rejected
 
-def _generate_fair(c,folder,manifest,run,identity,guard=None):
+def _generate_fair(c,folder,manifest,run,identity,guard=None,batch_successors=None):
     s=run["schedule"]
     while len(run["accepted"])<c["count"]:
         if guard is not None: guard.check()
@@ -397,7 +404,7 @@ def _generate_fair(c,folder,manifest,run,identity,guard=None):
         i=s["queue"][0]
         budget=ExpansionSlice(c["slice_expansions"],c["transaction_batch"])
         try:
-            status,record=_evaluate_candidate(c,folder,run,i,identity,budget,guard)
+            status,record=_evaluate_candidate(c,folder,run,i,identity,budget,guard,batch_successors)
         except SearchPaused:
             finish_turn(s,i,completed=False)
             atomic_json(manifest,run)
