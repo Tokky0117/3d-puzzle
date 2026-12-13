@@ -12,7 +12,7 @@ from pathlib import Path
 from natural_rules import initial, actions, apply, key, pos, cave, DIRS, UnstableStart
 from reasoning_observation import transition, occupied
 from reasoning_spatial import FAMILY, program, decode, replay
-from vendor.reasoning_cegis import CandidateStream,breadth_first
+from vendor.reasoning_cegis import CandidateStream,breadth_first,a_star
 
 VACANCY={"ice-vacancy","capture-vacancy","water-drop","rock-drop","cave-retreat"}
 
@@ -167,14 +167,20 @@ def replay_avoid(root,family,path,d):
         s=child
     return s["clear"]
 
-def certify(stage,family,cap=2500,counterexamples=()):
+def certify(stage,family,cap=2500,counterexamples=(),method='bfs'):
     try: root=initial(stage)
     except (ValueError,UnstableStart): return dict(status="invalid-stage")
+    if method=="astar":
+        from search_adapter import GateRotations
+        lower=GateRotations(root)
+        def search(*args,**kwargs): return a_star(*args,heuristic=lower,**kwargs)
+    elif method=="bfs": search=breadth_first
+    else: raise ValueError(method)
     def plain(s,m):
         for a in actions(s):
             child,ev=apply(s,a)
             if not child["failed"]: yield a,child,m
-    normal=breadth_first(root,key,lambda s:s["clear"],plain,max_states=cap)
+    normal=search(root,key,lambda s:s["clear"],plain,max_states=cap)
     if normal["status"]!="solved":
         return dict(status=normal["status"],normal=normal)
     d=normal["depth"]
@@ -189,7 +195,7 @@ def certify(stage,family,cap=2500,counterexamples=()):
             if child["failed"]: continue
             nxt,used=monitor(family,s,a,child,ev,tr,m)
             if not used: yield a,child,nxt
-    counter=breadth_first(root,key,lambda s:s["clear"],avoid,initial_memory(family),max_depth=d,max_states=cap)
+    counter=search(root,key,lambda s:s["clear"],avoid,initial_memory(family),max_depth=d,max_states=cap)
     if counter["status"]=="incomplete":
         return dict(status="incomplete",normal=normal,avoid=counter)
     if counter["status"]=="solved":
@@ -200,7 +206,7 @@ def certify(stage,family,cap=2500,counterexamples=()):
                 child,ev=apply(s,a)
                 if not child["failed"] and "rise" not in ev:
                     yield a,child,m or a["kind"]=="move"
-        alternative=breadth_first(root,key,lambda s:s["clear"],no_rise,False,max_states=cap)
+        alternative=search(root,key,lambda s:s["clear"],no_rise,False,max_states=cap)
         # Verify an actual longer non-rise solution using the movable wall.
         if alternative["status"]!="solved":
             return dict(status="alternative-unverified",normal=normal,avoid=counter,alternative=alternative)

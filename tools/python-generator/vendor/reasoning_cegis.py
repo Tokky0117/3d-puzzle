@@ -36,6 +36,50 @@ def breadth_first(root, key, goal, successors, initial_memory=None,
     return dict(status="no-solution-within-depth" if max_depth is not None else "unsolvable",
                 visited=len(parent),expanded=expanded)
 
+def a_star(root, key, goal, successors, initial_memory=None,
+           max_depth=None, max_states=None, heuristic=None):
+    """Exact unit-cost A* over (physical key, monitor memory).
+    Caller supplies a nonnegative admissible lower bound, zero at goal.
+    Reopen shorter arrivals; immutable parent records preserve witnesses.
+    State cap is experimental: incomplete is never UNSAT.
+    """
+    from heapq import heappush, heappop
+    if heuristic is None: heuristic=lambda s:0
+    token=(key(root),initial_memory)
+    records=[(root,initial_memory,token,0,None,None)]
+    best={token:(0,0)}
+    queue=[(heuristic(root),0,0)]
+    expanded=0
+    while queue:
+        f,_,index=heappop(queue)
+        state,memory,token,depth,parent,action=records[index]
+        if best[token]!=(depth,index): continue
+        if max_depth is not None and f>max_depth: break
+        if goal(state):
+            path=[]
+            j=index
+            while records[j][4] is not None:
+                path.append(records[j][5]);j=records[j][4]
+            return dict(status="solved",path=path[::-1],depth=depth,
+                        visited=len(best),expanded=expanded)
+        if max_depth is not None and depth>=max_depth: continue
+        expanded+=1
+        for a,child,m in successors(state,memory):
+            nd=depth+1
+            estimate=nd+heuristic(child)
+            if max_depth is not None and estimate>max_depth: continue
+            t=(key(child),m)
+            old=best.get(t)
+            if old is not None and old[0]<=nd: continue
+            if old is None and max_states is not None and len(best)>=max_states:
+                return dict(status="incomplete",visited=len(best),expanded=expanded)
+            j=len(records)
+            records.append((child,m,t,nd,index,a))
+            best[t]=(nd,j)
+            heappush(queue,(estimate,-nd,j))
+    return dict(status="no-solution-within-depth" if max_depth is not None else "unsolvable",
+                visited=len(best),expanded=expanded)
+
 class CandidateStream:
     """Multi-shot ASP. Exact exclusion or caller-certified partial assignment.
 
