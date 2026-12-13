@@ -284,8 +284,8 @@ def _generate(c,folder,guard=None,batch_successors=None):
     return run
 
 def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_successors=None):
-    stage,witness=prepare_candidate(c,i); status="packing"; record=None
     work=folder/"work"/str(i)
+    stage,witness=prepared_candidate(c,i,work,identity); status="packing"; record=None
     if stage is not None:
         try: root=initial(stage)
         except UnstableStart: status="unstable"
@@ -296,7 +296,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                 last=0.0
                 mode=c.get("search_mode","bfs")
                 heuristic=None
-                compact=RootCodec(root) if mode in ("compact-astar-proof","compact-access-astar-proof") else None
+                compact=RootCodec(root) if mode in ("compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof") else None
                 def search(avoid=None,depth=None):
                     nonlocal last,heuristic
                     last=0.0
@@ -323,13 +323,14 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
                         if compact is not None:
                             args.update(key=compact.key,state_pack=compact.pack,state_unpack=compact.unpack,codec_id=ROOT_CODEC_ID)
-                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof"):
+                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof"):
                             # The shared search certifies all shortest paths at once.
                             args.pop("max_depth")
                             args.pop("record_path")
                             args.update(successors=labeled_successors,required_events=c["required_events"])
-                            if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof"):
-                                if heuristic is None: heuristic=RelaxedRotations(root,access_aware=mode=="compact-access-astar-proof")
+                            if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof"):
+                                if heuristic is None: heuristic=RelaxedRotations(root,access_aware=mode in ("compact-access-astar-proof","bounded-access-astar-proof"))
+                                if mode=="bounded-access-astar-proof": args["upper_witness"]=witness
                                 result=astar_proof(dbpath,root,heuristic=heuristic,**args)
                             else:
                                 result=shared_proof(dbpath,root,batch_successors=batch_successors,**args)
@@ -357,7 +358,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         proofs=[]; status="accepted"
                         for event in c["required_events"]:
                             if event not in events: status="missing:"+event; break
-                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof"):
+                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof"):
                                 if event in normal["avoidable_events"]:
                                     status="avoidable:"+event; break
                                 restricted=dict(status="no-solution-within-depth",
@@ -386,7 +387,22 @@ def _cleanup_candidate(c,folder,i):
     work=folder/"work"/str(i)
     if not c["keep_search_databases"] and work.exists(): shutil.rmtree(work)
 
-def _screen_candidate(c,i):
+def prepared_candidate(c,i,work,identity):
+    # Keep the deterministic but potentially expensive construction result
+    # across fair-schedule turns. The manifest and cache are version-bound.
+    if c.get("construction","random")=="random":
+        return prepare_candidate(c,i)
+    path=work/"prepared.json"
+    if path.exists():
+        cached=json.loads(path.read_text(encoding="utf-8"))
+        if cached["identity"]!=identity or cached["candidate"]!=i:
+            raise ValueError("candidate preparation cache belongs to a different run")
+        return cached["stage"],cached["witness"]
+    stage,witness=prepare_candidate(c,i)
+    atomic_json(path,dict(identity=identity,candidate=i,stage=stage,witness=witness))
+    return stage,witness
+
+def _screen_candidate(c,i,work=None,identity=None):
     stage,witness=prepare_candidate(c,i)
     if stage is None: return (), "packing"
     try: root=initial(stage)
@@ -394,6 +410,8 @@ def _screen_candidate(c,i):
     priority,rejected=candidate_priority(root,c)
     if c.get("construction","random") in ("witness","witness-chain") and rejected is None:
         priority=(int(witness is None),*priority)
+    if rejected is None and work is not None and c.get("construction","random")!="random":
+        atomic_json(work/"prepared.json",dict(identity=identity,candidate=i,stage=stage,witness=witness))
     return priority,rejected
 
 def _generate_fair(c,folder,manifest,run,identity,guard=None,batch_successors=None):
@@ -402,7 +420,7 @@ def _generate_fair(c,folder,manifest,run,identity,guard=None,batch_successors=No
         if guard is not None: guard.check()
         if not s["queue"]:
             rejected=open_round(s,admit=c["admit_candidates"],stride=c.get("candidate_stride",1),
-                                classify=lambda i:_screen_candidate(c,i))
+                                classify=lambda i:_screen_candidate(c,i,folder/"work"/str(i),identity))
             run["next_candidate"]=s["next_candidate"]
             for i,status in rejected:
                 run["stats"][status]=run["stats"].get(status,0)+1
@@ -440,7 +458,7 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
-SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof")
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof")
 
 def add_resource_options(parser):
     parser.add_argument("--min-free-gib",type=int,default=20,
