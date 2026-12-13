@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.13（実解上界実験）
+# PC用 条件指定型ステージ生成 v0.14（高速変換実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -114,3 +114,8 @@ benchmark_witness_chain.py は同じ候補番号で誘導成功数と試行時�
 TOML [stage] の construction = "witness-chain" と併用できる。誘導結果を prepared.json に保存し、公平スケジュールでの再計算を省く。旧版とのDB互換性はない。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v13 --workers 2 --search bounded-access-astar-proof --schedule fair
 [storage] transition_workers は1（既定）。benchmark_upper_witness.py は同一候補で上界の有無を比較する。実解の上界が長い場合は削減効果が小さいことがある。再生検証にも処理時間が必要で、大規模完走時間は保証しない。
+
+## v0.14（高速な固定テンプレート変換）
+--search fast-bounded-astar-proof は v0.13 の実解上界・操作制限付き下界・固定情報共有を維持し、固定情報照合とブロックの変換処理を軽量化する。通常の形状では旧形式と同じキー・保存バイト列を出力する。未対応属性は旧変換を使用する。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v14 --workers 2 --search fast-bounded-astar-proof --schedule fair
+別worktree・別出力を使う。TOML [stage] construction = "witness-chain" と併用可。[storage] transition_workers は1（既定）。benchmark_fast_codec.py は同一候補・同一探索状態数で実測する。容量の追加削減ではなく、変換コストの削減が目的。速度改善は実測で判断する。
