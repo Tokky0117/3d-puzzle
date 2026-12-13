@@ -121,6 +121,7 @@ def compare(source,output,*,seed_witness=False,baseline_seconds=None,
         prior=data["observed_active_seconds"]
         start=time.monotonic()
         last=start
+        latest=None
         guard=make_guard(output,min_free_gib,min_available_mib)
         def save(status,report=None):
             nonlocal last
@@ -140,6 +141,8 @@ def compare(source,output,*,seed_witness=False,baseline_seconds=None,
             atomic_json(manifest,data)
             last=now
         def progress(report):
+            nonlocal latest
+            latest=report
             if report["status"]!="running" or time.monotonic()-last>=5:
                 save("running",report)
                 print("comparison",report,flush=True)
@@ -175,10 +178,21 @@ def compare(source,output,*,seed_witness=False,baseline_seconds=None,
             data["shortest_matches"]=shortest==ref["shortest"]
             data["necessity_matches"]=result["status"]=="solved" and not result["avoidable_events"]
             data["optimized_path"]=result["path"]
+            if match:
+                # Export a normal stage certificate for the independent JS auditor.
+                conditions={**ref["conditions"],"search_mode":"fast-bounded-astar-proof"}
+                record=dict(stage=stage,stage_id=digest(stage),path=result["path"],
+                    shortest=shortest,search={k:v for k,v in result.items() if k!="path"},
+                    proofs=[dict(event=e,maxMoves=shortest,without=dict(
+                        status="no-solution-within-depth",method="shared-shortest-prefix",
+                        expanded=result["expanded"],visited=result["visited"])) for e in required],
+                    events=sorted(events),conditions=conditions,implementation=implementation,
+                    quality="not-evaluated")
+                atomic_json(output/"optimized-stage.json",record)
             save("match" if match else "mismatch",result)
             return data
         except (KeyboardInterrupt,ResourcePause):
-            save("paused")
+            save("paused",latest)
             raise
 
 
