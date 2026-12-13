@@ -7,6 +7,7 @@ from generate import candidate, load_config, HERE, prepare_candidate
 from natural_rules import initial, actions, apply, successors, UnstableStart
 from board_codec import binary_key,pack_state,unpack_state,CODEC_ID
 from vendor.disk_proof import solve as shared
+from vendor.disk_astar_proof import solve as shared_astar
 from vendor.disk_bfs import solve
 from vendor.disk_astar import solve as astar
 from search_adapter import RelaxedRotations
@@ -23,9 +24,12 @@ def compare(root,events,mode):
         folder=Path(d)
         common=dict(key=binary_key,goal=lambda s:s["clear"],state_pack=pack_state,
                     state_unpack=unpack_state,codec_id=CODEC_ID)
-        if mode=="shared":
-            r=shared(folder/"shared.sqlite",root,signature=mode,successors=labeled,
-                     required_events=events,**common)
+        if mode in ("shared","shared-astar"):
+            args=dict(signature=mode,successors=labeled,required_events=events,**common)
+            if mode=="shared-astar":
+                r=shared_astar(folder/"shared.sqlite",root,heuristic=RelaxedRotations(root),**args)
+            else:
+                r=shared(folder/"shared.sqlite",root,**args)
             avoidable=r["avoidable_events"]
             total=r["expanded"]
         else:
@@ -65,7 +69,7 @@ if __name__=="__main__":
     c=load_config(HERE/"example.toml")
     root=initial(candidate(c,0))
     events=["ice-break","wind"]
-    results={m:compare(root,events,m) for m in ("bfs","astar","shared")}
+    results={m:compare(root,events,m) for m in ("bfs","astar","shared","shared-astar")}
     assert len({(r["status"],r["shortest"],tuple(r["avoidable"])) for r in results.values()})==1
     print("proof comparison",json.dumps(results),flush=True)
     print("witness small",json.dumps(probe(c,list(range(1,40,2)))),flush=True)
