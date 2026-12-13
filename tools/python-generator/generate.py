@@ -170,13 +170,21 @@ def candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_suffix(".tmp")
     temp.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    temp.replace(path)
+    # A parallel reader can briefly hold the destination open on Windows.
+    # Retry only transient permission errors; propagate persistent I/O failure.
+    for attempt in range(21):
+        try:
+            temp.replace(path)
+            break
+        except PermissionError:
+            if attempt==20: raise
+            time.sleep(0.05)
 
 @contextmanager
 def exclusive_output(folder):

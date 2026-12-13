@@ -5,25 +5,11 @@ of candidate completion order. Worker count is pinned for a run.
 """
 import argparse
 import json
-import subprocess
 import sys
-import time
 from pathlib import Path
 import shutil
 from generate import HERE, atomic_json, digest, exclusive_output, load_config, rule_version
-
-def stop_workers(processes):
-    # Hard process stop is intentional: a worker's SQLite transaction and
-    # atomic manifest are its checkpoint. Never delete interrupted searches.
-    for p in processes:
-        if p.poll() is None:
-            try: p.terminate()
-            except ProcessLookupError: pass
-    for p in processes:
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            p.kill()
-            p.wait()
+from vendor.worker_group import run_workers
 
 def collect(folder,manifest,run,workers):
     ids={r["stage_id"] for r in run["accepted"]}
@@ -66,7 +52,6 @@ def parallel(conditions,folder,workers):
                 raise ValueError("output folder has other run data")
             run=dict(identity=identity,config=c,implementation=implementation,workers=workers,accepted=[])
             atomic_json(manifest,run)
-        processes=[]
         # Pass an immutable snapshot, so editing the user's TOML during
         # generation cannot change the conditions of a late-starting worker.
         snapshot=folder/"conditions.toml"
@@ -78,28 +63,12 @@ def parallel(conditions,folder,workers):
             temp.write_text(content,encoding="utf-8")
             if load_config(temp)!=c: raise ValueError("conditions changed while reading")
             temp.replace(snapshot)
-        collect(folder,manifest,run,workers)
-        try:
-            if len(run["accepted"])<c["count"]:
-                for index in range(workers):
-                    shard=folder/"workers"/str(index)
-                    processes.append(subprocess.Popen([sys.executable,str(HERE/"generate.py"),
-                        str(snapshot),"--output",str(shard),
-                        "--candidate-offset",str(index),"--candidate-stride",str(workers)]))
-                while True:
-                    collect(folder,manifest,run,workers)
-                    if len(run["accepted"])>=c["count"]: break
-                    codes=[p.poll() for p in processes]
-                    if any(x is not None and x!=0 for x in codes):
-                        raise ValueError("worker stopped with error; checkpoints retained")
-                    if all(x is not None for x in codes):
-                        collect(folder,manifest,run,workers)
-                        if len(run["accepted"])<c["count"]:
-                            raise ValueError("workers ended without enough distinct stages")
-                        break
-                    time.sleep(0.5)
-        finally:
-            stop_workers(processes)
+        commands=[[sys.executable,str(HERE/"generate.py"),str(snapshot),
+                   "--output",str(folder/"workers"/str(index)),
+                   "--candidate-offset",str(index),"--candidate-stride",str(workers)]
+                  for index in range(workers)]
+        run_workers(commands,collect=lambda:collect(folder,manifest,run,workers),
+                    done=lambda:len(run["accepted"])>=c["count"])
         if len(run["accepted"])==c["count"] and not c["keep_search_databases"]:
             # Only delete after all child processes have exited. A lock
             # prevents deletion if an older orphan worker is still running.

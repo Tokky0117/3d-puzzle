@@ -1,9 +1,10 @@
 {
   "repository": "Tokky0117/GameFactory",
-  "commit": "0cc6969e91296c86179ceed40b4a556ba526b01e",
+  "commit": "ce263012024ec977b8917cb0fc3b58311059a5e6",
   "version": "v0.2",
   "files": [
     "disk_bfs.py",
-    "move_resolution.py"
+    "move_resolution.py",
+    "worker_group.py"
   ]
 }

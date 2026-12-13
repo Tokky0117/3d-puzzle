@@ -62,6 +62,12 @@ class EngineTests(unittest.TestCase):
             p=Path(d)/"conditions.toml"
             p.write_text('[stage]\nsize=3\nlayers=1\ncount=2\nseed=24\n[blocks]\nfill_percent=0\nshapes=["single"]\n',encoding="utf-8")
             folder=Path(d)/"parallel"
+            from unittest.mock import patch
+            # Stop after workers have launched, retaining checkpoints and
+            # immutable input; then resume the same parallel run.
+            with patch("vendor.worker_group.time.sleep",side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    parallel(p,folder,2)
             report=parallel(p,folder,2)
             self.assertEqual(len(report["accepted"]),2)
             self.assertEqual(len({r["stage_id"] for r in report["accepted"]}),2)
