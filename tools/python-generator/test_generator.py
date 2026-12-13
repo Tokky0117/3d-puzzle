@@ -429,6 +429,57 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(new,old)
             self.assertEqual(new,shared_astar(p/"new.sqlite",root,**newargs))
 
+    def test_bounded_witness_proof_and_cache(self):
+        import generate as engine
+        from unittest.mock import patch
+        from natural_rules import labeled_successors
+        from root_codec import RootCodec,CODEC_ID
+        from search_adapter import RelaxedRotations
+        from vendor.disk_astar_proof import solve as shared_astar
+        c=load_config(HERE/"example.toml")
+        c["construction"]="witness-chain"
+        # Use a replay-confirmed actual generated candidate, not a mock solution.
+        for i in range(1,40,2):
+            stage,witness=engine.prepare_candidate(c,i)
+            if witness is not None: break
+        else:
+            self.fail("no witness in deterministic test sample")
+        root=initial(stage)
+        codec=RootCodec(root)
+        args=dict(signature="bound",key=codec.key,state_pack=codec.pack,
+                  state_unpack=codec.unpack,codec_id=CODEC_ID,
+                  goal=lambda s:s["clear"],successors=labeled_successors,
+                  heuristic=RelaxedRotations(root,access_aware=True),
+                  required_events=["ice-break","wind"],batch_size=8)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            a=shared_astar(p/"unbounded.sqlite",root,**args)
+            b=shared_astar(p/"bounded.sqlite",root,upper_witness=witness,**args)
+            self.assertEqual(a["status"],b["status"])
+            self.assertEqual(len(a["path"]),len(b["path"]))
+            self.assertEqual(a["avoidable_events"],b["avoidable_events"])
+            self.assertLessEqual(b["visited"],a["visited"])
+            state=root
+            for action in b["path"]:
+                self.assertIn(action,list(actions(state)))
+                state,_=apply(state,action)
+            self.assertTrue(state["clear"])
+            cache=p/"work"
+            with patch.object(engine,"prepare_candidate",wraps=engine.prepare_candidate) as prepare:
+                self.assertEqual(engine.prepared_candidate(c,i,cache,"run-a"),(stage,witness))
+                self.assertEqual(engine.prepared_candidate(c,i,cache,"run-a"),(stage,witness))
+                self.assertEqual(prepare.call_count,1)
+                with self.assertRaises(ValueError):
+                    engine.prepared_candidate(c,i,cache,"run-b")
+        with tempfile.TemporaryDirectory() as d:
+            c["search_mode"]="bounded-access-astar-proof"
+            c=engine.schedule_config(c,"fair",8,2)
+            folder=Path(d)/"generated"
+            result=generate(c,folder)
+            self.assertEqual(len(result["accepted"]),1)
+            self.assertEqual(result,generate(c,folder))
+            self.assertFalse((folder/"work").exists())
+
     def test_compact_generation(self):
         with tempfile.TemporaryDirectory() as d:
             c=load_config(HERE/"example.toml")
