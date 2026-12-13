@@ -18,7 +18,7 @@ from vendor.disk_proof import solve as shared_proof
 from vendor.disk_astar_proof import solve as astar_proof
 from vendor.transition_pool import TransitionPool
 from search_adapter import canonical_key, RelaxedRotations, candidate_priority
-from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
+from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn, adaptive_quantum
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
 from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
 from witness_generation import guide,guide_chain
@@ -260,7 +260,7 @@ def _generate(c,folder,guard=None,batch_successors=None):
         run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":c.get("candidate_offset",0),
              "accepted":[],"stats":{}}
         atomic_json(manifest,run)
-    fair=c.get("schedule_mode","serial")=="fair"
+    fair=c.get("schedule_mode","serial") in ("fair","adaptive")
     if fair and "schedule" not in run:
         run["schedule"]=initial_schedule(run["next_candidate"])
         atomic_json(manifest,run)
@@ -418,11 +418,12 @@ def _screen_candidate(c,i,work=None,identity=None):
 
 def _generate_fair(c,folder,manifest,run,identity,guard=None,batch_successors=None):
     s=run["schedule"]
+    adaptive=c.get("schedule_mode")=="adaptive"
     while len(run["accepted"])<c["count"]:
         if guard is not None: guard.check()
         if not s["queue"]:
             rejected=open_round(s,admit=c["admit_candidates"],stride=c.get("candidate_stride",1),
-                                classify=lambda i:_screen_candidate(c,i,folder/"work"/str(i),identity))
+                                classify=lambda i:_screen_candidate(c,i,folder/"work"/str(i),identity),adaptive=adaptive)
             run["next_candidate"]=s["next_candidate"]
             for i,status in rejected:
                 run["stats"][status]=run["stats"].get(status,0)+1
@@ -433,7 +434,8 @@ def _generate_fair(c,folder,manifest,run,identity,guard=None,batch_successors=No
                   "admitted through",s["next_candidate"],flush=True)
             if not s["queue"]: continue
         i=s["queue"][0]
-        budget=ExpansionSlice(c["slice_expansions"],c["transaction_batch"])
+        quantum=adaptive_quantum(s,i,c["slice_expansions"]) if adaptive else c["slice_expansions"]
+        budget=ExpansionSlice(quantum,c["transaction_batch"])
         try:
             status,record=_evaluate_candidate(c,folder,run,i,identity,budget,guard,batch_successors)
         except SearchPaused:
@@ -452,10 +454,10 @@ def _generate_fair(c,folder,manifest,run,identity,guard=None,batch_successors=No
     return run
 
 def schedule_config(c,mode,quantum,admit):
-    if mode not in ("serial","fair"): raise ValueError("invalid schedule mode")
+    if mode not in ("serial","fair","adaptive"): raise ValueError("invalid schedule mode")
     if type(quantum) is not int or quantum<1 or type(admit) is not int or admit<1:
         raise ValueError("slice expansions and candidate admission must be positive")
-    if mode=="fair":
+    if mode in ("fair","adaptive"):
         c.update(schedule_mode=mode,slice_expansions=quantum,admit_candidates=admit)
     return c
 
@@ -479,7 +481,7 @@ def main():
     parser.add_argument("--check",action="store_true",help="validate and display exact cell targets without generation")
     parser.add_argument("--search",choices=SEARCH_MODES,default="bfs",
                         help="exact search mode; new modes use equivalent block states")
-    parser.add_argument("--schedule",choices=("serial","fair"),default="serial",
+    parser.add_argument("--schedule",choices=("serial","fair","adaptive"),default="serial",
                         help="fair mode saves a slice and rotates through ranked candidates")
     parser.add_argument("--slice-expansions",type=int,default=4096)
     parser.add_argument("--admit-candidates",type=int,default=2)
