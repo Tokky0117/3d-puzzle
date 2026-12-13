@@ -168,3 +168,8 @@ shortened-bounded-astar-proof では短縮経路を一度再生し、最低手�
 --search gate-bounded-astar-proof は v0.21 の探索方式に、穴を塞ぐ通常可動積み木を退かすための必要移動手数を追加する。現在層以降の各層で最も安価な穴を選ぶ緩和下界と、従来の必要回転数を加算する。氷は壊せるため移動数に数えない。空き穴があればその層の移動下界は0。別の障害物や移動制約は無視するため、この値を実際の最短手数とみなさない。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v23 --workers 2 --search gate-bounded-astar-proof --schedule adaptive
 初期版8×8が完了するまではPCで実行せず、別worktreeでの開発・回帰検証のみを行う。benchmark_gate_bound.py は専用の閉塞盤面、小規模完走と8×8・12×12の部分探索の比較用。部分探索の状態数は本番探索の打切りではない。下界改善の効果は実測で判断する。
+
+## v0.24（解法先行型の比較実験）
+plan_first.py は、各層の穴を開ける積み木操作、回転、風・氷破壊を組み合わせる既存 gated-elbow-3 の攻略構造をパラメータ化した実験用の解法先行構築器。先に操作列と層到達の条件を決定して配置を逆算し、実物理で全操作を再生する。対象は5〜12マス・2〜3層。普通積み木の充填率・可動率は強制しない。まだ任意のギミック構成を設計する汎用生成器ではない。
+    py tools/python-generator/benchmark_plan_first.py --output experiment-plan-first-v24 --samples 4 --proof-seconds 8
+5×5・3層（最低10手）と8×8・3層（最低15手）、氷破壊・風必須で、従来密度の誘導生成、同一セル数の低密度誘導生成、先行設計を比較する。各方式とも共通の完全探索・上界短縮を使う。既存誘導は偶数候補がランダムのまま、奇数候補が解経路誘導。各4候補の小規模試験であり、密度による効果と設計による効果を切り分ける。8秒はベンチマークの1候補あたり証明チェックポイントのみ。paused-benchmark は未完了、テンポラリDBは測定後に破棄し、正式生成を打ち切る設定ではない。comparison.json に行別結果、accepted-*.json に条件を満たした完全証明結果を保存する。鏡像を除くパラメータ数は別途表示。実際の試遊で面白さを評価する必要がある。初期版8×8のPC環境には適用しない。
