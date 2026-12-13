@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.2（容量・速度改善実験）
+# PC用 条件指定型ステージ生成 v0.6（共通証明実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -74,3 +74,8 @@ SSDの空き20GiB、利用可能物理RAM 1024MiBを既定予約量として監�
 --search binary-bfs / binary-astar はブロック座標・属性をバイト列にした可逆キーと、実際のブロック順序を保持する可逆キューを使用する。他のJSON情報は保持し、未知属性を持つブロックは完全JSONへフォールバックする。既存JSONモードは比較基準として維持。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v05 --workers 2 --search binary-astar --schedule fair
 旧版DB非互換。容量監視は資源不足時の停止であって検索打切りや不採用ではない。保留候補を自動削除したり、OSのメモリを強制解放したりはしない。実機と大規模生成性能は別途検証する。
+
+## v0.6（最短解・必須現象の同時証明）
+--search binary-proof を追加。バイナリ盤面を使う完全BFSで、各状態に最短到達経路のうち個別現象を回避できたかのビット集合を保持する。同じ最短深さからの到達は和集合にし、より長い到達は最短解に寄与しないため無視する。最初のゴール深さの全親を処理し、全最短解で個別現象が必須かを証明する。各現象の回避探索を別々に実行しない。proofs.without の method が shared-shortest-prefix の場合、visited/expanded は共有探索全体の件数（個別回避探索件数ではない）。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v06 --workers 2 --search binary-proof --schedule fair
+旧モードは維持する。A*との合体は未実装。BFSの探索範囲が広いため、盤面によっては binary-astar より遅くなる可能性がある。DB形式・実装が変わるため既存出力には上書き・再開しない。ユーザー実機と8×8完走性能は未検証。
