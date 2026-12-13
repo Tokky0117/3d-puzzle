@@ -62,7 +62,7 @@ def load_config(path):
     exact_keys(b,("fill_percent","movable_percent","shapes"),"blocks")
     exact_keys(g,("ice","water","stone","cave","wind"),"gimmicks")
     exact_keys(p,("required_events","min_moves"),"proof")
-    exact_keys(st,("keep_search_databases","transaction_batch","transition_workers"),"storage")
+    exact_keys(st,("keep_search_databases","transaction_batch","transition_workers","retain_solved_candidates"),"storage")
     n=whole(stage["size"],"size",3,12); depth=whole(stage["layers"],"layers",1,5)
     count=whole(stage.get("count",1),"count",1,1000000)
     seed=whole(stage.get("seed",1),"seed",0,2**64-1)
@@ -99,6 +99,8 @@ def load_config(path):
         raise ValueError("required event has no corresponding gimmick")
     keep=st.get("keep_search_databases",False)
     if type(keep) is not bool: raise ValueError("keep_search_databases must be boolean")
+    retain=st.get("retain_solved_candidates",True)
+    if type(retain) is not bool: raise ValueError("retain_solved_candidates must be boolean")
     construction=stage.get("construction","random")
     if construction not in ("random","witness","witness-chain","witness-targeted"): raise ValueError("invalid stage.construction")
     transition_workers=st.get("transition_workers",1)
@@ -106,7 +108,7 @@ def load_config(path):
     return dict(size=n,layers=depth,count=count,seed=seed,construction=construction,transition_workers=transition_workers,ordinary_cells=cells,
         movable_cells=mobile,shapes=shapes,gimmicks=gimmicks,required_events=required,
         min_moves=whole(p.get("min_moves",1),"min_moves",1,1000000),
-        keep_search_databases=keep,transaction_batch=whole(st.get("transaction_batch",128),"transaction_batch",1,10000))
+        keep_search_databases=keep,retain_solved_candidates=retain,transaction_batch=whole(st.get("transaction_batch",128),"transaction_batch",1,10000))
 
 def candidate(c,index):
     rng=random.Random(f'{c["seed"]}:{index}')
@@ -258,7 +260,7 @@ def _generate(c,folder,guard=None,batch_successors=None):
         run=json.loads(manifest.read_text(encoding="utf-8"))
         if run["identity"]!=identity: raise ValueError("configuration or rule version changed: use another output folder")
     else:
-        if any(folder.glob('stage-*.json')) or (folder/'work').exists():
+        if any(folder.glob('stage-*.json')) or (folder/'work').exists() or (folder/"pool").exists():
             raise ValueError('output folder has data but no run manifest')
         run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":c.get("candidate_offset",0),
              "accepted":[],"stats":{}}
@@ -309,6 +311,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         # event set. Validate even cached paths before using
                         # them for rejection. No shortest-proof DB is needed.
                         trace(stage,upper)
+                        retain_candidate(folder,c,i,stage,upper,"too-short")
                         return "too-short",None
                 heuristic=None
                 compact=(FastRootCodec(root) if mode in ("fast-bounded-astar-proof","shortened-bounded-astar-proof") else
@@ -390,7 +393,39 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                                 "search":{k:v for k,v in normal.items() if k!="path"},"proofs":proofs,
                                 "events":sorted(events),"candidate":i,"stage_id":stage_id,
                                 "conditions":c,"implementation":rule_version(),"quality":"not-evaluated"}
+                if normal["status"]=="solved" and status!="accepted":
+                    retain_candidate(folder,c,i,stage,normal["path"],status,
+                                     shortest=len(normal["path"]),search=normal)
     return status,record
+
+def retain_candidate(folder,c,i,stage,path,reason,*,shortest=None,search=None):
+    """Preserve a replay-verified solution, not an automatically approved stage.
+    Candidate index makes writes idempotent on resume. A certified result
+    supersedes its own earlier feasible-only record, never the reverse.
+    """
+    if not c.get("retain_solved_candidates",True):
+        return
+    states=trace(stage,path)
+    events=set()
+    for state,a in zip(states,path):
+        _,new=apply(state,a)
+        events.update(new)
+    dest=folder/"pool"/f"candidate-{i:08d}.json"
+    if dest.exists():
+        old=json.loads(dest.read_text(encoding="utf-8"))
+        if old["stage_id"]!=digest(stage):
+            raise ValueError("candidate pool identity mismatch")
+        if old["shortest"] is not None and shortest is None:
+            return
+    avoidable=None if search is None else search.get("avoidable_events")
+    necessary=None if avoidable is None else [e for e in c["required_events"] if e not in avoidable]
+    atomic_json(dest,dict(format="candidate-pool-v1",stage_id=digest(stage),
+        candidate=i,stage=stage,path=path,witness_length=len(path),
+        shortest=shortest,proof_status="shortest-verified" if shortest is not None else "feasible-only",
+        search=None if search is None else {k:v for k,v in search.items() if k!="path"},
+        events=sorted(events),necessary_events=necessary,avoidable_events=avoidable,
+        original_conditions=c,rejection_reason=reason,quality="not-evaluated",
+        implementation=rule_version(),publication_status="not-approved"))
 
 def _record_completion(folder,run,status,record):
     if record is not None:
@@ -438,6 +473,15 @@ def _screen_candidate(c,i,work=None,identity=None):
     try: root=initial(stage)
     except UnstableStart: return (), "unstable"
     priority,rejected=candidate_priority(root,c)
+    if rejected in ("too-short","avoidable-or-missing-one-step") and work is not None and c.get("retain_solved_candidates",True):
+        # The first-step rejection proves the shortest distance is one.
+        # Evaluate ALL clearing edges to establish event necessity at depth 1.
+        clears=[(a,events) for a,child,events in labeled_successors(root) if child["clear"]]
+        if not clears: raise RuntimeError("one-step rejection has no legal clearing action")
+        necessary=set.intersection(*(set(e) for _,e in clears))
+        avoidable=[e for e in c["required_events"] if e not in necessary]
+        retain_candidate(work.parent.parent,c,i,stage,[clears[0][0]],rejected,shortest=1,
+                         search=dict(status="solved",avoidable_events=avoidable,method="all-one-step-goals"))
     if c.get("construction","random") in ("witness","witness-chain","witness-targeted") and rejected is None:
         priority=(int(witness is None),*priority)
     if rejected is None and work is not None and c.get("construction","random")!="random":
