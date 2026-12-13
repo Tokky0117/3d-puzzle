@@ -148,6 +148,8 @@ class EngineTests(unittest.TestCase):
     def test_shared_proof(self):
         from board_codec import binary_key,pack_state,unpack_state,CODEC_ID
         from vendor.disk_proof import solve as shared
+        from vendor.disk_astar_proof import solve as shared_astar
+        from search_adapter import RelaxedRotations
         data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
         for case in data:
             if case["name"] not in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0"):
@@ -166,6 +168,19 @@ class EngineTests(unittest.TestCase):
                 result=shared(folder/"shared.sqlite",root,signature=case["name"],
                     key=binary_key,goal=lambda s:s["clear"],successors=labeled,
                     required_events=required,state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
+                ar=shared_astar(folder/"shared-astar.sqlite",root,signature=case["name"],
+                    key=binary_key,goal=lambda s:s["clear"],successors=labeled,
+                    heuristic=RelaxedRotations(root),required_events=required,
+                    state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
+                self.assertEqual(ar["status"],result["status"],case["name"])
+                self.assertEqual(len(ar["path"]),len(result["path"]),case["name"])
+                self.assertEqual(ar["avoidable_events"],result["avoidable_events"],case["name"])
+                if ar["status"]=="solved":
+                    state=root
+                    for action in ar["path"]:
+                        self.assertIn(action,list(actions(state)))
+                        state,_=apply(state,action)
+                    self.assertTrue(state["clear"])
                 self.assertEqual(result["status"],case["search"]["status"],case["name"])
                 if result["status"]!="solved": continue
                 shortest=len(case["path"])
@@ -184,6 +199,21 @@ class EngineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c=load_config(HERE/"example.toml")
             c["search_mode"]="binary-proof"
+            folder=Path(d)/"shared"
+            result=generate(c,folder)
+            self.assertEqual(len(result["accepted"]),1)
+            self.assertEqual(result,generate(c,folder))
+            report=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["search"]["avoidable_events"],[])
+            self.assertTrue(report["proofs"])
+            for proof in report["proofs"]:
+                self.assertEqual(proof["without"]["method"],"shared-shortest-prefix")
+            self.assertFalse(any((folder/"work").glob("**/*.sqlite")))
+
+    def test_shared_astar_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="binary-astar-proof"
             folder=Path(d)/"shared"
             result=generate(c,folder)
             self.assertEqual(len(result["accepted"]),1)
