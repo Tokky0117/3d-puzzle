@@ -150,6 +150,15 @@ try{
  assert.ok(await page.locator('#feedbackdetails').isVisible());
  assert.match(await page.locator('#revealsummary').textContent(),/最短/);
  await page.locator('#feedbackclose').click();
+ await page.locator('#trialexport').click();
+ assert.ok(await page.locator('#exportdialog').isVisible());
+ const exported=JSON.parse(await page.locator('#exporttext').inputValue());
+ assert.equal(exported.records[trial.id].rating.optimal,true);
+ await page.locator('#copyfeedback').click();
+ await page.waitForFunction(()=>document.querySelector('#exportstatus').textContent.length>0);
+ await page.locator('#closeexport').click();
+ assert.equal(await page.evaluate(()=>{const e=new Event('gesturestart',{cancelable:true});document.dispatchEvent(e);return e.defaultPrevented;}),true);
+ assert.equal(await page.evaluate(()=>{const e=new Event('touchmove',{cancelable:true,bubbles:true});Object.defineProperty(e,'touches',{value:[{},{}]});document.querySelector('#board').dispatchEvent(e);return e.defaultPrevented;}),true);
  assert.deepEqual(errors,[]);
  console.log('Existing path: drag, stack wheel, clear, persisted rating, checkpoint restore, reset, offline, legacy and learning catalogue verified ('+(touch?'touch':'mouse')+')');
 }finally{await browser.close();server.close();}
