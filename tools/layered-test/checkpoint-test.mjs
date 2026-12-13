@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
 import {trialStages} from './trial-stages.mjs';
+import {stages as legacyStages} from './engine.mjs';
+import {iceStages} from './ice-stages.mjs';
+import {initialWaterStages} from './initial-water-stages.mjs';
+import {certifiedSpecialStages} from './certified-special-stages.mjs';
 import {createCheckpointStore,CHECKPOINT_KEY,AID_KEY} from './trial-aids.mjs';
-const E=createTrialEngine(), stages=[...trialStages,...naturalTrialStages];
+const E=createTrialEngine(), stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages].map((st,i)=>st.id?st:{...st,id:'legacy-checkpoint-'+i+'-'+st.name});
 const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
 let store=createCheckpointStore(storage,stages);
 for(const st of stages){

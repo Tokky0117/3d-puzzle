@@ -41,7 +41,7 @@ import {naturalTrialStages} from "./natural-trial-stages.mjs";
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
 const discoveries=createDiscoveryStore(storage,[...trialStages,...certifiedSpecialStages,...naturalTrialStages]);
-const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages];
+const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages].map((stage,i)=>stage.id?stage:{...stage,id:'legacy-checkpoint-'+i+'-'+stage.name});
 const checkpoints=createCheckpointStore(storage,stages);
 const E=createTrialEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
 let idx=stages.indexOf(certifiedSpecialStages[0]),s=E.initialFormal(stages[idx]),view=0,actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
