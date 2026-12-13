@@ -27,11 +27,12 @@ button:disabled{opacity:.34}#stage{width:100%}#meta{display:flex;gap:8px;align-i
 #learningtools{display:flex;gap:6px}#learningtools[hidden]{display:none}#learningtools button{flex:1;min-height:34px;font-size:12px}#feedbackdialog{max-width:min(92vw,430px);max-height:85vh;overflow:auto;border:1px solid #b7a180;border-radius:12px;background:#f2e9da;color:#403c35;padding:16px}#feedbackdialog::backdrop{background:#0008}#feedbackform{display:grid;gap:10px}#feedbackform[hidden],#feedbackdetails[hidden]{display:none}#feedbackform label{display:grid;gap:4px}#feedbackform select,#feedbackform textarea{width:100%;font:inherit}#feedbackdialog pre{white-space:pre-wrap;font-size:12px}#feedbackdialog button{min-height:36px}#feedbackdialog textarea{user-select:text;-webkit-user-select:text}
 #stagepick{display:flex;gap:6px;min-width:0}#stagepick select{flex:1}#cataloguetoggle{font-size:12px;white-space:nowrap;flex:0 0 auto;padding:6px 8px}#movecount{display:flex;gap:5px;align-items:baseline;white-space:nowrap}#targetmoves{font-size:12px;color:#695e4c}#targetmoves[hidden]{display:none}
 html,body,main{touch-action:none}dialog,dialog textarea,dialog select{touch-action:pan-y;overscroll-behavior:contain}#exportdialog{max-width:min(92vw,430px);max-height:85vh;border:1px solid #b7a180;border-radius:12px;background:#f2e9da;color:#403c35;padding:16px}#exportdialog::backdrop{background:#0008}#exporttext{width:100%;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:pan-y}#exportactions{display:flex;flex-wrap:wrap;gap:6px}#feedbacknote{font-size:16px}
-</style></head><body><main><header><h1>多層積み木パズル｜試作 31</h1><div id="stagepick"><select id="stage" aria-label="テストステージ"></select><button id="cataloguetoggle" type="button">旧ステージ</button></div></header><div id="meta"><span id="movecount"><strong id="moves">0手</strong><span id="targetmoves" hidden></span></span><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><div id="learningtools" hidden><button id="trialfeedback">試遊評価</button><button id="trialexport">評価データ出力</button></div><p id="pwa-status" role="status"></p></footer></main>
+#solutiondialog{width:min(92vw,430px);max-height:85vh;overflow:auto;border:1px solid #b7a180;border-radius:12px;background:#f2e9da;color:#403c35;padding:16px;touch-action:pan-y}#solutiondialog::backdrop{background:#0008}#solutionsteps{display:grid;gap:8px;padding-left:24px}#solutionsteps li{white-space:pre-wrap}#solutionclose{width:100%}
+</style></head><body><main><header><h1>多層積み木パズル｜試作 32</h1><div id="stagepick"><select id="stage" aria-label="テストステージ"></select><button id="cataloguetoggle" type="button">旧ステージ</button></div></header><div id="meta"><span id="movecount"><strong id="moves">0手</strong><span id="targetmoves" hidden></span></span><span id="layers" aria-live="polite"></span><span id="gravity">副重力 ↓</span></div><div id="boardwrap"><div id="boardpane"><div id="boardarea"><canvas id="board" aria-label="3D積み木盤面"></canvas><button class="turn" id="turn" aria-label="弓状矢印を左右にドラッグして回転"><svg viewBox="0 0 268 54" aria-hidden="true"><path d="M 12 11 Q 134 57 256 11 M 27 7 L 12 11 L 20 25 M 241 7 L 256 11 L 248 25" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><nav id="stacknav" aria-label="重箱と数字を上下にドラッグして階層切替" hidden><svg id="stackart" role="img" aria-label="重箱の階層構成"></svg><div id="wheel"><div id="wheeltrack"></div></div></nav></div><div id="controls"><button id="reset">リセット</button><button id="water" aria-label="水球投入" aria-pressed="false" title="水球投入"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(-28 16 15)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 12 L9 26 H22 L25 12 Z" fill="#d9bc92"/><ellipse cx="16" cy="12" rx="9" ry="3" fill="#a5cbd9"/><path d="M10 10 Q9 2 16 2 Q23 2 22 10"/></g><path d="M28 17 C27 21 24 23 24 26 A4 4 0 0 0 32 26 C32 23 29 21 28 17Z" fill="#69adcf" stroke="#4585a5" stroke-width="1.1"/></svg></button></div><footer><div id="aidcontrols" hidden><button id="savepoint">地点保存</button><button id="restorepoint">地点復元</button></div><p id="aidstatus" hidden></p><p id="status"></p><p id="result"></p><p id="evaluation" aria-live="polite" hidden></p><div id="learningtools" hidden><button id="trialfeedback">試遊評価</button><button id="showsolution" type="button">解を表示</button><button id="trialexport">評価データ出力</button></div><p id="pwa-status" role="status"></p></footer></main>
 <dialog id="feedbackdialog" aria-label="試遊評価"><h2>試遊評価</h2><p id="feedbackstate"></p><form id="feedbackform">
 <label>面白さ<select id="funrating" required><option value="">選択</option><option value="1">1：低い</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5：高い</option></select></label>
 <label>体感難易度<select id="difficultyrating" required><option value="">選択</option><option value="1">1：易しい</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5：難しい</option></select></label>
-<label>感想（任意）<textarea id="feedbacknote" rows="3" maxlength="4000"></textarea></label><button type="submit">評価を確定</button></form><section id="feedbackdetails" hidden><p id="revealsummary"></p><details><summary>証明済み攻略手順</summary><pre id="revealpath"></pre></details></section><button id="feedbackclose" type="button">閉じる</button></dialog><dialog id="exportdialog" aria-label="評価データ出力"><h2>評価データ</h2><textarea id="exporttext" rows="8" readonly aria-label="評価データ JSON"></textarea><p id="exportstatus" role="status"></p><div id="exportactions"><button id="copyfeedback" type="button">コピー</button><button id="downloadfeedback" type="button">ファイル保存</button><button id="closeexport" type="button">閉じる</button></div></dialog><script type="module">
+<label>感想（任意）<textarea id="feedbacknote" rows="3" maxlength="4000"></textarea></label><button type="submit">評価を確定</button></form><section id="feedbackdetails" hidden><p id="revealsummary"></p><details><summary>証明済み攻略手順</summary><pre id="revealpath"></pre></details></section><button id="feedbackclose" type="button">閉じる</button></dialog><dialog id="solutiondialog" aria-label="最短解"><h2 id="solutiontitle">最短解</h2><p>初期盤面からの手順です。積み木は移動直前のマスで示します。左上を（1,1）、右をX、下をYとします。</p><ol id="solutionsteps"></ol><button id="solutionclose" type="button">閉じる</button></dialog><dialog id="exportdialog" aria-label="評価データ出力"><h2>評価データ</h2><textarea id="exporttext" rows="8" readonly aria-label="評価データ JSON"></textarea><p id="exportstatus" role="status"></p><div id="exportactions"><button id="copyfeedback" type="button">コピー</button><button id="downloadfeedback" type="button">ファイル保存</button><button id="closeexport" type="button">閉じる</button></div></dialog><script type="module">
 import {stages as legacyStages} from "./engine.mjs";
 import {dragMath,motionMath} from "./gamefactory-motion.mjs";
 import {bowAngle,makeView,geometry,createRenderer,floatingHeight,waterCap} from "./gamefactory-graphics.mjs";
@@ -91,8 +92,9 @@ function sync(){const locked=view>s.ball.z;const wb=$('#water');wb.hidden=!s.wat
  $('#cataloguetoggle').disabled=blocked;
  $('#learningtools').hidden=!learning;
  $('#trialfeedback').disabled=blocked;
+ $('#showsolution').disabled=blocked;
  $('#trialexport').disabled=blocked;
- $('#trialfeedback').textContent=feedback.rating(id)?'評価・攻略情報':'試遊評価';
+ $('#trialfeedback').textContent=feedback.rating(id)?'評価済み':'試遊評価';
  if(learning&&!busy&&s.clear&&!clearLogged){clearLogged=true;feedback.record('clear',{moves:s.moves,path:actions,shortest,optimal:s.moves===shortest});feedback.pause();}
  const rated=!learning&&!busy&&s.clear?progress.clear(id,s.moves):null;
  $('#result').textContent=s.clear?'クリア！ '+s.moves+'手'+(learning?(s.moves===shortest?'　最短達成':'　最短との差 '+(s.moves-shortest)+'手'):(rated?'　'+'★'.repeat(rated.stars)+'☆'.repeat(3-rated.stars):'')):'';
@@ -224,7 +226,7 @@ function populateCatalogue(){
 }
 function startFeedbackVisit(){
  feedback.start(stages[idx].id);
- if(stages[idx].learningTrial)feedback.record('trial-protocol',{version:2,batch:currentLearningTrialReveal[stages[idx].id]?2:1,shortestVisible:true,solutionHiddenUntilRating:true,shortest:learningTrialReveal[stages[idx].id].shortest});
+ if(stages[idx].learningTrial)feedback.record('trial-protocol',{version:3,batch:currentLearningTrialReveal[stages[idx].id]?2:1,shortestVisible:true,solutionOnDemand:true,solutionHiddenUntilRating:false,shortest:learningTrialReveal[stages[idx].id].shortest});
  if(document.hidden)feedback.pause();
 }
 function switchStage(next){idx=next;if(learningCatalogue)lastLearning=idx;else lastArchive=idx;startFeedbackVisit();restart();}
@@ -234,7 +236,34 @@ $('#cataloguetoggle').onclick=()=>{if(busy||gesture||navGesture)return;learningC
 $('#reset').onclick=()=>{feedback.record('reset',{moves:s.moves});feedback.resume();restart();};
 $('#savepoint').onclick=()=>{if(busy||gesture||navGesture||$('#savepoint').disabled)return;const saved=checkpoints.save(stages[idx].id,s,actions,E);if(saved)feedback.record('checkpoint-save',{moves:s.moves,path:actions});message=saved?'セーブ地点を保存しました':'セーブ地点を保存できません';render();};
 $('#restorepoint').onclick=()=>{if(busy||gesture||navGesture||$('#restorepoint').disabled)return;const restored=checkpoints.restore(stages[idx].id,E);if(!restored){message='保存地点を復元できません';render();return;}s=restored.state;actions=restored.actions;clearLogged=false;feedback.resume();feedback.record('checkpoint-restore',{moves:s.moves,path:actions});view=s.ball.z;waterMode=false;preview={};message='セーブ地点に復元しました';render();};
-const dialog=$('#feedbackdialog'),form=$('#feedbackform'),details=$('#feedbackdetails');
+const dialog=$('#feedbackdialog'),form=$('#feedbackform'),details=$('#feedbackdetails'),solutionDialog=$('#solutiondialog');
+function solutionLines(stage){
+ const d=learningTrialReveal[stage.id];
+ let state=E.initialFormal(stage);
+ const lines=d.path.map(a=>{
+  const prefix=(a.z+1)+'層 ';
+  const line=a.kind==='rotate'?prefix+(a.d===1?'時計回り':'反時計回り')+'に90°回転':
+   prefix+'積み木 '+state.layers[a.z].blocks[a.i].cells.map(([x,y])=>'（'+(x+1)+','+(y+1)+'）').join('・')+' を '+['↑','→','↓','←'][a.d]+' に1マス移動';
+  const result=E.tryAct(state,a);if(result.status!=='ok')throw Error('保存解の再生に失敗');state=result.state;return line;
+ });
+ if(!state.clear||lines.length!==d.shortest)throw Error('保存解の検証に失敗');
+ return lines;
+}
+function solutionSeen(id){
+ return !!feedback.snapshot().records[id]?.visits.some(v=>v.events.some(e=>e.type==='solution-revealed'));
+}
+$('#showsolution').onclick=()=>{
+ if(busy||gesture||navGesture||!stages[idx].learningTrial)return;
+ const stage=stages[idx],id=stage.id;
+ try{
+  const lines=solutionLines(stage);$('#solutiontitle').textContent='最短解：'+lines.length+'手';
+  $('#solutionsteps').replaceChildren(...lines.map(line=>{const li=document.createElement('li');li.textContent=line;return li;}));
+  feedback.pause();feedback.record('solution-revealed',{moves:s.moves,clear:!!s.clear,beforeRating:!feedback.rating(id)});
+  solutionDialog.showModal();solutionDialog.scrollTop=0;
+ }catch(e){message=e.message;sync();}
+};
+$('#solutionclose').onclick=()=>solutionDialog.close();
+solutionDialog.addEventListener('close',()=>{if(!s.clear&&!document.hidden)feedback.resume();});
 function showFeedback(){
  const id=stages[idx].id,r=feedback.rating(id);
  if(!stages[idx].learningTrial)return;
@@ -243,19 +272,19 @@ function showFeedback(){
  if(r){
   const d=learningTrialReveal[id];
   $('#revealsummary').textContent='最短 '+d.shortest+'手。推定難易度・面白さの総合点は未校正。';
-  $('#revealpath').textContent=d.path.map((a,i)=>(i+1)+'. '+(a.z+1)+'層 '+(a.kind==='rotate'?(a.d===1?'時計回り':'反時計回り'):'積み木 '+(a.i+1)+' '+['↑','→','↓','←'][a.d])).join('\n');
+  $('#revealpath').textContent=solutionLines(stages[idx]).map((line,i)=>(i+1)+'. '+line).join('\n');
  }else{form.reset();$('#revealpath').textContent='';$('#revealsummary').textContent='';}
 }
 $('#trialfeedback').onclick=()=>{if(busy||gesture||navGesture||!stages[idx].learningTrial)return;feedback.pause();showFeedback();dialog.showModal();};
 form.onsubmit=e=>{
  e.preventDefault();const fun=Number($('#funrating').value),difficulty=Number($('#difficultyrating').value);
  if(!Number.isInteger(fun)||fun<1||fun>5||!Number.isInteger(difficulty)||difficulty<1||difficulty>5)return;
- feedback.submit({fun,difficulty,note:$('#feedbacknote').value,clear:!!s.clear,failed:!!s.failed,moves:s.moves,path:actions,trialProtocol:2,batch:currentLearningTrialReveal[stages[idx].id]?2:1,shortestVisible:true,shortest:learningTrialReveal[stages[idx].id].shortest,optimal:!!s.clear&&s.moves===learningTrialReveal[stages[idx].id].shortest});
+ feedback.submit({fun,difficulty,note:$('#feedbacknote').value,clear:!!s.clear,failed:!!s.failed,moves:s.moves,path:actions,trialProtocol:3,solutionViewedBeforeRating:solutionSeen(stages[idx].id),batch:currentLearningTrialReveal[stages[idx].id]?2:1,shortestVisible:true,shortest:learningTrialReveal[stages[idx].id].shortest,optimal:!!s.clear&&s.moves===learningTrialReveal[stages[idx].id].shortest});
  showFeedback();sync();
 };
 $('#feedbackclose').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{if(!s.clear&&!document.hidden)feedback.resume();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)feedback.pause();else if(!s.clear&&!dialog.open&&!exportDialog.open)feedback.resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)feedback.pause();else if(!s.clear&&!dialog.open&&!exportDialog.open&&!solutionDialog.open)feedback.resume();});
 window.addEventListener('pagehide',()=>feedback.pause());
 const exportDialog=$('#exportdialog'),exportText=$('#exporttext');
 $('#trialexport').onclick=()=>{feedback.pause();const snapshot=feedback.snapshot(),batch=currentLearningTrialReveal[stages[idx].id]?2:1,ids=new Set((batch===2?learningTrialStages:previousLearningTrialStages).map(v=>v.id));exportText.value=JSON.stringify({...snapshot,batch,records:Object.fromEntries(Object.entries(snapshot.records).filter(([id])=>ids.has(id)))},null,2);$('#exportstatus').textContent='';exportDialog.showModal();};

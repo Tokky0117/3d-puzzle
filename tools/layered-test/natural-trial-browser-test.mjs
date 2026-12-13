@@ -140,6 +140,12 @@ try{
  assert.ok(await page.locator('#targetmoves').isHidden());
  await page.locator('#cataloguetoggle').click();await ready();
  assert.equal(await page.locator('#stage option').count(),10);
+ await page.locator('#showsolution').click();
+ assert.ok(await page.locator('#solutiondialog').isVisible());
+ assert.equal(await page.locator('#solutionsteps li').count(),target);
+ assert.equal(await page.locator('#moves').textContent(),'0手');
+ assert.match(await page.locator('#solutiontitle').textContent(),new RegExp('最短解：'+target+'手'));
+ await page.locator('#solutionclose').click();
  state=engine.initialFormal(trial);
  for(const a of learningTrialReveal[trial.id].path)state=await action(state,a);
  assert.match(await page.locator('#result').textContent(),/最短達成/);
@@ -154,6 +160,9 @@ try{
  assert.ok(await page.locator('#exportdialog').isVisible());
  const exported=JSON.parse(await page.locator('#exporttext').inputValue());
  assert.equal(exported.records[trial.id].rating.optimal,true);
+ assert.equal(exported.records[trial.id].rating.solutionViewedBeforeRating,true);
+ assert.ok(exported.records[trial.id].visits.some(v=>v.events.some(e=>e.type==='solution-revealed'&&e.payload.beforeRating)));
+ assert.equal(exported.records[trial.id].rating.trialProtocol,3);
  await page.locator('#copyfeedback').click();
  await page.waitForFunction(()=>document.querySelector('#exportstatus').textContent.length>0);
  await page.locator('#closeexport').click();
