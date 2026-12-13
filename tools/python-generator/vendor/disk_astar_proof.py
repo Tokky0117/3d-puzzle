@@ -6,7 +6,9 @@ Equal-g mask improvements reopen nodes, including goals; shorter arrivals
 replace the mask. Immutable links retain a legal witness. Termination only
 when all frontier f <= best goal distance have been processed. An optional
 concrete upper witness is replayed against the exact transition function;
-only nodes with f strictly greater than its length may be omitted.
+only nodes with f strictly greater than its length may be omitted. Optional
+ordered batch_successors computes pure transitions speculatively; only the
+current minimum frontier node is committed. Superseded IDs are discarded.
 """
 import json
 import sqlite3
@@ -30,12 +32,14 @@ def unpack(blob):
 def solve(path, root, *, signature, key, goal, successors, heuristic,
           required_events, batch_size=128, progress=None,
           state_pack=pack, state_unpack=unpack, codec_id="json-zlib-v1",
-          upper_witness=None):
+          upper_witness=None, batch_successors=None, prefetch=16):
     events = tuple(required_events)
     if len(set(events)) != len(events) or any(not isinstance(e, str) for e in events):
         raise ValueError("required events must be distinct strings")
     if type(batch_size) is not int or batch_size < 1:
         raise ValueError("invalid batch size")
+    if type(prefetch) is not int or prefetch<1:
+        raise ValueError("invalid prefetch window")
     bits = {e: 1 << i for i, e in enumerate(events)}
     all_bits = (1 << len(events)) - 1
     width = max(1, (len(events)+7)//8)
@@ -69,7 +73,7 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
         ceiling=len(upper_witness)
         if estimate(root)>ceiling:
             raise ValueError("heuristic exceeds verified upper bound")
-    identity = encode(dict(format="astar-proof-2",signature=signature,root=root,
+    identity = encode(dict(format="astar-proof-3",signature=signature,root=root,
                            events=events,codec=codec_id,zlib=zlib.ZLIB_RUNTIME_VERSION,
                            upper_witness=upper_witness))
     path=Path(path)
@@ -120,7 +124,10 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
                 goal_mask=mask_of(gm)
                 if status!="running":
                     break
-                for _ in range(batch_size):
+                # Speculative physical computation only. The database still
+                # selects exactly one current minimum (f,g,id) at a time.
+                prefetched={}
+                for step in range(batch_size):
                     row=db.execute("SELECT id,f,g,state FROM frontier ORDER BY f,g,id LIMIT 1").fetchone()
                     if row is None or (D is not None and row[1]>D):
                         if goal_id is None and ceiling is not None:
@@ -144,7 +151,30 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
                         continue
                     if D is not None and g>=D:
                         continue
-                    for action,child,occurred in successors(state):
+                    if batch_successors is not None and not prefetched:
+                        # Only speculate within the same (f,g) priority band.
+                        # Current row was already removed, so include it explicitly.
+                        count=min(prefetch,batch_size-step)
+                        peers=db.execute(
+                            "SELECT id,state FROM frontier WHERE f=? AND g=? ORDER BY id LIMIT ?",
+                            (f,g,count-1)).fetchall()
+                        if peers:
+                            ids=[node_id]
+                            states=[state]
+                            for pid,pblob in peers:
+                                candidate=state_unpack(pblob)
+                                if not goal(candidate):
+                                    ids.append(pid)
+                                    states.append(candidate)
+                            if len(states)>1:
+                                groups=list(batch_successors(states))
+                                if len(groups)!=len(states):
+                                    raise RuntimeError("transition batch size mismatch")
+                                prefetched.update(zip(ids,groups))
+                    transitions=prefetched.pop(node_id,None)
+                    if transitions is None:
+                        transitions=successors(state)
+                    for action,child,occurred in transitions:
                         ng=g+1
                         child_mask=current_mask
                         for event in occurred:
@@ -168,6 +198,7 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
                             visited+=1
                             db.execute("INSERT INTO best VALUES(?,?,?,?)",(k,ng,next_id,blob(child_mask)))
                         else:
+                            prefetched.pop(oid,None)
                             removed=db.execute("DELETE FROM frontier WHERE id=?",(oid,)).rowcount
                             if not removed:
                                 reopened+=1
