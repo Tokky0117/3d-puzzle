@@ -18,6 +18,9 @@ def stop_workers(processes):
             p.kill()
             p.wait()
 
+def _pause(seconds):
+    time.sleep(seconds)
+
 def run_workers(commands, *, collect, done, poll_seconds=0.5):
     """Run disjoint workers until caller's criterion is met; always reap them.
     Each command must provide its own durable checkpoints. On Ctrl+C or
@@ -40,6 +43,6 @@ def run_workers(commands, *, collect, done, poll_seconds=0.5):
                 collect()
                 if not done(): raise ValueError("workers ended before completion")
                 return
-            time.sleep(poll_seconds)
+            _pause(poll_seconds)
     finally:
         stop_workers(processes)

@@ -65,7 +65,7 @@ class EngineTests(unittest.TestCase):
             from unittest.mock import patch
             # Stop after workers have launched, retaining checkpoints and
             # immutable input; then resume the same parallel run.
-            with patch("vendor.worker_group.time.sleep",side_effect=KeyboardInterrupt):
+            with patch("vendor.worker_group._pause",side_effect=KeyboardInterrupt):
                 with self.assertRaises(KeyboardInterrupt):
                     parallel(p,folder,2)
             report=parallel(p,folder,2)
@@ -80,6 +80,16 @@ class EngineTests(unittest.TestCase):
                 for a in record["path"]: state,_=apply(state,a)
                 self.assertTrue(state["clear"])
             self.assertFalse(any((folder/"workers").glob("**/*.sqlite")))
+            fast=Path(d)/"astar-parallel"
+            result=parallel(p,fast,2,"astar")
+            self.assertEqual(len(result["accepted"]),2)
+            for r in result["accepted"]:
+                record=json.loads((fast/r["file"]).read_text(encoding="utf-8"))
+                self.assertEqual(record["conditions"]["search_mode"],"astar")
+                state=initial(record["stage"])
+                for a in record["path"]: state,_=apply(state,a)
+                self.assertTrue(state["clear"])
+            with self.assertRaises(ValueError): parallel(p,fast,2,"bfs")
     def test_optimized_search(self):
         from search_adapter import canonical_key,RelaxedRotations
         from vendor.disk_astar import solve as astar
@@ -102,11 +112,13 @@ class EngineTests(unittest.TestCase):
                 if i<len(case["path"]): s,_=apply(s,case["path"][i])
             if case["name"] not in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0","12x12 five-layer mixed"): continue
             h=RelaxedRotations(root)
-            s=root
-            for i,a in enumerate(case["path"]):
-                self.assertLessEqual(h(s),len(case["path"])-i,case["name"])
-                s,_=apply(s,a)
-            self.assertEqual(h(s),0)
+            if case["search"]["status"]=="solved":
+                s=root
+                for i,a in enumerate(case["path"]):
+                    self.assertLessEqual(h(s),len(case["path"])-i,case["name"])
+                    s,_=apply(s,a)
+                self.assertTrue(s["clear"],case["name"])
+                self.assertEqual(h(s),0,case["name"])
             with tempfile.TemporaryDirectory() as d:
                 for mode in ("canonical-bfs","astar"):
                     def search(event=None,depth=None):
@@ -119,9 +131,23 @@ class EngineTests(unittest.TestCase):
                     self.assertEqual(len(actual["path"]),len(case["path"]))
                     s=root
                     for a in actual["path"]: s,_=apply(s,a)
-                    self.assertTrue(s["clear"])
+                    self.assertEqual(s["clear"],case["search"]["status"]=="solved",case["name"])
                     for proof in case["proofs"]:
                         self.assertEqual(search(proof["event"],proof["maxMoves"])["status"],proof["without"]["status"])
+    def test_relaxed_rotation_lower_bound(self):
+        from search_adapter import RelaxedRotations,canonical_key
+        from vendor.disk_astar import solve as astar
+        root=initial(dict(n=3,layers=[dict(holes=[[1,0]],blocks=[],caves=[])],
+                          ball=dict(z=0,p=[1,2]),waters=[],stones=[],winds=[]))
+        h=RelaxedRotations(root)
+        self.assertEqual(h(root),2)
+        with tempfile.TemporaryDirectory() as d:
+            args=dict(signature="bound",key=canonical_key,goal=lambda s:s["clear"],successors=successors)
+            a=astar(Path(d)/"a.sqlite",root,heuristic=h,**args)
+            b=solve(Path(d)/"b.sqlite",root,**args)
+            self.assertEqual(a["status"],b["status"])
+            self.assertEqual(len(a["path"]),len(b["path"]))
+            self.assertLessEqual(h(root),len(b["path"]))
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")
         c.update(gimmicks=dict(ice=2,water=2,stone=1,cave=2,wind=2))
