@@ -1,9 +1,11 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22]
     paths:
       - 'tools/python-generator/**'
+      - 'tools/pc-solver/natural-quality.mjs'
+      - 'tools/pc-solver/evaluate-pool.mjs'
       - 'tools/layered-test/natural-*.mjs'
       - 'tools/layered-test/natural-generated-stages.json'
       - '.github/workflows/python-generator.yml'
@@ -206,6 +208,9 @@ jobs:
           for n in 8 10 12; do
             node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/scale-proof/controlled-${n}x${n}.json" --verify-certificate
           done
+      - name: Review reusable and accepted candidate quality
+        if: github.ref_name == 'python-generator-pool-v22'
+        run: node tools/pc-solver/evaluate-pool.mjs "$RUNNER_TEMP/generated-example"
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
