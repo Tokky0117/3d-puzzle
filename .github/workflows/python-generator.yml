@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -141,6 +141,15 @@ jobs:
       - name: Compare fast and original compact codecs
         if: github.ref_name == 'python-generator-fast-codec-v14' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_fast_codec.py
+      - name: Audit adaptive exact A-star scheduling
+        if: github.ref_name == 'python-generator-adaptive-v15'
+        run: |
+          sed '/^\[stage\]$/a construction = "witness-chain"' tools/python-generator/example.toml > adaptive.toml
+          python tools/python-generator/parallel.py adaptive.toml --output "$RUNNER_TEMP/generated-adaptive" --search fast-bounded-astar-proof --workers 2 --schedule adaptive --slice-expansions 64 --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-adaptive/stage-0001.json" --verify-certificate
+      - name: Compare fair and adaptive scheduling model
+        if: github.ref_name == 'python-generator-adaptive-v15' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_adaptive_schedule.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
