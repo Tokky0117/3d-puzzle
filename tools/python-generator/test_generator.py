@@ -239,6 +239,60 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_gate_translation_lower_bound(self):
+        from search_adapter import (GateRotations,RelaxedRotations,gate_moves_lower,
+                                    hole_translation_lower)
+        from fast_root_codec import FastRootCodec,CODEC_ID
+        from vendor.disk_astar_proof import solve as shared_astar
+        from natural_rules import labeled_successors
+        self.assertEqual(hole_translation_lower([[1,1]],[1,1]),1)
+        self.assertEqual(hole_translation_lower([[1,1],[0,1],[2,1],[1,0],[1,2]],[1,1]),2)
+        self.assertEqual(hole_translation_lower([[0,0]],[1,1]),0)
+        layer=dict(holes=[[1,2]],blocks=[dict(fixed=False,cells=[[1,2]])],caves=[])
+        root=initial(dict(n=3,layers=[layer,layer],ball=dict(z=0,p=[0,2]),
+                          waters=[],stones=[],winds=[]))
+        self.assertEqual(gate_moves_lower(root),2)
+        from natural_rules import clone_json
+        extra=clone_json(root)
+        extra["layers"][0]["holes"].append([2,1])
+        self.assertEqual(gate_moves_lower(extra),1)
+        extra=clone_json(root)
+        extra["layers"][0]["blocks"][0].update(fixed=True,ice=True)
+        self.assertEqual(gate_moves_lower(extra),1)
+        extra=clone_json(root)
+        extra["ball"]["z"]=1
+        self.assertEqual(gate_moves_lower(extra),1)
+        base=RelaxedRotations(root,access_aware=True)
+        gate=GateRotations(root)
+        self.assertEqual(gate(root),base.rotation_lower(root)+2)
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        names=("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0")
+        checked=0
+        for case in data:
+            if case["search"]["status"]!="solved": continue
+            s=initial(case["stage"])
+            old=RelaxedRotations(s,access_aware=True)
+            new=GateRotations(s)
+            root=s
+            for i,a in enumerate(case["path"]):
+                self.assertGreaterEqual(new(s),old(s),case["name"])
+                self.assertLessEqual(new(s),len(case["path"])-i,case["name"])
+                s,_=apply(s,a)
+            self.assertEqual(new(s),0)
+            checked+=1
+            if case["name"] not in names: continue
+            codec=FastRootCodec(root)
+            args=dict(signature=case["name"],key=codec.key,state_pack=codec.pack,
+                state_unpack=codec.unpack,codec_id=CODEC_ID,goal=lambda s:s["clear"],
+                successors=labeled_successors,required_events=["ice-break","wind","rise","freeze"])
+            with tempfile.TemporaryDirectory() as d:
+                a=shared_astar(Path(d)/"old.sqlite",root,heuristic=old,**args)
+                b=shared_astar(Path(d)/"new.sqlite",root,heuristic=new,**args)
+                self.assertEqual(a["status"],b["status"])
+                self.assertEqual(len(a["path"]),len(b["path"]))
+                self.assertEqual(a["avoidable_events"],b["avoidable_events"])
+        self.assertGreater(checked,10)
+
     def test_access_aware_lower_bound(self):
         from search_adapter import RelaxedRotations
         from root_codec import RootCodec,CODEC_ID
