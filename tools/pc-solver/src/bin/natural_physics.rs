@@ -178,7 +178,7 @@ fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Directi
   destinations.insert(i,q);
  }
  let moving:BTreeSet<_>=resolve_moves(&proposals).into_iter().collect();
- let broken:BTreeSet<Pos>=moving.iter().filter(|i|breaks.contains(i)).map(|i|destinations[i]).collect();
+ let broken:BTreeSet<Pos>=moving.iter().filter(|&&i|breaks.contains(&i)).map(|i|destinations[i]).collect();
  let freezing:Vec<_>=freezes.into_iter().filter(|(_,q)|!broken.contains(q)).collect();
  if !freezing.is_empty(){
   for (i,_) in freezing{
