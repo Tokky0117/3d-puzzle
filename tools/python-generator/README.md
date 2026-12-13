@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.9（A*同時証明実験）
+# PC用 条件指定型ステージ生成 v0.10（多層解経路誘導実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -94,3 +94,7 @@ parallel.py の候補並列と併用すると候補ワーカー数×遷移ワー
 --search binary-astar-proof を追加。許容的下界を使い、同じ最短距離の回避可能現象集合を統合し、増加した場合は再展開する。より短い到達では旧集合を置換。最初のゴールで終了せず、残りの f=g+h が最短手数を超えるまで探索を続ける。既存の個別A*と同時証明BFSは比較基準として保持する。visited は異なる状態キー数、expanded は再展開とゴールの処理を含む回数、reopened は展開済みノードを再投入した回数。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v09 --workers 2 --search binary-astar-proof --schedule fair
 このモードでは [storage] transition_workers = 1（既定）を使用する。候補内プロセス並列は binary-proof のみ。別worktree・別出力フォルダで実行し、旧DBは再開しない。大規模盤面の完走時間や実機性能は保証しない。
+
+## v0.10（多層解経路誘導）
+TOMLの [stage] に construction = "witness-chain" を指定する。奇数候補に対し、複数の優先順位で合法操作を試し、途中層の穴も変更して全操作列を再生する。実際により深い層へ進める中間案を選択し、最後に条件を満たすクリア経路を再確認する。失敗すれば従来 witness、さらに元候補へ戻す。偶数候補はランダム生成のまま。初期配置の穴座標以外は変えない。
+benchmark_witness_chain.py は同じ候補番号で誘導成功数と試行時間を比較する。誘導成功は正式な合格ステージ数ではない。探索本体には固定打切りを設けない。新しいworktreeと出力フォルダを使用する。
