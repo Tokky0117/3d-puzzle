@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {createTrialEngine} from './natural-trial.mjs';
+import {naturalTrialStages} from './natural-trial-stages.mjs';
+import {makeView} from './gamefactory-graphics.mjs';
+import {stages as legacyStages,makeEngine} from './engine.mjs';
+
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??'playwright');
+const engine=createTrialEngine();
+const catalogue=JSON.parse(readFileSync(new URL('./natural-generated-stages.json',import.meta.url),'utf8'));
+const server=createServer((request,response)=>{
+ const prefix='/tools/layered-test/';
+ const pathname=new URL(request.url,'http://localhost').pathname;
+ if(!pathname.startsWith(prefix)){response.writeHead(404).end();return;}
+ const root=new URL('./',import.meta.url);
+ const file=new URL(pathname.slice(prefix.length)||'index.html',root);
+ if(!file.href.startsWith(root.href)){response.writeHead(404).end();return;}
+ const mime=file.pathname.endsWith('.svg')?'image/svg+xml':
+  /\.[m]?js$/.test(file.pathname)?'text/javascript':
+  file.pathname.endsWith('.webmanifest')?'application/manifest+json':'text/html; charset=utf-8';
+ response.setHeader('Content-Type',mime);
+ try{response.end(readFileSync(file));}catch{response.statusCode=404;response.end();}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port+'/tools/layered-test/';
+const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE??await (await import('@sparticuz/chromium')).default.executablePath();
+const browser=await chromium.launch({executablePath,headless:true,
+ args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const context=await browser.newContext({viewport:{width:430,height:800},serviceWorkers:'allow'});
+const page=await context.newPage();
+const errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>{
+ const frame=window.requestAnimationFrame.bind(window);
+ window.requestAnimationFrame=callback=>frame(t=>callback(t*50));
+});
+const ready=()=>page.waitForFunction(()=>!document.querySelector('#reset').disabled&&document.querySelector('#stage').options.length>0);
+function layer(){
+ return page.locator('#wheeltrack button[aria-pressed="true"]').getAttribute('aria-label').then(label=>Number(label.match(/^\d+/)[0])-1);
+}
+async function selectLayer(state,z){
+ if(state.layers.length===1)return;
+ let current=await layer();
+ while(current!==z){
+  await page.locator('#wheeltrack button[aria-pressed="true"]').focus();
+  await page.keyboard.press(current<z?'ArrowDown':'ArrowUp');
+  current+=current<z?1:-1;
+  assert.equal(await layer(),current);
+ }
+}
+async function action(state,a){
+ await ready();
+ await selectLayer(state,a.z);
+ const board=await page.locator('#board').boundingBox();
+ let from,to;
+ if(a.kind==='rotate'){
+  const turn=await page.locator('#turn').boundingBox();
+  const x=turn.x+turn.width/2,y=turn.y+turn.height/2;
+  from=[x,y];to=[x-a.d*board.width*.34,y];
+ }else{
+  const camera=makeView(state.n,state.layers.length-1);
+  const [x,y]=state.layers[a.z].blocks[a.i].cells[0];
+  const delta=[[0,-1],[1,0],[0,1],[-1,0]][a.d];
+  const screen=(x,y)=>camera.point(x,y,1).map((v,i)=>[board.x,board.y][i]+v*board.width/320);
+  from=screen(x+.5,y+.5);to=screen(x+.5+.92*delta[0],y+.5+.92*delta[1]);
+ }
+ await page.mouse.move(...from);await page.mouse.down();
+ await page.mouse.move(...to,{steps:4});await page.mouse.up();
+ const next=engine.act(state,a).state;
+ await page.waitForFunction(moves=>document.querySelector('#moves').textContent===moves+'手'&&!document.querySelector('#reset').disabled,next.moves,{timeout:6500});
+ return next;
+}
+try{
+ for(const stage of naturalTrialStages){
+  await page.goto(url+'?stage='+stage.id);
+  await ready();
+  assert.ok(await page.locator('#water').isHidden());
+  const proof=catalogue.find(batch=>batch.id===stage.source.batch).stages[stage.source.puzzle-1];
+  let state=engine.initialFormal(stage);
+  if(state.layers.length>1){
+   const wheel=await page.locator('#wheel').boundingBox();
+   const x=wheel.x+wheel.width/2,y=wheel.y+wheel.height/2;
+   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-30,{steps:4});await page.mouse.up();
+   assert.equal(await layer(),1);
+   assert.ok(await page.locator('#turn').isDisabled());
+  }
+  for(const a of proof.path) state=await action(state,a);
+  assert.match(await page.locator('#result').textContent(),/クリア.*★★★/);
+  await page.reload();await ready();
+  assert.match(await page.locator('#evaluation').textContent(),new RegExp('自己ベスト '+stage.shortest+'手'));
+  console.log(stage.id,'cleared and persisted');
+ }
+ await page.goto(url+'?stage=natural-freeze-wind-1');await ready();
+ let state=engine.initialFormal(naturalTrialStages.find(stage=>stage.id==='natural-freeze-wind-1'));
+ for(let i=0;i<2;i++)state=await action(state,{kind:'rotate',z:0,d:1});
+ assert.match(await page.locator('#status').textContent(),/詰み状態/);
+ assert.ok(await page.locator('#turn').isDisabled());
+ await page.locator('#undo').click();
+ assert.equal(await page.locator('#moves').textContent(),'1手');
+ assert.ok(await page.locator('#turn').isEnabled());
+ await page.locator('#reset').click();
+ assert.equal(await page.locator('#moves').textContent(),'0手');
+ await page.waitForFunction(()=>navigator.serviceWorker.controller);
+ await context.setOffline(true);
+ await page.goto(url+'?stage=natural-ice-2');await ready();
+ assert.match(await page.locator('#stage option:checked').textContent(),/氷の出口/);
+ await context.setOffline(false);
+ await page.locator('#stage').selectOption('0');await ready();
+ const legacy=makeEngine();
+ state=legacy.initialFormal(legacyStages[0]);
+ for(const a of legacy.solve(state).path)state=await action(state,a);
+ assert.match(await page.locator('#result').textContent(),/クリア/);
+ assert.deepEqual(errors,[]);
+ console.log('Existing path: drag, stack wheel, clear, persisted rating, undo, reset, offline and legacy verified');
+}finally{await browser.close();server.close();}

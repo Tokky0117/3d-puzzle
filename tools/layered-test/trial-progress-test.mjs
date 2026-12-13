@@ -4,8 +4,9 @@ import {trialStages} from './trial-stages.mjs';
 import {trialShortest,thresholds,rateClear,readProgress,recordClear,visibleGoals,createProgressStore,STORAGE_KEY} from './trial-progress.mjs';
 
 import {certifiedSpecialShortest,certifiedSpecialStages} from './certified-special-stages.mjs';
-assert.equal(Object.keys(trialShortest).length,trialStages.length+certifiedSpecialStages.length);
-for(const [id,shortest] of Object.entries(certifiedSpecialShortest)){
+import {naturalTrialStages,naturalTrialShortest} from './natural-trial-stages.mjs';
+assert.equal(Object.keys(trialShortest).length,trialStages.length+certifiedSpecialStages.length+naturalTrialStages.length);
+for(const [id,shortest] of Object.entries({...certifiedSpecialShortest,...naturalTrialShortest})){
  assert.equal(thresholds(id).shortest,shortest);assert.equal(rateClear(id,shortest),3);
  assert.equal(rateClear(id,Math.ceil(shortest*13/10)+1),1);
  const records=Object.create(null);recordClear(records,id,shortest);

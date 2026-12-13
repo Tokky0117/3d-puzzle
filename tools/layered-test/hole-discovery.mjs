@@ -8,7 +8,9 @@ export function worldPoint(n,p,turn=0){
  let q=[...p];for(let i=0;i<((turn%4)+4)%4;i++)q=[n-1-q[1],q[0]];return q;
 }
 const key=(z,p)=>z+':'+p.join(',');
-const occupied=(l,p)=>l.blocks.some(b=>b.cells.some(c=>c[0]===p[0]&&c[1]===p[1]));
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const occupied=(l,p)=>l.blocks.some(b=>b.cells.some(c=>same(c,p)))||
+ (l.caves??[]).some(c=>c.cells.some(cell=>same(cell.p,p)));
 export function createDiscoveryStore(storage,stages){
  const allowed=new Map(stages.filter(s=>s.id).map(s=>[s.id,new Set(s.layers.flatMap((l,z)=>l.holes.map(p=>key(z,p))))]));
  const io=createGameStorage(storage,HOLE_KEY,{invalidReadUnavailable:true}),records=new Map();

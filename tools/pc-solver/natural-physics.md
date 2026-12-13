@@ -74,6 +74,8 @@ The anchor's raw score is 92.77664018808606. Draft Lv. is `max(1, round(100 × s
 
 ## Browser playtest
 
-Serve the repository root with `python3 -m http.server 8000` and open `http://localhost:8000/tools/layered-test/natural-play/`. The playtest includes seven verified boards up to 12×12 and three layers. The horizontal arrows move the selected piece one cell, and the rotation controls rotate the displayed layer. Use the layer buttons to inspect lower layers and follow the treasure. The status line reports notable automatic events and clearing or a terminal stuck state. The reset button restores the selected board and move count.
+Serve the repository root with `python3 -m http.server 8000` and open `http://localhost:8000/tools/layered-test/?stage=natural-ice-2`. Seven verified boards are listed under 自然ギミック試遊 in the existing trial picker. The existing drag controls and layer wheel handle both the legacy and natural rules. The new engine supplies snapshots to the existing motion routines through the trial adapter.
 
-The playtest uses the existing WebGL renderer with natural-gimmick materials and a 2D fallback. Cave paths are drawn as cutaways with their openings visible. Wind arrows show the selected wind at open cells, while the engine determines collision and the final position. The player catalogue includes only starting layouts. The certificate data remains in the generation tools.
+Caves use cutaway markings in the existing WebGL renderer. Wind arrows show the selected wind at open cells when the board is settled. The trial uses the existing undo, reset, difficulty display, star progression and discovery storage. Generation proofs and winning paths remain in the development tools. New stage IDs keep trial progress independent of earlier puzzles.
+
+The browser CI opens the existing entry point, uses its drag and layer controls to clear all seven natural puzzles, reloads saved results, checks stuck-state recovery and offline loading, and solves a legacy puzzle through the same controls.

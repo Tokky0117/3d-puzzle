@@ -50,8 +50,11 @@ export function createNaturalGame(physics=createNaturalPhysics()){
   block.cells=block.cells.map(p=>[p[0]+d[0],p[1]+d[1]]);
   return t;
  }
- function apply(s,a){
-  return legal(s,a)?settle(moveBoard(s,a)):null;
+ function apply(s,a,{withStart=false}={}){
+  if(!legal(s,a))return null;
+  const start=moveBoard(s,a);
+  const result=settle(start);
+  return withStart?{start,...result}:result;
  }
  function searchSuccessor(board,avoidEvent){
   if(settleForSearch)return settleForSearch(board,avoidEvent);
