@@ -1,7 +1,7 @@
 import {resolveMoves} from './natural-move-resolution.mjs';
 // Experimental game-specific natural gimmick physics. Not wired to prototype 28.
 // Fixed +y side gravity and fixed exterior wind sources; full stage actions, Rust and rendering are not implemented.
-// Exit policies are explicit comparison options, not a final rule.
+// Rules 0.46. Optional exit overrides are retained only for comparison tests.
 export function createNaturalPhysics(){
  const clone=v=>JSON.parse(JSON.stringify(v));
  const pos=o=>`${o.z}:${o.p[0]},${o.p[1]}`;
@@ -50,11 +50,14 @@ export function createNaturalPhysics(){
  // A source enters the board at p in direction d. Distance counts grid edges
  // from the exterior source (first cell = 1); sources on one layer share parity.
  const gravity=[0,1],neg=d=>d.map(v=>-v),dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+ const sources=s=>s.winds??s.layers.find(l=>l.winds?.length)?.winds??[];
  function validateWinds(s){
+  if(s.winds!==undefined&&s.layers.some(l=>l.winds?.length))throw Error('mixed wind schema');
+  if(!s.winds&&s.layers.filter(l=>l.winds?.length).some(l=>JSON.stringify(l.winds)!==JSON.stringify(sources(s))))throw Error('inconsistent legacy wind sources');
   for(const [z,l] of s.layers.entries()){
    let parity=null;const used=new Set();
    if(l.winds!==undefined&&!Array.isArray(l.winds))throw Error("invalid winds");
-   for(const w of l.winds||[]){
+   for(const w of sources(s)){
     if(!w||!Array.isArray(w.p)||w.p.length!==2||!inside(s,{z,p:w.p})||!cardinal(w.d)||inside(s,{z,p:[w.p[0]-w.d[0],w.p[1]-w.d[1]]}))throw Error("invalid wind source");
     const k=w.p.join(",")+":"+w.d.join(",");
     if(used.has(k))throw Error("duplicate wind source");used.add(k);
@@ -65,7 +68,7 @@ export function createNaturalPhysics(){
  }
  function windField(s){
   validateWinds(s);const field=new Map();
-  for(const [z,l] of s.layers.entries())for(const w of l.winds||[]){
+  for(const [z,l] of s.layers.entries())for(const w of sources(s)){
    let p=w.p.slice(),d=w.d.slice(),distance=1;const seen=new Set();
    while(inside(s,{z,p})&&!block(s,{z,p})){
     const q={z,p},cell=caveAt(s,q),incoming=neg(d);
@@ -82,7 +85,7 @@ export function createNaturalPhysics(){
   return field;
  }
  function windChoice(hits=[]){
-  if(!hits.length)return {d:gravity,distance:Infinity,alignment:1};
+  if(!hits.length)return {d:null,distance:Infinity,alignment:0};
   const nearest=new Map();let stop=Infinity;
   for(const h of hits){
    if(!h.d){stop=Math.min(stop,h.distance);continue;}
@@ -101,7 +104,6 @@ export function createNaturalPhysics(){
   const balance=Math.min(stop,...cancelled.map(h=>h.distance));
   // A perpendicular remaining wind can carry an object away from a balance point.
   if(best&&best.distance<=stop&&(!equal||best.distance!==equal.distance||best.alignment!==equal.alignment))return best;
-  if(!best&&cancelled.length&&stop===Infinity&&cancelled.every(h=>dot(h.d,gravity)===0))return {d:gravity,distance:balance,alignment:1};
   return {d:null,distance:Math.min(balance,best?.distance??Infinity),alignment:0};
  }
  function rotateLayer(input,z,d){
@@ -113,12 +115,13 @@ export function createNaturalPhysics(){
   for(const o of [s.ball,...(s.waters||[]),...(s.stones||[])])if(o.z===z)o.p=rot(o.p);
   validateCaves(s);return s;
  }
- function settle(input,options){
+ function settle(input,options={nonTreasureExit:'drain',heldExit:'clear'}){
   if(!["drain","block"].includes(options?.nonTreasureExit)||!["clear","block"].includes(options?.heldExit))throw Error("explicit experimental exit policies required");
   const s=clone(input),events=[],seen=new Set(),momentum=new Map();
   s.waters??=[];s.stones??=[];s.heldBy??=null;s.clear??=false;s.failed??=false;
   if(s.clear||s.failed)return {state:s,events};
   validateCaves(s);validateWinds(s);
+  for(const l of s.layers)for(const b of l.blocks)if(b.ice){if(b.cells.length!==1)throw Error('ice must be one cell');b.fixed=true;}
   const capture=()=>{const w=at(s.waters,s.ball);s.heldBy=w?.id??null;};
   const idSet=(list)=>new Set(list.map(o=>o.id)).size===list.length&&list.every(o=>Number.isInteger(o.id));
   if(!idSet(s.waters)||!idSet(s.stones))throw Error("invalid body IDs");
@@ -139,19 +142,20 @@ export function createNaturalPhysics(){
   const event=(kind,extra={})=>events.push({kind,...extra,state:clone(s)});
   function step(kind){
    const bs=bodies().sort((a,b)=>a.key.localeCompare(b.key));
-   const map=new Map(bs.map(b=>[pos(b.o),b])),field=kind==="slide"?windField(s):null;
-   const claims=new Map(),breaks=new Map(),directions=new Map();
+   const map=new Map(bs.map(b=>[pos(b.o),b])),field=kind==="wind"?windField(s):null;
+   const claims=new Map(),breaks=new Map(),directions=new Map(),freezes=[];
    for(const b of bs){
-    const choice=field?windChoice(field.get(pos(b.o))):{d:null,distance:0,alignment:0};
+    const choice=field?windChoice(field.get(pos(b.o))):{d:kind==="fall"?null:gravity,distance:0,alignment:0};
     const direction=kind==="fall"?"fall":choice.d?"slide:"+choice.d.join(","):null;
     directions.set(b.key,direction);
-    if(kind==="slide"&&!choice.d)continue;
+    if(kind!=="fall"&&!choice.d)continue;
     const q=dest(b.o,kind,choice.d);
     if(kind==="fall"&&(!hole(s,b.o)||caveAt(s,b.o)))continue;
     if(outside(q)){if(!mayExit(b))continue;}
     else {
      if(!inside(s,q)||!passage(s,b.o,q,b.type))continue;
      const obstacle=block(s,q);
+     if(obstacle?.ice&&b.type==="water"){freezes.push({b,q});continue;}
      if(obstacle&&!(obstacle.ice&&(b.type==="ball"||b.type==="stone")&&momentum.get(b.key)===direction))continue;
      if(obstacle)breaks.set(b.key,obstacle);
     }
@@ -165,6 +169,35 @@ export function createNaturalPhysics(){
    });
    const destinations=new Map([...claims.values()].flat().map(p=>[p.b.key,p.q]));
    const moving=new Map(resolveMoves(proposals).map(k=>[k,destinations.get(k)]));
+   // Resolve ice impacts against the unchanged board. Freezing is a separate
+   // microstep: defer ordinary motion, and restart priorities after a freeze.
+   const broken=new Set([...moving].filter(([k])=>breaks.has(k)).map(([,q])=>pos(q)));
+   const freezing=freezes.filter(({q})=>!broken.has(pos(q)));
+   if(freezing.length){
+    for(const {b} of freezing){
+     s.waters=s.waters.filter(w=>w.id!==b.o.id);
+     s.layers[b.o.z].blocks.push({fixed:true,ice:true,cells:[b.o.p.slice()]});
+     momentum.delete(b.key);
+     if(b.held){s.heldBy=null;s.failed=true;}
+     event("freeze",{actor:b.key,position:{z:b.o.z,p:b.o.p.slice()}});
+    }
+    return true;
+   }
+   // A mutually approaching unheld treasure/water pair captures at the
+   // water's original cell, provided both are unique winning claims.
+   const winners=new Map();
+   for(const list of claims.values()){
+    const ranked=list.slice().sort((a,b)=>a.choice.distance===b.choice.distance?b.choice.alignment-a.choice.alignment:a.choice.distance<b.choice.distance?-1:1);
+    const [a,b]=ranked;if(!b||a.choice.distance!==b.choice.distance||a.choice.alignment!==b.choice.alignment)winners.set(a.b.key,a);
+   }
+   const ballClaim=winners.get("ball");
+   if(ballClaim){
+    const w=map.get(pos(ballClaim.q)),back=w&&winners.get(w.key);
+    if(w?.type==="water"&&!w.held&&back&&same(back.q,ballClaim.b.o)){
+     s.ball={z:w.o.z,p:w.o.p.slice()};capture();momentum.delete("ball");momentum.delete(w.key);
+     event("capture",{actor:w.key});return true;
+    }
+   }
    for(const [k,q] of moving){
     const obstacle=breaks.get(k);if(!obstacle)continue;
     s.layers[q.z].blocks.splice(s.layers[q.z].blocks.indexOf(obstacle),1);
@@ -173,7 +206,7 @@ export function createNaturalPhysics(){
    for(const b of bs){
     const d=directions.get(b.key);
     if(moving.has(b.key))momentum.set(b.key,d);
-    else if(kind==="slide"||momentum.get(b.key)==="fall")momentum.delete(b.key);
+    else if(d&&momentum.get(b.key)===d)momentum.delete(b.key);
    }
    if(!moving.size)return false;
    const motions=[];
@@ -202,16 +235,13 @@ export function createNaturalPhysics(){
    event("rise",{from,to:q});return true;
   }
   let phase="fall";
-  while(!s.clear){
+  while(!s.clear&&!s.failed){
    const k=JSON.stringify([phase,s,[...momentum.entries()].sort()]);
    if(seen.has(k)){s.failed=true;event("cycle");break;}seen.add(k);
-   if(phase==="fall"){if(!step("fall"))phase="slide";continue;}
+   if(phase==="fall"){if(!step("fall"))phase="wind";continue;}
+   if(phase==="wind"){phase=step("wind")?"fall":"slide";continue;}
    if(phase==="slide"){phase=step("slide")?"fall":"rise";continue;}
-   if(rise())continue;
-   phase="fall";
-   // Rising may expose a new horizontal path. With no rise and no moves,
-   // only retry after a previous rise has changed the state.
-   if(!step("slide"))break;
+   if(rise()){phase="fall";continue;}break;
   }
   return {state:s,events};
  }
