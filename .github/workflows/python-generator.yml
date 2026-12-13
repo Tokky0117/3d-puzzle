@@ -42,6 +42,8 @@ jobs:
           python tools/python-generator/reasoning_model.py
           python tools/python-generator/test_reasoning_spatial.py
           python tools/python-generator/reasoning_spatial.py --output "$RUNNER_TEMP/reasoning-spatial" --budget 40
+          python tools/python-generator/test_reasoning_cegis.py
+          python tools/python-generator/reasoning_cegis.py --output "$RUNNER_TEMP/reasoning-cegis" --budget 24 --state-cap 2500
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
@@ -303,7 +305,9 @@ jobs:
         if: always() && github.ref_name == 'python-generator-concept-cegis-v29'
         with:
           name: reasoning-spatial-${{ runner.os }}
-          path: ${{ runner.temp }}/reasoning-spatial
+          path: |
+            ${{ runner.temp }}/reasoning-spatial
+            ${{ runner.temp }}/reasoning-cegis
       - uses: actions/upload-artifact@v4
         if: always() && github.ref_name == 'python-generator-interior-route-v28' && runner.os == 'Linux'
         with:
