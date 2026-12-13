@@ -163,3 +163,8 @@ shortened-bounded-astar-proof では短縮経路を一度再生し、最低手�
 [storage] retain_solved_candidates = true（既定）で、短すぎる・指定現象が最短解で必須でないなどの理由で不採用になった解あり盤面を pool/candidate-*.json に保存する。並列生成の場合は workers/<番号>/pool に保存する。未証明の短い実解は feasible-only（shortest=null）、完全探索済みは shortest-verified と区別する。ギミック証明のない現象は未確認。採用数に加えず、公開を承認しない。保存容量は増加するため不要なら false を指定する。
     node tools/pc-solver/evaluate-pool.mjs <生成出力フォルダ>
 採用済みと保留候補を読み取り専用で集計し、同じ stage_id をまとめる。既存JSでクリア経路を再生し、最短確認済みのみ難易度を算出する。品質は別項目として準備操作の連続数、上層操作、ギミックの同時発生、反復等を表示する。人間の面白さや因果関係は未評価で、総合点・採用閾値を設けない。初期版8×8の稼働環境は変更しない。
+
+## v0.23（回転＋穴閉塞移動の下界）
+--search gate-bounded-astar-proof は v0.21 の探索方式に、穴を塞ぐ通常可動積み木を退かすための必要移動手数を追加する。現在層以降の各層で最も安価な穴を選ぶ緩和下界と、従来の必要回転数を加算する。氷は壊せるため移動数に数えない。空き穴があればその層の移動下界は0。別の障害物や移動制約は無視するため、この値を実際の最短手数とみなさない。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v23 --workers 2 --search gate-bounded-astar-proof --schedule adaptive
+初期版8×8が完了するまではPCで実行せず、別worktreeでの開発・回帰検証のみを行う。benchmark_gate_bound.py は専用の閉塞盤面、小規模完走と8×8・12×12の部分探索の比較用。部分探索の状態数は本番探索の打切りではない。下界改善の効果は実測で判断する。
