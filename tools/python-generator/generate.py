@@ -15,6 +15,7 @@ from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, succe
 from vendor.disk_bfs import solve, encode
 from vendor.disk_astar import solve as astar
 from vendor.disk_proof import solve as shared_proof
+from vendor.disk_astar_proof import solve as astar_proof
 from vendor.transition_pool import TransitionPool
 from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
@@ -190,7 +191,7 @@ def prepare_candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py",HERE/"vendor/transition_pool.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py",HERE/"vendor/transition_pool.py",HERE/"vendor/disk_astar_proof.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -315,13 +316,16 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                             record_path=avoid is None)
                         if mode.startswith("binary-"):
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
-                        if mode=="binary-proof":
+                        if mode in ("binary-proof","binary-astar-proof"):
                             # The shared search certifies all shortest paths at once.
                             args.pop("max_depth")
                             args.pop("record_path")
-                            args.update(successors=labeled_successors,required_events=c["required_events"],
-                                        batch_successors=batch_successors)
-                            result=shared_proof(dbpath,root,**args)
+                            args.update(successors=labeled_successors,required_events=c["required_events"])
+                            if mode=="binary-astar-proof":
+                                if heuristic is None: heuristic=RelaxedRotations(root)
+                                result=astar_proof(dbpath,root,heuristic=heuristic,**args)
+                            else:
+                                result=shared_proof(dbpath,root,batch_successors=batch_successors,**args)
                         elif mode in ("astar","binary-astar"):
                             if heuristic is None: heuristic=RelaxedRotations(root)
                             result=astar(dbpath,root,heuristic=heuristic,**args)
@@ -346,7 +350,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         proofs=[]; status="accepted"
                         for event in c["required_events"]:
                             if event not in events: status="missing:"+event; break
-                            if mode=="binary-proof":
+                            if mode in ("binary-proof","binary-astar-proof"):
                                 if event in normal["avoidable_events"]:
                                     status="avoidable:"+event; break
                                 restricted=dict(status="no-solution-within-depth",
@@ -429,7 +433,7 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
-SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof")
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof")
 
 def add_resource_options(parser):
     parser.add_argument("--min-free-gib",type=int,default=20,
