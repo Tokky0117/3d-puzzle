@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22, python-generator-gate-bound-v23]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22, python-generator-gate-bound-v23, python-generator-plan-first-v24]
     paths:
       - 'tools/python-generator/**'
       - 'tools/pc-solver/natural-quality.mjs'
@@ -220,6 +220,26 @@ jobs:
       - name: Compare gate translation lower bound
         if: github.ref_name == 'python-generator-gate-bound-v23' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_gate_bound.py
+      - name: Controlled solution-first experiment
+        if: github.ref_name == 'python-generator-plan-first-v24' && runner.os == 'Linux'
+        run: |
+          python tools/python-generator/benchmark_plan_first.py --output "$RUNNER_TEMP/plan-first" --samples 4 --proof-seconds 8
+          for file in "$RUNNER_TEMP"/plan-first/accepted-5x5-3-*.json; do
+            if [ -f "$file" ]; then
+              node tools/pc-solver/evaluate-generated.mjs "$file" --verify-certificate
+            fi
+          done
+          for file in "$RUNNER_TEMP"/plan-first/accepted-8x8-3-*.json; do
+            if [ -f "$file" ]; then
+              node tools/pc-solver/evaluate-generated.mjs "$file"
+            fi
+          done
+          node tools/pc-solver/evaluate-pool.mjs "$RUNNER_TEMP/plan-first/accepted-5x5-3-plan-first-0.json"
+      - uses: actions/upload-artifact@v4
+        if: github.ref_name == 'python-generator-plan-first-v24' && runner.os == 'Linux'
+        with:
+          name: plan-first-experiment
+          path: ${{ runner.temp }}/plan-first
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
