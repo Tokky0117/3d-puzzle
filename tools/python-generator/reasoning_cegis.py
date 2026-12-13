@@ -215,7 +215,7 @@ def certify(stage,family,cap=2500,counterexamples=()):
         return dict(status="effect-certified",normal=normal,avoid=counter,alternative=alternative)
     return dict(status="effect-certified",normal=normal,avoid=counter)
 
-def run(output,n=4,budget=24,maxfixed=2,cap=2500,reuse=False):
+def run(output,n=4,budget=24,maxfixed=2,cap=2500,reuse=False,cubes=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if any(output.iterdir()): raise ValueError("use empty output")
     summary=[]
@@ -243,12 +243,19 @@ def run(output,n=4,budget=24,maxfixed=2,cap=2500,reuse=False):
             status=proof["status"]
             verdict=("accepted" if status=="effect-certified" else
                      "deferred" if status in ("incomplete","freeze-event-only","alternative-unverified") else "rejected")
-            clause=stream.record(verdict)
+            identity=tuple(stream.pending)
+            generalization=None
+            if cubes and status=="counterexample":
+                from reasoning_cube import generalize
+                generalization=generalize(stage,family,proof,identity)
+            clause=stream.record(verdict, generalization["literals"] if generalization else None)
             counts[status]+=1
             rows.append(dict(stage=stage,target=target,local=local,proof=proof,
-                             verdict=verdict,exact_assignment_exclusion=clause))
+                             verdict=verdict,exact_assignment_exclusion=":- "+", ".join(identity)+".",
+                             applied_exclusion=clause,generalization=generalization))
         row=dict(family=family,counts=dict(counts),total=len(rows),domain_exhausted=exhausted,
-                 seconds=round(time.perf_counter()-started,4),reuse=reuse,
+                 seconds=round(time.perf_counter()-started,4),reuse=reuse,cubes=cubes,
+                 generalized_clauses=sum(r["generalization"] is not None for r in rows),
                  reused=sum(bool(r["proof"].get("reused")) for r in rows),
                  normal_expanded=sum(r["proof"].get("normal",{}).get("expanded",0) for r in rows),
                  avoid_expanded=sum(r["proof"].get("avoid",{}).get("expanded",0) for r in rows))
@@ -267,6 +274,7 @@ if __name__=="__main__":
     p.add_argument("--max-fixed",type=int,default=2)
     p.add_argument("--state-cap",type=int,default=2500)
     p.add_argument("--reuse",action="store_true")
+    p.add_argument("--generalize",action="store_true")
     a=p.parse_args()
     if min(a.budget,a.state_cap)<1:p.error("positive experimental budgets")
-    run(a.output,a.size,a.budget,a.max_fixed,a.state_cap,a.reuse)
+    run(a.output,a.size,a.budget,a.max_fixed,a.state_cap,a.reuse,a.generalize)
