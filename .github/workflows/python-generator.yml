@@ -309,7 +309,7 @@ jobs:
           done
       - name: Evaluate proof-first asset composition
         if: github.ref_name == 'python-generator-concept-cegis-v29' && runner.os == 'Linux'
-        run: python tools/python-generator/reasoning_assets.py --output "$RUNNER_TEMP/reasoning-cegis/assets" --asset-budget 40 --chain-budget 8 --state-cap 12000
+        run: python tools/python-generator/reasoning_assets.py --output "$RUNNER_TEMP/reasoning-cegis/assets" --asset-budget 40 --chain-budget 8 --state-cap 12000 --interface-budget 160
       - name: Compare history A-star and scale up sparse templates
         if: github.ref_name == 'python-generator-concept-cegis-v29' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_reasoning_scale.py --output "$RUNNER_TEMP/reasoning-cegis/scale" --budget 8 --state-cap 2500

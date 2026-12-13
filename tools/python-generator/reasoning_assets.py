@@ -56,6 +56,67 @@ def seed_ice():
         dict(fixed=True,cells=[[0,0]])],caves=[])],
         ball=dict(z=0,p=[0,3]),waters=[],stones=[],winds=[])
 
+def seed_cave():
+    """Independent JS search regression, not an automatic ASP output."""
+    return dict(n=4,layers=[dict(holes=[[0,0]],blocks=[
+        dict(fixed=False,cells=[[0,0]]),dict(fixed=True,cells=[[0,2]])],
+        caves=[dict(cells=[dict(p=[2,3],openings=[[-1,0]])])])],
+        ball=dict(z=0,p=[1,3]),waters=[],stones=[],winds=[])
+
+def reference_stage():
+    a=seed_ice();a["ball"]["p"]=[1,0]
+    a["layers"].extend([seed_cave()["layers"][0],seed_ice()["layers"][0]])
+    return a
+
+BRIDGE="""
+coord(0..n-1).
+cell(X,Y) :- coord(X),coord(Y).
+1 { cave(X,Y):cell(X,Y) } 1.
+1 { gate(X,Y):cell(X,Y) } 1.
+1 { obstacle(X,Y):cell(X,Y) } 1.
+:- cave(X,Y), gate(X,Y).
+:- cave(X,Y), obstacle(X,Y).
+:- gate(X,Y), obstacle(X,Y).
+:- entrance(X,Y), cave(X,Y).
+:- entrance(X,Y), gate(X,Y).
+:- entrance(X,Y), obstacle(X,Y).
+adj(X,Y,U,V) :- cell(X,Y),cell(U,V), |X-U|+|Y-V|=1.
+:- entrance(X,Y), cave(U,V), not adj(X,Y,U,V).
+% Initial gravity is down; stability is checked by the real engine.
+:- entrance(X,Y), Y<n-1, not gate(X,Y+1), not obstacle(X,Y+1), not cave(X,Y+1).
+orbit(X,Y,X,Y) :- cell(X,Y).
+orbit(X,Y,n-1-Y,X) :- cell(X,Y).
+orbit(X,Y,n-1-X,n-1-Y) :- cell(X,Y).
+orbit(X,Y,Y,n-1-X) :- cell(X,Y).
+possible :- gate(X,Y), orbit(X,Y,U,V), target(U,V).
+:- not possible.
+#show cave/2.
+#show gate/2.
+#show obstacle/2.
+"""
+
+def bridge_proposals(n,entries,exits,budget):
+    """Search entrance-compatible cave structures, not a board enlargement.
+    Exits are only rotation-orbit constraints until exact local proof.
+    The fixed count/shape is a bounded experiment, not a general generator.
+    """
+    import clingo
+    for entry in sorted(set(map(tuple,entries))):
+        facts=f"entrance({entry[0]},{entry[1]}).\n"
+        facts+="\n".join(f"target({x},{y})." for x,y in sorted(set(map(tuple,exits))))
+        ctl=clingo.Control(["--warn=none","0","-c",f"n={n}"])
+        ctl.add("base",[],BRIDGE+"\n"+facts);ctl.ground([("base",[])])
+        with ctl.solve(yield_=True) as h:
+            for index,m in enumerate(h):
+                if index>=budget:break
+                p={a.name:[v.number for v in a.arguments] for a in m.symbols(shown=True)}
+                x,y=p["cave"];dx,dy=entry[0]-x,entry[1]-y
+                yield dict(n=n,layers=[dict(holes=[p["gate"][:]],blocks=[
+                    dict(fixed=False,cells=[p["gate"][:]]),
+                    dict(fixed=True,cells=[p["obstacle"][:]])],
+                    caves=[dict(cells=[dict(p=p["cave"],openings=[[dx,dy]])])])],
+                    ball=dict(z=0,p=list(entry)),waters=[],stones=[],winds=[])
+
 def asset(stage,family,cap):
     if len(stage["layers"])!=1 or not dry(stage):
         raise ValueError("asset domain")
@@ -69,23 +130,36 @@ def asset(stage,family,cap):
                 exit=list(final["ball"]["p"]),path=proof["normal"]["path"],
                 depth=proof["normal"]["depth"],proof=proof),"effect-certified"
 
-def library(n,budget,cap):
-    start=time.perf_counter(); assets=[]; seen=set();counts=Counter()
+def library(n,budget,cap,interface_budget=160):
+    start=time.perf_counter(); assets=[]; seen=set();counts=Counter();sources=Counter()
+    def consider(s,family,source):
+        token=(family,signature(s))
+        if token in seen:return
+        seen.add(token)
+        item,status=asset(s,family,cap)
+        counts[status]+=1;sources[source+":"+status]+=1
+        if item:
+            item.update(id=len(assets),source=source);assets.append(item)
     for family in FAMILIES:
-        candidates=[]
         if family=="ice-vacancy" and n==4:
-            candidates.append(seed_ice())
-        candidates.extend(s for s,_ in proposals(family,n,2,budget))
-        for s in candidates:
+            # Geometry from known seed; enumerate stable entry alternatives,
+            # and prove each separately. Do not assume a different entrance
+            # has the original shortest length or required effect.
+            for geometry in (seed_ice(),reflect(seed_ice())):
+                for y in range(n):
+                    for x in range(n):
+                        variant=deepcopy(geometry);variant["ball"]["p"]=[x,y]
+                        consider(variant,family,"seed-entrance-variant")
+        for s,_ in proposals(family,n,2,budget):
             for variant in (s,reflect(s)):
-                token=(family,signature(variant))
-                if token in seen:continue
-                seen.add(token)
-                item,status=asset(variant,family,cap)
-                counts[status]+=1
-                if item:
-                    item["id"]=len(assets);assets.append(item)
-    return assets,dict(counts=dict(counts),seconds=time.perf_counter()-start,
+                consider(variant,family,"generic-asp")
+        if family=="cave-retreat":
+            ice=[a for a in assets if a["family"]=="ice-vacancy"]
+            entries=[a["exit"] for a in ice];exits=[a["entry"] for a in ice]
+            if entries and exits:
+                for s in bridge_proposals(n,entries,exits,interface_budget):
+                    consider(s,family,"interface-asp")
+    return assets,dict(counts=dict(counts),sources=dict(sources),seconds=time.perf_counter()-start,
                        total=len(seen),certified=len(assets))
 
 CHAIN="""
@@ -161,17 +235,27 @@ def replay_chain(stage,chain):
         milestones.append(dict(step=len(path),layer=z,exit=a["exit"]))
     return dict(path=path,milestones=milestones)
 
-def prove(stage,requirements,cap,witness=None):
+def projected_key(s):
+    """Dry stages cannot rise. The past-layer geometry is observationally
+    irrelevant to all future legal active-layer transitions."""
+    return key({**s,"layers":s["layers"][s["ball"]["z"]:]})
+
+def prove(stage,requirements,cap,witness=None,project=True):
     """Each (layer,family) must be necessary on all globally shortest paths.
     Monitors only accept marks/uses in their designated layer. The dry
     domain prevents the cross-layer capture/freeze comparator issue.
     """
+    if not dry(stage) or any(f not in FAMILIES for _,f in requirements):
+        raise ValueError("projection proof requires dry ice/cave domain")
     root=initial(stage); lower=GateRotations(root)
+    state_key=projected_key if project else key
+    def options(s):
+        return (a for a in actions(s) if not project or a["z"]==s["ball"]["z"])
     def plain(s,m):
-        for a in actions(s):
+        for a in options(s):
             c,_=apply(s,a)
             if not c["failed"]:yield a,c,None
-    normal=a_star(root,key,lambda s:s["clear"],plain,
+    normal=a_star(root,state_key,lambda s:s["clear"],plain,
                   max_depth=len(witness) if witness is not None else None,
                   max_states=cap,heuristic=lower)
     if normal["status"]!="solved":
@@ -181,13 +265,13 @@ def prove(stage,requirements,cap,witness=None):
     checks=[]
     for z,family in requirements:
         def avoiding(s,m):
-            for a in actions(s):
+            for a in options(s):
                 c,_,tr=transition(s,a)
                 if c["failed"]:continue
                 nxt,used=vacancy_monitor(family,s,a,tr,m)
                 if not (used and a["z"]==z):
-                    yield a,c,frozenset(q for q in nxt if q[0]==z)
-        result=a_star(root,key,lambda s:s["clear"],avoiding,frozenset(),
+                    yield a,c,(frozenset() if project and c["ball"]["z"]>z else frozenset(q for q in nxt if q[0]==z))
+        result=a_star(root,state_key,lambda s:s["clear"],avoiding,frozenset(),
                       max_depth=normal["depth"],max_states=cap,heuristic=lower)
         checks.append(dict(layer=z,family=family,**result))
         if result["status"]=="solved":
@@ -197,13 +281,18 @@ def prove(stage,requirements,cap,witness=None):
         if result["status"]!="no-solution-within-depth":raise RuntimeError("unexpected proof status")
     return dict(status="effect-certified",normal=normal,checks=checks)
 
-def run(output,n=4,asset_budget=40,chain_budget=8,cap=12000):
+def run(output,n=4,asset_budget=40,chain_budget=8,cap=12000,interface_budget=160):
     from benchmark_reasoning_scale import add_layer
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if any(output.iterdir()):raise ValueError("use empty output")
-    assets,stats=library(n,asset_budget,cap)
+    assets,stats=library(n,asset_budget,cap,interface_budget)
     (output/"assets.json").write_text(json.dumps(dict(stats=stats,assets=assets),indent=2),encoding="utf-8")
     print("asset library",json.dumps(stats),flush=True)
+    if n==4:
+        fixture=reference_stage()
+        ref=prove(fixture,[(0,"ice-vacancy"),(1,"cave-retreat"),(2,"ice-vacancy")],cap)
+        (output/"reference-28.json").write_text(json.dumps(dict(stage=fixture,proof=ref),indent=2),encoding="utf-8")
+        print("reference composition",json.dumps(dict(status=ref["status"],shortest=ref.get("normal",{}).get("depth"),checks=[c["status"] for c in ref.get("checks",[])])),flush=True)
     reports=[]
     for depth in (2,3):
         rows=[];counts=Counter();baseline_counts=Counter();started=time.perf_counter()
@@ -244,5 +333,6 @@ if __name__=="__main__":
     p.add_argument("--asset-budget",type=int,default=40)
     p.add_argument("--chain-budget",type=int,default=8)
     p.add_argument("--state-cap",type=int,default=12000)
+    p.add_argument("--interface-budget",type=int,default=160)
     a=p.parse_args()
-    run(a.output,a.size,a.asset_budget,a.chain_budget,a.state_cap)
+    run(a.output,a.size,a.asset_budget,a.chain_budget,a.state_cap,a.interface_budget)
