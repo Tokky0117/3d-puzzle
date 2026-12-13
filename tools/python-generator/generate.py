@@ -17,7 +17,7 @@ from vendor.disk_astar import solve as astar
 from vendor.disk_proof import solve as shared_proof
 from vendor.disk_astar_proof import solve as astar_proof
 from vendor.transition_pool import TransitionPool
-from search_adapter import canonical_key, RelaxedRotations, candidate_priority
+from search_adapter import canonical_key, RelaxedRotations, GateRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn, adaptive_quantum
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
 from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
@@ -247,7 +247,7 @@ def generate(c,folder,guard=None):
         if type(workers) is not int or workers<1:
             raise ValueError("transition_workers must be positive")
         if workers>1:
-            if c.get("search_mode","bfs") not in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"):
+            if c.get("search_mode","bfs") not in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof"):
                 raise ValueError("transition_workers>1 requires a shared proof search mode")
             with TransitionPool(labeled_successors,workers) as pool:
                 return _generate(c,folder,guard,pool.expand)
@@ -302,7 +302,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                 last=0.0
                 mode=c.get("search_mode","bfs")
                 upper=witness
-                if mode=="shortened-bounded-astar-proof":
+                if mode in ("shortened-bounded-astar-proof","gate-bounded-astar-proof"):
                     if guard is not None: guard.check(force=True)
                     upper=prepared_upper(stage,witness,work,identity)
                     if upper is not None and len(upper)<c["min_moves"]:
@@ -314,7 +314,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         retain_candidate(folder,c,i,stage,upper,"too-short")
                         return "too-short",None
                 heuristic=None
-                compact=(FastRootCodec(root) if mode in ("fast-bounded-astar-proof","shortened-bounded-astar-proof") else
+                compact=(FastRootCodec(root) if mode in ("fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof") else
                          RootCodec(root) if mode in ("compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof") else None)
                 def search(avoid=None,depth=None):
                     nonlocal last,heuristic
@@ -341,15 +341,15 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         if mode.startswith("binary-"):
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
                         if compact is not None:
-                            args.update(key=compact.key,state_pack=compact.pack,state_unpack=compact.unpack,codec_id=FAST_ROOT_CODEC_ID if mode in ("fast-bounded-astar-proof","shortened-bounded-astar-proof") else ROOT_CODEC_ID)
-                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"):
+                            args.update(key=compact.key,state_pack=compact.pack,state_unpack=compact.unpack,codec_id=FAST_ROOT_CODEC_ID if mode in ("fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof") else ROOT_CODEC_ID)
+                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof"):
                             # The shared search certifies all shortest paths at once.
                             args.pop("max_depth")
                             args.pop("record_path")
                             args.update(successors=labeled_successors,required_events=c["required_events"])
-                            if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"):
-                                if heuristic is None: heuristic=RelaxedRotations(root,access_aware=mode in ("compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"))
-                                if mode in ("bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"): args["upper_witness"]=upper
+                            if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof"):
+                                if heuristic is None: heuristic=GateRotations(root) if mode=="gate-bounded-astar-proof" else RelaxedRotations(root,access_aware=mode in ("compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"))
+                                if mode in ("bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof"): args["upper_witness"]=upper
                                 result=astar_proof(dbpath,root,heuristic=heuristic,batch_successors=batch_successors,**args)
                             else:
                                 result=shared_proof(dbpath,root,batch_successors=batch_successors,**args)
@@ -377,7 +377,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         proofs=[]; status="accepted"
                         for event in c["required_events"]:
                             if event not in events: status="missing:"+event; break
-                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"):
+                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof"):
                                 if event in normal["avoidable_events"]:
                                     status="avoidable:"+event; break
                                 restricted=dict(status="no-solution-within-depth",
@@ -534,7 +534,7 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
-SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof")
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof","gate-bounded-astar-proof")
 
 def add_resource_options(parser):
     parser.add_argument("--min-free-gib",type=int,default=20,
