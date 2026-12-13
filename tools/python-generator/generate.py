@@ -21,7 +21,7 @@ from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
 from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
-from witness_generation import guide
+from witness_generation import guide,guide_chain
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -97,7 +97,7 @@ def load_config(path):
     keep=st.get("keep_search_databases",False)
     if type(keep) is not bool: raise ValueError("keep_search_databases must be boolean")
     construction=stage.get("construction","random")
-    if construction not in ("random","witness"): raise ValueError("invalid stage.construction")
+    if construction not in ("random","witness","witness-chain"): raise ValueError("invalid stage.construction")
     transition_workers=st.get("transition_workers",1)
     if type(transition_workers) is not int or transition_workers<1: raise ValueError("transition_workers must be positive")
     return dict(size=n,layers=depth,count=count,seed=seed,construction=construction,transition_workers=transition_workers,ordinary_cells=cells,
@@ -185,8 +185,11 @@ def prepare_candidate(c,index):
     stage=candidate(c,index)
     # Retain unmodified random candidates on even indices. Odd indices
     # may use a replay-verified last-hole proposal; failed probes fall back.
-    if c.get("construction","random")=="witness" and index%2:
-        return guide(stage,c,index)
+    if index%2:
+        if c.get("construction","random")=="witness-chain":
+            return guide_chain(stage,c,index)
+        if c.get("construction","random")=="witness":
+            return guide(stage,c,index)
     return stage,None
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
@@ -385,7 +388,7 @@ def _screen_candidate(c,i):
     try: root=initial(stage)
     except UnstableStart: return (), "unstable"
     priority,rejected=candidate_priority(root,c)
-    if c.get("construction","random")=="witness" and rejected is None:
+    if c.get("construction","random") in ("witness","witness-chain") and rejected is None:
         priority=(int(witness is None),*priority)
     return priority,rejected
 
