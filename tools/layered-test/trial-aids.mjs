@@ -8,14 +8,14 @@ const validAction=(a,n,count)=>a&&Number.isInteger(a.z)&&a.z>=0&&a.z<count&&(
  a.kind==='rotate'&&(a.d===1||a.d===-1)||
  a.kind==='move'&&Number.isInteger(a.i)&&a.i>=0&&Number.isInteger(a.d)&&a.d>=0&&a.d<=3||
  a.kind==='insert'&&a.z===0&&Array.isArray(a.p)&&a.p.length===2&&a.p.every(x=>Number.isInteger(x)&&x>=0&&x<n));
-export function replayCheckpoint(E,stage,actions){
+export function replayCheckpoint(E,stage,actions,{keepHistory=true}={}){
  if(!Array.isArray(actions)||actions.length>MAX_CHECKPOINT_MOVES)return null;
  try{
   let state=E.initialFormal(stage);const history=[];
   for(const a of actions){
    if(state.clear||!validAction(a,stage.n,stage.layers.length))return null;
    const r=E.tryAct(state,a);if(r.status!=='ok')return null;
-   history.push(E.clone(state));
+   if(keepHistory)history.push(E.clone(state));
    if(a.kind==='rotate')r.state.layers[a.z].woodTurn=((state.layers[a.z].woodTurn||0)+a.d+4)%4;
    state=r.state;
   }
@@ -62,6 +62,40 @@ export function createAidStore(storage,stages){
   restore(id,E){
    if(!stageMap.has(id)||!row(id).checkpoint||row(id).point===null)return null;
    return replayCheckpoint(E,stageMap.get(id),row(id).point);
+  }
+ };
+}
+
+// Current policy: one unconditional checkpoint per stage. The old aid store
+// remains for historical regression only; its unlock flags are not consulted.
+export const CHECKPOINT_KEY='layered-puzzle:checkpoints:v1';
+export function createCheckpointStore(storage,stages){
+ const stageMap=new Map(stages.filter(s=>s.id).map(s=>[s.id,s]));
+ const rows=new Map(),io=createGameStorage(storage,CHECKPOINT_KEY,{invalidReadUnavailable:true});
+ const saved=io.read(),old=createGameStorage(storage,AID_KEY).read();
+ const valid=(st,point)=>Array.isArray(point)&&point.length<=MAX_CHECKPOINT_MOVES&&point.every(a=>validAction(a,st.n,st.layers.length));
+ for(const [id,st] of stageMap){
+  const point=saved?.version===1?saved.records?.[id]:null;
+  const legacy=old?.version===1?old.records?.[id]?.point:null;
+  if(valid(st,point))rows.set(id,copy(point));
+  else if(valid(st,legacy))rows.set(id,copy(legacy));
+ }
+ return {
+  get available(){return io.available;},
+  hasPoint(id){return rows.has(id);},
+  save(id,state,actions,E){
+   const st=stageMap.get(id);
+   if(!st||state.clear||state.failed||!valid(st,actions)||actions.length!==state.moves)return false;
+   const replay=replayCheckpoint(E,st,actions,{keepHistory:false});
+   if(!replay||replay.state.failed)return false;
+   const next=new Map(rows);next.set(id,copy(actions));
+   if(!io.write({version:1,records:Object.fromEntries(next)}))return false;
+   rows.set(id,copy(actions));return true;
+  },
+  restore(id,E){
+   if(!stageMap.has(id)||!rows.has(id))return null;
+   const r=replayCheckpoint(E,stageMap.get(id),rows.get(id),{keepHistory:false});
+   return r&&!r.state.failed?r:null;
   }
  };
 }
