@@ -1,3 +1,4 @@
+import {resolveMoves} from './natural-move-resolution.mjs';
 // Experimental game-specific natural gimmick physics. Not wired to prototype 28.
 // Fixed +y side gravity and fixed exterior wind sources; full stage actions, Rust and rendering are not implemented.
 // Exit policies are explicit comparison options, not a final rule.
@@ -139,7 +140,7 @@ export function createNaturalPhysics(){
   function step(kind){
    const bs=bodies().sort((a,b)=>a.key.localeCompare(b.key));
    const map=new Map(bs.map(b=>[pos(b.o),b])),field=kind==="slide"?windField(s):null;
-   const candidates=new Map(),claims=new Map(),breaks=new Map(),directions=new Map();
+   const claims=new Map(),breaks=new Map(),directions=new Map();
    for(const b of bs){
     const choice=field?windChoice(field.get(pos(b.o))):{d:null,distance:0,alignment:0};
     const direction=kind==="fall"?"fall":choice.d?"slide:"+choice.d.join(","):null;
@@ -157,36 +158,13 @@ export function createNaturalPhysics(){
     const proposal={b,q,choice};
     const k=pos(q),list=claims.get(k)||[];list.push(proposal);claims.set(k,list);
    }
-   // Resolve same-target claims from the pre-step field. No wind loses to wind;
-   // equal distance and alignment stops every tied leading claimant.
-   for(const list of claims.values()){
-    list.sort((a,b)=>a.choice.distance===b.choice.distance?b.choice.alignment-a.choice.alignment:a.choice.distance<b.choice.distance?-1:1);
-    const [a,b]=list;
-    if(b&&a.choice.distance===b.choice.distance&&a.choice.alignment===b.choice.alignment)continue;
-    candidates.set(a.b.key,a);
-   }
-   const memo=new Map(),visiting=new Set(),ring=new Set(),stack=[];
-   const canCapture=(b,next)=>(b.type==="ball"&&next.type==="water"&&!next.held)||(b.type==="water"&&!b.held&&next.type==="ball");
-   function canMove(k){
-    if(memo.has(k))return memo.get(k);
-    if(visiting.has(k)){
-     // Occupied rings do not exchange positions; prohibit every ring member,
-     // including a potential capture across a two-body swap.
-     for(const member of stack.slice(stack.indexOf(k)))ring.add(member);
-     return false;
-    }
-    const p=candidates.get(k);if(!p)return false;
-    visiting.add(k);stack.push(k);
-    const next=map.get(pos(p.q));let ok=!next;
-    if(next){
-     const leaves=candidates.has(next.key)&&canMove(next.key);
-     ok=leaves||canCapture(p.b,next);
-    }
-    if(ring.has(k))ok=false;
-    stack.pop();visiting.delete(k);memo.set(k,ok);return ok;
-   }
-   const moving=new Map();
-   for(const [k,p] of candidates)if(canMove(k))moving.set(k,p.q);
+   const proposals=[...claims.values()].flat().map(({b,q,choice})=>{
+    const next=map.get(pos(q));
+    return {id:b.key,target:pos(q),distance:choice.distance,alignment:choice.alignment,occupant:next?.key??null,
+     canCapture:!!next&&((b.type==="ball"&&next.type==="water"&&!next.held)||(b.type==="water"&&!b.held&&next.type==="ball"))};
+   });
+   const destinations=new Map([...claims.values()].flat().map(p=>[p.b.key,p.q]));
+   const moving=new Map(resolveMoves(proposals).map(k=>[k,destinations.get(k)]));
    for(const [k,q] of moving){
     const obstacle=breaks.get(k);if(!obstacle)continue;
     s.layers[q.z].blocks.splice(s.layers[q.z].blocks.indexOf(obstacle),1);
