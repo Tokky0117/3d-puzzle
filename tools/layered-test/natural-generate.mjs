@@ -123,7 +123,8 @@ export function generateNaturalStages(input={}){
  const options={seed:1,n:3,depth:1,required:['ice-break'],attempts:2000,cap:2000,count:1,minMoves:3,maxMoves:12,movableSize:1,layout:'scatter',...input};
  const {seed,n,depth,required,attempts,cap,count,minMoves,maxMoves,movableSize,layout}=options;
  if(![seed,n,depth,attempts,cap,count,minMoves,maxMoves].every(Number.isInteger)||
-    seed<0||seed>0xffffffff||n<3||n>12||depth<1||depth>3||attempts<1||cap<1||count<1||
+    seed<0||seed>0xffffffff||n<3||n>12||depth<1||depth>(options.experimentalDepth===true?5:3)||
+    (options.experimentalDepth!==undefined&&typeof options.experimentalDepth!=='boolean')||attempts<1||cap<1||count<1||
     minMoves<1||maxMoves<minMoves||![1,2].includes(movableSize)||!['scatter','covered-exit'].includes(layout)||
     !Array.isArray(required)||!required.length||
     new Set(required).size!==required.length||required.some(event=>!naturalProofEvents.includes(event))||
