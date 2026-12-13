@@ -25,3 +25,12 @@ jobs:
           rustc --edition=2021 --test tools/pc-solver/src/natural_move_resolution.rs -o /tmp/natural-move-test
           /tmp/natural-move-test
       - run: cargo test --manifest-path tools/pc-solver/Cargo.toml natural_move_resolution
+  rust-physics-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: cargo build --manifest-path tools/pc-solver/Cargo.toml --bin natural_physics
+      - run: node tools/layered-test/natural-rust-parity-test.mjs tools/pc-solver/target/debug/natural_physics
