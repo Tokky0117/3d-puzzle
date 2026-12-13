@@ -30,7 +30,7 @@ class ExpansionSlice:
 def initial_schedule(offset=0):
     return dict(next_candidate=offset,round=0,pending={},queue=[],paused_slices=0)
 
-def open_round(state,*,admit,stride,classify):
+def open_round(state,*,admit,stride,classify,adaptive=False):
     """Admit deterministic candidate indices; classify returns (rank,rejection).
     Rejection must be supported by the caller's exact precheck, not a score.
     Return rejected indices/statuses. Every pending index is queued once.
@@ -39,7 +39,8 @@ def open_round(state,*,admit,stride,classify):
     if type(admit) is not int or admit<1 or type(stride) is not int or stride<1:
         raise ValueError("invalid admission settings")
     rejected=[]
-    for _ in range(admit):
+    count=admission_count(state,admit) if adaptive else admit
+    for _ in range(count):
         i=state["next_candidate"]
         rank,status=classify(i)
         if status is None:
@@ -50,6 +51,13 @@ def open_round(state,*,admit,stride,classify):
     state["round"]+=1
     state["queue"]=sorted((int(k) for k in state["pending"]),
                           key=lambda i:(state["pending"][str(i)],i))
+    if adaptive:
+        q=state["queue"]
+        if q:
+            cutoff=q[max(1,len(q)//4)-1]
+            state["boost_cutoff"]=[state["pending"][str(cutoff)],cutoff]
+        else:
+            state["boost_cutoff"]=None
     return rejected
 
 def finish_turn(state,index,*,completed):
@@ -58,3 +66,36 @@ def finish_turn(state,index,*,completed):
     state["queue"].pop(0)
     if completed: del state["pending"][str(index)]
     else: state["paused_slices"]+=1
+
+
+def admission_count(state,admit):
+    """Dampen admissions when pending searches accumulate.
+
+    No maximum backlog or candidate limit. When pending is unchanged,
+    the finite period guarantees another admission. If admissions stop,
+    pending can only decrease, so admission cannot stop permanently.
+    """
+    if type(admit) is not int or admit<1:
+        raise ValueError("invalid admission settings")
+    target=8*admit
+    period=max(1,(len(state["pending"])+target-1)//target)
+    return admit if state["round"]%period==0 else 0
+
+
+def adaptive_quantum(state,index,base):
+    """Give the highest-ranked quarter twice the base slice.
+
+    Every queued candidate still receives at least the base slice in
+    every round. The preference is not evidence of infeasibility.
+    """
+    if type(base) is not int or base<1:
+        raise ValueError("invalid base quantum")
+    if str(index) not in state["pending"]:
+        raise ValueError("candidate is not pending")
+    # Freeze the rank cutoff for the entire round, including after resume.
+    # Constant-time selection avoids rescanning the growing pending set.
+    cutoff=state.get("boost_cutoff")
+    if cutoff is None:
+        return base
+    rank=(state["pending"][str(index)],index)
+    return base*2 if rank<=(cutoff[0],cutoff[1]) else base
