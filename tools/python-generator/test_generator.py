@@ -331,6 +331,43 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertTrue((target/"stage-0001.json").exists())
 
+    def test_witness_construction(self):
+        from generate import prepare_candidate
+        from witness_generation import guide,propose_goal,replay
+        c=load_config(HERE/"example.toml")
+        c.update(size=3,layers=1,ordinary_cells=[0],movable_cells=[0],
+                 gimmicks=dict(ice=0,water=0,stone=0,cave=0,wind=0),
+                 required_events=[],min_moves=1,construction="witness")
+        found=0
+        for i in range(24):
+            original=candidate(c,i)
+            stage,witness=prepare_candidate(c,i)
+            self.assertEqual((stage,witness),prepare_candidate(c,i))
+            if i%2==0:
+                self.assertEqual(stage,original)
+                self.assertIsNone(witness)
+            if witness is None:
+                self.assertEqual(stage,original)
+                continue
+            found+=1
+            self.assertEqual(replay(stage,witness,set(),1),witness)
+            # Only the last hole may change; all initial counts remain exact.
+            import copy
+            restored=copy.deepcopy(stage)
+            restored["layers"][-1]["holes"]=original["layers"][-1]["holes"]
+            self.assertEqual(restored,original)
+            with tempfile.TemporaryDirectory() as d:
+                root=initial(stage)
+                result=solve(Path(d)/"check.sqlite",root,signature="witness",
+                    key=key,goal=lambda s:s["clear"],successors=successors)
+                self.assertEqual(result["status"],"solved")
+                self.assertLessEqual(len(result["path"]),len(witness))
+        self.assertGreater(found,0)
+        base=dict(n=3,layers=[dict(holes=[[0,0]],blocks=[],caves=[])],
+                  ball=dict(z=0,p=[1,2]),waters=[],stones=[],winds=[])
+        self.assertEqual(propose_goal(base,[1,0],1)["layers"][-1]["holes"],[[0,1]])
+        self.assertIsNone(propose_goal(base,[1,2],0))
+
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")
         c.update(gimmicks=dict(ice=2,water=2,stone=1,cave=2,wind=2))
