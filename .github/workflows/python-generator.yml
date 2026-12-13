@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -169,6 +169,15 @@ jobs:
         run: |
           git show 9d06e01cfd0171618d14a2845e269978c3fbe9aa:tools/python-generator/natural_rules.py > "$RUNNER_TEMP/baseline_physics.py"
           python tools/python-generator/benchmark_physics.py --baseline "$RUNNER_TEMP/baseline_physics.py"
+      - name: Audit targeted witness construction
+        if: github.ref_name == 'python-generator-targeted-v18'
+        run: |
+          sed '/^\[stage\]$/a construction = "witness-targeted"' tools/python-generator/example.toml > targeted.toml
+          python tools/python-generator/parallel.py targeted.toml --output "$RUNNER_TEMP/generated-targeted" --search fast-bounded-astar-proof --workers 2 --schedule adaptive --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-targeted/stage-0001.json" --verify-certificate
+      - name: Compare targeted witness success
+        if: github.ref_name == 'python-generator-targeted-v18' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_witness_targeted.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
