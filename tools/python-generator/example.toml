@@ -1,0 +1,26 @@
+# PCステージ生成条件（Python 3.11以上）
+[stage]
+size = 4          # 正方形の一辺（3～12）
+layers = 2        # 層数（1～5、4～5は実験扱い）
+count = 1         # 証明済みステージを何問出力するか
+seed = 24         # 同条件・同版の再現用
+
+[blocks]
+fill_percent = 12.5  # 通常積み木のセル占有率。層別なら [12.5, 25]
+movable_percent = 100 # 通常積み木のうち可動セルの割合。層別指定可
+shapes = ["single", "domino", "L3"] # 許可形状、回転・反転あり
+
+[gimmicks]
+ice = 1
+water = 0
+stone = 0
+cave = 0
+wind = 0
+
+[proof]
+required_events = ["ice-break"] # 最短解での必須現象。[] はクリア可能性のみ
+min_moves = 1                 # 面白さ・難易度評価はここでは行わない
+
+[storage]
+keep_search_databases = false # 証明終了後の探索DBを残すか。進行中のDBは保持
+transaction_batch = 128       # 中断時の再計算単位。探索上限ではない
