@@ -217,6 +217,12 @@ def _generate(c,folder):
         run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":0,
              "accepted":[],"stats":{}}
         atomic_json(manifest,run)
+    # A crash after persisting the manifest but before cleanup must not
+    # strand old search databases. The exclusive output lock is held here.
+    if not c["keep_search_databases"] and (folder/"work").exists():
+        for stale in (folder/"work").iterdir():
+            if stale.is_dir() and stale.name.isdecimal() and int(stale.name)<run["next_candidate"]:
+                shutil.rmtree(stale)
     while len(run["accepted"])<c["count"]:
         i=run["next_candidate"]; stage=candidate(c,i); status="packing"; record=None
         work=folder/"work"/str(i)
@@ -237,9 +243,22 @@ def _generate(c,folder):
                             now=time.monotonic()
                             if now-last>=5 or report["status"]!="running":
                                 print("candidate",i,label,report,flush=True); last=now
-                        return solve(work/(label+".sqlite"),root,signature={"run":identity,"candidate":i,"avoid":avoid},
-                            key=key,goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
-                            max_depth=depth,batch_size=c["transaction_batch"],progress=progress)
+                        dbpath=work/(label+".sqlite")
+                        summary=work/(label+".result.json")
+                        if summary.exists():
+                            result=json.loads(summary.read_text(encoding="utf-8"))
+                        else:
+                            result=solve(dbpath,root,signature={"run":identity,"candidate":i,"avoid":avoid},
+                                key=key,goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
+                                max_depth=depth,batch_size=c["transaction_batch"],progress=progress,
+                                record_path=avoid is None)
+                            # Persist the completed proof/witness before removing its
+                            # DB. On interruption, resume from the small summary.
+                            atomic_json(summary,result)
+                        if not c["keep_search_databases"]:
+                            for suffix in ("","-wal","-shm"):
+                                Path(str(dbpath)+suffix).unlink(missing_ok=True)
+                        return result
                     normal=search()
                     status=normal["status"]
                     if status=="solved":

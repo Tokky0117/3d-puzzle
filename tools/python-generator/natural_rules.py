@@ -99,12 +99,14 @@ def validate(s):
     if s.get("heldBy") is not None and not any(o["id"]==s["heldBy"] and pos(o)==ball for o in s.get("waters",[])):
         raise ValueError("bad held treasure")
 
-def wind_choices(s,z):
+def wind_choices(s,z,block_at=None,cave_at=None):
+    block_at=block_at or (lambda q:block(s,q))
+    cave_at=cave_at or (lambda q:cave(s,q))
     hits={}
     for w in sources(s):
         p=tuple(w["p"]); d=tuple(w["d"]); distance=1; seen=set()
-        while inside(s,(z,*p)) and block(s,(z,*p)) is None:
-            c=cave(s,(z,*p)); incoming=neg(d)
+        while inside(s,(z,*p)) and block_at((z,*p)) is None:
+            c=cave_at((z,*p)); incoming=neg(d)
             if c is not None and not opens(c,incoming): break
             outgoing=d if c is None else next((tuple(v) for v in c["openings"] if tuple(v)!=incoming),None)
             token=(p,d)
@@ -133,6 +135,24 @@ def wind_choices(s,z):
 def settle(s):
     """Settle an owned, validated board. Return state plus event/proof names."""
     events=set(); seen=set(); momentum={}; wind_cache={}
+    # The board is owned by this settle call. Geometry is stable between
+    # ice breaks/freezes, so direct occupancy lookup avoids repeated scans.
+    holes={(z,*p) for z,l in enumerate(s["layers"]) for p in l["holes"]}
+    caves={(z,*c["p"]):c for z,l in enumerate(s["layers"])
+           for g in l.get("caves",[]) for c in g["cells"]}
+    block_index=None
+    def block_at(q):
+        nonlocal block_index
+        if block_index is None:
+            block_index={(z,*p):b for z,l in enumerate(s["layers"])
+                         for b in l["blocks"] for p in b["cells"]}
+        return block_index.get(q)
+    def cave_at(q): return caves.get(q)
+    def passable(q,t,kind):
+        a,b=cave_at(q),cave_at(t)
+        if a is None and b is None: return True
+        d=(t[1]-q[1],t[2]-q[2])
+        return kind=="ball" and q[0]==t[0] and d in DIRS and (a is None or opens(a,d)) and (b is None or opens(b,neg(d)))
     s.setdefault("waters",[]); s.setdefault("stones",[]); s.setdefault("heldBy",None)
     s.setdefault("clear",False); s.setdefault("failed",False)
     def capture():
@@ -144,6 +164,8 @@ def settle(s):
     def prune():
         if not support(): s.pop("riseSupport",None)
     def board_changed():
+        nonlocal block_index
+        block_index=None
         seen.clear(); wind_cache.clear()
     capture(); prune()
     def step(kind):
@@ -156,17 +178,17 @@ def settle(s):
         for actor,typ,o,held in bodies:
             q=pos(o); z,x,y=q
             if kind=="wind":
-                if z not in wind_cache: wind_cache[z]=wind_choices(s,z)
+                if z not in wind_cache: wind_cache[z]=wind_choices(s,z,block_at,cave_at)
                 d,dist,alignment=wind_cache[z].get(q,(None,float("inf"),0))
             else: d,dist,alignment=(None if kind=="fall" else GRAVITY),0,0
             direction="fall" if kind=="fall" else (d if d is not None else None)
             directions[actor]=direction
             if kind!="fall" and d is None: continue
             target=(z+1,x,y) if kind=="fall" else (z,*add((x,y),d))
-            if kind=="fall" and (not hole(s,q) or cave(s,q) is not None or (typ=="ball" and support())): continue
+            if kind=="fall" and (q not in holes or cave_at(q) is not None or (typ=="ball" and support())): continue
             if target[0]!=len(s["layers"]):
-                if not inside(s,target) or not passage(s,q,target,typ): continue
-                obstacle=block(s,target)
+                if not inside(s,target) or not passable(q,target,typ): continue
+                obstacle=block_at(target)
                 if obstacle is not None and obstacle.get("ice") and typ=="water":
                     freezes.append(((actor,typ,o,held),target)); continue
                 if obstacle is not None and not (obstacle.get("ice") and typ in ("ball","stone") and momentum.get(actor)==direction): continue
@@ -220,7 +242,7 @@ def settle(s):
                 if typ=="stone": s["stones"]=[w for w in s["stones"] if w["id"]!=o["id"]]
                 if typ=="ball" or held: s["clear"]=True; s["heldBy"]=None
             else:
-                if typ=="ball" and kind!="fall" and cave(s,pos(o)) is not None and cave(s,q) is None: events.add("cave-exit")
+                if typ=="ball" and kind!="fall" and cave_at(pos(o)) is not None and cave_at(q) is None: events.add("cave-exit")
                 o.update(point(q))
                 if held: s["ball"]=point(q)
         if not s["clear"]:
@@ -235,7 +257,7 @@ def settle(s):
         z,x,y=pos(s["ball"])
         if s["heldBy"] is None or z==0: return False
         q=(z-1,x,y)
-        if not hole(s,q) or block(s,q) is not None or cave(s,q) is not None or any(pos(o)==q for o in s["stones"]): return False
+        if q not in holes or block_at(q) is not None or cave_at(q) is not None or any(pos(o)==q for o in s["stones"]): return False
         carrier=s["heldBy"]; s["ball"]=point(q); capture(); s["riseSupport"]=carrier
         prune(); momentum.pop("ball",None); events.add("rise"); return True
     phase="fall"
@@ -266,16 +288,25 @@ def actions(s):
     for z in range(s["ball"]["z"]+1):
         for d in (-1,1): yield {"kind":"rotate","z":z,"d":d}
         l=s["layers"][z]
+        occupied={tuple(p) for b in l["blocks"] for p in b["cells"]}
+        cave_cells={tuple(c["p"]) for g in l.get("caves",[]) for c in g["cells"]}
         for i,b in enumerate(l["blocks"]):
             if b["fixed"] or b.get("ice"): continue
-            blocked={tuple(p) for j,other in enumerate(l["blocks"]) if i!=j for p in other["cells"]}
+            blocked=occupied-{tuple(p) for p in b["cells"]}
             for d,v in enumerate(DIRS):
-                if all(inside(s,(z,*q)) and q not in blocked and cave(s,(z,*q)) is None and (z,*q) not in actors
+                if all(inside(s,(z,*q)) and q not in blocked and q not in cave_cells and (z,*q) not in actors
                        for q in (add(p,v) for p in b["cells"])):
                     yield {"kind":"move","z":z,"i":i,"d":d}
 
+def clone_json(value):
+    # All engine states are JSON trees; avoid deepcopy dispatch and memo
+    # overhead while still returning an independent mutable state.
+    if type(value) is dict: return {k:clone_json(v) for k,v in value.items()}
+    if type(value) is list: return [clone_json(v) for v in value]
+    return value
+
 def apply(s,a):
-    t=deepcopy(s); z=a["z"]; l=t["layers"][z]; d=a["d"]; n=t["n"]
+    t=clone_json(s); z=a["z"]; l=t["layers"][z]; d=a["d"]; n=t["n"]
     if a["kind"]=="move":
         b=l["blocks"][a["i"]]; b["cells"]=[list(add(p,DIRS[d])) for p in b["cells"]]
     else:

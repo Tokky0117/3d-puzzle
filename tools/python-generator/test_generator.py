@@ -32,6 +32,10 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(solve(Path(d)/"bound.sqlite",0,max_depth=4,**args)["status"],"no-solution-within-depth")
             dead=solve(Path(d)/"dead.sqlite",0,signature="dead",key=encode,goal=lambda s:False,successors=lambda s:[(1,1-s)])
             self.assertEqual(dead,{"status":"unsolvable","path":[],"expanded":2,"visited":2})
+            reach=solve(Path(d)/"proof.sqlite",0,record_path=False,**args)
+            self.assertEqual(reach,{**answer,"path":[]})
+            self.assertEqual(solve(Path(d)/"proof.sqlite",0,record_path=False,**args),reach)
+            with self.assertRaises(ValueError): solve(Path(d)/"proof.sqlite",0,**args)
 
     def test_generation(self):
         with tempfile.TemporaryDirectory() as d:
@@ -45,6 +49,7 @@ class EngineTests(unittest.TestCase):
             result=generate(c,folder)
             self.assertEqual(len(result["accepted"]),1)
             self.assertEqual(result,generate(c,folder))
+            self.assertFalse(any((folder/"work").glob("**/*.sqlite")))
             report=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
             self.assertEqual(report["quality"],"not-evaluated")
             state=initial(report["stage"])
@@ -75,10 +80,12 @@ class EngineTests(unittest.TestCase):
                 for i,expected in enumerate(case["steps"]):
                     self.assertEqual(s,expected["state"])
                     self.assertEqual(list(actions(s)),[x["action"] for x in expected["actions"]])
+                    original=encode(s)
                     for edge in expected["actions"]:
                         t,events=apply(s,edge["action"])
                         self.assertEqual(t,edge["state"])
                         self.assertEqual(sorted(events),edge["events"])
+                        self.assertEqual(encode(s),original)
                     if i<len(case["path"]): s,_=apply(s,case["path"][i])
                 if case["name"] in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0","12x12 five-layer mixed"):
                     with tempfile.TemporaryDirectory() as folder:
@@ -86,7 +93,7 @@ class EngineTests(unittest.TestCase):
                         def search(event=None,depth=None):
                             return solve(Path(folder)/(str(event)+".sqlite"),root,
                                 signature=case["name"]+str(event),key=key,goal=lambda s:s["clear"],
-                                successors=lambda s:successors(s,event),max_depth=depth)
+                                successors=lambda s:successors(s,event),max_depth=depth,record_path=event is None)
                         actual=search()
                         self.assertEqual(actual["path"],case["path"])
                         self.assertEqual({k:v for k,v in actual.items() if k!="path"},

@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -24,6 +26,12 @@ jobs:
       - run: python tools/python-generator/test_generator.py
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example"
       - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json" --verify-certificate
+      - name: Compare v0.1 and v0.2 on the same 8x8 candidate
+        if: github.ref_name == 'python-generator-performance-work'
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive d130794c33b32e03233603fe01c719cbdd9363d6 tools/python-generator | tar -x -C "$RUNNER_TEMP/baseline"
+          python tools/python-generator/benchmark.py --baseline "$RUNNER_TEMP/baseline/tools/python-generator" --expanded 2048
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example
