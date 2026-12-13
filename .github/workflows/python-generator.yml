@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -39,7 +39,7 @@ jobs:
           git archive d130794c33b32e03233603fe01c719cbdd9363d6 tools/python-generator | tar -x -C "$RUNNER_TEMP/baseline"
           python tools/python-generator/benchmark.py --baseline "$RUNNER_TEMP/baseline/tools/python-generator" --expanded 2048
       - name: Audit optimized search certificates
-        if: github.ref_name == 'python-generator-search-v03'
+        if: github.ref_name == 'python-generator-search-v03' || github.ref_name == 'python-generator-schedule-v04'
         run: |
           python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-astar" --search astar
           node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-astar/stage-0001.json" --verify-certificate
@@ -48,6 +48,14 @@ jobs:
       - name: Compare exact search modes
         if: github.ref_name == 'python-generator-search-v03' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_search.py --expanded 2048
+      - name: Audit fair scheduling with exact A*
+        if: github.ref_name == 'python-generator-schedule-v04'
+        run: |
+          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-fair" --search astar --schedule fair --slice-expansions 64 --admit-candidates 2
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-fair/stage-0001.json" --verify-certificate
+      - name: Measure candidate screen on 8x8
+        if: github.ref_name == 'python-generator-schedule-v04' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_schedule.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}

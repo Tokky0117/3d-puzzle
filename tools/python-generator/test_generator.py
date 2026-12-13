@@ -90,6 +90,14 @@ class EngineTests(unittest.TestCase):
                 for a in record["path"]: state,_=apply(state,a)
                 self.assertTrue(state["clear"])
             with self.assertRaises(ValueError): parallel(p,fast,2,"bfs")
+            fair=Path(d)/"fair-parallel"
+            result=parallel(p,fair,2,"astar","fair",2,2)
+            self.assertEqual(len(result["accepted"]),2)
+            for r in result["accepted"]:
+                record=json.loads((fair/r["file"]).read_text(encoding="utf-8"))
+                self.assertEqual(record["conditions"]["schedule_mode"],"fair")
+                self.assertEqual(record["candidate"]%2,r["worker"])
+            self.assertFalse(any((fair/"workers").glob("**/*.sqlite")))
     def test_optimized_search(self):
         from search_adapter import canonical_key,RelaxedRotations
         from vendor.disk_astar import solve as astar
@@ -148,6 +156,65 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_fair_generation_resume(self):
+        import generate as engine
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"conditions.toml"
+            p.write_text('[stage]\nsize=3\nlayers=1\ncount=2\nseed=24\n[blocks]\nfill_percent=0\nshapes=["single"]\n[storage]\ntransaction_batch=1\n',encoding="utf-8")
+            c=engine.schedule_config(load_config(p),"fair",1,2)
+            folder=Path(d)/"fair"
+            original=engine._evaluate_candidate
+            calls=[]
+            def interrupt_second(*a,**kw):
+                calls.append(a[3])
+                if len(calls)==2: raise KeyboardInterrupt()
+                return original(*a,**kw)
+            with patch.object(engine,"_evaluate_candidate",side_effect=interrupt_second):
+                with self.assertRaises(KeyboardInterrupt): generate(c,folder)
+            saved=json.loads((folder/"run.json").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(saved["schedule"]["paused_slices"],1)
+            self.assertTrue(any((folder/"work").glob("**/*.sqlite")))
+            self.assertNotEqual(calls[0],calls[1])
+            result=generate(c,folder)
+            self.assertEqual(len(result["accepted"]),2)
+            self.assertEqual(result,generate(c,folder))
+            self.assertFalse((folder/"work").exists())
+            for r in result["accepted"]:
+                record=json.loads((folder/r["file"]).read_text(encoding="utf-8"))
+                root=initial(record["stage"]); state=root
+                for a in record["path"]: state,_=apply(state,a)
+                self.assertTrue(state["clear"])
+                audit=solve(Path(d)/(r["stage_id"]+".sqlite"),root,signature="audit",key=key,
+                            goal=lambda s:s["clear"],successors=successors)
+                self.assertEqual(len(audit["path"]),record["shortest"])
+            with self.assertRaises(ValueError): generate({**c,"slice_expansions":2},folder)
+
+    def test_exact_candidate_screen(self):
+        from search_adapter import candidate_priority
+        c=load_config(HERE/"example.toml")
+        c.update(size=3,layers=1,ordinary_cells=[0],movable_cells=[0],
+                 gimmicks=dict(ice=0,water=0,stone=0,cave=0,wind=0),
+                 required_events=[],min_moves=2)
+        rejected=0
+        with tempfile.TemporaryDirectory() as d:
+            for i in range(20):
+                stage=candidate(c,i)
+                try: root=initial(stage)
+                except UnstableStart: continue
+                rank,status=candidate_priority(root,c)
+                if status=="too-short":
+                    result=solve(Path(d)/(str(i)+".sqlite"),root,signature="screen",key=key,
+                                 goal=lambda s:s["clear"],successors=successors)
+                    self.assertEqual(len(result["path"]),1)
+                    rejected+=1
+                elif status=="unsolvable":
+                    self.assertFalse(list(successors(root)))
+                else:
+                    self.assertIsNone(status)
+                    self.assertTrue(rank)
+        self.assertGreater(rejected,0)
+
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")
         c.update(gimmicks=dict(ice=2,water=2,stone=1,cave=2,wind=2))

@@ -14,7 +14,8 @@ from pathlib import Path
 from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, successors, apply
 from vendor.disk_bfs import solve, encode
 from vendor.disk_astar import solve as astar
-from search_adapter import canonical_key, RelaxedRotations
+from search_adapter import canonical_key, RelaxedRotations, candidate_priority
+from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -172,7 +173,7 @@ def candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -227,87 +228,157 @@ def _generate(c,folder):
         run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":c.get("candidate_offset",0),
              "accepted":[],"stats":{}}
         atomic_json(manifest,run)
-    # A crash after persisting the manifest but before cleanup must not
-    # strand old search databases. The exclusive output lock is held here.
+    fair=c.get("schedule_mode","serial")=="fair"
+    if fair and "schedule" not in run:
+        run["schedule"]=initial_schedule(run["next_candidate"])
+        atomic_json(manifest,run)
+    # Resume cleanup must preserve old pending searches in fair mode.
     if not c["keep_search_databases"] and (folder/"work").exists():
         for stale in (folder/"work").iterdir():
-            if stale.is_dir() and stale.name.isdecimal() and int(stale.name)<run["next_candidate"]:
-                shutil.rmtree(stale)
+            if stale.is_dir() and stale.name.isdecimal():
+                obsolete=(stale.name not in run["schedule"]["pending"] and
+                          int(stale.name)<run["next_candidate"]) if fair else int(stale.name)<run["next_candidate"]
+                if obsolete: shutil.rmtree(stale)
+    if fair:
+        return _generate_fair(c,folder,manifest,run,identity)
     while len(run["accepted"])<c["count"]:
-        i=run["next_candidate"]; stage=candidate(c,i); status="packing"; record=None
-        work=folder/"work"/str(i)
-        if stage is not None:
-            try: root=initial(stage)
-            except UnstableStart: status="unstable"
-            else:
-                stage_id=digest(stage)
-                if any(x["stage_id"]==stage_id for x in run["accepted"]): status="duplicate"
-                else:
-                    last=0.0
-                    mode=c.get("search_mode","bfs")
-                    heuristic=None
-                    def search(avoid=None,depth=None):
-                        nonlocal last,heuristic
-                        last=0.0
-                        label=avoid or "normal"
-                        def progress(report):
-                            nonlocal last
-                            now=time.monotonic()
-                            if now-last>=5 or report["status"]!="running":
-                                print("candidate",i,label,report,flush=True); last=now
-                        dbpath=work/(label+".sqlite")
-                        summary=work/(label+".result.json")
-                        if summary.exists():
-                            result=json.loads(summary.read_text(encoding="utf-8"))
-                        else:
-                            args=dict(signature={"run":identity,"candidate":i,"avoid":avoid},
-                                key=key if mode=="bfs" else canonical_key,
-                                goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
-                                max_depth=depth,batch_size=c["transaction_batch"],progress=progress,
-                                record_path=avoid is None)
-                            if mode=="astar":
-                                if heuristic is None: heuristic=RelaxedRotations(root)
-                                result=astar(dbpath,root,heuristic=heuristic,**args)
-                            else: result=solve(dbpath,root,**args)
-                            # Persist the completed proof/witness before removing its
-                            # DB. On interruption, resume from the small summary.
-                            atomic_json(summary,result)
-                        if not c["keep_search_databases"]:
-                            for suffix in ("","-wal","-shm"):
-                                Path(str(dbpath)+suffix).unlink(missing_ok=True)
-                        return result
-                    normal=search()
-                    status=normal["status"]
-                    if status=="solved":
-                        path=normal["path"]; shortest=len(path)
-                        if shortest<c["min_moves"]: status="too-short"
-                        else:
-                            end=root; events=set()
-                            for a in path:
-                                end,new=apply(end,a); events.update(new)
-                            if not end["clear"]: raise RuntimeError("invalid witness")
-                            proofs=[]; status="accepted"
-                            for event in c["required_events"]:
-                                if event not in events: status="missing:"+event; break
-                                restricted=search(event,shortest)
-                                if restricted["status"]!="no-solution-within-depth":
-                                    status="avoidable:"+event; break
-                                proofs.append({"event":event,"maxMoves":shortest,"without":{k:v for k,v in restricted.items() if k!="path"}})
-                            if status=="accepted":
-                                record={"stage":stage,"shortest":shortest,"path":path,
-                                    "search":{k:v for k,v in normal.items() if k!="path"},"proofs":proofs,
-                                    "events":sorted(events),"candidate":i,"stage_id":stage_id,
-                                    "conditions":c,"implementation":rule_version(),"quality":"not-evaluated"}
-        if record is not None:
-            filename=f'stage-{len(run["accepted"])+1:04d}.json'
-            atomic_json(folder/filename,record)
-            run["accepted"].append({"stage_id":record["stage_id"],"file":filename,"shortest":record["shortest"]})
-        run["stats"][status]=run["stats"].get(status,0)+1
+        i=run["next_candidate"]
+        status,record=_evaluate_candidate(c,folder,run,i,identity)
+        _record_completion(folder,run,status,record)
         run["next_candidate"]=i+c.get("candidate_stride",1)
         atomic_json(manifest,run)
-        if not c["keep_search_databases"] and work.exists(): shutil.rmtree(work)
+        _cleanup_candidate(c,folder,i)
         print("candidate",i,status,"accepted",len(run["accepted"]),"/",c["count"],flush=True)
     return run
+
+def _evaluate_candidate(c,folder,run,i,identity,budget=None):
+    stage=candidate(c,i); status="packing"; record=None
+    work=folder/"work"/str(i)
+    if stage is not None:
+        try: root=initial(stage)
+        except UnstableStart: status="unstable"
+        else:
+            stage_id=digest(stage)
+            if any(x["stage_id"]==stage_id for x in run["accepted"]): status="duplicate"
+            else:
+                last=0.0
+                mode=c.get("search_mode","bfs")
+                heuristic=None
+                def search(avoid=None,depth=None):
+                    nonlocal last,heuristic
+                    last=0.0
+                    label=avoid or "normal"
+                    def progress(report):
+                        nonlocal last
+                        now=time.monotonic()
+                        if now-last>=5 or report["status"]!="running":
+                            print("candidate",i,label,report,flush=True); last=now
+                        if budget is not None: budget.progress(label,report)
+                    dbpath=work/(label+".sqlite")
+                    summary=work/(label+".result.json")
+                    if summary.exists():
+                        result=json.loads(summary.read_text(encoding="utf-8"))
+                    else:
+                        args=dict(signature={"run":identity,"candidate":i,"avoid":avoid},
+                            key=key if mode=="bfs" else canonical_key,
+                            goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
+                            max_depth=depth,batch_size=c["transaction_batch"],progress=progress,
+                            record_path=avoid is None)
+                        if mode=="astar":
+                            if heuristic is None: heuristic=RelaxedRotations(root)
+                            result=astar(dbpath,root,heuristic=heuristic,**args)
+                        else: result=solve(dbpath,root,**args)
+                        # Persist the completed proof/witness before removing its
+                        # DB. On interruption, resume from the small summary.
+                        atomic_json(summary,result)
+                    if not c["keep_search_databases"]:
+                        for suffix in ("","-wal","-shm"):
+                            Path(str(dbpath)+suffix).unlink(missing_ok=True)
+                    return result
+                normal=search()
+                status=normal["status"]
+                if status=="solved":
+                    path=normal["path"]; shortest=len(path)
+                    if shortest<c["min_moves"]: status="too-short"
+                    else:
+                        end=root; events=set()
+                        for a in path:
+                            end,new=apply(end,a); events.update(new)
+                        if not end["clear"]: raise RuntimeError("invalid witness")
+                        proofs=[]; status="accepted"
+                        for event in c["required_events"]:
+                            if event not in events: status="missing:"+event; break
+                            restricted=search(event,shortest)
+                            if restricted["status"]!="no-solution-within-depth":
+                                status="avoidable:"+event; break
+                            proofs.append({"event":event,"maxMoves":shortest,"without":{k:v for k,v in restricted.items() if k!="path"}})
+                        if status=="accepted":
+                            record={"stage":stage,"shortest":shortest,"path":path,
+                                "search":{k:v for k,v in normal.items() if k!="path"},"proofs":proofs,
+                                "events":sorted(events),"candidate":i,"stage_id":stage_id,
+                                "conditions":c,"implementation":rule_version(),"quality":"not-evaluated"}
+    return status,record
+
+def _record_completion(folder,run,status,record):
+    if record is not None:
+        filename=f'stage-{len(run["accepted"])+1:04d}.json'
+        atomic_json(folder/filename,record)
+        run["accepted"].append({"stage_id":record["stage_id"],"file":filename,"shortest":record["shortest"]})
+    run["stats"][status]=run["stats"].get(status,0)+1
+
+def _cleanup_candidate(c,folder,i):
+    work=folder/"work"/str(i)
+    if not c["keep_search_databases"] and work.exists(): shutil.rmtree(work)
+
+def _screen_candidate(c,i):
+    stage=candidate(c,i)
+    if stage is None: return (), "packing"
+    try: root=initial(stage)
+    except UnstableStart: return (), "unstable"
+    return candidate_priority(root,c)
+
+def _generate_fair(c,folder,manifest,run,identity):
+    s=run["schedule"]
+    while len(run["accepted"])<c["count"]:
+        if not s["queue"]:
+            rejected=open_round(s,admit=c["admit_candidates"],stride=c.get("candidate_stride",1),
+                                classify=lambda i:_screen_candidate(c,i))
+            run["next_candidate"]=s["next_candidate"]
+            for i,status in rejected:
+                run["stats"][status]=run["stats"].get(status,0)+1
+            atomic_json(manifest,run)
+            for i,status in rejected:
+                print("candidate",i,"precheck",status,flush=True)
+            print("schedule round",s["round"],"pending",len(s["pending"]),
+                  "admitted through",s["next_candidate"],flush=True)
+            if not s["queue"]: continue
+        i=s["queue"][0]
+        budget=ExpansionSlice(c["slice_expansions"],c["transaction_batch"])
+        try:
+            status,record=_evaluate_candidate(c,folder,run,i,identity,budget)
+        except SearchPaused:
+            finish_turn(s,i,completed=False)
+            atomic_json(manifest,run)
+            print("candidate",i,"paused","slice expanded",budget.used,
+                  "pending",len(s["pending"]),flush=True)
+            continue
+        _record_completion(folder,run,status,record)
+        finish_turn(s,i,completed=True)
+        atomic_json(manifest,run)
+        _cleanup_candidate(c,folder,i)
+        print("candidate",i,status,"accepted",len(run["accepted"]),"/",c["count"],flush=True)
+    if not c["keep_search_databases"] and (folder/"work").exists():
+        shutil.rmtree(folder/"work")
+    return run
+
+def schedule_config(c,mode,quantum,admit):
+    if mode not in ("serial","fair"): raise ValueError("invalid schedule mode")
+    if type(quantum) is not int or quantum<1 or type(admit) is not int or admit<1:
+        raise ValueError("slice expansions and candidate admission must be positive")
+    if mode=="fair":
+        c.update(schedule_mode=mode,slice_expansions=quantum,admit_candidates=admit)
+    return c
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -315,6 +386,10 @@ def main():
     parser.add_argument("--check",action="store_true",help="validate and display exact cell targets without generation")
     parser.add_argument("--search",choices=("bfs","canonical-bfs","astar"),default="bfs",
                         help="exact search mode; new modes use equivalent block states")
+    parser.add_argument("--schedule",choices=("serial","fair"),default="serial",
+                        help="fair mode saves a slice and rotates through ranked candidates")
+    parser.add_argument("--slice-expansions",type=int,default=4096)
+    parser.add_argument("--admit-candidates",type=int,default=2)
     parser.add_argument("--candidate-offset",type=int,default=0,help=argparse.SUPPRESS)
     parser.add_argument("--candidate-stride",type=int,default=1,help=argparse.SUPPRESS)
     args=parser.parse_args()
@@ -325,6 +400,7 @@ def main():
         if args.candidate_stride!=1:
             c.update(candidate_offset=args.candidate_offset,candidate_stride=args.candidate_stride)
         if args.search!="bfs": c["search_mode"]=args.search
+        schedule_config(c,args.schedule,args.slice_expansions,args.admit_candidates)
         if args.check: print(json.dumps(c,ensure_ascii=False,indent=2)); return 0
         generate(c,args.output)
         return 0

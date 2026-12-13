@@ -6,7 +6,7 @@ The search stores the actual representative for legal action indices.
 """
 from array import array
 from collections import deque
-from natural_rules import key, sources, DIRS, pos
+from natural_rules import key, sources, DIRS, pos, actions, apply
 
 def canonical_key(s):
     layers=[]
@@ -134,3 +134,21 @@ class RelaxedRotations:
         z,x,y=pos(s["ball"])
         value=self.dist[code*self.stride+z*self.area+y*self.n+x]
         return max(1,value)
+
+def candidate_priority(root,config):
+    """Exact one-action rejection and nonbinding preference."""
+    required=set(config["required_events"])
+    best=None; branches=0
+    for action in actions(root):
+        child,events=apply(root,action)
+        if child["failed"]: continue
+        branches+=1
+        if child["clear"]:
+            if config["min_moves"]>1: return (), "too-short"
+            if not required.issubset(events): return (), "avoidable-or-missing-one-step"
+        z,x,y=pos(child["ball"])
+        distance=min(abs(x-p[0])+abs(y-p[1]) for p in child["layers"][z]["holes"])
+        score=(-int(child["clear"]),-z,-len(events&required),distance)
+        if best is None or score<best: best=score
+    if best is None: return (), "unsolvable"
+    return (*best,branches),None

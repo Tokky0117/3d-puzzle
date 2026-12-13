@@ -1,5 +1,5 @@
 """Parallel independent candidate searches. Python 3.11+, standard library.
-Each worker uses exact, resumable BFS and disjoint deterministic candidate indices.
+Each worker uses exact, resumable search and disjoint deterministic candidate indices.
 The first requested number of distinct accepted stages are collected, regardless
 of candidate completion order. Worker count is pinned for a run.
 """
@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 import shutil
-from generate import HERE, atomic_json, digest, exclusive_output, load_config, rule_version
+from generate import HERE, atomic_json, digest, exclusive_output, load_config, rule_version, schedule_config
 from vendor.worker_group import run_workers
 
 def collect(folder,manifest,run,workers):
@@ -35,12 +35,12 @@ def collect(folder,manifest,run,workers):
             print("parallel accepted",len(run["accepted"]),"/",run["config"]["count"],
                   "candidate",record["candidate"],flush=True)
 
-def parallel(conditions,folder,workers,search='bfs'):
+def parallel(conditions,folder,workers,search='bfs',schedule='serial',quantum=4096,admit=2):
     if type(workers) is not int or workers<1: raise ValueError("workers must be positive")
     conditions=Path(conditions).resolve(); folder=Path(folder).resolve()
     c=load_config(conditions)
     if search not in ("bfs","canonical-bfs","astar"): raise ValueError("invalid search mode")
-    config={**c,**({"search_mode":search} if search!="bfs" else {})}
+    config=schedule_config({**c,**({"search_mode":search} if search!="bfs" else {})},schedule,quantum,admit)
     implementation={**rule_version(),"parallel.py":digest((HERE/"parallel.py").read_text(encoding="utf-8"))}
     identity=digest(dict(config=config,implementation=implementation,workers=workers,
                          python=list(sys.version_info[:2])))
@@ -67,7 +67,8 @@ def parallel(conditions,folder,workers,search='bfs'):
             temp.replace(snapshot)
         commands=[[sys.executable,str(HERE/"generate.py"),str(snapshot),
                    "--output",str(folder/"workers"/str(index)),
-                   "--candidate-offset",str(index),"--candidate-stride",str(workers),"--search",search]
+                   "--candidate-offset",str(index),"--candidate-stride",str(workers),"--search",search,
+                   "--schedule",schedule,"--slice-expansions",str(quantum),"--admit-candidates",str(admit)]
                   for index in range(workers)]
         run_workers(commands,collect=lambda:collect(folder,manifest,run,workers),
                     done=lambda:len(run["accepted"])>=c["count"])
@@ -86,9 +87,12 @@ def main():
     p.add_argument("conditions",type=Path); p.add_argument("--output",type=Path,required=True)
     p.add_argument("--workers",type=int,default=2)
     p.add_argument("--search",choices=("bfs","canonical-bfs","astar"),default="bfs")
+    p.add_argument("--schedule",choices=("serial","fair"),default="serial")
+    p.add_argument("--slice-expansions",type=int,default=4096)
+    p.add_argument("--admit-candidates",type=int,default=2)
     a=p.parse_args()
     try:
-        parallel(a.conditions,a.output,a.workers,a.search)
+        parallel(a.conditions,a.output,a.workers,a.search,a.schedule,a.slice_expansions,a.admit_candidates)
         return 0
     except KeyboardInterrupt:
         print("Interrupted. Run the same command to resume.",file=sys.stderr)
