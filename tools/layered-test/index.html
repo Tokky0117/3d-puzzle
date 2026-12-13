@@ -45,18 +45,21 @@ import {createDiscoveryStore} from "./hole-discovery.mjs";
 import {createCheckpointStore,MAX_CHECKPOINT_MOVES} from "./trial-aids.mjs";
 import {createTrialEngine,trialWindArrows} from "./natural-trial.mjs";
 import {naturalTrialStages} from "./natural-trial-stages.mjs";
-import {learningTrialStages,learningTrialReveal} from "./learning-trial-stages.mjs";
+import {learningTrialStages as previousLearningTrialStages,learningTrialReveal as previousLearningTrialReveal} from "./learning-trial-stages.mjs";
+import {learningTrialStages,learningTrialReveal as currentLearningTrialReveal} from "./learning-trial-b2.mjs";
+const learningTrialReveal={...previousLearningTrialReveal,...currentLearningTrialReveal};
+const allLearningTrials=[...previousLearningTrialStages,...learningTrialStages];
 import {createGameStorage} from "./gamefactory-storage.mjs";
 import {createPlaytestLedger} from "./vendor/gamefactory/playtest-ledger.mjs";
 import {lockGameViewport,copyText} from "./vendor/gamefactory/fixed-screen.mjs";
 lockGameViewport(document);
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
-const discoveries=createDiscoveryStore(storage,[...trialStages,...certifiedSpecialStages,...naturalTrialStages,...learningTrialStages]);
-const rawStages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages,...learningTrialStages];
+const discoveries=createDiscoveryStore(storage,[...trialStages,...certifiedSpecialStages,...naturalTrialStages,...allLearningTrials]);
+const rawStages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages,...allLearningTrials];
 const stages=rawStages.map((stage,i)=>stage.id?stage:{...stage,id:'legacy-checkpoint-'+i+'-'+stage.name});
 const checkpoints=createCheckpointStore(storage,stages);
-const feedback=createPlaytestLedger(createGameStorage(storage,'layered-puzzle:learning-feedback:v1'),learningTrialStages.map(v=>v.id));
+const feedback=createPlaytestLedger(createGameStorage(storage,'layered-puzzle:learning-feedback:v1'),allLearningTrials.map(v=>v.id));
 const E=createTrialEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
 let idx=rawStages.indexOf(learningTrialStages[0]),s=E.initialFormal(stages[idx]),view=0,actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false,clearLogged=false;
 function draw(){if(renderer)renderer.draw(s,view,{...preview,windArrows:!preview.angle?trialWindArrows(s,view):[],legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[],coveredHoles:!busy&&!gesture?discoveries.covered(stages[idx].id,s,view):[]});}
@@ -204,13 +207,13 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
 function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;actions=[];clearLogged=false;preview={};message='';render();}
-const archiveGroups=[['旧方式・既存試作',legacyStages],['旧方式・証明済み試遊',trialStages],['氷ブロック試遊',iceStages],['新方式・初期水球試遊',initialWaterStages],['新方式・証明済み水球・氷',certifiedSpecialStages],['自然ギミック試遊',naturalTrialStages]];
+const archiveGroups=[['旧方式・既存試作',legacyStages],['旧方式・証明済み試遊',trialStages],['氷ブロック試遊',iceStages],['新方式・初期水球試遊',initialWaterStages],['新方式・証明済み水球・氷',certifiedSpecialStages],['自然ギミック試遊',naturalTrialStages],['生成学習・4×4（初回）',previousLearningTrialStages]];
 const requested=new URLSearchParams(location.search).get('stage');
 if(requested){const selected=stages.findIndex(v=>v.id===requested);if(selected>=0){idx=selected;s=E.initialFormal(stages[idx]);}}
-let learningCatalogue=!!stages[idx].learningTrial,lastLearning=learningCatalogue?idx:rawStages.indexOf(learningTrialStages[0]),lastArchive=learningCatalogue?rawStages.indexOf(certifiedSpecialStages[0]):idx;
+let learningCatalogue=learningTrialStages.some(v=>v.id===stages[idx].id),lastLearning=learningCatalogue?idx:rawStages.indexOf(learningTrialStages[0]),lastArchive=learningCatalogue?rawStages.indexOf(certifiedSpecialStages[0]):idx;
 function populateCatalogue(){
  const select=$('#stage');select.replaceChildren();
- const groups=learningCatalogue?[['生成学習・4×4',learningTrialStages]]:archiveGroups;
+ const groups=learningCatalogue?[['生成学習・4×4（再試遊）',learningTrialStages]]:archiveGroups;
  for(const [label,items] of groups){
   const group=document.createElement('optgroup');group.label=label;
   for(const v of items){const o=document.createElement('option');o.value=String(rawStages.indexOf(v));const level=v.level??trialLevels[v.id];o.textContent=v.name+(!learningCatalogue&&level?'｜暫定Lv.'+level:'');group.append(o);}
@@ -221,7 +224,7 @@ function populateCatalogue(){
 }
 function startFeedbackVisit(){
  feedback.start(stages[idx].id);
- if(stages[idx].learningTrial)feedback.record('trial-protocol',{version:2,shortestVisible:true,solutionHiddenUntilRating:true,shortest:learningTrialReveal[stages[idx].id].shortest});
+ if(stages[idx].learningTrial)feedback.record('trial-protocol',{version:2,batch:currentLearningTrialReveal[stages[idx].id]?2:1,shortestVisible:true,solutionHiddenUntilRating:true,shortest:learningTrialReveal[stages[idx].id].shortest});
  if(document.hidden)feedback.pause();
 }
 function switchStage(next){idx=next;if(learningCatalogue)lastLearning=idx;else lastArchive=idx;startFeedbackVisit();restart();}
@@ -247,7 +250,7 @@ $('#trialfeedback').onclick=()=>{if(busy||gesture||navGesture||!stages[idx].lear
 form.onsubmit=e=>{
  e.preventDefault();const fun=Number($('#funrating').value),difficulty=Number($('#difficultyrating').value);
  if(!Number.isInteger(fun)||fun<1||fun>5||!Number.isInteger(difficulty)||difficulty<1||difficulty>5)return;
- feedback.submit({fun,difficulty,note:$('#feedbacknote').value,clear:!!s.clear,failed:!!s.failed,moves:s.moves,path:actions,trialProtocol:2,shortestVisible:true,shortest:learningTrialReveal[stages[idx].id].shortest,optimal:!!s.clear&&s.moves===learningTrialReveal[stages[idx].id].shortest});
+ feedback.submit({fun,difficulty,note:$('#feedbacknote').value,clear:!!s.clear,failed:!!s.failed,moves:s.moves,path:actions,trialProtocol:2,batch:currentLearningTrialReveal[stages[idx].id]?2:1,shortestVisible:true,shortest:learningTrialReveal[stages[idx].id].shortest,optimal:!!s.clear&&s.moves===learningTrialReveal[stages[idx].id].shortest});
  showFeedback();sync();
 };
 $('#feedbackclose').onclick=()=>dialog.close();
@@ -255,9 +258,9 @@ dialog.addEventListener('close',()=>{if(!s.clear&&!document.hidden)feedback.resu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)feedback.pause();else if(!s.clear&&!dialog.open&&!exportDialog.open)feedback.resume();});
 window.addEventListener('pagehide',()=>feedback.pause());
 const exportDialog=$('#exportdialog'),exportText=$('#exporttext');
-$('#trialexport').onclick=()=>{feedback.pause();exportText.value=JSON.stringify(feedback.snapshot(),null,2);$('#exportstatus').textContent='';exportDialog.showModal();};
+$('#trialexport').onclick=()=>{feedback.pause();const snapshot=feedback.snapshot(),batch=currentLearningTrialReveal[stages[idx].id]?2:1,ids=new Set((batch===2?learningTrialStages:previousLearningTrialStages).map(v=>v.id));exportText.value=JSON.stringify({...snapshot,batch,records:Object.fromEntries(Object.entries(snapshot.records).filter(([id])=>ids.has(id)))},null,2);$('#exportstatus').textContent='';exportDialog.showModal();};
 $('#copyfeedback').onclick=async()=>{$('#exportstatus').textContent=await copyText(exportText.value,exportText)?'コピーしました':'自動コピーできませんでした。選択したテキストをコピーしてください。';};
-$('#downloadfeedback').onclick=()=>{const url=URL.createObjectURL(new Blob([exportText.value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='3d-puzzle-4x4-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('#downloadfeedback').onclick=()=>{const url=URL.createObjectURL(new Blob([exportText.value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='3d-puzzle-4x4-feedback-b'+(currentLearningTrialReveal[stages[idx].id]?2:1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('#closeexport').onclick=()=>exportDialog.close();
 exportDialog.addEventListener('close',()=>{if(!s.clear&&!document.hidden)feedback.resume();});
 try{renderer=createRenderer(canvas);new ResizeObserver(resize).observe($('#boardpane'));resize();render();}catch(e){message='3D描画を開始できません：'+e.message;busy=true;sync();}

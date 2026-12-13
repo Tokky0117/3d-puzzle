@@ -29,9 +29,12 @@ def successors(avoid=None):
                 yield a,child,m
     return generate
 
-data=json.loads((Path(__file__).resolve().parents[1]/"pc-solver/joint-trials/4x4-selected.json").read_text(encoding="utf-8"))
-assert len(data["selected"])==10
-for row in data["selected"]:
+rows=[]
+for filename in ("4x4-selected.json","4x4-dense-selected.json"):
+    data=json.loads((Path(__file__).resolve().parents[1]/"pc-solver/joint-trials"/filename).read_text(encoding="utf-8"))
+    assert len(data["selected"])==10
+    rows.extend(data["selected"])
+for row in rows:
     stage=row["stage"];root=initial(stage);d=len(row["proof"]["normal"]["path"])
     s=root;seen=set()
     for a in row["proof"]["normal"]["path"]:
@@ -46,4 +49,4 @@ for row in data["selected"]:
     for event in row["required"]:
         proof=breadth_first(root,key,lambda s:s["clear"],successors(event),max_depth=d,max_states=60000)
         assert proof["status"]=="no-solution-within-depth",(row["id"],event,proof)
-print("Independent Python 4x4 trial proof: 10 stages")
+print("Independent Python 4x4 trial proof: 20 stages")

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
-import {learningTrialStages,learningTrialReveal} from './learning-trial-stages.mjs';
+import {learningTrialStages,learningTrialReveal} from './learning-trial-b2.mjs';
 import {makeView} from './gamefactory-graphics.mjs';
 import {stages as legacyStages,makeEngine} from './engine.mjs';
 
