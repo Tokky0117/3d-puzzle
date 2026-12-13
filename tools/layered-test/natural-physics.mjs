@@ -120,10 +120,11 @@ export function createNaturalPhysics(){
   return runSettlement(clone(input),options,true);
  }
  // The search passes an owned state from a legal action and needs no replay events.
- function settleForSearch(state){
-  return runSettlement(state,defaultOptions,false).state;
+ function settleForSearch(state,avoidEvent){
+  const result=runSettlement(state,defaultOptions,false,avoidEvent);
+  return result.events.length?null:result.state;
  }
- function runSettlement(s,options,recordEvents){
+ function runSettlement(s,options,recordEvents,avoidEvent){
   if(!["drain","block"].includes(options?.nonTreasureExit)||!["clear","block"].includes(options?.heldExit))throw Error("explicit experimental exit policies required");
   const events=[],seen=new Set(),momentum=new Map();
   let cachedWindField;
@@ -155,6 +156,7 @@ export function createNaturalPhysics(){
   const mayExit=b=>b.type==="ball"|| (b.held?options.heldExit==="clear":options.nonTreasureExit==="drain");
   const event=(kind,extra={})=>{
    if(recordEvents)events.push({kind,...extra,state:clone(s)});
+   else if(kind===avoidEvent)events.push(kind);
   };
   function boardChanged(){
    // Freezing removes a water permanently. Between freezes, ice only disappears.

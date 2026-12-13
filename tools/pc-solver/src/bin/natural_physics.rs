@@ -377,8 +377,37 @@ fn key(s: &State) -> Vec<u8> {
  }
  key
 }
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum AvoidEvent {
+ IceBreak,
+ Freeze,
+ Rise,
+ Wind,
+}
+impl AvoidEvent {
+ fn name(self) -> &'static str {
+  match self {
+   Self::IceBreak => "ice-break",
+   Self::Freeze => "freeze",
+   Self::Rise => "rise",
+   Self::Wind => "wind",
+  }
+ }
+}
+
 #[derive(Deserialize)]
-struct GameRequest{state:State,#[serde(default)]actions:Vec<Action>,#[serde(default="default_cap")]cap:usize}
+struct GameRequest {
+ state: State,
+ #[serde(default)]
+ actions: Vec<Action>,
+ #[serde(default = "default_cap")]
+ cap: usize,
+ #[serde(rename = "avoidEvent")]
+ avoid_event: Option<AvoidEvent>,
+ #[serde(rename = "maxMoves")]
+ max_moves: Option<usize>,
+}
 fn default_cap()->usize{50000}
 #[derive(Serialize)]
 struct GameResult{status:&'static str,path:Vec<Action>,visited:usize,expanded:usize,legal:Vec<Action>,replay:Vec<Option<ResultState>>}
@@ -388,14 +417,28 @@ fn game_request(req:GameRequest)->Result<GameResult,String>{
  let mut replay=Vec::new();let mut cur=root.clone();
  for a in req.actions{let r=apply(&cur,a)?;if let Some(ref r)=r{cur=r.state.clone();}replay.push(r);}
  // Unexpected physics errors must not be treated as unsolvable edges.
+ let avoided = req.avoid_event.map(AvoidEvent::name);
  let mut error=None;
- let result=search::bounded_bfs(root,req.cap,key,|s|s.clear,actions,|s,a|match apply(s,a){
-  Ok(Some(r)) if !r.state.failed=>Some(r.state),
-  Ok(_)=>None,
-  Err(e)=>{error=Some(e);None}
- });
+ let result = search::bounded_bfs(
+  (root, 0),
+  req.cap,
+  |(state, _)| key(state),
+  |(state, _)| state.clear,
+  |(state, depth)| if Some(*depth) == req.max_moves { Vec::new() } else { actions(state) },
+  |(state, depth), action| match apply(state, action) {
+   Ok(Some(r)) if !r.state.failed && !r.events.iter().any(|event| Some(event.as_str()) == avoided) =>
+    Some((r.state, depth + 1)),
+   Ok(_) => None,
+   Err(e) => { error = Some(e); None }
+  },
+ );
  if let Some(e)=error{return Err(e);}
- Ok(GameResult{status:result.status,path:result.path,visited:result.visited,expanded:result.expanded,legal,replay})
+ let status = if req.max_moves.is_some() && result.status == "unsolvable" {
+  "no-solution-within-depth"
+ } else {
+  result.status
+ };
+ Ok(GameResult{status,path:result.path,visited:result.visited,expanded:result.expanded,legal,replay})
 }
 fn main()->Result<(),Box<dyn std::error::Error>>{
  let mut input=String::new();io::stdin().read_to_string(&mut input)?;

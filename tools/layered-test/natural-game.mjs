@@ -1,4 +1,5 @@
 import {createNaturalPhysics} from './natural-physics.mjs';
+export const naturalProofEvents=Object.freeze(["ice-break","freeze","rise","wind"]);
 export function createNaturalGame(physics=createNaturalPhysics()){
  const {settle,settleForSearch,rotateLayer,validateCaves,validateWinds,caveAt}=physics;
  const clone=s=>JSON.parse(JSON.stringify(s)),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -52,26 +53,34 @@ export function createNaturalGame(physics=createNaturalPhysics()){
  function apply(s,a){
   return legal(s,a)?settle(moveBoard(s,a)):null;
  }
- function solve(root,cap=50000){
+ function searchSuccessor(board,avoidEvent){
+  if(settleForSearch)return settleForSearch(board,avoidEvent);
+  const result=settle(board);
+  return result?.events.some(event=>event.kind===avoidEvent)?null:result?.state;
+ }
+ function solve(root,cap=50000,{avoidEvent,maxMoves}={}){
   if(!Number.isInteger(cap)||cap<0)throw Error("bad cap");
+  if(avoidEvent!==undefined&&!naturalProofEvents.includes(avoidEvent))throw Error("bad avoided event");
+  if(maxMoves!==undefined&&(!Number.isSafeInteger(maxMoves)||maxMoves<0))throw Error("bad move limit");
   if(!cap)return {status:"limit",path:[],visited:0,expanded:0};
-  const nodes=[{s:root,parent:0,a:null}],seen=new Set([key(root)]);
+  const nodes=[{s:root,parent:0,a:null,depth:0}],seen=new Set([key(root)]);
   for(let i=0;i<nodes.length;i++){
-   const {s}=nodes[i];
+   const {s,depth}=nodes[i];
    nodes[i].s=null;
    if(s.clear){let path=[],j=i;while(nodes[j].a){path.push(nodes[j].a);j=nodes[j].parent;}return {status:"solved",path:path.reverse(),visited:seen.size,expanded:i};}
+   if(depth===maxMoves)continue;
    let limited=false;
    for(const a of actions(s)){
-    const board=moveBoard(s,a);
-    const next=settleForSearch?settleForSearch(board):settle(board)?.state;
+    const next=searchSuccessor(moveBoard(s,a),avoidEvent);
     if(!next||next.failed)continue;
     const k=key(next);if(seen.has(k))continue;
     if(seen.size>=cap){limited=true;continue;}
-    seen.add(k);nodes.push({s:next,parent:i,a});
+    seen.add(k);nodes.push({s:next,parent:i,a,depth:depth+1});
    }
    if(limited)return {status:"limit",path:[],visited:seen.size,expanded:i+1};
   }
-  return {status:"unsolvable",path:[],visited:seen.size,expanded:nodes.length};
+  const status=maxMoves===undefined?"unsolvable":"no-solution-within-depth";
+  return {status,path:[],visited:seen.size,expanded:nodes.length};
  }
  return {initial,legal,actions,apply,solve,key};
 }

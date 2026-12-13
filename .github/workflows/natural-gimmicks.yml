@@ -37,3 +37,4 @@ jobs:
       - run: cargo build --manifest-path tools/pc-solver/Cargo.toml --bin natural_physics
       - run: node tools/layered-test/natural-rust-parity-test.mjs tools/pc-solver/target/debug/natural_physics
       - run: node tools/layered-test/natural-game-parity-test.mjs tools/pc-solver/target/debug/natural_physics
+      - run: node tools/layered-test/natural-generation-test.mjs tools/pc-solver/target/debug/natural_physics

@@ -42,3 +42,16 @@ Median of three fresh Linux processes per runtime, using Node 24.24.0 and Rust 1
 Both runtimes reuse wind calculations within a settlement and rebuild them after an ice change. Cycle detection stores only the changing fields for that ice configuration. JS search releases expanded boards while keeping the links needed to reconstruct the path. Rust packs the visit keys while retaining piece order and actor identities. Search order, explored states and witness paths agreed with the baseline on the benchmarks.
 
 CI runs both comparisons in `.github/workflows/natural-gimmicks.yml`.
+
+## Generated stages and shortest-path gimmick proofs
+
+`tools/layered-test/natural-generated-stages.json` contains reproducible generation batches. Each stage records its board, shortest witness and a depth-bounded proof for each required event. The batches include 6×6 two-layer boards and a 12×12 three-layer board with a movable domino and an ice-covered exit.
+
+```sh
+node tools/layered-test/natural-generate.mjs '{"seed":24,"n":6,"depth":2,"required":["ice-break","wind"],"attempts":65,"cap":4000,"minMoves":5,"movableSize":2}'
+node tools/layered-test/natural-generation-test.mjs tools/pc-solver/target/release/natural_physics
+```
+
+The generator first proves the shortest move count with ordinary BFS. For each required event it runs BFS again on the same board, rejecting every action whose settlement produces that event. It searches through the proved shortest move count, inclusive. A solution of the same length demonstrates that the event is optional for a shortest clear. A longer route may avoid the event. A search budget hit is inconclusive and excludes the candidate. The Rust batch endpoint accepts the same restrictions as `avoidEvent` and `maxMoves` in `game` mode.
+
+Supported events are ice break, freeze, treasure rise and a wind movement step by any actor. A compound stage proves each selected event independently. A stone-specific effect, cave traversal and the usefulness of any particular wind source require separate criteria. The current generator covers up to three layers. The catalog uses shortest move count for ordering within each batch.
