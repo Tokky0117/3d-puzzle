@@ -9,5 +9,14 @@
     "worker_group.py",
     "fair_schedule.py",
     "resource_guard.py"
+  ],
+  "additional_modules": [
+    {
+      "version": "v0.6",
+      "commit": "abbabc041a87f1f4ad3d6f0b4c574187c8cb19e1",
+      "files": [
+        "disk_proof.py"
+      ]
+    }
   ]
 }
