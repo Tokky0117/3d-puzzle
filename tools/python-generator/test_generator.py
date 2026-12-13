@@ -480,6 +480,47 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(result,generate(c,folder))
             self.assertFalse((folder/"work").exists())
 
+    def test_fast_root_codec_byte_equivalence(self):
+        from fast_root_codec import FastRootCodec
+        from root_codec import RootCodec
+        import copy
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        fast_count=0
+        for case in data:
+            root=initial(case["stage"])
+            slow=RootCodec(root)
+            fast=FastRootCodec(root)
+            def check(state):
+                nonlocal fast_count
+                self.assertEqual(fast.key(state),slow.key(state),case["name"])
+                self.assertEqual(fast.pack(state),slow.pack(state),case["name"])
+                self.assertEqual(fast.unpack(fast.pack(state)),state)
+                fast_count+=fast.fast_supported and fast.pack(state)[:1]!=b"\x01"
+            for step in case["steps"]:
+                check(step["state"])
+                for edge in step["actions"]:
+                    check(edge["state"])
+            extra=copy.deepcopy(root)
+            extra["layers"][0]["extra"]={"value":True}
+            check(extra)
+            if root["layers"][0]["blocks"]:
+                extra=copy.deepcopy(root)
+                extra["layers"][0]["blocks"][0]["extra"]=[1,2]
+                check(extra)
+        self.assertGreater(fast_count,0)
+
+    def test_fast_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="fast-bounded-astar-proof"
+            folder=Path(d)
+            result=generate(c,folder)
+            self.assertEqual(result,generate(c,folder))
+            self.assertEqual(len(result["accepted"]),1)
+            report=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["shortest"],6)
+            self.assertEqual(report["search"]["avoidable_events"],[])
+
     def test_compact_generation(self):
         with tempfile.TemporaryDirectory() as d:
             c=load_config(HERE/"example.toml")
