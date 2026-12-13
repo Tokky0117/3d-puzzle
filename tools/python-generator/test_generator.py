@@ -324,6 +324,89 @@ class EngineTests(unittest.TestCase):
         check(extended)
         self.assertNotEqual(binary_key(extended),binary_key(root))
 
+    def test_root_codec(self):
+        from root_codec import RootCodec
+        from board_codec import binary_key
+        import copy
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        compact=0
+        for case in data:
+            codec=RootCodec(initial(case["stage"]))
+            forward={}; backward={}
+            def check(s):
+                nonlocal compact
+                blob=codec.pack(s)
+                self.assertEqual(codec.unpack(blob),s,case["name"])
+                compact+=blob[:1]!=b"\x01"
+                a,b=binary_key(s),codec.key(s)
+                self.assertEqual(forward.setdefault(a,b),b)
+                self.assertEqual(backward.setdefault(b,a),a)
+                other=copy.deepcopy(s)
+                for l in other["layers"]:
+                    l["blocks"].reverse()
+                    for block in l["blocks"]: block["cells"].reverse()
+                self.assertEqual(codec.key(s),codec.key(other))
+                self.assertEqual(codec.unpack(codec.pack(other)),other)
+            for step in case["steps"]:
+                check(step["state"])
+                for edge in step["actions"]: check(edge["state"])
+        self.assertGreater(compact,0)
+        root=initial(candidate(load_config(HERE/"example.toml"),0))
+        codec=RootCodec(root)
+        extended=copy.deepcopy(root)
+        extended["layers"][0]["blocks"][0]["extra"]="custom"
+        self.assertEqual(codec.key(extended)[:1],b"\x01")
+        self.assertEqual(codec.unpack(codec.pack(extended)),extended)
+        self.assertNotEqual(codec.key(root),codec.key(extended))
+        extended=copy.deepcopy(root)
+        extended["unknown"]={"arbitrary":[1,2]}
+        self.assertEqual(codec.unpack(codec.pack(extended)),extended)
+        # Unrecognized geometry is losslessly represented by the old codec.
+        extended=copy.deepcopy(root)
+        extended["layers"][0]["extra"]="custom"
+        self.assertEqual(codec.key(extended)[:1],b"\x01")
+        self.assertEqual(codec.unpack(codec.pack(extended)),extended)
+
+    def test_compact_search_resume(self):
+        from vendor.disk_astar_proof import solve as shared_astar
+        from root_codec import RootCodec,CODEC_ID as root_id
+        from board_codec import binary_key,pack_state,unpack_state,CODEC_ID
+        from search_adapter import RelaxedRotations
+        from natural_rules import labeled_successors
+        root=initial(candidate(load_config(HERE/"example.toml"),0))
+        codec=RootCodec(root)
+        args=dict(signature="compact",goal=lambda s:s["clear"],
+                  successors=labeled_successors,heuristic=RelaxedRotations(root),
+                  required_events=["ice-break","wind"],batch_size=8)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            old=shared_astar(p/"old.sqlite",root,key=binary_key,state_pack=pack_state,
+                state_unpack=unpack_state,codec_id=CODEC_ID,**args)
+            newargs=dict(key=codec.key,state_pack=codec.pack,state_unpack=codec.unpack,
+                         codec_id=root_id,**args)
+            def pause(r):
+                if r["status"]=="running": raise KeyboardInterrupt()
+            with self.assertRaises(KeyboardInterrupt):
+                shared_astar(p/"new.sqlite",root,progress=pause,**newargs)
+            # Reconstruct shared templates from the root, not process memory.
+            codec=RootCodec(root)
+            newargs.update(key=codec.key,state_pack=codec.pack,state_unpack=codec.unpack)
+            new=shared_astar(p/"new.sqlite",root,**newargs)
+            self.assertEqual(new,old)
+            self.assertEqual(new,shared_astar(p/"new.sqlite",root,**newargs))
+
+    def test_compact_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="compact-astar-proof"
+            folder=Path(d)
+            result=generate(c,folder)
+            self.assertEqual(result,generate(c,folder))
+            self.assertEqual(len(result["accepted"]),1)
+            report=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["shortest"],6)
+            self.assertEqual(report["search"]["avoidable_events"],[])
+
     def test_resource_pause_resume(self):
         from vendor.resource_guard import ResourcePause
         from unittest.mock import patch
