@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -178,6 +178,22 @@ jobs:
       - name: Compare targeted witness success
         if: github.ref_name == 'python-generator-targeted-v18' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_witness_targeted.py
+      - name: Audit shortened upper witness
+        if: github.ref_name == 'python-generator-short-witness-v19'
+        run: |
+          sed '/^\[stage\]$/a construction = "witness-targeted"' tools/python-generator/example.toml > shortened.toml
+          python tools/python-generator/parallel.py shortened.toml --output "$RUNNER_TEMP/generated-shortened" --search shortened-bounded-astar-proof --workers 2 --schedule adaptive --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-shortened/stage-0001.json" --verify-certificate
+      - name: Complete controlled scale proofs and measure dense candidate
+        if: github.ref_name == 'python-generator-short-witness-v19' && runner.os == 'Linux'
+        run: |
+          python tools/python-generator/benchmark_scale_completion.py --output "$RUNNER_TEMP/scale-proof" --dense-seconds 60
+          for n in 8 10 12; do
+            node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/scale-proof/controlled-${n}x${n}.json" --verify-certificate
+          done
+          if [ -f "$RUNNER_TEMP/scale-proof/dense-certificate.json" ]; then
+            node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/scale-proof/dense-certificate.json"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
