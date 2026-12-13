@@ -19,6 +19,7 @@ from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
 from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
+from witness_generation import guide
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -52,7 +53,7 @@ def load_config(path):
     c=tomllib.loads(Path(path).read_text(encoding="utf-8"))
     exact_keys(c,("stage","blocks","gimmicks","proof","storage"),"config")
     stage=c["stage"]; b=c["blocks"]; g=c.get("gimmicks",{}); p=c.get("proof",{}); st=c.get("storage",{})
-    exact_keys(stage,("size","layers","count","seed"),"stage")
+    exact_keys(stage,("size","layers","count","seed","construction"),"stage")
     exact_keys(b,("fill_percent","movable_percent","shapes"),"blocks")
     exact_keys(g,("ice","water","stone","cave","wind"),"gimmicks")
     exact_keys(p,("required_events","min_moves"),"proof")
@@ -93,7 +94,9 @@ def load_config(path):
         raise ValueError("required event has no corresponding gimmick")
     keep=st.get("keep_search_databases",False)
     if type(keep) is not bool: raise ValueError("keep_search_databases must be boolean")
-    return dict(size=n,layers=depth,count=count,seed=seed,ordinary_cells=cells,
+    construction=stage.get("construction","random")
+    if construction not in ("random","witness"): raise ValueError("invalid stage.construction")
+    return dict(size=n,layers=depth,count=count,seed=seed,construction=construction,ordinary_cells=cells,
         movable_cells=mobile,shapes=shapes,gimmicks=gimmicks,required_events=required,
         min_moves=whole(p.get("min_moves",1),"min_moves",1,1000000),
         keep_search_databases=keep,transaction_batch=whole(st.get("transaction_batch",128),"transaction_batch",1,10000))
@@ -174,9 +177,17 @@ def candidate(c,index):
     winds=rng.sample(exterior,c["gimmicks"]["wind"])
     return {"n":n,"layers":layers,"ball":ball,**actors,"winds":winds}
 
+def prepare_candidate(c,index):
+    stage=candidate(c,index)
+    # Retain unmodified random candidates on even indices. Odd indices
+    # may use a replay-verified last-hole proposal; failed probes fall back.
+    if c.get("construction","random")=="witness" and index%2:
+        return guide(stage,c,index)
+    return stage,None
+
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -257,7 +268,7 @@ def _generate(c,folder,guard=None):
     return run
 
 def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None):
-    stage=candidate(c,i); status="packing"; record=None
+    stage,witness=prepare_candidate(c,i); status="packing"; record=None
     work=folder/"work"/str(i)
     if stage is not None:
         try: root=initial(stage)
@@ -358,11 +369,14 @@ def _cleanup_candidate(c,folder,i):
     if not c["keep_search_databases"] and work.exists(): shutil.rmtree(work)
 
 def _screen_candidate(c,i):
-    stage=candidate(c,i)
+    stage,witness=prepare_candidate(c,i)
     if stage is None: return (), "packing"
     try: root=initial(stage)
     except UnstableStart: return (), "unstable"
-    return candidate_priority(root,c)
+    priority,rejected=candidate_priority(root,c)
+    if c.get("construction","random")=="witness" and rejected is None:
+        priority=(int(witness is None),*priority)
+    return priority,rejected
 
 def _generate_fair(c,folder,manifest,run,identity,guard=None):
     s=run["schedule"]
