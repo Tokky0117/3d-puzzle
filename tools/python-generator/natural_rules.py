@@ -135,6 +135,7 @@ def wind_choices(s,z,block_at=None,cave_at=None):
 def settle(s):
     """Settle an owned, validated board. Return state plus event/proof names."""
     events=set(); seen=set(); momentum={}; wind_cache={}
+    n=s["n"]; depth=len(s["layers"]); has_wind=bool(sources(s))
     # The board is owned by this settle call. Geometry is stable between
     # ice breaks/freezes, so direct occupancy lookup avoids repeated scans.
     holes={(z,*p) for z,l in enumerate(s["layers"]) for p in l["holes"]}
@@ -156,7 +157,8 @@ def settle(s):
     s.setdefault("waters",[]); s.setdefault("stones",[]); s.setdefault("heldBy",None)
     s.setdefault("clear",False); s.setdefault("failed",False)
     def capture():
-        s["heldBy"]=next((o["id"] for o in s["waters"] if pos(o)==pos(s["ball"])),None)
+        ball_pos=pos(s["ball"])
+        s["heldBy"]=next((o["id"] for o in s["waters"] if pos(o)==ball_pos),None) if s["waters"] else None
     def support():
         z,x,y=pos(s["ball"])
         return s.get("riseSupport") is not None and s["heldBy"] is None and any(
@@ -169,7 +171,7 @@ def settle(s):
         seen.clear(); wind_cache.clear()
     capture(); prune()
     def step(kind):
-        if kind=="wind" and not sources(s): return False
+        if kind=="wind" and not has_wind: return False
         bodies=[(f'w:{o["id"]}',"water",o,s["heldBy"]==o["id"]) for o in s["waters"]]
         bodies += [(f's:{o["id"]}',"stone",o,False) for o in s["stones"]]
         if s["heldBy"] is None: bodies.append(("ball","ball",s["ball"],False))
@@ -186,8 +188,8 @@ def settle(s):
             if kind!="fall" and d is None: continue
             target=(z+1,x,y) if kind=="fall" else (z,*add((x,y),d))
             if kind=="fall" and (q not in holes or cave_at(q) is not None or (typ=="ball" and support())): continue
-            if target[0]!=len(s["layers"]):
-                if not inside(s,target) or not passable(q,target,typ): continue
+            if target[0]!=depth:
+                if not (0<=target[0]<depth and 0<=target[1]<n and 0<=target[2]<n) or not passable(q,target,typ): continue
                 obstacle=block_at(target)
                 if obstacle is not None and obstacle.get("ice") and typ=="water":
                     freezes.append(((actor,typ,o,held),target)); continue
@@ -218,16 +220,34 @@ def settle(s):
                 if held: s["heldBy"]=None; s["failed"]=True
                 events.add("freeze")
             prune(); return True
-        winners={}
-        rank=lambda p:(p["distance"],-p["alignment"])
-        for group in claims.values():
-            group=sorted(group,key=rank)
-            if len(group)==1 or rank(group[0])!=rank(group[1]): winners[group[0]["id"]]=group[0]
-        if "ball" in winners:
-            w=occupancy.get(winners["ball"]["target"])
-            if w and w[1]=="water" and not w[3] and w[0] in winners and winners[w[0]]["target"]==pos(s["ball"]):
-                s["ball"]=point(pos(w[2])); capture(); prune()
-                momentum.pop("ball",None); momentum.pop(w[0],None); events.add("capture"); return True
+        # The reciprocal capture exception only involves a ball claim into
+        # an unladen water's cell and that water's claim into the ball cell.
+        # All other winner ranks were already handled by resolve_moves.
+        if s["heldBy"] is None and s["waters"]:
+            ball_pos=pos(s["ball"])
+            reciprocal=claims.get(ball_pos,())
+            if reciprocal:
+                rank=lambda p:(p["distance"],-p["alignment"])
+                def unique_winner(group):
+                    first=None; best=None; tied=False
+                    for p in group:
+                        r=rank(p)
+                        if best is None or r<best:
+                            first,best,tied=p,r,False
+                        elif r==best:
+                            tied=True
+                    return None if tied else first
+                water_claim=unique_winner(reciprocal)
+                if water_claim is not None:
+                    for w in s["waters"]:
+                        actor=f'w:{w["id"]}'
+                        if actor!=water_claim["id"]: continue
+                        ball_claim=unique_winner(claims.get(pos(w),()))
+                        if ball_claim is not None and ball_claim["id"]=="ball":
+                            s["ball"]=point(pos(w)); capture(); prune()
+                            momentum.pop("ball",None); momentum.pop(actor,None)
+                            events.add("capture"); return True
+                        break
         if broken: board_changed()
         for actor,q in moving.items():
             if actor in breaks:
@@ -243,7 +263,7 @@ def settle(s):
         for actor,typ,o,held in bodies:
             if actor not in moving: continue
             q=moving[actor]
-            if q[0]==len(s["layers"]):
+            if q[0]==depth:
                 if typ=="water": s["waters"]=[w for w in s["waters"] if w["id"]!=o["id"]]
                 if typ=="stone": s["stones"]=[w for w in s["stones"] if w["id"]!=o["id"]]
                 if typ=="ball" or held: s["clear"]=True; s["heldBy"]=None
@@ -296,18 +316,24 @@ def initial(stage):
 
 def actions(s):
     if s["clear"] or s["failed"]: return
-    actors={pos(o) for o in [s["ball"],*s["waters"],*s["stones"]]}
+    n=s["n"]
+    actors={}
+    for o in [s["ball"],*s["waters"],*s["stones"]]:
+        actors.setdefault(o["z"],set()).add(tuple(o["p"]))
     for z in range(s["ball"]["z"]+1):
         for d in (-1,1): yield {"kind":"rotate","z":z,"d":d}
         l=s["layers"][z]
-        occupied={tuple(p) for b in l["blocks"] for p in b["cells"]}
-        cave_cells={tuple(c["p"]) for g in l.get("caves",[]) for c in g["cells"]}
+        owner={tuple(p):i for i,b in enumerate(l["blocks"]) for p in b["cells"]}
+        blocked={tuple(c["p"]) for g in l.get("caves",[]) for c in g["cells"]}
+        blocked.update(actors.get(z,()))
         for i,b in enumerate(l["blocks"]):
             if b["fixed"] or b.get("ice"): continue
-            blocked=occupied-{tuple(p) for p in b["cells"]}
-            for d,v in enumerate(DIRS):
-                if all(inside(s,(z,*q)) and q not in blocked and q not in cave_cells and (z,*q) not in actors
-                       for q in (add(p,v) for p in b["cells"])):
+            for d,(dx,dy) in enumerate(DIRS):
+                for x,y in b["cells"]:
+                    q=(x+dx,y+dy)
+                    if not (0<=q[0]<n and 0<=q[1]<n) or q in blocked or owner.get(q,i)!=i:
+                        break
+                else:
                     yield {"kind":"move","z":z,"i":i,"d":d}
 
 def clone_json(value):
