@@ -700,6 +700,53 @@ class EngineTests(unittest.TestCase):
                         with self.assertRaisesRegex(RuntimeError,"search required"):
                             engine._evaluate_candidate({**config,"min_moves":len(path)},p/"test",run,0,"test")
 
+    def test_reusable_candidate_pool(self):
+        import generate as engine
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            c=load_config(HERE/"example.toml")
+            generate(c,p/"baseline")
+            report=json.loads((p/"baseline"/"stage-0001.json").read_text(encoding="utf-8"))
+            stage,path=report["stage"],report["path"]
+            config={**c,"search_mode":"shortened-bounded-astar-proof","min_moves":len(path)+1}
+            with patch.object(engine,"prepared_candidate",return_value=(stage,path)), patch.object(engine,"prepared_upper",return_value=path):
+                status,record=engine._evaluate_candidate(config,p/"pool-run",{"accepted":[]},0,"test")
+            self.assertEqual((status,record),("too-short",None))
+            file=p/"pool-run"/"pool"/"candidate-00000000.json"
+            feasible=json.loads(file.read_text(encoding="utf-8"))
+            self.assertEqual(feasible["proof_status"],"feasible-only")
+            self.assertIsNone(feasible["shortest"])
+            self.assertIsNone(feasible["necessary_events"])
+            self.assertEqual(feasible["witness_length"],len(path))
+            self.assertEqual(feasible["publication_status"],"not-approved")
+            self.assertFalse(list((p/"pool-run").rglob("*.sqlite")))
+            # Preserve a solved but ineligible result with exact shortest length.
+            with patch.object(engine,"prepared_candidate",return_value=(stage,None)):
+                status,record=engine._evaluate_candidate(config,p/"pool-run",{"accepted":[]},0,"test")
+            self.assertEqual((status,record),("too-short",None))
+            certified=json.loads(file.read_text(encoding="utf-8"))
+            self.assertEqual(certified["proof_status"],"shortest-verified")
+            self.assertEqual(certified["shortest"],report["shortest"])
+            self.assertEqual(certified["necessary_events"],c["required_events"])
+            engine.retain_candidate(p/"pool-run",config,0,stage,path,"too-short")
+            self.assertEqual(json.loads(file.read_text(encoding="utf-8")),certified)
+            engine.retain_candidate(p/"disabled",{**config,"retain_solved_candidates":False},0,stage,path,"too-short")
+            self.assertFalse((p/"disabled").exists())
+            # Fair scheduler's one-move precheck must not lose solvable boards.
+            small={**c,"size":3,"layers":1,"ordinary_cells":[0],"movable_cells":[0],
+                   "gimmicks":dict(ice=0,water=0,stone=0,cave=0,wind=0),
+                   "required_events":[],"min_moves":2}
+            for i in range(30):
+                _,rejected=engine._screen_candidate(small,i,p/"fair"/"work"/str(i),"test")
+                if rejected=="too-short":
+                    one=json.loads((p/"fair"/"pool"/f"candidate-{i:08d}.json").read_text(encoding="utf-8"))
+                    self.assertEqual(one["shortest"],1)
+                    self.assertEqual(one["proof_status"],"shortest-verified")
+                    break
+            else:
+                self.fail("expected at least one one-step fixture")
+
     def test_completed_stage_comparison(self):
         from compare_completed import compare
         from vendor.resource_guard import ResourcePause
