@@ -119,3 +119,8 @@ TOML [stage] の construction = "witness-chain" と併用できる。誘導結�
 --search fast-bounded-astar-proof は v0.13 の実解上界・操作制限付き下界・固定情報共有を維持し、固定情報照合とブロックの変換処理を軽量化する。通常の形状では旧形式と同じキー・保存バイト列を出力する。未対応属性は旧変換を使用する。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v14 --workers 2 --search fast-bounded-astar-proof --schedule fair
 別worktree・別出力を使う。TOML [stage] construction = "witness-chain" と併用可。[storage] transition_workers は1（既定）。benchmark_fast_codec.py は同一候補・同一探索状態数で実測する。容量の追加削減ではなく、変換コストの削減が目的。速度改善は実測で判断する。
+
+## v0.15（適応型候補配分）
+--schedule adaptive は保留数に応じて候補追加の間隔を調整し、各ラウンド上位約25%の候補に2倍の探索枠を割り当てる。全保留候補は各ラウンド少なくとも基本枠を得る。候補数上限ではなく、順位による不採用は行わない。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v15 --workers 2 --search fast-bounded-astar-proof --schedule adaptive
+別worktree・別出力を使用する。既存 fair と serial も選択可能。benchmark_adaptive_schedule.py は全候補が未完了の合成モデルを比較するもので、実盤面の完走時間やディスク容量の測定ではない。上位候補の優先度が実際の探索費用や合格確率と一致する保証はない。
