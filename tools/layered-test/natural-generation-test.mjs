@@ -147,16 +147,25 @@ for(const options of scaleCases){
 // promoted as a certified stage. The original fixed-seed scale tests remain strict.
 assert.throws(()=>generateNaturalStages({n:4,depth:2,layout:'guided-compound',required:['ice-break']}),/invalid natural stage generator options/);
 assert.throws(()=>generateNaturalStages({n:3,depth:2,layout:'guided-compound',required:['ice-break','wind']}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({n:6,depth:3,layout:'guided-compound',required:['ice-break','wind'],coveredLayers:3}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({diagnostics:'true'}),/invalid natural stage generator options/);
+const knownBatch=batches.find(b=>b.id==='ice-wind');
+const diagnosticBatch=generateNaturalStages({...knownBatch.options,diagnostics:true});
+assert.deepEqual(diagnosticBatch.stats,knownBatch.stats);
+assert.deepEqual(diagnosticBatch.stages,knownBatch.stages);
+for(const event of knownBatch.options.required)assert.ok(diagnosticBatch.diagnostic[event].proved>=knownBatch.stages.length);
 const compoundCases=[
  {id:'scatter-6x3-ice-wind',n:6,depth:3,cap:8000,attempts:6,layout:'scatter',required:['ice-break','wind'],movableSize:2},
  {id:'guided-6x3-ice-wind',n:6,depth:3,cap:8000,attempts:4,layout:'guided-compound',required:['ice-break','wind'],movableSize:1},
  {id:'guided-8x4-ice-wind',n:8,depth:4,cap:12000,attempts:4,layout:'guided-compound',required:['ice-break','wind'],movableSize:1},
  {id:'guided-12x5-ice-wind',n:12,depth:5,cap:24000,attempts:3,layout:'guided-compound',required:['ice-break','wind'],movableSize:1},
  {id:'guided-6x3-cave-ice-wind',n:6,depth:3,cap:12000,attempts:4,layout:'guided-compound',required:['ice-break','wind','cave-exit'],movableSize:2},
+ {id:'gated-6x3-ice-wind',n:6,depth:3,cap:16000,attempts:3,layout:'guided-compound',required:['ice-break','wind'],movableSize:1,coveredLayers:2},
+ {id:'gated-8x4-ice-wind',n:8,depth:4,cap:24000,attempts:2,layout:'guided-compound',required:['ice-break','wind'],movableSize:1,coveredLayers:2},
 ];
 for(const {id,...options} of compoundCases){
  const run=spawnSync(process.execPath,['--input-type=module','-e',generationWorker,JSON.stringify({
-  seed:24,count:1,minMoves:5,maxMoves:24,experimentalDepth:options.depth>3,...options,
+  seed:24,count:1,minMoves:5,maxMoves:24,experimentalDepth:options.depth>3,diagnostics:true,...options,
  })],{encoding:'utf8',maxBuffer:16*1024*1024,timeout:180000});
  if(run.error||run.status!==0)throw Error(id+': '+String(run.error??run.stderr));
  const {batch,ms,peakRssMiB}=JSON.parse(run.stdout);
@@ -164,9 +173,16 @@ for(const {id,...options} of compoundCases){
  const rejected=Object.entries(stats).filter(([key])=>key!=='attempted').reduce((sum,[,v])=>sum+v,0);
  assert.equal(stats.attempted,rejected+stages.length,id+' accounting');
  assert.ok(stats.attempted<=options.attempts);
+ const diagnostic=batch.diagnostic;
+ assert.deepEqual(Object.keys(diagnostic),options.required);
+ assert.equal(Object.values(diagnostic).reduce((sum,d)=>sum+d.proofLimit,0),stats.proofLimit);
+ for(const d of Object.values(diagnostic))assert.ok(d.proved>=stages.length);
  for(const {stage,shortest,path,search,proofs} of stages){
   assert.equal(stage.layers.length,options.depth);
   assert.equal(stage.n,options.n);
+  if(options.coveredLayers)for(let z=0;z<options.coveredLayers;z++){
+   assert.ok(stage.layers[z].blocks.some(b=>!b.fixed&&b.cells.some(p=>stage.layers[z].holes.some(h=>String(p)===String(h)))));
+  }
   const solved=verify(stage,options.cap);
   assert.deepEqual({status:solved.status,visited:solved.visited,expanded:solved.expanded},search);
   assert.equal(solved.status,'solved');
@@ -183,7 +199,7 @@ for(const {id,...options} of compoundCases){
   }
   stageCount++;
  }
- console.log('Natural compound generation:',JSON.stringify({id,options:batch.options,stats,accepted:stages.length,
+ console.log('Natural compound generation:',JSON.stringify({id,options:batch.options,stats,diagnostic,accepted:stages.length,
   ms,peakRssMiB,stages:stages.map(({stage,shortest,path,search,proofs})=>({
    stage,shortest,path,search,proofs,quality:{
     movableBlocks:stage.layers.reduce((sum,l)=>sum+l.blocks.filter(b=>!b.fixed).length,0),
