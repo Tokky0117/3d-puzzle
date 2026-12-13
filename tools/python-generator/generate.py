@@ -21,7 +21,7 @@ from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn, adaptive_quantum
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
 from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
-from witness_generation import guide,guide_chain
+from witness_generation import guide,guide_chain,guide_targeted
 from root_codec import RootCodec, CODEC_ID as ROOT_CODEC_ID
 from fast_root_codec import FastRootCodec, CODEC_ID as FAST_ROOT_CODEC_ID
 
@@ -99,7 +99,7 @@ def load_config(path):
     keep=st.get("keep_search_databases",False)
     if type(keep) is not bool: raise ValueError("keep_search_databases must be boolean")
     construction=stage.get("construction","random")
-    if construction not in ("random","witness","witness-chain"): raise ValueError("invalid stage.construction")
+    if construction not in ("random","witness","witness-chain","witness-targeted"): raise ValueError("invalid stage.construction")
     transition_workers=st.get("transition_workers",1)
     if type(transition_workers) is not int or transition_workers<1: raise ValueError("transition_workers must be positive")
     return dict(size=n,layers=depth,count=count,seed=seed,construction=construction,transition_workers=transition_workers,ordinary_cells=cells,
@@ -188,6 +188,8 @@ def prepare_candidate(c,index):
     # Retain unmodified random candidates on even indices. Odd indices
     # may use a replay-verified last-hole proposal; failed probes fall back.
     if index%2:
+        if c.get("construction","random")=="witness-targeted":
+            return guide_targeted(stage,c,index)
         if c.get("construction","random")=="witness-chain":
             return guide_chain(stage,c,index)
         if c.get("construction","random")=="witness":
@@ -410,7 +412,7 @@ def _screen_candidate(c,i,work=None,identity=None):
     try: root=initial(stage)
     except UnstableStart: return (), "unstable"
     priority,rejected=candidate_priority(root,c)
-    if c.get("construction","random") in ("witness","witness-chain") and rejected is None:
+    if c.get("construction","random") in ("witness","witness-chain","witness-targeted") and rejected is None:
         priority=(int(witness is None),*priority)
     if rejected is None and work is not None and c.get("construction","random")!="random":
         atomic_json(work/"prepared.json",dict(identity=identity,candidate=i,stage=stage,witness=witness))
