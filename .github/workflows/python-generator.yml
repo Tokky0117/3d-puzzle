@@ -1,0 +1,24 @@
+name: Python offline stage generator
+on:
+  push:
+    branches: [natural-gimmicks-work, prototype]
+    paths:
+      - 'tools/python-generator/**'
+      - 'tools/layered-test/natural-*.mjs'
+      - 'tools/layered-test/natural-generated-stages.json'
+      - '.github/workflows/python-generator.yml'
+  workflow_dispatch:
+jobs:
+  python-generator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python tools/python-generator/generate.py tools/python-generator/example.toml --check
+      - run: python tools/python-generator/test_generator.py

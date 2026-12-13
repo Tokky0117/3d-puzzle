@@ -1,0 +1,89 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from natural_rules import initial,actions,apply,key,successors,UnstableStart
+from generate import load_config,candidate,generate
+from vendor.disk_bfs import solve,encode
+
+HERE=Path(__file__).resolve().parent
+
+class EngineTests(unittest.TestCase):
+    def test_disk_bfs_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"bfs.sqlite"
+            def next_states(s):
+                if s<10: yield 1,s+1; yield 2,min(10,s+2)
+            args=dict(signature="test",key=encode,goal=lambda s:s==10,successors=next_states,batch_size=1)
+            def stop(_): raise KeyboardInterrupt()
+            with self.assertRaises(KeyboardInterrupt): solve(p,0,progress=stop,**args)
+            answer=solve(p,0,**args)
+            self.assertEqual(answer["path"],[2]*5)
+            self.assertEqual(solve(p,0,**args),answer)
+            with self.assertRaises(ValueError): solve(p,1,**args)
+            self.assertEqual(solve(Path(d)/"bound.sqlite",0,max_depth=4,**args)["status"],"no-solution-within-depth")
+            dead=solve(Path(d)/"dead.sqlite",0,signature="dead",key=encode,goal=lambda s:False,successors=lambda s:[(1,1-s)])
+            self.assertEqual(dead,{"status":"unsolvable","path":[],"expanded":2,"visited":2})
+
+    def test_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"conditions.toml"
+            p.write_text('[stage]\nsize=3\nlayers=1\ncount=1\nseed=24\n[blocks]\nfill_percent=0\nshapes=["single"]\n',encoding="utf-8")
+            c=load_config(p)
+            self.assertEqual(candidate(c,0),candidate(c,0))
+            folder=Path(d)/"out"
+            result=generate(c,folder)
+            self.assertEqual(len(result["accepted"]),1)
+            self.assertEqual(result,generate(c,folder))
+            report=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["quality"],"not-evaluated")
+            state=initial(report["stage"])
+            for a in report["path"]: state,_=apply(state,a)
+            self.assertTrue(state["clear"])
+
+    def test_exact_conditions(self):
+        c=load_config(HERE/"example.toml")
+        c.update(gimmicks=dict(ice=2,water=2,stone=1,cave=2,wind=2))
+        stages=[s for i in range(30) if (s:=candidate(c,i)) is not None]
+        self.assertTrue(stages)
+        for s in stages:
+            self.assertEqual([sum(len(b["cells"]) for b in l["blocks"] if not b.get("ice")) for l in s["layers"]],c["ordinary_cells"])
+            self.assertEqual([sum(len(b["cells"]) for b in l["blocks"] if not b["fixed"]) for l in s["layers"]],c["movable_cells"])
+            self.assertEqual(sum(b.get("ice",False) for l in s["layers"] for b in l["blocks"]),2)
+            self.assertEqual(len(s["waters"]),2); self.assertEqual(len(s["stones"]),1)
+            self.assertEqual(sum(len(l["caves"]) for l in s["layers"]),2)
+            self.assertEqual(len(s["winds"]),2)
+            try: initial(s)
+            except UnstableStart: pass
+
+    def test_js_rules_and_search(self):
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        self.assertGreaterEqual(len(data),31)
+        for case in data:
+            with self.subTest(case=case["name"]):
+                s=initial(case["stage"])
+                for i,expected in enumerate(case["steps"]):
+                    self.assertEqual(s,expected["state"])
+                    self.assertEqual(list(actions(s)),[x["action"] for x in expected["actions"]])
+                    for edge in expected["actions"]:
+                        t,events=apply(s,edge["action"])
+                        self.assertEqual(t,edge["state"])
+                        self.assertEqual(sorted(events),edge["events"])
+                    if i<len(case["path"]): s,_=apply(s,case["path"][i])
+                if case["name"] in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0"):
+                    with tempfile.TemporaryDirectory() as folder:
+                        root=initial(case["stage"])
+                        def search(event=None,depth=None):
+                            return solve(Path(folder)/(str(event)+".sqlite"),root,
+                                signature=case["name"]+str(event),key=key,goal=lambda s:s["clear"],
+                                successors=lambda s:successors(s,event),max_depth=depth)
+                        actual=search()
+                        self.assertEqual(actual["path"],case["path"])
+                        self.assertEqual({k:v for k,v in actual.items() if k!="path"},
+                                         {k:v for k,v in case["search"].items() if k!="path"})
+                        for proof in case["proofs"]:
+                            actual=search(proof["event"],proof["maxMoves"])
+                            self.assertEqual({k:v for k,v in actual.items() if k!="path"},proof["without"])
+
+if __name__=="__main__": unittest.main(verbosity=2)
