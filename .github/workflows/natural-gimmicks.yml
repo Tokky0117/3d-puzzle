@@ -1,7 +1,7 @@
 name: Natural gimmicks experimental checks
 on:
   push:
-    branches: [natural-gimmicks-work]
+    branches: [natural-gimmicks-work, prototype]
   workflow_dispatch:
 jobs:
   js-physics:
@@ -42,6 +42,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.62.1 @sparticuz/chromium@158.0.1
       - run: node tools/layered-test/natural-trial-browser-test.mjs
+      - run: TRIAL_TOUCH=1 node tools/layered-test/natural-trial-browser-test.mjs
   rust-physics-parity:
     runs-on: ubuntu-latest
     steps:

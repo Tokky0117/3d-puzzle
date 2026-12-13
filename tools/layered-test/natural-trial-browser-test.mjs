@@ -27,10 +27,26 @@ const url='http://127.0.0.1:'+server.address().port+'/tools/layered-test/';
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE??await (await import('@sparticuz/chromium')).default.executablePath();
 const browser=await chromium.launch({executablePath,headless:true,
  args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const context=await browser.newContext({viewport:{width:430,height:800},serviceWorkers:'allow'});
+const touch=process.env.TRIAL_TOUCH==='1';
+const context=await browser.newContext({
+ viewport:touch?{width:390,height:844}:{width:430,height:800},
+ isMobile:touch,hasTouch:touch,serviceWorkers:'allow',
+});
 const page=await context.newPage();
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
+const input=touch?await context.newCDPSession(page):null;
+async function drag([x,y],[endX,endY]){
+ if(!input){
+  await page.mouse.move(x,y);await page.mouse.down();
+  await page.mouse.move(endX,endY,{steps:4});await page.mouse.up();
+  return;
+ }
+ const send=(type,touchPoints)=>input.send('Input.dispatchTouchEvent',{type,touchPoints});
+ await send('touchStart',[{x,y,id:1}]);
+ for(let i=1;i<=6;i++)await send('touchMove',[{x:x+(endX-x)*i/6,y:y+(endY-y)*i/6,id:1}]);
+ await send('touchEnd',[]);
+}
 await page.addInitScript(()=>{
  const frame=window.requestAnimationFrame.bind(window);
  window.requestAnimationFrame=callback=>frame(t=>callback(t*50));
@@ -65,8 +81,7 @@ async function action(state,a){
   const screen=(x,y)=>camera.point(x,y,1).map((v,i)=>[board.x,board.y][i]+v*board.width/320);
   from=screen(x+.5,y+.5);to=screen(x+.5+.92*delta[0],y+.5+.92*delta[1]);
  }
- await page.mouse.move(...from);await page.mouse.down();
- await page.mouse.move(...to,{steps:4});await page.mouse.up();
+ await drag(from,to);
  const next=engine.act(state,a).state;
  await page.waitForFunction(moves=>document.querySelector('#moves').textContent===moves+'手'&&!document.querySelector('#reset').disabled,next.moves,{timeout:6500});
  return next;
@@ -81,7 +96,7 @@ try{
   if(state.layers.length>1){
    const wheel=await page.locator('#wheel').boundingBox();
    const x=wheel.x+wheel.width/2,y=wheel.y+wheel.height/2;
-   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-30,{steps:4});await page.mouse.up();
+   await drag([x,y],[x,y-(touch?40:30)]);
    assert.equal(await layer(),1);
    assert.ok(await page.locator('#turn').isDisabled());
   }
@@ -112,5 +127,5 @@ try{
  for(const a of legacy.solve(state).path)state=await action(state,a);
  assert.match(await page.locator('#result').textContent(),/クリア/);
  assert.deepEqual(errors,[]);
- console.log('Existing path: drag, stack wheel, clear, persisted rating, undo, reset, offline and legacy verified');
+ console.log('Existing path: drag, stack wheel, clear, persisted rating, undo, reset, offline and legacy verified ('+(touch?'touch':'mouse')+')');
 }finally{await browser.close();server.close();}
