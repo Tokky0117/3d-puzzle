@@ -239,6 +239,26 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_additional_plan_families(self):
+        from plan_families import SPECS, construct, make_plan, build_stage
+        from natural_rules import validate
+        for family,(native,depth,events,minimum) in SPECS.items():
+            with self.subTest(family=family):
+                stage,witness,plan,status,steps=construct(family,native)
+                self.assertEqual(status,"witness-verified")
+                self.assertEqual(len(witness),minimum)
+                self.assertEqual(len(stage["layers"]),depth)
+                self.assertEqual(set(plan["required_events"]),set(events))
+                self.assertTrue(set(events)<=set(e for step in steps for e in step["events"]))
+                self.assertEqual((stage,witness,plan,status,steps),construct(family,native))
+                for n in (8,12):
+                    p=make_plan(family,n)
+                    self.assertEqual(p["scale_target"],15)
+                    self.assertEqual(p["minimum"],minimum)
+                    validate(build_stage(p))
+                with self.assertRaises(ValueError):
+                    make_plan(family,13)
+
     def test_plan_first_motif(self):
         from plan_first import make_plan,build_stage,construct
         from witness_shortening import trace

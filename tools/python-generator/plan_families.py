@@ -35,7 +35,7 @@ def make_plan(family,n):
         path=[rotate(0,1),rotate(0,-1),move(0,0,2),
               rotate(2,-1),rotate(2,-1),rotate(2,-1)]
     return dict(family=family,n=n,depth=depth,native=native,path=path,
-                required_events=list(events),minimum=minimum if n==native else 15)
+                required_events=list(events),minimum=minimum, scale_target=15 if n>native else minimum)
 
 def build_stage(plan):
     n=plan["n"]; e=n-1

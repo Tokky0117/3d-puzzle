@@ -25,7 +25,7 @@ def control_config(stage,plan):
 
 def evaluate(stage,witness,plan,mode,proposal,trace,folder,start,seconds):
     row=dict(family=plan["family"],size=plan["n"],layers=plan["depth"],
-             minimum=plan["minimum"],required_events=plan["required_events"],
+             minimum=plan["minimum"],scale_target=plan["scale_target"],required_events=plan["required_events"],
              mode=mode,proposal=proposal,trace=trace,
              witness_length=None if witness is None else len(witness),
              construction_seconds=round(time.perf_counter()-start,4))
@@ -56,6 +56,7 @@ def evaluate(stage,witness,plan,mode,proposal,trace,folder,start,seconds):
         return finish(result["status"])
     row["shortest"]=len(result["path"])
     eligible=not result["avoidable_events"] and row["shortest"]>=plan["minimum"]
+    row["meets_scale_target"]=not result["avoidable_events"] and row["shortest"]>=plan["scale_target"]
     atomic_json(folder/f"solved-{label}.json",
                 dict(stage=stage,path=result["path"],shortest=row["shortest"],
                      avoidable_events=result["avoidable_events"],proof_status="shortest-verified"))
