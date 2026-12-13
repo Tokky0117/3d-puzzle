@@ -1,3 +1,4 @@
+pub mod natural_move_resolution;
 #[path="vendor/gamefactory/generation.rs"]
 pub mod gamefactory_generation;
 #[path="vendor/gamefactory/search.rs"]
