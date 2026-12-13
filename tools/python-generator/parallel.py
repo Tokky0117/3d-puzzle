@@ -35,12 +35,14 @@ def collect(folder,manifest,run,workers):
             print("parallel accepted",len(run["accepted"]),"/",run["config"]["count"],
                   "candidate",record["candidate"],flush=True)
 
-def parallel(conditions,folder,workers):
+def parallel(conditions,folder,workers,search='bfs'):
     if type(workers) is not int or workers<1: raise ValueError("workers must be positive")
     conditions=Path(conditions).resolve(); folder=Path(folder).resolve()
     c=load_config(conditions)
+    if search not in ("bfs","canonical-bfs","astar"): raise ValueError("invalid search mode")
+    config={**c,**({"search_mode":search} if search!="bfs" else {})}
     implementation={**rule_version(),"parallel.py":digest((HERE/"parallel.py").read_text(encoding="utf-8"))}
-    identity=digest(dict(config=c,implementation=implementation,workers=workers,
+    identity=digest(dict(config=config,implementation=implementation,workers=workers,
                          python=list(sys.version_info[:2])))
     with exclusive_output(folder):
         manifest=folder/"parallel-run.json"
@@ -50,7 +52,7 @@ def parallel(conditions,folder,workers):
         else:
             if any(folder.glob("stage-*.json")) or (folder/"run.json").exists() or (folder/"workers").exists():
                 raise ValueError("output folder has other run data")
-            run=dict(identity=identity,config=c,implementation=implementation,workers=workers,accepted=[])
+            run=dict(identity=identity,config=config,implementation=implementation,workers=workers,accepted=[])
             atomic_json(manifest,run)
         # Pass an immutable snapshot, so editing the user's TOML during
         # generation cannot change the conditions of a late-starting worker.
@@ -65,7 +67,7 @@ def parallel(conditions,folder,workers):
             temp.replace(snapshot)
         commands=[[sys.executable,str(HERE/"generate.py"),str(snapshot),
                    "--output",str(folder/"workers"/str(index)),
-                   "--candidate-offset",str(index),"--candidate-stride",str(workers)]
+                   "--candidate-offset",str(index),"--candidate-stride",str(workers),"--search",search]
                   for index in range(workers)]
         run_workers(commands,collect=lambda:collect(folder,manifest,run,workers),
                     done=lambda:len(run["accepted"])>=c["count"])
@@ -83,9 +85,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("conditions",type=Path); p.add_argument("--output",type=Path,required=True)
     p.add_argument("--workers",type=int,default=2)
+    p.add_argument("--search",choices=("bfs","canonical-bfs","astar"),default="bfs")
     a=p.parse_args()
     try:
-        parallel(a.conditions,a.output,a.workers)
+        parallel(a.conditions,a.output,a.workers,a.search)
         return 0
     except KeyboardInterrupt:
         print("Interrupted. Run the same command to resume.",file=sys.stderr)

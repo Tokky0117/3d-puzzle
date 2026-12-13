@@ -13,6 +13,8 @@ import tomllib
 from pathlib import Path
 from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, successors, apply
 from vendor.disk_bfs import solve, encode
+from vendor.disk_astar import solve as astar
+from search_adapter import canonical_key, RelaxedRotations
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -170,7 +172,7 @@ def candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -242,8 +244,10 @@ def _generate(c,folder):
                 if any(x["stage_id"]==stage_id for x in run["accepted"]): status="duplicate"
                 else:
                     last=0.0
+                    mode=c.get("search_mode","bfs")
+                    heuristic=None
                     def search(avoid=None,depth=None):
-                        nonlocal last
+                        nonlocal last,heuristic
                         last=0.0
                         label=avoid or "normal"
                         def progress(report):
@@ -256,10 +260,15 @@ def _generate(c,folder):
                         if summary.exists():
                             result=json.loads(summary.read_text(encoding="utf-8"))
                         else:
-                            result=solve(dbpath,root,signature={"run":identity,"candidate":i,"avoid":avoid},
-                                key=key,goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
+                            args=dict(signature={"run":identity,"candidate":i,"avoid":avoid},
+                                key=key if mode=="bfs" else canonical_key,
+                                goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
                                 max_depth=depth,batch_size=c["transaction_batch"],progress=progress,
                                 record_path=avoid is None)
+                            if mode=="astar":
+                                if heuristic is None: heuristic=RelaxedRotations(root)
+                                result=astar(dbpath,root,heuristic=heuristic,**args)
+                            else: result=solve(dbpath,root,**args)
                             # Persist the completed proof/witness before removing its
                             # DB. On interruption, resume from the small summary.
                             atomic_json(summary,result)
@@ -304,6 +313,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("conditions",type=Path); parser.add_argument("--output",type=Path,default=Path("generation-output"))
     parser.add_argument("--check",action="store_true",help="validate and display exact cell targets without generation")
+    parser.add_argument("--search",choices=("bfs","canonical-bfs","astar"),default="bfs",
+                        help="exact search mode; new modes use equivalent block states")
     parser.add_argument("--candidate-offset",type=int,default=0,help=argparse.SUPPRESS)
     parser.add_argument("--candidate-stride",type=int,default=1,help=argparse.SUPPRESS)
     args=parser.parse_args()
@@ -313,6 +324,7 @@ def main():
             raise ValueError("invalid candidate shard")
         if args.candidate_stride!=1:
             c.update(candidate_offset=args.candidate_offset,candidate_stride=args.candidate_stride)
+        if args.search!="bfs": c["search_mode"]=args.search
         if args.check: print(json.dumps(c,ensure_ascii=False,indent=2)); return 0
         generate(c,args.output)
         return 0

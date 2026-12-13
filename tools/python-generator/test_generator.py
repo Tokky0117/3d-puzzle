@@ -80,6 +80,48 @@ class EngineTests(unittest.TestCase):
                 for a in record["path"]: state,_=apply(state,a)
                 self.assertTrue(state["clear"])
             self.assertFalse(any((folder/"workers").glob("**/*.sqlite")))
+    def test_optimized_search(self):
+        from search_adapter import canonical_key,RelaxedRotations
+        from vendor.disk_astar import solve as astar
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        for case in data:
+            root=initial(case["stage"])
+            s=root
+            for i,step in enumerate(case["steps"]):
+                # Permuting block and cell order must preserve the set of
+                # outgoing canonical states AND proof events.
+                import copy
+                other=copy.deepcopy(s)
+                for l in other["layers"]:
+                    l["blocks"].reverse()
+                    for b in l["blocks"]: b["cells"].reverse()
+                self.assertEqual(canonical_key(s),canonical_key(other))
+                def edges(t):
+                    return {(canonical_key(u),tuple(sorted(e))) for a in actions(t) for u,e in [apply(t,a)]}
+                self.assertEqual(edges(s),edges(other),case["name"])
+                if i<len(case["path"]): s,_=apply(s,case["path"][i])
+            if case["name"] not in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0","12x12 five-layer mixed"): continue
+            h=RelaxedRotations(root)
+            s=root
+            for i,a in enumerate(case["path"]):
+                self.assertLessEqual(h(s),len(case["path"])-i,case["name"])
+                s,_=apply(s,a)
+            self.assertEqual(h(s),0)
+            with tempfile.TemporaryDirectory() as d:
+                for mode in ("canonical-bfs","astar"):
+                    def search(event=None,depth=None):
+                        args=dict(signature=case["name"]+str(event)+mode,key=canonical_key,goal=lambda s:s["clear"],
+                                  successors=lambda s:successors(s,event),max_depth=depth,record_path=event is None)
+                        db=Path(d)/(mode+str(event)+".sqlite")
+                        return astar(db,root,heuristic=h,**args) if mode=="astar" else solve(db,root,**args)
+                    actual=search()
+                    self.assertEqual(actual["status"],case["search"]["status"])
+                    self.assertEqual(len(actual["path"]),len(case["path"]))
+                    s=root
+                    for a in actual["path"]: s,_=apply(s,a)
+                    self.assertTrue(s["clear"])
+                    for proof in case["proofs"]:
+                        self.assertEqual(search(proof["event"],proof["maxMoves"])["status"],proof["without"]["status"])
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")
         c.update(gimmicks=dict(ice=2,water=2,stone=1,cave=2,wind=2))

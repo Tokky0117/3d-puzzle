@@ -1,0 +1,130 @@
+"""Exact state equivalence and admissible relaxed-geometry heuristic.
+
+Only ordinary/ice block list order and cells within each block are ignored.
+Actor IDs/order, cave layout, flags and all other key fields stay intact.
+The search stores the actual representative for legal action indices.
+"""
+from array import array
+from collections import deque
+from natural_rules import key, sources, DIRS, pos
+from vendor.disk_bfs import encode
+
+def canonical_key(s):
+    layers=[]
+    for layer in s["layers"]:
+        blocks=[{**b,"cells":sorted(b["cells"])} for b in layer["blocks"]]
+        blocks.sort(key=encode)
+        layers.append({**layer,"blocks":blocks})
+    return key({**s,"layers":layers})
+
+def geometry(layer):
+    # Permanent obstacles only. Ice is removable and movable blocks
+    # are ignored. Caves affect possible wind rays but not relaxed passage.
+    return (tuple(sorted(tuple(p) for p in layer["holes"])),
+            tuple(sorted(tuple(p) for b in layer["blocks"]
+                         if b["fixed"] and not b.get("ice") for p in b["cells"])),
+            tuple(sorted((tuple(c["p"]),tuple(sorted(tuple(d) for d in c["openings"])))
+                         for g in layer.get("caves",[]) for c in g["cells"])))
+
+class RelaxedRotations:
+    """Minimum rotations in a directed optimistic graph.
+
+    Free moves: downward slides, every possible wind-ray edge (ignore
+    competition and nonpermanent obstacles), falls and rises through holes.
+    Rotate any layer at unit cost, even inaccessible ones; allow stopping
+    anywhere. Movable blocks, ice, water/stone occupancy and cave passage
+    restrictions are ignored. Real actions embed as at most one rotation
+    plus free moves. Thus distance is a lower bound, not an estimate based
+    on gameplay difficulty. No unreachable-state pruning is performed.
+    """
+    def __init__(self,root):
+        n=self.n=root["n"]; layers=self.layers=len(root["layers"]); area=self.area=n*n
+        def idx(p): return p[1]*n+p[0]
+        def xy(i): return (i%n,i//n)
+        def inside(p): return 0<=p[0]<n and 0<=p[1]<n
+        def rot(p): return (n-1-p[1],p[0])
+        def vec(d): return (-d[1],d[0])
+        self.orientations=[]; opens=[]; holes=[]; reverse=[]
+        winds=[(tuple(w["p"]),tuple(w["d"])) for w in sources(root)]
+        for layer in root["layers"]:
+            geom=geometry(layer); variants=[]
+            for _ in range(4):
+                variants.append(geom)
+                hs,bs,cs=geom
+                geom=(tuple(sorted(rot(p) for p in hs)),
+                      tuple(sorted(rot(p) for p in bs)),
+                      tuple(sorted((rot(p),tuple(sorted(vec(d) for d in ds))) for p,ds in cs)))
+            self.orientations.append({g:variants.index(g) for g in variants})
+            o=[]; h=[]; r=[]
+            for hs,bs,cs in variants:
+                blockers=set(bs); free=set(range(area))-{idx(p) for p in bs}
+                o.append(free); h.append({idx(p) for p in hs}&free)
+                edges=[set() for _ in range(area)]
+                def edge(p,d):
+                    q=(p[0]+d[0],p[1]+d[1])
+                    if inside(p) and inside(q) and idx(p) in free and idx(q) in free:
+                        edges[idx(q)].add(idx(p))
+                for p in free: edge(xy(p),(0,1))
+                caves=dict(cs)
+                for p,d in winds:
+                    seen=set()
+                    while inside(p) and p not in blockers and (p,d) not in seen:
+                        seen.add((p,d))
+                        if p in caves:
+                            incoming=(-d[0],-d[1])
+                            if incoming not in caves[p]: break
+                            outgoing=next((v for v in caves[p] if v!=incoming),None)
+                            if outgoing is None: break
+                            d=outgoing
+                        edge(p,d); p=(p[0]+d[0],p[1]+d[1])
+                r.append([tuple(v) for v in edges])
+            opens.append(o); holes.append(h); reverse.append(r)
+        # All orientation combinations; compact distance array, 0-1 BFS.
+        stride=layers*area; self.stride=stride
+        total=4**layers
+        dist=self.dist=array("i",[-1])*(total*stride)
+        queue=deque()
+        def update(k,v,cost):
+            old=dist[k]
+            if old<0 or v<old:
+                dist[k]=v
+                if cost: queue.append((k,v))
+                else: queue.appendleft((k,v))
+        for code in range(total):
+            for p in holes[-1][(code>>(2*(layers-1)))&3]:
+                update(code*stride+(layers-1)*area+p,0,0)
+        # Reverse directed movement and reversible layer rotations.
+        rotate_cw=[idx(rot(xy(p))) for p in range(area)]
+        rotate_ccw=[idx((xy(p)[1],n-1-xy(p)[0])) for p in range(area)]
+        while queue:
+            k,value=queue.popleft()
+            if dist[k]!=value: continue
+            code,rem=divmod(k,stride); z,p=divmod(rem,area)
+            orient=(code>>(2*z))&3
+            for prev in reverse[z][orient][p]:
+                update(code*stride+z*area+prev,value,0)
+            if z and p in holes[z-1][(code>>(2*(z-1)))&3]:
+                update(code*stride+(z-1)*area+p,value,0)
+            if z+1<layers and p in holes[z][orient] and p in opens[z+1][(code>>(2*(z+1)))&3]:
+                update(code*stride+(z+1)*area+p,value,0)
+            for j in range(layers):
+                shift=2*j; current=(code>>shift)&3
+                for delta in (-1,1):
+                    other=(current+delta)%4
+                    oldcode=(code&~(3<<shift))|(other<<shift)
+                    prev=(rotate_cw if delta==1 else rotate_ccw)[p] if j==z else p
+                    update(oldcode*stride+z*area+prev,value+1,1)
+        self.cache={}
+
+    def __call__(self,s):
+        if s.get("clear"): return 0
+        code=0
+        for z,layer in enumerate(s["layers"]):
+            g=geometry(layer)
+            # The permanent geometry must be one of the root rotations.
+            # A missing variant means a new unsupported rule; do not
+            # silently apply an invalid heuristic.
+            code|=self.orientations[z][g]<<(2*z)
+        z,x,y=pos(s["ball"])
+        value=self.dist[code*self.stride+z*self.area+y*self.n+x]
+        return max(1,value)

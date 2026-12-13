@@ -6,7 +6,7 @@ import {profile} from './natural-difficulty.mjs';
 import {scaledLevel} from './vendor/gamefactory/quality.mjs';
 
 const [file,...flags]=process.argv.slice(2);
-if(!file||flags.some(f=>f!=='--verify-certificate'))throw Error('Usage: node tools/pc-solver/evaluate-generated.mjs stage-0001.json [--verify-certificate]');
+if(!file||flags.some(f=>f!=='--verify-certificate'&&!/^--audit-budget=[1-9][0-9]*$/.test(f)))throw Error('Usage: node tools/pc-solver/evaluate-generated.mjs stage-0001.json [--verify-certificate] [--audit-budget=1000000]');
 const report=JSON.parse(readFileSync(file,'utf8'));
 const calibration=JSON.parse(readFileSync(new URL('./natural-difficulty-v1.json',import.meta.url),'utf8'));
 const {stage,path,shortest,proofs,search,conditions}=report;
@@ -39,9 +39,21 @@ if(flags.includes('--verify-certificate')){
   assert.deepEqual(result,expected);
   return path;
  };
- assert.deepEqual(check(search),path);
- for(const proof of proofs){
-  assert.deepEqual(check(proof.without,{avoidEvent:proof.event,maxMoves:shortest}),[]);
+ if(!conditions.search_mode||conditions.search_mode==='bfs'){
+  assert.deepEqual(check(search),path);
+  for(const proof of proofs)assert.deepEqual(check(proof.without,{avoidEvent:proof.event,maxMoves:shortest}),[]);
+ }else{
+  // Different exact algorithms can have different counts and witnesses.
+  // Audit with the original ordered JS BFS, not the optimized visited count.
+  const budget=Number(flags.find(f=>f.startsWith('--audit-budget='))?.split('=')[1]??1000000);
+  assert.ok(Number.isSafeInteger(budget)&&budget>0);
+  const solved=game.solve(root,budget);
+  assert.equal(solved.status,'solved','independent audit incomplete or invalid');
+  assert.equal(solved.path.length,shortest);
+  for(const proof of proofs){
+   const restricted=game.solve(root,budget,{avoidEvent:proof.event,maxMoves:shortest});
+   assert.equal(restricted.status,'no-solution-within-depth','independent proof audit incomplete or invalid');
+  }
  }
  optimality='independently-verified-by-existing-js';
 }
