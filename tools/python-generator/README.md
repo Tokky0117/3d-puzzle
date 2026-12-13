@@ -134,3 +134,7 @@ TOML [stage] の construction = "witness-chain" と併用できる。誘導結�
 探索用Python物理の操作列挙と相互捕捉判定の重複処理を削減した。操作順序・物理結果・イベントラベルは従来と同じ。検索モードは変えず、fast-bounded-astar-proof 等に適用する。benchmark_physics.py はv0.16の natural_rules.py を指定して差分検証と同一探索量の速度比較を行う。
     py tools/python-generator/benchmark_physics.py --baseline <v0.16のnatural_rules.py>
 新実装のため別worktree・別出力フォルダを使用する。公開ゲームの物理ルール変更ではない。大盤面の完走時間は未確認。
+
+## v0.18（次層進行を優先した解経路誘導）
+TOML [stage] に construction = "witness-targeted" を指定可能。奇数候補では宝玉の現在層の回転を必ず試し、他の合法手を抽出して、落下先の空きや現象の証拠を考慮する。選んだ複数の穴変更案を実際に再生し、次層に進む案を採用する。失敗時は witness-chain に戻る。変更対象は穴位置のみ。既存のランダム・witness・witness-chain は維持する。
+benchmark_witness_targeted.py は同一候補番号で旧誘導と比較する。誘導は提案にすぎず、探索本体に手数や状態数の固定打切りを設けない。正式な採用は従来の完全証明による。別worktree・別出力フォルダを使用する。
