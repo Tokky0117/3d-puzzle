@@ -144,3 +144,13 @@ benchmark_witness_targeted.py は同一候補番号で旧誘導と比較する�
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v19 --workers 2 --search shortened-bounded-astar-proof --schedule adaptive
 TOML [stage] construction = "witness-targeted" などと併用可能。旧版と別worktree・別出力フォルダを使う。
 benchmark_scale_completion.py --output <測定用フォルダ> は疎な既知構成で三規模の完走証明を行い、通常密度8×8の解経路短縮と探索を別に測定する。--dense-seconds は比較測定のチェックポイントで、未完了は paused-benchmark として記録する。通常生成の探索時間制限ではない。
+
+## v0.20（初期版完成後の同一盤面比較）
+初期版の総当たり探索を停止・更新せず、完了するまで旧worktree・出力を維持する。初期版が完成してから、改良版の別worktreeで以下を実行する（パスは実際の保存先に置換）。
+    py tools/python-generator/compare_completed.py <旧出力>/stage-0001.json --output comparison-8x8-v20
+旧版の完成済みステージ報告（stage、path、shortest、search、proofs、conditions を持つJSON）が必要。旧版の解経路を上界に使用せず、同一盤面を改良版で再証明する。最短手数と必須ギミックが一致すれば match、不一致なら mismatch。比較DB・comparison.json・一致時の optimized-stage.json は新しい出力のみに保存する。旧出力と親子関係のあるフォルダは拒否する。
+中断・資源不足で停止した場合は同じコマンドで再開できる。旧データの変更・実装変更は別出力が必要。--seed-witness は旧解を上界として使う別実験なので、既定比較とは別フォルダで実行する。--baseline-seconds は実測済みの同一盤面探索時間がある場合だけ指定する。旧版の時間・DB容量・RAM実測がなければ不明。観測稼働時間は比較処理開始以降の累積で、停止中の時間を含まず、強制終了時には未記録区間があり得る。RSSは単一プロセスのピーク、空きRAMはサンプル値。
+一致後の独立監査:
+    node tools/pc-solver/evaluate-generated.mjs comparison-8x8-v20/optimized-stage.json --verify-certificate
+JSの独立監査には別の検証用予算があり、大規模では監査未完了になり得る。通常生成の完全探索には固定上限を加えない。
+v0.19の疎な10×10の氷必然性の想定を修正。benchmark_scale_completion.py の通常密度測定は --dense-seconds を明示した場合だけ実施する。通常密度8×8の完走を意味しない。
