@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.8（候補内並列実験）
+# PC用 条件指定型ステージ生成 v0.9（A*同時証明実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -89,3 +89,8 @@ TOMLの [stage] に construction = "witness" を指定すると、奇数候補�
 --search binary-proof のみ、TOMLの [storage] に transition_workers = 2 などを指定して有効化（既定1）。各バッチの同じ深さの状態を子プロセスで物理計算し、親だけが入力順でDB更新する。同じ深さの全親の確定後に次の深さへ進む。ワーカー異常時は未確定トランザクションを破棄。旧DBは非互換。
     py tools/python-generator/generate.py tools/python-generator/custom.toml --output generation-8x8-v08 --search binary-proof --schedule fair
 parallel.py の候補並列と併用すると候補ワーカー数×遷移ワーカー数の子計算プロセスが起動し得る。最初は generate.py の単一候補内2プロセスから比較する。子プロセスのRAMと転送コストが増え、資源監視はコミット間隔で行うためピーク消費を保証しない。直列より遅い場合もある。benchmark_parallel.py は同一盤面・同一探索量の比較専用で、固定展開数は本番の探索制限ではない。
+
+## v0.9（A*による全最短解の同時証明）
+--search binary-astar-proof を追加。許容的下界を使い、同じ最短距離の回避可能現象集合を統合し、増加した場合は再展開する。より短い到達では旧集合を置換。最初のゴールで終了せず、残りの f=g+h が最短手数を超えるまで探索を続ける。既存の個別A*と同時証明BFSは比較基準として保持する。visited は異なる状態キー数、expanded は再展開とゴールの処理を含む回数、reopened は展開済みノードを再投入した回数。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v09 --workers 2 --search binary-astar-proof --schedule fair
+このモードでは [storage] transition_workers = 1（既定）を使用する。候補内プロセス並列は binary-proof のみ。別worktree・別出力フォルダで実行し、旧DBは再開しない。大規模盤面の完走時間や実機性能は保証しない。
