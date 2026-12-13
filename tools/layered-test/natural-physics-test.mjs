@@ -21,6 +21,8 @@ function runTests(create){
  r=settle(S(o(0,1,3),[o(0,1,3,1)],[],[L([[1,3]])]),opt);eq(r.state.clear,true,"recover held treasure");
  r=settle(S(o(0,1,3),[o(0,1,3,1)],[],[L([[1,3]])]),{nonTreasureExit:"block",heldExit:"block"});eq(r.state.clear,false,"block held exit");eq(r.state.heldBy,1,"retain at blocked exit");
  const start=S(o(0,0,0),[o(0,0,3,1)]);const copy=JSON.stringify(start);eq(settle(start,opt),settle(start,opt),"determinism");eq(JSON.stringify(start),copy,"input unchanged");
+ const chain={n:5,ball:o(0,1,1),waters:[o(0,1,2,1)],stones:[o(0,1,3,1)],layers:[L([[4,4]],[fixed(1,4)])]};
+ r=settle(chain,opt);eq(r.state.heldBy,1,"capture behind blocked chain");eq(r.state.ball.p,[1,2],"capture without exchanging positions");
  return count;
 }
 console.log('natural physics assertions:',runTests(createNaturalPhysics));
