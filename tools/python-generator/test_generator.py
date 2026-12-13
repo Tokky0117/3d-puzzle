@@ -239,6 +239,40 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_access_aware_lower_bound(self):
+        from search_adapter import RelaxedRotations
+        from root_codec import RootCodec,CODEC_ID
+        from vendor.disk_astar_proof import solve as shared_astar
+        from natural_rules import labeled_successors
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        names=("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0")
+        for case in data:
+            if case["name"] not in names: continue
+            root=initial(case["stage"])
+            if case["search"]["status"]!="solved": continue
+            old=RelaxedRotations(root)
+            new=RelaxedRotations(root,access_aware=True)
+            s=root
+            for i,a in enumerate(case["path"]):
+                self.assertLessEqual(new(s),len(case["path"])-i,case["name"])
+                self.assertGreaterEqual(new(s),old(s),case["name"])
+                s,_=apply(s,a)
+            self.assertEqual(new(s),0)
+            codec=RootCodec(root)
+            with tempfile.TemporaryDirectory() as d:
+                args=dict(signature=case["name"],key=codec.key,state_pack=codec.pack,
+                    state_unpack=codec.unpack,codec_id=CODEC_ID,
+                    goal=lambda s:s["clear"],successors=labeled_successors,
+                    required_events=["ice-break","wind"])
+                a=shared_astar(Path(d)/"old.sqlite",root,heuristic=old,**args)
+                b=shared_astar(Path(d)/"new.sqlite",root,heuristic=new,**args)
+                self.assertEqual(a["status"],b["status"])
+                self.assertEqual(len(a["path"]),len(b["path"]))
+                self.assertEqual(a["avoidable_events"],b["avoidable_events"])
+        root=initial(dict(n=3,layers=[dict(holes=[[1,0]],blocks=[],caves=[])],
+                          ball=dict(z=0,p=[1,2]),waters=[],stones=[],winds=[]))
+        self.assertEqual(RelaxedRotations(root,access_aware=True)(root),2)
+
     def test_fair_generation_resume(self):
         import generate as engine
         from unittest.mock import patch
