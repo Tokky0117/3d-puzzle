@@ -7,13 +7,14 @@ The search stores the actual representative for legal action indices.
 from array import array
 from collections import deque
 from natural_rules import key, sources, DIRS, pos
-from vendor.disk_bfs import encode
 
 def canonical_key(s):
     layers=[]
     for layer in s["layers"]:
         blocks=[{**b,"cells":sorted(b["cells"])} for b in layer["blocks"]]
-        blocks.sort(key=encode)
+        # Valid blocks are disjoint; their sorted cell lists uniquely
+        # determine an ordering without serializing every block separately.
+        blocks.sort(key=lambda b:b['cells'])
         layers.append({**layer,"blocks":blocks})
     return key({**s,"layers":layers})
 
@@ -44,7 +45,7 @@ class RelaxedRotations:
         def inside(p): return 0<=p[0]<n and 0<=p[1]<n
         def rot(p): return (n-1-p[1],p[0])
         def vec(d): return (-d[1],d[0])
-        self.orientations=[]; opens=[]; holes=[]; reverse=[]
+        self.orientations=[]; self.hole_orientations=[]; opens=[]; holes=[]; reverse=[]
         winds=[(tuple(w["p"]),tuple(w["d"])) for w in sources(root)]
         for layer in root["layers"]:
             geom=geometry(layer); variants=[]
@@ -55,6 +56,11 @@ class RelaxedRotations:
                       tuple(sorted(rot(p) for p in bs)),
                       tuple(sorted((rot(p),tuple(sorted(vec(d) for d in ds))) for p,ds in cs)))
             self.orientations.append({g:variants.index(g) for g in variants})
+            by_holes={}
+            for g in variants:
+                by_holes.setdefault(g[0],set()).add(g)
+            self.hole_orientations.append({hs:variants.index(next(iter(gs)))
+                                           for hs,gs in by_holes.items() if len(gs)==1})
             o=[]; h=[]; r=[]
             for hs,bs,cs in variants:
                 blockers=set(bs); free=set(range(area))-{idx(p) for p in bs}
@@ -114,17 +120,17 @@ class RelaxedRotations:
                     oldcode=(code&~(3<<shift))|(other<<shift)
                     prev=(rotate_cw if delta==1 else rotate_ccw)[p] if j==z else p
                     update(oldcode*stride+z*area+prev,value+1,1)
-        self.cache={}
 
     def __call__(self,s):
         if s.get("clear"): return 0
         code=0
         for z,layer in enumerate(s["layers"]):
-            g=geometry(layer)
-            # The permanent geometry must be one of the root rotations.
-            # A missing variant means a new unsupported rule; do not
-            # silently apply an invalid heuristic.
-            code|=self.orientations[z][g]<<(2*z)
+            hs=tuple(sorted(tuple(p) for p in layer['holes']))
+            orient=self.hole_orientations[z].get(hs)
+            # If holes alone do not determine the permanent geometry,
+            # inspect the fixed obstacles and cave orientation as well.
+            if orient is None: orient=self.orientations[z][geometry(layer)]
+            code|=orient<<(2*z)
         z,x,y=pos(s["ball"])
         value=self.dist[code*self.stride+z*self.area+y*self.n+x]
         return max(1,value)
