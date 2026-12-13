@@ -242,8 +242,8 @@ def generate(c,folder,guard=None):
         if type(workers) is not int or workers<1:
             raise ValueError("transition_workers must be positive")
         if workers>1:
-            if c.get("search_mode","bfs")!="binary-proof":
-                raise ValueError("transition_workers>1 requires --search binary-proof")
+            if c.get("search_mode","bfs") not in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof"):
+                raise ValueError("transition_workers>1 requires a shared proof search mode")
             with TransitionPool(labeled_successors,workers) as pool:
                 return _generate(c,folder,guard,pool.expand)
         return _generate(c,folder,guard)
@@ -333,7 +333,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                             if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof"):
                                 if heuristic is None: heuristic=RelaxedRotations(root,access_aware=mode in ("compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof"))
                                 if mode in ("bounded-access-astar-proof","fast-bounded-astar-proof"): args["upper_witness"]=witness
-                                result=astar_proof(dbpath,root,heuristic=heuristic,**args)
+                                result=astar_proof(dbpath,root,heuristic=heuristic,batch_successors=batch_successors,**args)
                             else:
                                 result=shared_proof(dbpath,root,batch_successors=batch_successors,**args)
                         elif mode in ("astar","binary-astar"):
