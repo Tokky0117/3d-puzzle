@@ -720,6 +720,14 @@ class EngineTests(unittest.TestCase):
             self.assertIsNone(feasible["necessary_events"])
             self.assertEqual(feasible["witness_length"],len(path))
             self.assertEqual(feasible["publication_status"],"not-approved")
+            evaluator=HERE.parent/"pc-solver"/"evaluate-pool.mjs"
+            review=json.loads(subprocess.check_output(["node",str(evaluator),str(file)],encoding="utf-8"))
+            entry=review["stages"][0]
+            self.assertIsNone(entry["difficulty"])
+            self.assertIsNone(entry["shortest"])
+            self.assertEqual(entry["quality"]["moves"],len(path))
+            self.assertEqual(entry["quality"]["humanQuality"],"not-evaluated")
+            self.assertLessEqual(entry["quality"]["treasureEffectActions"],len(path))
             self.assertFalse(list((p/"pool-run").rglob("*.sqlite")))
             # Preserve a solved but ineligible result with exact shortest length.
             with patch.object(engine,"prepared_candidate",return_value=(stage,None)):
@@ -729,6 +737,13 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(certified["proof_status"],"shortest-verified")
             self.assertEqual(certified["shortest"],report["shortest"])
             self.assertEqual(certified["necessary_events"],c["required_events"])
+            review=json.loads(subprocess.check_output(["node",str(evaluator),str(p/"pool-run")],encoding="utf-8"))
+            entry=review["stages"][0]
+            self.assertEqual(review["uniqueStages"],1)
+            self.assertEqual(entry["shortest"],report["shortest"])
+            self.assertEqual(entry["difficulty"]["shortest"],report["shortest"])
+            self.assertEqual(entry["quality"]["rankingStatus"],"uncalibrated")
+            self.assertTrue(set(c["required_events"])<=set(entry["quality"]["mechanismActions"]))
             engine.retain_candidate(p/"pool-run",config,0,stage,path,"too-short")
             self.assertEqual(json.loads(file.read_text(encoding="utf-8")),certified)
             engine.retain_candidate(p/"disabled",{**config,"retain_solved_candidates":False},0,stage,path,"too-short")
