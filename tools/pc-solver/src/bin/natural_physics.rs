@@ -250,9 +250,103 @@ fn settle(mut s:State,opt:&Options)->Result<ResultState,String>{
  }
  Ok(ResultState{state:s,events})
 }
+// Reuse GameFactory's bounded unit-cost BFS; keep legacy solver unchanged.
+#[path="../vendor/gamefactory/search.rs"]
+mod search;
+const DIRS:[P;4]=[[0,-1],[1,0],[0,1],[-1,0]];
+#[derive(Clone,Copy,Debug,Serialize,Deserialize)]
+#[serde(tag="kind",rename_all="lowercase")]
+enum Action{Rotate{z:usize,d:i8},Move{z:usize,i:usize,d:usize}}
+fn initial(s:State)->Result<State,String>{
+ if s.ball.z!=0||s.clear||s.failed||s.rise_support.is_some(){return Err("bad initial state".into());}
+ s.validate()?;
+ for(z,l) in s.layers.iter().enumerate(){
+  if l.holes.is_empty()||(z+1==s.layers.len()&&l.holes.len()!=1)||l.holes.iter().any(|&p|!s.inside(Pos{z,p}))||l.holes.iter().copied().collect::<BTreeSet<_>>().len()!=l.holes.len(){return Err("bad holes".into());}
+  let mut used=BTreeSet::new();
+  for b in &l.blocks{
+   if b.cells.is_empty()||(b.ice&&(!b.fixed||b.cells.len()!=1)){return Err("bad block".into());}
+   for &p in &b.cells{if !s.inside(Pos{z,p})||!used.insert(p){return Err("bad block occupancy".into());}}
+   let mut seen=vec![b.cells[0]];let mut i=0;
+   while i<seen.len(){let q=seen[i];for &p in &b.cells{if cardinal(sub(p,q))&&!seen.contains(&p){seen.push(p);}}i+=1;}
+   if seen.len()!=b.cells.len(){return Err("disconnected block".into());}
+  }
+ }
+ let r=settle(s,&default_options())?;
+ if !r.events.is_empty()||r.state.clear||r.state.failed{return Err("unstable start".into());}
+ Ok(r.state)
+}
+fn legal(s:&State,a:Action)->bool{
+ if s.clear||s.failed{return false;}
+ let z=match a{Action::Rotate{z,..}|Action::Move{z,..}=>z};
+ if z>s.ball.z||z>=s.layers.len(){return false;}
+ match a{
+  Action::Rotate{d,..}=>d==1||d==-1,
+  Action::Move{i,d,..}=>{
+   let l=&s.layers[z];let Some(b)=l.blocks.get(i)else{return false;};let Some(&delta)=DIRS.get(d)else{return false;};
+   if b.fixed||b.ice{return false;}
+   b.cells.iter().all(|&p|{
+    let q=Pos{z,p:add(p,delta)};
+    s.inside(q)&&!l.blocks.iter().enumerate().any(|(j,o)|j!=i&&o.cells.contains(&q.p))&&s.cave(q).is_none()&&s.ball!=q&&
+    !s.waters.iter().chain(s.stones.iter()).any(|o|o.at==q)
+   })
+  }
+ }
+}
+fn actions(s:&State)->Vec<Action>{
+ let mut out=Vec::new();if s.clear||s.failed{return out;}
+ for z in 0..=s.ball.z{
+  for d in [-1,1]{out.push(Action::Rotate{z,d});}
+  for(i,b)in s.layers[z].blocks.iter().enumerate(){if !b.fixed&&!b.ice{for d in 0..4{let a=Action::Move{z,i,d};if legal(s,a){out.push(a);}}}}
+ }out
+}
+fn apply(s:&State,a:Action)->Result<Option<ResultState>,String>{
+ if !legal(s,a){return Ok(None);}
+ let mut t=s.clone();
+ match a{
+  Action::Rotate{z,d}=>{
+   let n=t.n;let rot=|[x,y]:P|if d==1{[n-1-y,x]}else{[y,n-1-x]};
+   let vec=|[x,y]:P|if d==1{[-y,x]}else{[y,-x]};
+   let l=&mut t.layers[z];
+   for p in &mut l.holes{*p=rot(*p);}
+   for b in &mut l.blocks{for p in &mut b.cells{*p=rot(*p);}}
+   for g in &mut l.caves{for c in &mut g.cells{c.p=rot(c.p);for v in &mut c.openings{*v=vec(*v);}}}
+   if t.ball.z==z{t.ball.p=rot(t.ball.p);}
+   for b in t.waters.iter_mut().chain(t.stones.iter_mut()){if b.at.z==z{b.at.p=rot(b.at.p);}}
+  },
+  Action::Move{z,i,d}=>{for p in &mut t.layers[z].blocks[i].cells{*p=add(*p,DIRS[d]);}}
+ }
+ settle(t,&default_options()).map(Some)
+}
+fn key(s:&State)->String{serde_json::to_string(s).expect("serializable state")}
+#[derive(Deserialize)]
+struct GameRequest{state:State,#[serde(default)]actions:Vec<Action>,#[serde(default="default_cap")]cap:usize}
+fn default_cap()->usize{50000}
+#[derive(Serialize)]
+struct GameResult{status:&'static str,path:Vec<Action>,visited:usize,expanded:usize,legal:Vec<Action>,replay:Vec<Option<ResultState>>}
+fn game_request(req:GameRequest)->Result<GameResult,String>{
+ let root=initial(req.state)?;
+ let legal=actions(&root);
+ let mut replay=Vec::new();let mut cur=root.clone();
+ for a in req.actions{let r=apply(&cur,a)?;if let Some(ref r)=r{cur=r.state.clone();}replay.push(r);}
+ // Unexpected physics errors must not be treated as unsolvable edges.
+ let mut error=None;
+ let result=search::bounded_bfs(root,req.cap,key,|s|s.clear,actions,|s,a|match apply(s,a){
+  Ok(Some(r)) if !r.state.failed=>Some(r.state),
+  Ok(_)=>None,
+  Err(e)=>{error=Some(e);None}
+ });
+ if let Some(e)=error{return Err(e);}
+ Ok(GameResult{status:result.status,path:result.path,visited:result.visited,expanded:result.expanded,legal,replay})
+}
 fn main()->Result<(),Box<dyn std::error::Error>>{
  let mut input=String::new();io::stdin().read_to_string(&mut input)?;
- let requests:Vec<Request>=serde_json::from_str(&input)?;
- let output:Vec<_>=requests.into_iter().map(|r|settle(r.state,&r.options)).collect();
- println!("{}",serde_json::to_string(&output)?);Ok(())
+ if std::env::args().nth(1).as_deref()==Some("game"){
+  let requests:Vec<GameRequest>=serde_json::from_str(&input)?;
+  let output:Vec<_>=requests.into_iter().map(game_request).collect();
+  println!("{}",serde_json::to_string(&output)?);
+ }else{
+  let requests:Vec<Request>=serde_json::from_str(&input)?;
+  let output:Vec<_>=requests.into_iter().map(|r|settle(r.state,&r.options)).collect();
+  println!("{}",serde_json::to_string(&output)?);
+ }Ok(())
 }
