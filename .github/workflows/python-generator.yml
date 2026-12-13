@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22, python-generator-gate-bound-v23, python-generator-plan-first-v24, python-generator-plan-families-v25, python-generator-compound-v26, python-generator-cave-routing-v27, python-generator-interior-route-v28]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22, python-generator-gate-bound-v23, python-generator-plan-first-v24, python-generator-plan-families-v25, python-generator-compound-v26, python-generator-cave-routing-v27, python-generator-interior-route-v28, python-generator-concept-cegis-v29]
     paths:
       - 'tools/python-generator/**'
       - 'tools/pc-solver/natural-quality.mjs'
@@ -32,6 +32,14 @@ jobs:
           node-version: '22'
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --check --min-free-gib 0 --min-available-mib 0
       - run: python tools/python-generator/test_generator.py
+      - name: Audit rule contract before reasoning model
+        if: github.ref_name == 'python-generator-concept-cegis-v29'
+        run: |
+          python tools/python-generator/test_rule_contract.py
+          node tools/layered-test/natural-rules46-test.mjs
+          node tools/layered-test/natural-physics-test.mjs
+          node tools/layered-test/natural-cave-test.mjs
+          node tools/layered-test/natural-wind-test.mjs
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example" --min-free-gib 0 --min-available-mib 0
       - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json" --verify-certificate
       - name: Compare v0.1 and v0.2 on the same 8x8 candidate

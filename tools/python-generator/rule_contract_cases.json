@@ -1,0 +1,1711 @@
+[
+  {
+    "id": "ice-static",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          2
+        ]
+      },
+      "waters": [],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          2
+        ]
+      },
+      "ice": [
+        [
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "events": [],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "ice-run",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "ice-break",
+        "slide"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "frozen-static",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          1
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          1
+        ]
+      },
+      "ice": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "events": [
+        "freeze"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "frozen-run",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "freeze",
+        "ice-break",
+        "slide"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "freeze-side",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        [
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "events": [],
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "freeze-vertical",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            1
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              1
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        [
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "events": [
+        "freeze"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "freeze-held",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          2
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          2
+        ]
+      },
+      "ice": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "events": [
+        "freeze"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": true,
+      "clear": false
+    }
+  },
+  {
+    "id": "stone-static",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        [
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "events": [],
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "stone-run",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            0
+          ],
+          "id": 1
+        }
+      ],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "ice-break",
+        "slide",
+        "stone-break"
+      ],
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "vertical-break",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              1,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  0
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 2,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        [],
+        [],
+        []
+      ],
+      "events": [
+        "fall",
+        "ice-break",
+        "slide"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "capture",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": 1,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "stone-block",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          3
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "water-block-stone",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            0
+          ],
+          "id": 1
+        }
+      ],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            3
+          ],
+          "id": 1
+        }
+      ],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "rise",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 1,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              4
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        [],
+        []
+      ],
+      "events": [
+        "rise"
+      ],
+      "waters": [
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": null,
+      "support": 1,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "rise-blocked",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 1,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              4
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": true,
+              "ice": true,
+              "cells": [
+                [
+                  1,
+                  4
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 1,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        [
+          [
+            1,
+            4
+          ]
+        ],
+        []
+      ],
+      "events": [],
+      "waters": [
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": 1,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "water-below-hole",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              4
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        [],
+        []
+      ],
+      "events": [
+        "fall",
+        "rise"
+      ],
+      "waters": [
+        {
+          "z": 1,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": null,
+      "support": 1,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "cave-entry",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": [
+            {
+              "cells": [
+                {
+                  "p": [
+                    1,
+                    3
+                  ],
+                  "openings": [
+                    [
+                      0,
+                      -1
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          3
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "cave-closed",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": [
+            {
+              "cells": [
+                {
+                  "p": [
+                    1,
+                    3
+                  ],
+                  "openings": [
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          2
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "water-cave-block",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            0
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": [
+            {
+              "cells": [
+                {
+                  "p": [
+                    1,
+                    3
+                  ],
+                  "openings": [
+                    [
+                      0,
+                      -1
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "held-cave-block",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          0
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            0
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              4,
+              0
+            ]
+          ],
+          "blocks": [],
+          "caves": [
+            {
+              "cells": [
+                {
+                  "p": [
+                    1,
+                    3
+                  ],
+                  "openings": [
+                    [
+                      0,
+                      -1
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          2
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "slide"
+      ],
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            2
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "held": 1,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "drain-water",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              4
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "fall"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "drain-stone",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "waters": [],
+      "stones": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              4
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          4,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "fall"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": false
+    }
+  },
+  {
+    "id": "held-goal",
+    "state": {
+      "n": 5,
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "waters": [
+        {
+          "z": 0,
+          "p": [
+            1,
+            4
+          ],
+          "id": 1
+        }
+      ],
+      "stones": [],
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              4
+            ]
+          ],
+          "blocks": [],
+          "caves": []
+        }
+      ],
+      "winds": []
+    },
+    "expected": {
+      "ball": {
+        "z": 0,
+        "p": [
+          1,
+          4
+        ]
+      },
+      "ice": [
+        []
+      ],
+      "events": [
+        "goal"
+      ],
+      "waters": [],
+      "stones": [],
+      "held": null,
+      "support": null,
+      "failed": false,
+      "clear": true
+    }
+  }
+]
