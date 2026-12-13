@@ -31,8 +31,9 @@ for(const stage of trialStages){
   rows.push({id,n:stage.n,layers:stage.layers.length,shortest:c.shortest,water,falls,rises});
 }
 const html=read('index.html'),sw=read('sw.js');
-assert.ok(html.includes('const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages]'));
+assert.ok(html.includes('const rawStages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages,...learningTrialStages]'));
 assert.ok(html.includes("get('stage')"));
+assert.ok(html.includes('learningCatalogue?'));assert.ok(html.includes('id="targetmoves"'));
 assert.ok(sw.includes("'trial-stages.mjs'"));
 assert.ok(stages.length>=15);
 console.log(JSON.stringify({status:'pass',trialCount:rows.length,legacyCount:stages.length,rows},null,2));

@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
+import {learningTrialStages,learningTrialReveal} from './learning-trial-stages.mjs';
 import {makeView} from './gamefactory-graphics.mjs';
 import {stages as legacyStages,makeEngine} from './engine.mjs';
 
@@ -108,10 +109,13 @@ try{
  }
  await page.goto(url+'?stage=natural-freeze-wind-1');await ready();
  let state=engine.initialFormal(naturalTrialStages.find(stage=>stage.id==='natural-freeze-wind-1'));
- for(let i=0;i<2;i++)state=await action(state,{kind:'rotate',z:0,d:1});
+ state=await action(state,{kind:'rotate',z:0,d:1});
+ await page.locator('#savepoint').click();
+ state=await action(state,{kind:'rotate',z:0,d:1});
  assert.match(await page.locator('#status').textContent(),/詰み状態/);
  assert.ok(await page.locator('#turn').isDisabled());
- await page.locator('#undo').click();
+ assert.equal(await page.locator('#undo').count(),0);
+ await page.locator('#restorepoint').click();
  assert.equal(await page.locator('#moves').textContent(),'1手');
  assert.ok(await page.locator('#turn').isEnabled());
  await page.locator('#reset').click();
@@ -126,6 +130,26 @@ try{
  state=legacy.initialFormal(legacyStages[0]);
  for(const a of legacy.solve(state).path)state=await action(state,a);
  assert.match(await page.locator('#result').textContent(),/クリア/);
+ await page.goto(url);await ready();
+ assert.equal(await page.locator('#stage option').count(),10);
+ assert.match(await page.locator('#targetmoves').textContent(),/最短/);
+ const trial=learningTrialStages[0],target=learningTrialReveal[trial.id].shortest;
+ assert.equal(await page.locator('#targetmoves').textContent(),'／最短 '+target+'手');
+ await page.locator('#cataloguetoggle').click();await ready();
+ assert.ok(await page.locator('#stage option').count()>10);
+ assert.ok(await page.locator('#targetmoves').isHidden());
+ await page.locator('#cataloguetoggle').click();await ready();
+ assert.equal(await page.locator('#stage option').count(),10);
+ state=engine.initialFormal(trial);
+ for(const a of learningTrialReveal[trial.id].path)state=await action(state,a);
+ assert.match(await page.locator('#result').textContent(),/最短達成/);
+ await page.locator('#trialfeedback').click();
+ assert.ok(await page.locator('#feedbackdetails').isHidden());
+ await page.locator('#funrating').selectOption('4');await page.locator('#difficultyrating').selectOption('3');
+ await page.locator('#feedbackform button[type=submit]').click();
+ assert.ok(await page.locator('#feedbackdetails').isVisible());
+ assert.match(await page.locator('#revealsummary').textContent(),/最短/);
+ await page.locator('#feedbackclose').click();
  assert.deepEqual(errors,[]);
- console.log('Existing path: drag, stack wheel, clear, persisted rating, undo, reset, offline and legacy verified ('+(touch?'touch':'mouse')+')');
+ console.log('Existing path: drag, stack wheel, clear, persisted rating, checkpoint restore, reset, offline, legacy and learning catalogue verified ('+(touch?'touch':'mouse')+')');
 }finally{await browser.close();server.close();}
