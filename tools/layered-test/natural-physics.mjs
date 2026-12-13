@@ -165,18 +165,25 @@ export function createNaturalPhysics(){
     if(b&&a.choice.distance===b.choice.distance&&a.choice.alignment===b.choice.alignment)continue;
     candidates.set(a.b.key,a);
    }
-   const memo=new Map(),visiting=new Set();
+   const memo=new Map(),visiting=new Set(),ring=new Set(),stack=[];
+   const canCapture=(b,next)=>(b.type==="ball"&&next.type==="water"&&!next.held)||(b.type==="water"&&!b.held&&next.type==="ball");
    function canMove(k){
     if(memo.has(k))return memo.get(k);
-    if(visiting.has(k))return false; // no exchange or simultaneous occupied rings
+    if(visiting.has(k)){
+     // Occupied rings do not exchange positions; prohibit every ring member,
+     // including a potential capture across a two-body swap.
+     for(const member of stack.slice(stack.indexOf(k)))ring.add(member);
+     return false;
+    }
     const p=candidates.get(k);if(!p)return false;
-    visiting.add(k);
+    visiting.add(k);stack.push(k);
     const next=map.get(pos(p.q));let ok=!next;
     if(next){
-     if(candidates.has(next.key))ok=canMove(next.key);
-     else ok=(p.b.type==="ball"&&next.type==="water"&&!next.held)||(p.b.type==="water"&&!p.b.held&&next.type==="ball");
+     const leaves=candidates.has(next.key)&&canMove(next.key);
+     ok=leaves||canCapture(p.b,next);
     }
-    visiting.delete(k);memo.set(k,ok);return ok;
+    if(ring.has(k))ok=false;
+    stack.pop();visiting.delete(k);memo.set(k,ok);return ok;
    }
    const moving=new Map();
    for(const [k,p] of candidates)if(canMove(k))moving.set(k,p.q);
