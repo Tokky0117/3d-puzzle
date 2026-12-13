@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "source": "first 4x4 playtest, protocol 2; summarized only, no raw operation/timing log",
+  "allOptimal": true,
+  "ratings": [
+    {
+      "id": "01",
+      "fun": 1,
+      "difficulty": 1,
+      "shortest": 8,
+      "slides": 2
+    },
+    {
+      "id": "02",
+      "fun": 4,
+      "difficulty": 4,
+      "shortest": 5,
+      "slides": 2
+    },
+    {
+      "id": "03",
+      "fun": 1,
+      "difficulty": 1,
+      "shortest": 6,
+      "slides": 2
+    },
+    {
+      "id": "04",
+      "fun": 1,
+      "difficulty": 1,
+      "shortest": 4,
+      "slides": 2
+    },
+    {
+      "id": "05",
+      "fun": 2,
+      "difficulty": 1,
+      "shortest": 5,
+      "slides": 2
+    },
+    {
+      "id": "06",
+      "fun": 2,
+      "difficulty": 1,
+      "shortest": 6,
+      "slides": 2
+    },
+    {
+      "id": "07",
+      "fun": 1,
+      "difficulty": 1,
+      "shortest": 4,
+      "slides": 1
+    },
+    {
+      "id": "08",
+      "fun": 2,
+      "difficulty": 1,
+      "shortest": 5,
+      "slides": 1
+    },
+    {
+      "id": "09",
+      "fun": 5,
+      "difficulty": 4,
+      "shortest": 6,
+      "slides": 1
+    },
+    {
+      "id": "10",
+      "fun": 1,
+      "difficulty": 1,
+      "shortest": 4,
+      "slides": 1
+    }
+  ],
+  "means": {
+    "fun": 2,
+    "difficulty": 1.6,
+    "shortest": 5.3
+  },
+  "geometry": {
+    "area": 240,
+    "movableCells": 45,
+    "fixedCells": 31,
+    "iceCells": 3,
+    "movablePieces": 22,
+    "ordinaryFixedPieces": 31
+  },
+  "feedbackThemes": {
+    "positive": [
+      "02: alternatives for capture, rise then rotation",
+      "09: use stone position rather than drain"
+    ],
+    "negative": [
+      "too few meaningful sliding blocks, too many fixed blocks",
+      "short and linear routes",
+      "required event may occur without affecting optimal length",
+      "unnecessary blocks"
+    ]
+  },
+  "baselinePolicyChecks": [
+    {
+      "id": "joint-learning-4x4-01",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "fixed-block-removal-audit"
+      ],
+      "essential": 2,
+      "sameLengthFixed": 1,
+      "sameLengthSpecial": 0,
+      "unresolved": 0,
+      "unusedMovable": 0,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-02",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit",
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 3,
+      "sameLengthSpecial": 0,
+      "unresolved": 1,
+      "unusedMovable": 1,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-03",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit",
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 4,
+      "sameLengthSpecial": 0,
+      "unresolved": 1,
+      "unusedMovable": 1,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-04",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit",
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 2,
+      "sameLengthSpecial": 0,
+      "unresolved": 0,
+      "unusedMovable": 1,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-05",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "fixed-block-removal-audit",
+        "special-removal-audit"
+      ],
+      "essential": 2,
+      "sameLengthFixed": 4,
+      "sameLengthSpecial": 1,
+      "unresolved": 0,
+      "unusedMovable": 0,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-06",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides"
+      ],
+      "essential": 2,
+      "sameLengthFixed": 0,
+      "sameLengthSpecial": 0,
+      "unresolved": 1,
+      "unusedMovable": 0,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-07",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit",
+        "special-removal-audit",
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 1,
+      "sameLengthSpecial": 1,
+      "unresolved": 1,
+      "unusedMovable": 1,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-08",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit",
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 3,
+      "sameLengthSpecial": 0,
+      "unresolved": 0,
+      "unusedMovable": 2,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-09",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 2,
+      "sameLengthSpecial": 0,
+      "unresolved": 0,
+      "unusedMovable": 0,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    },
+    {
+      "id": "joint-learning-4x4-10",
+      "accepted": false,
+      "reasons": [
+        "too-few-necessary-slides",
+        "too-few-proven-movable-roles",
+        "fixed-block-removal-audit",
+        "special-removal-audit",
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 1,
+      "sameLengthFixed": 1,
+      "sameLengthSpecial": 1,
+      "unresolved": 0,
+      "unusedMovable": 1,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    }
+  ]
+}

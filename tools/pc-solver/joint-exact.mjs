@@ -47,7 +47,7 @@ function geometry(n,p,R){
  if(!put(last,true,false,1))return null;
  s.layers[last].holes=[s.layers[last].blocks[0].cells[0].slice()];
  for(let i=1;i<p.fixed;i++)if(!put(Math.floor(R()*p.depth),true,false,1))return null;
- for(let i=0;i<p.pieces;i++)if(!put(i%p.depth,false,false,1+Math.floor(R()*3)))return null;
+ for(let i=0;i<p.pieces;i++)if(!put(i%p.depth,false,false,(p.minShape??1)+Math.floor(R()*((p.maxShape??3)-(p.minShape??1)+1))))return null;
  for(let i=0;i<(p.ice??0);i++)if(!put(Math.floor(R()*p.depth),true,true,1))return null;
  for(let i=0;i<(p.caves??0);i++){
   const z=Math.floor(R()*p.depth),q=pick(free(z),R);if(!q)return null;
@@ -163,7 +163,7 @@ function profile(stage,proof){
   interpretation:'path observations, not proof of causality or human enjoyment'},
   causal:{scope:'witness-observation',frames:r.frames,edges:meaningful}};
 }
-function propose(stage,p,R,{walks=3,horizon=12,cap=5000,maxProofs=4}={}){
+function propose(stage,p,R,{walks=3,horizon=12,cap=5000,maxProofs=4,screen=null}={}){
  const root=game.initial(stage),n=stage.n,last=p.depth-1,records=[];
  let proofs=0;
  for(let w=0;w<walks;w++){
@@ -175,7 +175,7 @@ function propose(stage,p,R,{walks=3,horizon=12,cap=5000,maxProofs=4}={}){
     if(!r||r.state.failed||r.state.clear||seen.has(game.key(r.state)))continue;
     const ls=labels(r);
     const novelty=ls.filter(x=>!used.has(x)).length;
-    const priority=R()*3+2*(r.state.ball.z-state.ball.z)+novelty*.3+ls.filter(x=>p.required.includes(x)&&!used.has(x)).length*4;
+    const priority=R()*3+2*(r.state.ball.z-state.ball.z)+novelty*.3+ls.filter(x=>p.required.includes(x)&&!used.has(x)).length*4+(a.kind==='move'?(p.slideBias??0):0);
     options.push({a,r,ls,priority});
    }
    if(!options.length)break;
@@ -195,17 +195,19 @@ function propose(stage,p,R,{walks=3,horizon=12,cap=5000,maxProofs=4}={}){
      records.push({stage:actual,proposedPath:path.slice(),status:witness.status==='clear'?'intent-mismatch':witness.status});continue;
     }
     const proof=certify(actual,p.required,witness.path.length,cap);proofs++;
-    const status=proof.status==='certified'?(proof.normal.path.length<p.min?'below-target':
+    let status=proof.status==='certified'?(proof.normal.path.length<p.min?'below-target':
        !proof.normal.path.some(a=>a.kind==='move')?'rotation-only':'accepted'):proof.status;
-    records.push({stage:actual,proposedPath:path.slice(),witness,proof,status});
-    if(status==='accepted')return {accepted:{stage:actual,proof,...profile(actual,proof)},records};
+    const qualityScreen=status==='accepted'&&screen?screen(actual,proof,p):null;
+    if(qualityScreen&&!qualityScreen.accepted)status='quality-deferred';
+    records.push({stage:actual,proposedPath:path.slice(),witness,proof,status,...(qualityScreen?{qualityScreen}:{})});
+    if(status==='accepted')return {accepted:{stage:actual,proof,...profile(actual,proof),...(qualityScreen?{qualityScreen}:{})},records};
     if(proofs>=maxProofs)return {records};
    }
   }
  }
  return {records};
 }
-export function generatePool({n=4,seed=8711,attempts=120,perGroup=2,cap=6000,groups=profiles,walks=3,horizon=12}={}){
+export function generatePool({n=4,seed=8711,attempts=120,perGroup=2,cap=6000,groups=profiles,walks=3,horizon=12,screen=null,maxProofs=4}={}){
  if(!Number.isInteger(n)||n<2||n>12)throw Error('size');
  const R=rng(seed),accepted=[],records=[],counts={};
  const seen=new Set();
@@ -214,7 +216,7 @@ export function generatePool({n=4,seed=8711,attempts=120,perGroup=2,cap=6000,gro
   for(let i=0;i<attempts&&found<perGroup;i++){
    attempted++;const stage=geometry(n,p,R);
    if(!stage){records.push({group:p.id,attempt:i,status:'no-stable-geometry'});continue;}
-   const result=propose(stage,p,R,{walks,horizon,cap});
+   const result=propose(stage,p,R,{walks,horizon,cap,screen,maxProofs});
    for(const row of result.records)records.push({group:p.id,attempt:i,...row});
    if(!result.records.length)records.push({group:p.id,attempt:i,status:'no-witness',stage});
    if(result.accepted){
@@ -225,7 +227,7 @@ export function generatePool({n=4,seed=8711,attempts=120,perGroup=2,cap=6000,gro
   }
   counts[p.id]={attempted,accepted:found,ms:Date.now()-start};
  }
- return {version:'joint-exact-oracle-v1',seed,n,counts,accepted,records};
+ return {version:'joint-exact-oracle-v1',screened:!!screen,seed,n,counts,accepted,records};
 }
 export function chooseTrial(pool,count=10){
  return selectDiverse(pool.accepted,count,{group:x=>x.group,features:x=>x.quality.features,
