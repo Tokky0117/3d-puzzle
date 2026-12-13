@@ -331,6 +331,21 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertTrue((target/"stage-0001.json").exists())
 
+    def test_parallel_transition_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="binary-proof"
+            base=Path(d)/"serial"
+            generate(c,base)
+            c["transition_workers"]=2
+            folder=Path(d)/"processes"
+            result=generate(c,folder)
+            self.assertEqual(result,generate(c,folder))
+            expected=json.loads((base/"stage-0001.json").read_text(encoding="utf-8"))
+            actual=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            for k in ("stage","path","search","shortest","proofs","events"):
+                self.assertEqual(expected[k],actual[k],k)
+
     def test_witness_construction(self):
         from generate import prepare_candidate
         from witness_generation import guide,propose_goal,replay
