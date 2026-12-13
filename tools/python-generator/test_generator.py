@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from natural_rules import initial,actions,apply,key,successors,UnstableStart
-from generate import load_config,candidate,generate
+from generate import load_config,candidate,generate,exclusive_output
 from vendor.disk_bfs import solve,encode
 
 HERE=Path(__file__).resolve().parent
@@ -21,6 +21,13 @@ class EngineTests(unittest.TestCase):
             answer=solve(p,0,**args)
             self.assertEqual(answer["path"],[2]*5)
             self.assertEqual(solve(p,0,**args),answer)
+            broken=Path(d)/'mid-batch.sqlite'
+            def interrupted(s):
+                if s==1: raise KeyboardInterrupt()
+                yield from next_states(s)
+            with self.assertRaises(KeyboardInterrupt):
+                solve(broken,0,**{**args,'successors':interrupted,'batch_size':128})
+            self.assertEqual(solve(broken,0,**args),answer)
             with self.assertRaises(ValueError): solve(p,1,**args)
             self.assertEqual(solve(Path(d)/"bound.sqlite",0,max_depth=4,**args)["status"],"no-solution-within-depth")
             dead=solve(Path(d)/"dead.sqlite",0,signature="dead",key=encode,goal=lambda s:False,successors=lambda s:[(1,1-s)])
@@ -33,6 +40,8 @@ class EngineTests(unittest.TestCase):
             c=load_config(p)
             self.assertEqual(candidate(c,0),candidate(c,0))
             folder=Path(d)/"out"
+            with exclusive_output(folder):
+                with self.assertRaises(ValueError): generate(c,folder)
             result=generate(c,folder)
             self.assertEqual(len(result["accepted"]),1)
             self.assertEqual(result,generate(c,folder))
@@ -71,7 +80,7 @@ class EngineTests(unittest.TestCase):
                         self.assertEqual(t,edge["state"])
                         self.assertEqual(sorted(events),edge["events"])
                     if i<len(case["path"]): s,_=apply(s,case["path"][i])
-                if case["name"] in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0"):
+                if case["name"] in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0","12x12 five-layer mixed"):
                     with tempfile.TemporaryDirectory() as folder:
                         root=initial(case["stage"])
                         def search(event=None,depth=None):

@@ -43,7 +43,7 @@ function countChoices(state,previous,dry){
  return choices.size;
 }
 
-function profile(stage,path){
+export function profile(stage,path){
  let state=game.initial(stage);
  const dry=isDry(state);
  const choices=[];

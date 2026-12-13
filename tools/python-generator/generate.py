@@ -1,10 +1,12 @@
 """Condition-driven local puzzle generation. Python 3.11+, standard library only."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import math
 import random
 import shutil
+import sqlite3
 import sys
 import time
 import tomllib
@@ -176,15 +178,43 @@ def atomic_json(path,obj):
     temp.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     temp.replace(path)
 
-def generate(c,folder):
+@contextmanager
+def exclusive_output(folder):
+    # OS lock releases automatically even if the process is killed. The
+    # persistent lock file itself is harmless and must not be removed.
     folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
-    identity=digest({"config":c,"implementation":rule_version()})
+    with (folder/".run.lock").open("a+b") as lock:
+        lock.seek(0,2)
+        if lock.tell()==0: lock.write(b"0"); lock.flush()
+        lock.seek(0)
+        if sys.platform=="win32":
+            import msvcrt
+            try: msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            except OSError as exc: raise ValueError("output folder already in use") from exc
+            try: yield
+            finally: lock.seek(0); msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
+        else:
+            import fcntl
+            try: fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except OSError as exc: raise ValueError("output folder already in use") from exc
+            try: yield
+            finally: fcntl.flock(lock.fileno(),fcntl.LOCK_UN)
+
+def generate(c,folder):
+    folder=Path(folder)
+    with exclusive_output(folder):
+        return _generate(c,folder)
+
+def _generate(c,folder):
+    identity=digest({"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2])})
     manifest=folder/"run.json"
     if manifest.exists():
         run=json.loads(manifest.read_text(encoding="utf-8"))
         if run["identity"]!=identity: raise ValueError("configuration or rule version changed: use another output folder")
     else:
-        run={"identity":identity,"config":c,"implementation":rule_version(),"next_candidate":0,
+        if any(folder.glob('stage-*.json')) or (folder/'work').exists():
+            raise ValueError('output folder has data but no run manifest')
+        run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":0,
              "accepted":[],"stats":{}}
         atomic_json(manifest,run)
     while len(run["accepted"])<c["count"]:
@@ -255,6 +285,6 @@ def main():
         return 0
     except KeyboardInterrupt:
         print("Interrupted. Run the same command to resume.",file=sys.stderr); return 130
-    except (OSError,ValueError,KeyError,TypeError) as exc:
+    except (OSError,ValueError,KeyError,TypeError,sqlite3.Error) as exc:
         print("Error:",exc,file=sys.stderr); return 2
 if __name__=="__main__": sys.exit(main())

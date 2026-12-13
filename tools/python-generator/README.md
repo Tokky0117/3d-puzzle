@@ -8,7 +8,7 @@ Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接�
     python tools/python-generator/generate.py tools/python-generator/example.toml --output generation-output
 Windowsで python が見つからない場合は py -3.11 を使用。
 同じコマンドで中断再開。条件ファイルや実装版を変更したときは別の出力フォルダを使用する。
-同じ出力先で複数プロセスを同時実行しない。
+同じ出力先での多重起動はOSファイルロックで拒否する。再開には同じPythonメジャー・マイナー版も使用する。
 
 ## 条件
 TOMLはPython標準で読める可読性のある形式。example.toml をコピーして編集する。
@@ -33,3 +33,8 @@ work/ 内のSQLiteは探索中に逐次保存。Ctrl+Cで中断でき、同条�
 組み合わせ爆発・SSD容量の限界は残る。算術的に明らかな不可能条件は拒否するが、全条件の成立可能性は事前証明しない。
 4～5層は生成実験で、正式試遊上限3層は変更しない。ステージが面白いかは別途評価する。
 既存JS/Rustとの照合をCIで行う。ユーザーPCの性能・実機動作は別途検証が必要。
+
+## 生成後のゲーム側評価（任意）
+既存のNode.js開発ツールで操作列を再生して暫定難易度を算出する。
+    node tools/pc-solver/evaluate-generated.mjs generation-output/stage-0001.json
+これは生成実行には不要。Pythonの最短性・必須性証明をJSで独立再探索する処理ではない。

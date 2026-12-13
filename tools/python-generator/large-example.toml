@@ -1,0 +1,22 @@
+# 大規模条件の記述例。計算時間・生成成功は保証しない。
+[stage]
+size = 12
+layers = 5
+count = 10
+seed = 24
+[blocks]
+fill_percent = [25, 30, 35, 40, 40]
+movable_percent = 70
+shapes = ["single", "domino", "line3", "L3", "square", "T4", "L4", "S4"]
+[gimmicks]
+ice = 5
+water = 3
+stone = 2
+cave = 2
+wind = 1
+[proof]
+required_events = ["ice-break", "wind"]
+min_moves = 1
+[storage]
+keep_search_databases = false
+transaction_batch = 128

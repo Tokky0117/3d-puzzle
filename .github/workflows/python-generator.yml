@@ -22,3 +22,5 @@ jobs:
           node-version: '22'
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --check
       - run: python tools/python-generator/test_generator.py
+      - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example"
+      - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json"
