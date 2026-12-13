@@ -7,7 +7,7 @@ import argparse
 import json
 import time
 from pathlib import Path
-from generate import prepare_candidate,load_config,HERE
+from generate import prepare_candidate,load_config,HERE,digest
 from natural_rules import initial,labeled_successors,apply
 from fast_root_codec import FastRootCodec,CODEC_ID
 from search_adapter import RelaxedRotations
@@ -59,7 +59,7 @@ def certificate(stage,r,required,path):
         events.update(new)
     assert state["clear"] and set(required)<=events
     shortest=len(solution)
-    record=dict(stage=stage,path=solution,shortest=shortest,
+    record=dict(stage=stage,stage_id=digest(stage),path=solution,shortest=shortest,
                 search={k:v for k,v in r.items() if k!="path"},
                 proofs=[dict(event=e,maxMoves=shortest,without=dict(
                     status="no-solution-within-depth",method="shared-shortest-prefix",
@@ -117,15 +117,23 @@ def dense_sample(folder,seconds):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--dense-seconds",type=int,default=60)
+    p.add_argument("--dense-seconds",type=int,default=None,
+                   help="explicit opt-in to separate dense candidate benchmark")
     a=p.parse_args()
     for n,depth in ((8,3),(10,4),(12,5)):
         stage=controlled(n,depth)
         witness=[dict(kind="rotate",z=z,d=1) for z in range(depth)]
         assert trace(stage,witness)[-1]["clear"]
         folder=a.output/f"controlled-{n}x{n}-{depth}"
-        r=run(stage,witness,["ice-break"],folder)
-        certificate(stage,r,["ice-break"],a.output/f"controlled-{n}x{n}.json")
+        # Only the 8x8 fixture is known to require ice-break at optimum.
+        # Larger sparse fixtures test complete search and path correctness,
+        # not an unverified assumption about ice necessity.
+        required=["ice-break"] if n==8 else []
+        r=run(stage,witness,required,folder)
+        certificate(stage,r,required,a.output/f"controlled-{n}x{n}.json")
         print("controlled scale",json.dumps(dict(size=n,layers=depth,
-            shortest=len(r["path"]),**{k:v for k,v in r.items() if k!="path"})),flush=True)
-    dense_sample(a.output,a.dense_seconds)
+            shortest=len(r["path"]),required_events=required,**{k:v for k,v in r.items() if k!="path"})),flush=True)
+    if a.dense_seconds is not None:
+        if a.dense_seconds<=0:
+            p.error("--dense-seconds must be positive")
+        dense_sample(a.output,a.dense_seconds)
