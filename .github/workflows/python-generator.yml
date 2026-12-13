@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -98,6 +98,15 @@ jobs:
         run: |
           python tools/python-generator/benchmark_proof.py
           python tools/python-generator/benchmark_astar_proof.py
+      - name: Audit chained witness generation
+        if: github.ref_name == 'python-generator-witness-chain-v10'
+        run: |
+          sed '/^\[stage\]$/a construction = "witness-chain"' tools/python-generator/example.toml > witness-chain.toml
+          python tools/python-generator/parallel.py witness-chain.toml --output "$RUNNER_TEMP/generated-chain" --search binary-astar-proof --workers 2 --schedule fair --slice-expansions 64 --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-chain/stage-0001.json" --verify-certificate
+      - name: Compare witness proposal rates at three scales
+        if: github.ref_name == 'python-generator-witness-chain-v10' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_witness_chain.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
