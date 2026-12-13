@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {createNaturalGame} from './natural-game.mjs';
 import {generateNaturalStages} from './natural-generate.mjs';
+import {largeBoardFixture} from './natural-game-test.mjs';
 
 const game=createNaturalGame();
 const batches=JSON.parse(readFileSync(new URL('./natural-generated-stages.json',import.meta.url),'utf8'));
@@ -100,6 +101,7 @@ const scaleCases=[
  {n:8,depth:4,cap:8000,experimentalDepth:true},
  {n:12,depth:5,cap:12000,experimentalDepth:true},
 ];
+let largestCertifiedStage;
 for(const options of scaleCases){
  const run=spawnSync(process.execPath,['--input-type=module','-e',generationWorker,JSON.stringify({
   seed:24,required:['ice-break'],attempts:3,count:1,minMoves:3,maxMoves:20,
@@ -110,6 +112,9 @@ for(const options of scaleCases){
  const {stats,stages}=batch;
  const rejected=Object.entries(stats).filter(([key])=>key!=='attempted').reduce((sum,[,v])=>sum+v,0);
  assert.equal(stats.attempted,rejected+stages.length);
+ // These fixed-seed covered-exit workloads were certified in the scale baseline.
+ assert.equal(stages.length,batch.options.count,'scale generation regression '+options.n+'x'+options.depth);
+ if(options.depth===5)largestCertifiedStage=stages[0].stage;
  for(const {stage,shortest,path,proofs} of stages){
   assert.equal(stage.layers.length,options.depth);
   assert.equal(stage.n,options.n);
@@ -133,7 +138,67 @@ for(const options of scaleCases){
   stages:stages.map(({shortest,search,proofs})=>({shortest,search,proofs})),
   ms,peakRssMiB,
  }));
- // An empty experimental batch is a measurement, not a certified puzzle.
+ // Exploratory batches may be empty, but these baseline fixtures must remain certified.
+}
+
+// Diagnose hot functions separately from the unprofiled generation timing.
+const gameUrl=new URL('./natural-game.mjs',import.meta.url).href;
+const profileWorker=`
+ import {Session} from 'node:inspector';
+ import {performance} from 'node:perf_hooks';
+ import {createNaturalGame} from ${JSON.stringify(gameUrl)};
+ const {state,cap,avoidEvent,maxMoves}=JSON.parse(process.argv[1]);
+ const game=createNaturalGame(),root=game.initial(state);
+ const session=new Session();
+ session.connect();
+ const post=(method,params={})=>new Promise((resolve,reject)=>{
+  session.post(method,params,(error,result)=>error?reject(error):resolve(result));
+ });
+ try {
+  await post('Profiler.enable');
+  await post('Profiler.setSamplingInterval',{interval:1000});
+  await post('Profiler.start');
+  const start=performance.now();
+  const result=game.solve(root,cap,{avoidEvent,maxMoves});
+  const ms=Math.round(performance.now()-start);
+  const peakRssMiB=Math.round(process.resourceUsage().maxRSS/1024);
+  const {profile}=await post('Profiler.stop');
+  const frames=new Map(profile.nodes.map(node=>[node.id,node.callFrame]));
+  const times=new Map();
+  for(let i=0;i<(profile.samples??[]).length;i++){
+   const frame=frames.get(profile.samples[i]);
+   if(!frame)continue;
+   const file=frame.url.split('/').pop();
+   const label=(frame.functionName||'(anonymous)')+(file?' '+file+':'+(frame.lineNumber+1):'');
+   times.set(label,(times.get(label)??0)+(profile.timeDeltas?.[i]??0));
+  }
+  const total=[...times.values()].reduce((sum,value)=>sum+value,0);
+  const hot=[...times.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12)
+   .map(([functionName,us])=>({functionName,selfMs:Math.round(us/1000),
+    sharePct:total?Math.round(us/total*1000)/10:0}));
+  console.log(JSON.stringify({result,ms,peakRssMiB,hot,samples:profile.samples?.length??0}));
+ }finally{session.disconnect();}
+`;
+const profileCases=[
+ {name:'5-layer certified ice',state:largestCertifiedStage,cap:12000,expected:'solved',moves:12},
+ {name:'5-layer ice avoidance',state:largestCertifiedStage,cap:12000,avoidEvent:'ice-break',maxMoves:12,expected:'no-solution-within-depth'},
+ {name:'5-layer mixed fixture',state:largeBoardFixture(12,5,'mixed'),cap:5000,expected:'solved',moves:8},
+ {name:'5-layer dense capped search',state:largeBoardFixture(12,5,'load'),cap:12000,expected:'limit'},
+];
+for(const {name,state,cap,avoidEvent,maxMoves,expected,moves} of profileCases){
+ const run=spawnSync(process.execPath,['--input-type=module','-e',profileWorker,JSON.stringify({state,cap,avoidEvent,maxMoves})],
+  {encoding:'utf8',maxBuffer:16*1024*1024});
+ if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
+ const {result,ms,peakRssMiB,hot,samples}=JSON.parse(run.stdout);
+ assert.equal(result.status,expected,name);
+ if(moves!==undefined)assert.equal(result.path.length,moves,name);
+ const reference=verify(state,cap,{avoidEvent,maxMoves});
+ const {events,...referenceResult}=reference;
+ assert.deepEqual(result,referenceResult,name+' profiling preserves search');
+ console.log('Natural search profile:',JSON.stringify({
+  name,cap,avoidEvent,maxMoves,status:result.status,moves:result.path.length,
+  visited:result.visited,expanded:result.expanded,ms,peakRssMiB,samples,hot,
+ }));
 }
 
 const binary=process.argv[2];
