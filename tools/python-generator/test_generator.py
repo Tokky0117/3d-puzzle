@@ -239,6 +239,46 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_plan_first_motif(self):
+        from plan_first import make_plan,build_stage,construct
+        from witness_shortening import trace
+        from search_adapter import GateRotations
+        from natural_rules import labeled_successors
+        from fast_root_codec import FastRootCodec,CODEC_ID
+        from vendor.disk_astar_proof import solve as shared_astar
+        plan=make_plan(5,3,0)
+        self.assertEqual(len(plan["path"]),13)
+        self.assertEqual([m["step"] for m in plan["milestones"]],[6,12])
+        stage,path,_,status=construct(5,3,0)
+        self.assertEqual(status,"witness-verified")
+        self.assertEqual((stage,path),build_stage(plan))
+        self.assertEqual((stage,path,plan,status),construct(5,3,0))
+        self.assertTrue(trace(stage,path)[-1]["clear"])
+        mirrored,mp,_,ms=construct(5,3,1)
+        self.assertEqual(ms,"witness-verified")
+        self.assertTrue(trace(mirrored,mp)[-1]["clear"])
+        for n in (5,8,12):
+            for depth in (2,3):
+                for i in range(2*(n-3)):
+                    s,w,p,reason=construct(n,depth,i)
+                    self.assertEqual((s,w,p,reason),construct(n,depth,i))
+                    self.assertEqual(len(s["layers"]),depth)
+                    self.assertEqual(sum(not b["fixed"] for l in s["layers"] for b in l["blocks"]),depth-1)
+                    if w is not None:
+                        self.assertTrue(trace(s,w)[-1]["clear"])
+        with self.assertRaises(ValueError):
+            make_plan(8,4,0)
+        root=initial(stage)
+        codec=FastRootCodec(root)
+        with tempfile.TemporaryDirectory() as d:
+            result=shared_astar(Path(d)/"proof.sqlite",root,signature="plan-first-motif",
+                key=codec.key,state_pack=codec.pack,state_unpack=codec.unpack,codec_id=CODEC_ID,
+                goal=lambda s:s["clear"],successors=labeled_successors,
+                heuristic=GateRotations(root),required_events=["ice-break","wind"],upper_witness=path)
+            self.assertEqual(result["status"],"solved")
+            self.assertEqual(len(result["path"]),13)
+            self.assertEqual(result["avoidable_events"],[])
+
     def test_gate_translation_lower_bound(self):
         from search_adapter import (GateRotations,RelaxedRotations,gate_moves_lower,
                                     hole_translation_lower)
