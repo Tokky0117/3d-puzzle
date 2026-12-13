@@ -2,7 +2,9 @@ import {resolveMoves} from './natural-move-resolution.mjs';
 // Experimental game-specific natural gimmick physics. Not wired to prototype 28.
 // Fixed +y side gravity and fixed exterior wind sources.
 // Rules 0.46. Optional exit overrides are retained only for comparison tests.
-export function createNaturalPhysics(){
+export function createNaturalPhysics({windCache=true}={}){
+ // Bounded, private cache of immutable wind choices for search only.
+ const windLayerCache=new Map(),windLayerCacheLimit=128;
  const clone=v=>JSON.parse(JSON.stringify(v));
  const pos=o=>`${o.z}:${o.p[0]},${o.p[1]}`;
  const same=(a,b)=>pos(a)===pos(b);
@@ -66,9 +68,8 @@ export function createNaturalPhysics(){
    }
   }
  }
- function windField(s){
-  validateWinds(s);const field=new Map();
-  for(const [z,l] of s.layers.entries())for(const w of sources(s)){
+ function traceWindLayer(s,z,field){
+  for(const w of sources(s)){
    let p=w.p.slice(),d=w.d.slice(),distance=1;const seen=new Set();
    while(inside(s,{z,p})&&!block(s,{z,p})){
     const q={z,p},cell=caveAt(s,q),incoming=neg(d);
@@ -82,6 +83,10 @@ export function createNaturalPhysics(){
     d=outgoing;p=[p[0]+d[0],p[1]+d[1]];distance++;
    }
   }
+ }
+ function windField(s){
+  validateWinds(s);const field=new Map();
+  for(let z=0;z<s.layers.length;z++)traceWindLayer(s,z,field);
   return field;
  }
  function windChoice(hits=[]){
@@ -106,6 +111,24 @@ export function createNaturalPhysics(){
   if(best&&best.distance<=stop&&(!equal||best.distance!==equal.distance||best.alignment!==equal.alignment))return best;
   return {d:null,distance:Math.min(balance,best?.distance??Infinity),alignment:0};
  }
+ // Only terrain geometry and exterior source vectors affect this layer's wind.
+ // The layer index is included because field keys use world coordinates.
+ function cachedLayerChoices(s,z){
+  const layer=s.layers[z];
+  const k=JSON.stringify([s.n,z,sources(s).map(w=>[w.p,w.d]),
+   layer.blocks.map(b=>b.cells),
+   (layer.caves??[]).map(g=>g.cells.map(c=>[c.p,c.openings]))]);
+  if(windLayerCache.has(k)){
+   const old=windLayerCache.get(k);
+   windLayerCache.delete(k);windLayerCache.set(k,old);
+   return old;
+  }
+  const field=new Map();traceWindLayer(s,z,field);
+  const choices=new Map([...field].map(([p,hits])=>[p,windChoice(hits)]));
+  windLayerCache.set(k,choices);
+  if(windLayerCache.size>windLayerCacheLimit)windLayerCache.delete(windLayerCache.keys().next().value);
+  return choices;
+ }
  function rotateLayer(input,z,d){
   if(!Number.isInteger(z)||z<0||z>=input.layers.length||![1,-1].includes(d))throw Error("invalid layer rotation");
   const s=clone(input);validateCaves(s);
@@ -128,6 +151,11 @@ export function createNaturalPhysics(){
   if(!["drain","block"].includes(options?.nonTreasureExit)||!["clear","block"].includes(options?.heldExit))throw Error("explicit experimental exit policies required");
   const events=[],proofEvents=[],seen=new Set(),momentum=new Map();
   let cachedWindField;
+  const cachedWindLayers=new Map(),useLayerCache=windCache&&!recordEvents;
+  function searchWindChoice(o){
+   if(!cachedWindLayers.has(o.z))cachedWindLayers.set(o.z,cachedLayerChoices(s,o.z));
+   return cachedWindLayers.get(o.z).get(pos(o))??windChoice();
+  }
   s.waters??=[];s.stones??=[];s.heldBy??=null;s.clear??=false;s.failed??=false;
   if(s.clear||s.failed)return {state:s,events,proofEvents};
   validateCaves(s);validateWinds(s);
@@ -165,16 +193,16 @@ export function createNaturalPhysics(){
    // Freezing removes a water permanently. Between freezes, ice only disappears.
    // A board from an earlier ice configuration cannot recur in this settlement.
    seen.clear();
-   cachedWindField=undefined;
+   cachedWindField=undefined;cachedWindLayers.clear();
   }
   function step(kind){
    if(kind==="wind"&&!sources(s).length)return false;
    const bs=bodies().sort((a,b)=>a.key.localeCompare(b.key));
    const map=new Map(bs.map(b=>[pos(b.o),b]));
-   const field=kind==="wind"?(cachedWindField??=windField(s)):null;
+   const field=kind==="wind"&&!useLayerCache?(cachedWindField??=windField(s)):null;
    const claims=new Map(),breaks=new Map(),directions=new Map(),freezes=[];
    for(const b of bs){
-    const choice=field?windChoice(field.get(pos(b.o))):{d:kind==="fall"?null:gravity,distance:0,alignment:0};
+    const choice=kind==="wind"?(useLayerCache?searchWindChoice(b.o):windChoice(field.get(pos(b.o)))):{d:kind==="fall"?null:gravity,distance:0,alignment:0};
     const direction=kind==="fall"?"fall":choice.d?"slide:"+choice.d.join(","):null;
     directions.set(b.key,direction);
     if(kind!=="fall"&&!choice.d)continue;
