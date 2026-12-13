@@ -49,6 +49,7 @@ jobs:
           python tools/python-generator/reasoning_cube.py --baseline "$RUNNER_TEMP/reasoning-cegis/reuse" --output "$RUNNER_TEMP/reasoning-cegis/cube"
           python tools/python-generator/reasoning_cegis.py --output "$RUNNER_TEMP/reasoning-cegis/open-cube" --budget 24 --state-cap 2500 --reuse --generalize
           python tools/python-generator/test_reasoning_scale.py
+          python tools/python-generator/test_reasoning_assets.py
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
@@ -306,6 +307,9 @@ jobs:
               node tools/pc-solver/evaluate-generated.mjs "$file"
             fi
           done
+      - name: Evaluate proof-first asset composition
+        if: github.ref_name == 'python-generator-concept-cegis-v29' && runner.os == 'Linux'
+        run: python tools/python-generator/reasoning_assets.py --output "$RUNNER_TEMP/reasoning-cegis/assets" --asset-budget 40 --chain-budget 8 --state-cap 12000
       - name: Compare history A-star and scale up sparse templates
         if: github.ref_name == 'python-generator-concept-cegis-v29' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_reasoning_scale.py --output "$RUNNER_TEMP/reasoning-cegis/scale" --budget 8 --state-cap 2500
