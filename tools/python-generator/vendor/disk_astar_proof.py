@@ -4,7 +4,9 @@ Requires an admissible nonnegative integer heuristic (zero at goals), unit
 cost edges, and keys preserving goals and labeled transition equivalence.
 Equal-g mask improvements reopen nodes, including goals; shorter arrivals
 replace the mask. Immutable links retain a legal witness. Termination only
-when all frontier f <= best goal distance have been processed.
+when all frontier f <= best goal distance have been processed. An optional
+concrete upper witness is replayed against the exact transition function;
+only nodes with f strictly greater than its length may be omitted.
 """
 import json
 import sqlite3
@@ -27,7 +29,8 @@ def unpack(blob):
 
 def solve(path, root, *, signature, key, goal, successors, heuristic,
           required_events, batch_size=128, progress=None,
-          state_pack=pack, state_unpack=unpack, codec_id="json-zlib-v1"):
+          state_pack=pack, state_unpack=unpack, codec_id="json-zlib-v1",
+          upper_witness=None):
     events = tuple(required_events)
     if len(set(events)) != len(events) or any(not isinstance(e, str) for e in events):
         raise ValueError("required events must be distinct strings")
@@ -47,8 +50,28 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
         if type(h) is not int or h < 0 or (goal(s) and h != 0):
             raise ValueError("invalid heuristic")
         return h
-    identity = encode(dict(format="astar-proof-1",signature=signature,root=root,
-                           events=events,codec=codec_id,zlib=zlib.ZLIB_RUNTIME_VERSION))
+    # A concrete, replayable solution is an upper bound, not a search cap.
+    # Validate it from the exact root even if a caller already replayed it.
+    ceiling=None
+    if upper_witness is not None:
+        if not isinstance(upper_witness,(list,tuple)):
+            raise ValueError("upper_witness must be an action sequence")
+        state=root
+        for action in upper_witness:
+            if goal(state):
+                raise ValueError("upper witness continues after goal")
+            matches=[child for a,child,_ in successors(state) if a==action]
+            if len(matches)!=1:
+                raise ValueError("upper witness contains illegal or ambiguous action")
+            state=matches[0]
+        if not goal(state):
+            raise ValueError("upper witness does not reach goal")
+        ceiling=len(upper_witness)
+        if estimate(root)>ceiling:
+            raise ValueError("heuristic exceeds verified upper bound")
+    identity = encode(dict(format="astar-proof-2",signature=signature,root=root,
+                           events=events,codec=codec_id,zlib=zlib.ZLIB_RUNTIME_VERSION,
+                           upper_witness=upper_witness))
     path=Path(path)
     path.parent.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(path,timeout=30)
@@ -100,6 +123,8 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
                 for _ in range(batch_size):
                     row=db.execute("SELECT id,f,g,state FROM frontier ORDER BY f,g,id LIMIT 1").fetchone()
                     if row is None or (D is not None and row[1]>D):
+                        if goal_id is None and ceiling is not None:
+                            raise RuntimeError("verified witness lost during exact search")
                         status="solved" if goal_id is not None else "unsolvable"
                         break
                     node_id,f,g,state_blob=row
@@ -136,7 +161,8 @@ def solve(path, root, *, signature, key, goal, successors, heuristic,
                                 if child_mask==old_mask:
                                     continue
                         nf=ng+estimate(child)
-                        if D is not None and nf>D:
+                        bound=D if D is not None else ceiling
+                        if bound is not None and nf>bound:
                             continue
                         if old is None:
                             visited+=1
