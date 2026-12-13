@@ -127,7 +127,7 @@ function occupancy(s,orientation){
  for(const [field,tag] of [['waters','water'],['stones','stone']])for(const a of s[field])add(a.z,a.p,tag+':'+a.id);
  return out;
 }
-function certify(stage,required,upper,cap){
+export function certify(stage,required,upper,cap){
  const root=game.initial(stage),normal=game.solve(root,cap,{maxMoves:upper});
  if(normal.status!=='solved')return {status:'unverified',normal};
  const path=normal.path,observed=replay(stage,path);

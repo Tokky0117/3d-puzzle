@@ -3,6 +3,7 @@ import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {createNaturalPhysics} from '../layered-test/natural-physics.mjs';
 import {geometryMetrics,shortestRouteMetrics,ablationMetrics} from './quality-audit.mjs';
 import {assessBlockFirst} from './block-first-policy.mjs';
+import {certify as certifyRequired} from './joint-exact.mjs';
 const physics=createNaturalPhysics(),game=createNaturalGame(physics);
 const clone=x=>JSON.parse(JSON.stringify(x)),eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const cells=n=>Array.from({length:n*n},(_,i)=>[i%n,Math.floor(i/n)]);
@@ -59,7 +60,7 @@ function layout(n,depth,R,config){
   const root={...s,ball:t.ball,waters:t.waters,stones:t.stones};game.initial(root);return {root,choices};
  }catch{return null;}
 }
-export function denseRun({n=4,depth=1,seed=7813,attempts=200,cap=8000,minimum=8,maximum=18,goalTrials=4,wanted=4,config={},screen={}}={}){
+export function denseRun({n=4,depth=1,seed=7813,attempts=200,cap=8000,minimum=8,maximum=18,goalTrials=4,wanted=4,config={},screen={},required=[]}={}){
  const R=rng(seed),accepted=[],records=[],counts={};const start=Date.now();
  function record(row){counts[row.status]=(counts[row.status]??0)+1;records.push(row);}
  for(let i=0;i<attempts&&accepted.length<wanted;i++){
@@ -78,8 +79,10 @@ export function denseRun({n=4,depth=1,seed=7813,attempts=200,cap=8000,minimum=8,
    const audit={geometry:geometryMetrics(stage),route,ablation:ablationMetrics(stage,d,cap)};
    const review=assessBlockFirst(audit,screen);
    if(!review.accepted){record({attempt:i,status:'quality-deferred',stage,proof,audit,review});continue;}
-   const row={attempt:i,status:'accepted',stage,proof,audit,review};record(row);accepted.push(row);break;
+   const effectProof=required.length?certifyRequired(stage,required,d,cap):null;
+   if(effectProof&&effectProof.status!=='certified'){record({attempt:i,status:'effect-deferred',stage,proof,audit,review,effectProof});continue;}
+   const row={attempt:i,status:'accepted',stage,proof,audit,review,required,effectProof};record(row);accepted.push(row);break;
   }
  }
- return {version:'dense-goal-v1',settings:{n,depth,seed,attempts,cap,minimum,maximum,goalTrials,wanted,config,screen},counts,elapsedMs:Date.now()-start,accepted,records};
+ return {version:'dense-goal-v1',settings:{n,depth,seed,attempts,cap,minimum,maximum,goalTrials,wanted,config,screen,required},counts,elapsedMs:Date.now()-start,accepted,records};
 }
