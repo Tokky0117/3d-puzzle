@@ -145,12 +145,14 @@ for(const options of scaleCases){
 
 // Diagnose hot functions separately from the unprofiled generation timing.
 const gameUrl=new URL('./natural-game.mjs',import.meta.url).href;
+const physicsUrl=new URL('./natural-physics.mjs',import.meta.url).href;
 const profileWorker=`
  import {Session} from 'node:inspector';
  import {performance} from 'node:perf_hooks';
  import {createNaturalGame} from ${JSON.stringify(gameUrl)};
- const {state,cap,avoidEvent,maxMoves,keyMode}=JSON.parse(process.argv[1]);
- const game=createNaturalGame(),root=game.initial(state);
+ import {createNaturalPhysics} from ${JSON.stringify(physicsUrl)};
+ const {state,cap,avoidEvent,maxMoves,keyMode,windCache}=JSON.parse(process.argv[1]);
+ const game=createNaturalGame(createNaturalPhysics({windCache})),root=game.initial(state);
  const session=new Session();
  session.connect();
  const post=(method,params={})=>new Promise((resolve,reject)=>{
@@ -190,16 +192,18 @@ const profileCases=[
 for(const {name,state,cap,avoidEvent,maxMoves,expected,moves} of profileCases){
  const reference=verify(state,cap,{avoidEvent,maxMoves});
  const {events,...referenceResult}=reference;
- for(const keyMode of ['legacy','ordered']){
-  const run=spawnSync(process.execPath,['--input-type=module','-e',profileWorker,JSON.stringify({state,cap,avoidEvent,maxMoves,keyMode})],
+ const modes=[{keyMode:'legacy',windCache:false},{keyMode:'ordered',windCache:false}];
+ if(name==='5-layer mixed fixture')modes.push({keyMode:'ordered',windCache:true});
+ for(const {keyMode,windCache} of modes){
+  const run=spawnSync(process.execPath,['--input-type=module','-e',profileWorker,JSON.stringify({state,cap,avoidEvent,maxMoves,keyMode,windCache})],
    {encoding:'utf8',maxBuffer:16*1024*1024});
   if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
   const {result,ms,peakRssMiB,hot,samples}=JSON.parse(run.stdout);
   assert.equal(result.status,expected,name);
   if(moves!==undefined)assert.equal(result.path.length,moves,name);
-  assert.deepEqual(result,referenceResult,name+' '+keyMode+' preserves search');
+  assert.deepEqual(result,referenceResult,name+' '+keyMode+' windCache='+windCache+' preserves search');
   console.log('Natural search profile:',JSON.stringify({
-   name,keyMode,cap,avoidEvent,maxMoves,status:result.status,moves:result.path.length,
+   name,keyMode,windCache,cap,avoidEvent,maxMoves,status:result.status,moves:result.path.length,
    visited:result.visited,expanded:result.expanded,ms,peakRssMiB,samples,hot,
   }));
  }
