@@ -5,6 +5,11 @@ on:
     paths:
       - 'tools/python-generator/**'
       - 'tools/pc-solver/natural-quality.mjs'
+      - 'tools/pc-solver/joint-exact.mjs'
+      - 'tools/pc-solver/joint-trials/**'
+      - 'tools/pc-solver/vendor/reasoning-portfolio.mjs'
+      - 'tools/layered-test/learning-*.mjs'
+      - 'tools/layered-test/vendor/gamefactory/playtest-ledger.mjs'
       - 'tools/pc-solver/evaluate-pool.mjs'
       - 'tools/layered-test/natural-*.mjs'
       - 'tools/layered-test/index.html'
@@ -56,6 +61,9 @@ jobs:
           python tools/python-generator/test_reasoning_scale.py
           python tools/python-generator/test_reasoning_assets.py
           node tools/layered-test/checkpoint-test.mjs
+          node tools/pc-solver/joint-trial-test.mjs
+          python tools/python-generator/test_joint_trial.py
+          node tools/layered-test/learning-feedback-test.mjs
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
