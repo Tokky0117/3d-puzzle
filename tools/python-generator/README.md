@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.7（解経路誘導実験）
+# PC用 条件指定型ステージ生成 v0.8（候補内並列実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -84,3 +84,8 @@ SSDの空き20GiB、利用可能物理RAM 1024MiBを既定予約量として監�
 TOMLの [stage] に construction = "witness" を指定すると、奇数候補番号で正方向の操作を試行し、到達した最下層座標を初期向きに戻した排出口候補を作る。初期状態から合法操作を再生し、最低手数以上かつ指定現象を含むクリア経路を確認できた場合のみ採用する。元の盤面の排出口だけを変更し、それ以外の条件は維持。提案失敗は元候補へ戻し、偶数番号はランダム生成のまま。有限の提案試行は探索打切りではない。公平スケジュールでは再生済み候補を優先するが、全保留候補を探索する。指定なし／"random" は従来生成。誘導経路は最短性・必須性を保証しないため完全探索は省略しない。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v07 --workers 2 --search binary-proof --schedule fair
 旧出力は再開不可。benchmark_proof.py は小規模の個別証明と共有証明、8×8を含む誘導試行を比較する。試行成功率は正式合格率とは異なる。
+
+## v0.8（単一候補内の並列遷移）
+--search binary-proof のみ、TOMLの [storage] に transition_workers = 2 などを指定して有効化（既定1）。各バッチの同じ深さの状態を子プロセスで物理計算し、親だけが入力順でDB更新する。同じ深さの全親の確定後に次の深さへ進む。ワーカー異常時は未確定トランザクションを破棄。旧DBは非互換。
+    py tools/python-generator/generate.py tools/python-generator/custom.toml --output generation-8x8-v08 --search binary-proof --schedule fair
+parallel.py の候補並列と併用すると候補ワーカー数×遷移ワーカー数の子計算プロセスが起動し得る。最初は generate.py の単一候補内2プロセスから比較する。子プロセスのRAMと転送コストが増え、資源監視はコミット間隔で行うためピーク消費を保証しない。直列より遅い場合もある。benchmark_parallel.py は同一盤面・同一探索量の比較専用で、固定展開数は本番の探索制限ではない。
