@@ -1,5 +1,5 @@
 // Experimental game-specific natural gimmick physics. Not wired to prototype 28.
-// Uniform +y side gravity; wind/caves, stage actions, Rust and rendering are not implemented.
+// Uniform +y side gravity; wind, full stage actions, Rust and rendering are not implemented.
 // Exit policies are explicit comparison options, not a final rule.
 export function createNaturalPhysics(){
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -9,16 +9,64 @@ export function createNaturalPhysics(){
  const hole=(s,o)=>s.layers[o.z].holes.some(p=>p[0]===o.p[0]&&p[1]===o.p[1]);
  const inside=(s,q)=>q.z>=0&&q.z<s.layers.length&&q.p.every(x=>Number.isInteger(x)&&x>=0&&x<s.n);
  const block=(s,q)=>s.layers[q.z].blocks.find(b=>b.cells.some(p=>p[0]===q.p[0]&&p[1]===q.p[1]));
+ // Cave groups contain 1 or 2 cells; each cell lists cardinal opening vectors.
+ // Vertical passage through caves is deliberately disabled in this experiment.
+ const sameP=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+ const cardinal=d=>Array.isArray(d)&&d.length===2&&d.every(Number.isInteger)&&Math.abs(d[0])+Math.abs(d[1])===1;
+ const caveAt=(s,o)=>(s.layers[o.z]?.caves||[]).flatMap(c=>c.cells).find(cell=>sameP(cell.p,o.p));
+ const hasOpening=(cell,d)=>cell.openings.some(v=>sameP(v,d));
+ function passage(s,from,to,type){
+  const a=caveAt(s,from),b=caveAt(s,to);
+  if(!a&&!b)return true;
+  if(type!=="ball"||from.z!==to.z)return false;
+  const d=[to.p[0]-from.p[0],to.p[1]-from.p[1]];
+  return cardinal(d)&&(!a||hasOpening(a,d))&&(!b||hasOpening(b,d.map(v=>-v)));
+ }
+ function validateCaves(s){
+  for(const [z,l] of s.layers.entries()){
+   const used=new Set();
+   for(const group of l.caves||[]){
+    if(!Array.isArray(group.cells)||![1,2].includes(group.cells.length))throw Error("cave size");
+    let external=0;
+    for(const cell of group.cells){
+     const o={z,p:cell.p};
+     if(!Array.isArray(cell.p)||cell.p.length!==2||!inside(s,o)||block(s,o)||used.has(pos(o)))throw Error("invalid cave cell");
+     used.add(pos(o));
+     if(!Array.isArray(cell.openings)||cell.openings.length<1||cell.openings.length>2||!cell.openings.every(cardinal)||new Set(cell.openings.map(String)).size!==cell.openings.length)throw Error("invalid cave openings");
+     for(const d of cell.openings){
+      const p=[cell.p[0]+d[0],cell.p[1]+d[1]],other=group.cells.find(v=>sameP(v.p,p));
+      if(other){if(!Array.isArray(other.openings)||!hasOpening(other,d.map(v=>-v)))throw Error("nonreciprocal cave connection");}
+      else external++;
+     }
+    }
+    if(group.cells.length===2){
+     const [a,b]=group.cells,d=[b.p[0]-a.p[0],b.p[1]-a.p[1]];
+     if(!cardinal(d)||!hasOpening(a,d)||!hasOpening(b,d.map(v=>-v))||external!==2)throw Error("invalid two-cell tunnel");
+    }else if(external!==1&&external!==2)throw Error("invalid cave entrance count");
+   }
+  }
+ }
+ function rotateLayer(input,z,d){
+  if(!Number.isInteger(z)||z<0||z>=input.layers.length||![1,-1].includes(d))throw Error("invalid layer rotation");
+  const s=clone(input);validateCaves(s);
+  const l=s.layers[z],rot=([x,y])=>d===1?[s.n-1-y,x]:[y,s.n-1-x],vec=([x,y])=>d===1?[-y,x]:[y,-x];
+  l.holes=l.holes.map(rot);l.blocks.forEach(b=>b.cells=b.cells.map(rot));
+  for(const g of l.caves||[])for(const c of g.cells){c.p=rot(c.p);c.openings=c.openings.map(vec);}
+  for(const o of [s.ball,...(s.waters||[]),...(s.stones||[])])if(o.z===z)o.p=rot(o.p);
+  validateCaves(s);return s;
+ }
  function settle(input,options){
   if(!["drain","block"].includes(options?.nonTreasureExit)||!["clear","block"].includes(options?.heldExit))throw Error("explicit experimental exit policies required");
   const s=clone(input),events=[],seen=new Set(),momentum=new Map();
   s.waters??=[];s.stones??=[];s.heldBy??=null;s.clear??=false;s.failed??=false;
   if(s.clear||s.failed)return {state:s,events};
+  validateCaves(s);
   const capture=()=>{const w=at(s.waters,s.ball);s.heldBy=w?.id??null;};
   const idSet=(list)=>new Set(list.map(o=>o.id)).size===list.length&&list.every(o=>Number.isInteger(o.id));
   if(!idSet(s.waters)||!idSet(s.stones))throw Error("invalid body IDs");
   const initial=[s.ball,...s.waters,...s.stones];
   if(initial.some(o=>!inside(s,o)||block(s,o)))throw Error("body outside empty cell");
+  if([...s.waters,...s.stones].some(o=>caveAt(s,o)))throw Error("non-treasure in cave");
   if(new Set(s.waters.map(pos)).size!==s.waters.length||new Set(s.stones.map(pos)).size!==s.stones.length||s.stones.some(o=>same(o,s.ball)||at(s.waters,o)))throw Error("illegal overlap");
   if(s.heldBy!==null&&!s.waters.some(w=>w.id===s.heldBy&&same(w,s.ball)))throw Error("invalid retained treasure");
   capture();
@@ -37,9 +85,9 @@ export function createNaturalPhysics(){
    const moving=new Map();
    for(const b of bs){
     const q=dest(b.o,kind);
-    if(kind==="fall"&&!hole(s,b.o))continue;
+    if(kind==="fall"&&(!hole(s,b.o)||caveAt(s,b.o)))continue;
     if(outside(q)){if(mayExit(b))moving.set(b.key,q);continue;}
-    if(!inside(s,q))continue;
+    if(!inside(s,q)||!passage(s,b.o,q,b.type))continue;
     const obstacle=block(s,q);
     if(obstacle){
      if(obstacle.ice&&(b.type==="ball"||b.type==="stone")&&momentum.get(b.key)===kind){
@@ -80,7 +128,7 @@ export function createNaturalPhysics(){
   function rise(){
    if(s.heldBy===null||s.ball.z===0)return false;
    const q={z:s.ball.z-1,p:s.ball.p.slice()};
-   if(!hole(s,q)||block(s,q)||at(s.stones,q))return false;
+   if(!hole(s,q)||block(s,q)||caveAt(s,q)||at(s.stones,q))return false;
    const from=clone(s.ball);s.ball=q;capture();momentum.delete("ball");
    event("rise",{from,to:q});return true;
   }
@@ -98,5 +146,5 @@ export function createNaturalPhysics(){
   }
   return {state:s,events};
  }
- return {settle};
+ return {settle,rotateLayer,validateCaves,caveAt,passage};
 }
