@@ -32,7 +32,7 @@ function makeCave(n,p,occupied,pick){
  return {cells:[{p,openings:[first,second[pick(second.length)]]}]};
 }
 
-function candidate({n,depth,required,movableSize,layout},pick){
+function candidate({n,depth,required,movableSize,layout,coveredLayers=1},pick){
  if(layout==='covered-exit'){
   const layers=Array.from({length:depth},()=>({holes:[[n-1,0]],blocks:[]}));
   const topBlock={fixed:false,cells:[[n-1,0]]};
@@ -53,6 +53,13 @@ function candidate({n,depth,required,movableSize,layout},pick){
   const top={fixed:false,cells:[p(n-1,0)]};
   if(movableSize===2)top.cells.push(p(n-1,1));
   layers[0].blocks.push(top);
+  // Cover additional intermediate holes to demand block manipulation in
+  // multiple layers. The bottom ice gate stays unchanged.
+  for(let z=1;z<coveredLayers;z++){
+   const cells=[p(n-1,0)];
+   if(movableSize===2)cells.push(p(n-1,1));
+   layers[z].blocks.push({fixed:false,cells});
+  }
   if(required.includes('cave-exit')){
    const cx=1+pick(n-2);
    layers[0].caves=[{cells:[{p:p(cx,0),openings:[[-1,0],[1,0]]}]}];
@@ -140,10 +147,12 @@ function outcome({status,visited,expanded}){
 
 export function generateNaturalStages(input={}){
  const options={seed:1,n:3,depth:1,required:['ice-break'],attempts:2000,cap:2000,count:1,minMoves:3,maxMoves:12,movableSize:1,layout:'scatter',...input};
- const {seed,n,depth,required,attempts,cap,count,minMoves,maxMoves,movableSize,layout}=options;
+ const {seed,n,depth,required,attempts,cap,count,minMoves,maxMoves,movableSize,layout,coveredLayers=1,diagnostics=false}=options;
  if(![seed,n,depth,attempts,cap,count,minMoves,maxMoves].every(Number.isInteger)||
     seed<0||seed>0xffffffff||n<3||n>12||depth<1||depth>(options.experimentalDepth===true?5:3)||
     (options.experimentalDepth!==undefined&&typeof options.experimentalDepth!=='boolean')||attempts<1||cap<1||count<1||
+    typeof diagnostics!=='boolean'||!Number.isInteger(coveredLayers)||coveredLayers<1||
+    (layout==='guided-compound'?coveredLayers>=depth:coveredLayers!==1)||
     minMoves<1||maxMoves<minMoves||![1,2].includes(movableSize)||!['scatter','covered-exit','guided-compound'].includes(layout)||
     !Array.isArray(required)||!required.length||
     new Set(required).size!==required.length||required.some(event=>!naturalProofEvents.includes(event))||
@@ -154,6 +163,7 @@ export function generateNaturalStages(input={}){
  }
  const game=createNaturalGame(),pick=randomIndex(seed),seen=new Set();
  const stages=[],stats={attempted:0,invalid:0,duplicate:0,unsolvable:0,limit:0,moveRange:0,avoidable:0,proofLimit:0};
+ const diagnostic=Object.fromEntries(required.map(event=>[event,{missingFromWitness:0,avoidableAtShortest:0,proofLimit:0,proved:0}]));
  for(let i=0;i<attempts&&stages.length<count;i++){
   stats.attempted++;
   const stage=candidate(options,pick);
@@ -172,14 +182,17 @@ export function generateNaturalStages(input={}){
   const shortest=solution.path.length;
   if(shortest<minMoves||shortest>maxMoves){stats.moveRange++;continue;}
   const events=replayEvents(game,root,solution.path);
-  if(required.some(event=>!events.has(event))){stats.avoidable++;continue;}
+  const missing=required.filter(event=>!events.has(event));
+  if(missing.length){for(const event of missing)diagnostic[event].missingFromWitness++;stats.avoidable++;continue;}
   const proofs=[];
   for(const event of required){
    const search=game.solve(root,cap,{avoidEvent:event,maxMoves:shortest});
    if(search.status!=='no-solution-within-depth'){
     stats[search.status==='limit'?'proofLimit':'avoidable']++;
+    diagnostic[event][search.status==='limit'?'proofLimit':'avoidableAtShortest']++;
     break;
    }
+   diagnostic[event].proved++;
    proofs.push({event,maxMoves:shortest,without:outcome(search)});
   }
   if(proofs.length===required.length){
@@ -187,7 +200,7 @@ export function generateNaturalStages(input={}){
   }
  }
  stages.sort((a,b)=>a.shortest-b.shortest);
- return {options,stats,stages};
+ return {options,stats,stages,...(diagnostics?{diagnostic}: {})};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
