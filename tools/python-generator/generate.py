@@ -22,6 +22,7 @@ from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule,
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
 from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
 from witness_generation import guide,guide_chain
+from root_codec import RootCodec, CODEC_ID as ROOT_CODEC_ID
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -194,7 +195,7 @@ def prepare_candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py",HERE/"vendor/transition_pool.py",HERE/"vendor/disk_astar_proof.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py",HERE/"witness_generation.py",HERE/"vendor/transition_pool.py",HERE/"vendor/disk_astar_proof.py",HERE/"root_codec.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -295,6 +296,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                 last=0.0
                 mode=c.get("search_mode","bfs")
                 heuristic=None
+                compact=RootCodec(root) if mode=="compact-astar-proof" else None
                 def search(avoid=None,depth=None):
                     nonlocal last,heuristic
                     last=0.0
@@ -319,12 +321,14 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                             record_path=avoid is None)
                         if mode.startswith("binary-"):
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
-                        if mode in ("binary-proof","binary-astar-proof"):
+                        if compact is not None:
+                            args.update(key=compact.key,state_pack=compact.pack,state_unpack=compact.unpack,codec_id=ROOT_CODEC_ID)
+                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof"):
                             # The shared search certifies all shortest paths at once.
                             args.pop("max_depth")
                             args.pop("record_path")
                             args.update(successors=labeled_successors,required_events=c["required_events"])
-                            if mode=="binary-astar-proof":
+                            if mode in ("binary-astar-proof","compact-astar-proof"):
                                 if heuristic is None: heuristic=RelaxedRotations(root)
                                 result=astar_proof(dbpath,root,heuristic=heuristic,**args)
                             else:
@@ -353,7 +357,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         proofs=[]; status="accepted"
                         for event in c["required_events"]:
                             if event not in events: status="missing:"+event; break
-                            if mode in ("binary-proof","binary-astar-proof"):
+                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof"):
                                 if event in normal["avoidable_events"]:
                                     status="avoidable:"+event; break
                                 restricted=dict(status="no-solution-within-depth",
@@ -436,7 +440,7 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
-SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof")
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof")
 
 def add_resource_options(parser):
     parser.add_argument("--min-free-gib",type=int,default=20,
