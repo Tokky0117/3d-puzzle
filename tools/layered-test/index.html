@@ -41,10 +41,11 @@ import {naturalTrialStages} from "./natural-trial-stages.mjs";
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=createProgressStore(storage);
 const discoveries=createDiscoveryStore(storage,[...trialStages,...certifiedSpecialStages,...naturalTrialStages]);
-const stages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages].map((stage,i)=>stage.id?stage:{...stage,id:'legacy-checkpoint-'+i+'-'+stage.name});
+const rawStages=[...legacyStages,...trialStages,...iceStages,...initialWaterStages,...certifiedSpecialStages,...naturalTrialStages];
+const stages=rawStages.map((stage,i)=>stage.id?stage:{...stage,id:'legacy-checkpoint-'+i+'-'+stage.name});
 const checkpoints=createCheckpointStore(storage,stages);
 const E=createTrialEngine(),G=geometry(),DM=dragMath(),$=s=>document.querySelector(s),canvas=$('#board');
-let idx=stages.indexOf(certifiedSpecialStages[0]),s=E.initialFormal(stages[idx]),view=0,actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
+let idx=rawStages.indexOf(certifiedSpecialStages[0]),s=E.initialFormal(stages[idx]),view=0,actions=[],busy=false,gesture=null,navGesture=null,preview={},message='',renderer,waterMode=false;
 function draw(){if(renderer)renderer.draw(s,view,{...preview,windArrows:!preview.angle?trialWindArrows(s,view):[],legalHoles:waterMode&&!busy?legalWaterHoles(s,view):[],coveredHoles:!busy&&!gesture?discoveries.covered(stages[idx].id,s,view):[]});}
 function selectLayer(z){if(busy||gesture||navGesture||!Number.isInteger(z)||z<0||z>=s.layers.length)return;view=z;waterMode=false;message='';preview={};render();}
 function wheelIndex(start,dy,count,direct=false){return Math.max(0,Math.min(count-1,Math.round(start+(direct?dy:-dy)/28)));}
@@ -181,7 +182,7 @@ async function finish(e,cancel=false){if(!gesture||e.pointerId!==gesture.id)retu
 }
 for(const [el,kind,sign] of [[canvas,'move',0],[$('#turn'),'rotate',0]]){el.addEventListener('pointerdown',e=>start(e,kind,sign));el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>finish(e));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finish(e,true);});}
 function restart(){if(busy||gesture||navGesture)return;waterMode=false;s=E.initialFormal(stages[idx]);view=0;actions=[];preview={};message='';render();}
-for(const [label,items] of [['旧方式・既存試作',legacyStages],['旧方式・証明済み試遊',trialStages],['氷ブロック試遊',iceStages],['新方式・初期水球試遊',initialWaterStages],['新方式・証明済み水球・氷',certifiedSpecialStages],['自然ギミック試遊',naturalTrialStages]]){const group=document.createElement('optgroup');group.label=label;items.forEach(v=>{const o=document.createElement('option');o.value=String(stages.indexOf(v));const level=v.level??trialLevels[v.id];o.textContent=v.name+(level?'｜暫定Lv.'+level:'');group.append(o);});$('#stage').append(group);}
+for(const [label,items] of [['旧方式・既存試作',legacyStages],['旧方式・証明済み試遊',trialStages],['氷ブロック試遊',iceStages],['新方式・初期水球試遊',initialWaterStages],['新方式・証明済み水球・氷',certifiedSpecialStages],['自然ギミック試遊',naturalTrialStages]]){const group=document.createElement('optgroup');group.label=label;items.forEach(v=>{const o=document.createElement('option');o.value=String(rawStages.indexOf(v));const level=v.level??trialLevels[v.id];o.textContent=v.name+(level?'｜暫定Lv.'+level:'');group.append(o);});$('#stage').append(group);}
 const requested=new URLSearchParams(location.search).get('stage');
 if(requested){const selected=stages.findIndex(v=>v.id===requested);if(selected>=0){idx=selected;s=E.initialFormal(stages[idx]);}}
 $('#stage').value=String(idx);
