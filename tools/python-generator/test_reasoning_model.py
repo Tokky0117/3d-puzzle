@@ -1,5 +1,5 @@
 import unittest
-from reasoning_model import infer,FAMILIES
+from reasoning_model import infer,infer_goal,FAMILIES
 
 class ModelTests(unittest.TestCase):
     def test_all_families_are_hypotheses(self):
@@ -21,4 +21,11 @@ class ModelTests(unittest.TestCase):
         self.assertIsNone(infer("freeze-control",unavailable=["frozen-ice-persists"]))
     def test_rock_control_requires_comparison(self):
         self.assertIsNone(infer("rock-control",unavailable=["rock-would-block-target"]))
+    def test_choose_route_from_available_rules(self):
+        self.assertIsNone(infer_goal([],["block-move-enabled"]))
+        self.assertIsNotNone(infer_goal(["ice-present"],["block-move-enabled"]))
+        self.assertIsNone(infer_goal(["ice-present"],["block-move-enabled"],
+                                    unavailable=["impact-same-direction-runup"]))
+    def test_capture_needs_actual_vacancy(self):
+        self.assertIsNone(infer("capture-vacancy",unavailable=["capture-source-cell-vacated"]))
 if __name__=="__main__": unittest.main(verbosity=2)
