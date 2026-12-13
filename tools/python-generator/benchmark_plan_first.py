@@ -61,12 +61,18 @@ def evaluate(n,depth,minimum,mode,i,seconds,folder):
     c=config(n,depth,minimum,mode)
     plan=None
     if mode=="plan-first":
-        stage,witness,plan,proposal=construct(n,depth,i)
+        # Prefer different ice coordinates before reflected variants.
+        variants=list(range(0,2*(n-3),2))+list(range(1,2*(n-3),2))
+        stage,witness,plan,proposal=construct(n,depth,variants[i])
     else:
         stage,witness=prepare_candidate(c,i)
         proposal="witness-verified" if witness is not None else "no-witness"
     row=dict(index=i,proposal=proposal,witness_length=None if witness is None else len(witness),
              shortened_length=None,shortest=None,expanded=0,visited=0,db_bytes=0)
+    if plan is not None:
+        row["motif_variant"]=plan["variant"]
+        row["ice_coordinate"]=plan["ice_x"]
+        row["reflected"]=plan["mirror"]
     row["construction_seconds"]=round(time.perf_counter()-start,4)
     def finish(status):
         row["status"]=status
@@ -144,7 +150,8 @@ def aggregate(rows):
                 seconds_per_accepted=round(total/len(accepted),3) if accepted else None,
                 expanded=sum(r["expanded"] for r in rows),visited=sum(r["visited"] for r in rows),
                 accepted_shortest=[r["shortest"] for r in accepted],
-                accepted_expanded=[r["expanded"] for r in accepted])
+                accepted_expanded=[r["expanded"] for r in accepted],
+                accepted_motif_variants_without_reflection=len({r["ice_coordinate"] for r in accepted if "ice_coordinate" in r}))
 
 
 def main():
