@@ -296,7 +296,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                 last=0.0
                 mode=c.get("search_mode","bfs")
                 heuristic=None
-                compact=RootCodec(root) if mode=="compact-astar-proof" else None
+                compact=RootCodec(root) if mode in ("compact-astar-proof","compact-access-astar-proof") else None
                 def search(avoid=None,depth=None):
                     nonlocal last,heuristic
                     last=0.0
@@ -323,13 +323,13 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
                         if compact is not None:
                             args.update(key=compact.key,state_pack=compact.pack,state_unpack=compact.unpack,codec_id=ROOT_CODEC_ID)
-                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof"):
+                        if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof"):
                             # The shared search certifies all shortest paths at once.
                             args.pop("max_depth")
                             args.pop("record_path")
                             args.update(successors=labeled_successors,required_events=c["required_events"])
-                            if mode in ("binary-astar-proof","compact-astar-proof"):
-                                if heuristic is None: heuristic=RelaxedRotations(root)
+                            if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof"):
+                                if heuristic is None: heuristic=RelaxedRotations(root,access_aware=mode=="compact-access-astar-proof")
                                 result=astar_proof(dbpath,root,heuristic=heuristic,**args)
                             else:
                                 result=shared_proof(dbpath,root,batch_successors=batch_successors,**args)
@@ -357,7 +357,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                         proofs=[]; status="accepted"
                         for event in c["required_events"]:
                             if event not in events: status="missing:"+event; break
-                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof"):
+                            if mode in ("binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof"):
                                 if event in normal["avoidable_events"]:
                                     status="avoidable:"+event; break
                                 restricted=dict(status="no-solution-within-depth",
@@ -440,7 +440,7 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
-SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof")
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof","binary-astar-proof","compact-astar-proof","compact-access-astar-proof")
 
 def add_resource_options(parser):
     parser.add_argument("--min-free-gib",type=int,default=20,
