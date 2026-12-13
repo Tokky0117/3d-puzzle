@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -65,10 +65,19 @@ jobs:
         if: github.ref_name == 'python-generator-resources-v05' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_search.py --expanded 2048
       - name: Audit shared exact proof with existing JS
-        if: github.ref_name == 'python-generator-shared-v06'
+        if: github.ref_name == 'python-generator-shared-v06' || github.ref_name == 'python-generator-witness-v07'
         run: |
           python tools/python-generator/parallel.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-shared" --search binary-proof --workers 2 --schedule fair --slice-expansions 64 --min-free-gib 0 --min-available-mib 0
           node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-shared/stage-0001.json" --verify-certificate
+      - name: Audit witness mode
+        if: github.ref_name == 'python-generator-witness-v07'
+        run: |
+          sed '/^\[stage\]$/a construction = "witness"' tools/python-generator/example.toml > witness.toml
+          python tools/python-generator/generate.py witness.toml --output "$RUNNER_TEMP/generated-witness" --search binary-proof --schedule fair --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-witness/stage-0001.json" --verify-certificate
+      - name: Compare shared proof and witness proposals
+        if: github.ref_name == 'python-generator-witness-v07' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_proof.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
