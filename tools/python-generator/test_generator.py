@@ -670,6 +670,36 @@ class EngineTests(unittest.TestCase):
         self.assertGreater(found,0)
         self.assertEqual(prepare_candidate(c,0),(candidate(c,0),None))
 
+    def test_replay_proven_short_witness_rejection(self):
+        import generate as engine
+        from unittest.mock import patch
+        from witness_shortening import trace
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            c=load_config(HERE/"example.toml")
+            generate(c,p/"baseline")
+            record=json.loads((p/"baseline"/"stage-0001.json").read_text(encoding="utf-8"))
+            stage,path=record["stage"],record["path"]
+            self.assertTrue(trace(stage,path)[-1]["clear"])
+            config={**c,"search_mode":"shortened-bounded-astar-proof",
+                    "min_moves":len(path)+1}
+            run={"accepted":[]}
+            with patch.object(engine,"prepared_candidate",return_value=(stage,path)):
+                with patch.object(engine,"prepared_upper",return_value=path):
+                    with patch.object(engine,"astar_proof",side_effect=AssertionError("unnecessary exact search")):
+                        status,result=engine._evaluate_candidate(config,p/"test",run,0,"test")
+                    self.assertEqual((status,result),("too-short",None))
+                    self.assertFalse(list((p/"test").rglob("*.sqlite")))
+                # An invalid cached short path must not prove rejection.
+                with patch.object(engine,"prepared_upper",return_value=[]):
+                    with self.assertRaises(ValueError):
+                        engine._evaluate_candidate(config,p/"test",run,0,"test")
+                # Equality with the minimum is not a rejection proof.
+                with patch.object(engine,"prepared_upper",return_value=path):
+                    with patch.object(engine,"astar_proof",side_effect=RuntimeError("search required")):
+                        with self.assertRaisesRegex(RuntimeError,"search required"):
+                            engine._evaluate_candidate({**config,"min_moves":len(path)},p/"test",run,0,"test")
+
     def test_completed_stage_comparison(self):
         from compare_completed import compare
         from vendor.resource_guard import ResourcePause
