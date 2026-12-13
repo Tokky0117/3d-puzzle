@@ -1,6 +1,6 @@
 import {createNaturalPhysics} from './natural-physics.mjs';
 export function createNaturalGame(physics=createNaturalPhysics()){
- const {settle,rotateLayer,validateCaves,validateWinds,caveAt}=physics;
+ const {settle,settleForSearch,rotateLayer,validateCaves,validateWinds,caveAt}=physics;
  const clone=s=>JSON.parse(JSON.stringify(s)),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
  const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
  const inside=(s,p)=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n);
@@ -43,12 +43,14 @@ export function createNaturalGame(physics=createNaturalPhysics()){
    s.layers[z].blocks.forEach((b,i)=>{if(!b.fixed&&!b.ice)for(let d=0;d<4;d++){const a={kind:"move",z,i,d};if(legal(s,a))out.push(a);}});
   }return out;
  }
+ function moveBoard(s,a){
+  if(a.kind==="rotate")return rotateLayer(s,a.z,a.d);
+  const t=clone(s),d=dirs[a.d],block=t.layers[a.z].blocks[a.i];
+  block.cells=block.cells.map(p=>[p[0]+d[0],p[1]+d[1]]);
+  return t;
+ }
  function apply(s,a){
-  if(!legal(s,a))return null;
-  let t;
-  if(a.kind==="rotate")t=rotateLayer(s,a.z,a.d);
-  else{t=clone(s);const d=dirs[a.d];t.layers[a.z].blocks[a.i].cells=t.layers[a.z].blocks[a.i].cells.map(p=>[p[0]+d[0],p[1]+d[1]]);}
-  return settle(t);
+  return legal(s,a)?settle(moveBoard(s,a)):null;
  }
  function solve(root,cap=50000){
   if(!Number.isInteger(cap)||cap<0)throw Error("bad cap");
@@ -56,13 +58,16 @@ export function createNaturalGame(physics=createNaturalPhysics()){
   const nodes=[{s:root,parent:0,a:null}],seen=new Set([key(root)]);
   for(let i=0;i<nodes.length;i++){
    const {s}=nodes[i];
+   nodes[i].s=null;
    if(s.clear){let path=[],j=i;while(nodes[j].a){path.push(nodes[j].a);j=nodes[j].parent;}return {status:"solved",path:path.reverse(),visited:seen.size,expanded:i};}
    let limited=false;
    for(const a of actions(s)){
-    const r=apply(s,a);if(!r||r.state.failed)continue;
-    const k=key(r.state);if(seen.has(k))continue;
+    const board=moveBoard(s,a);
+    const next=settleForSearch?settleForSearch(board):settle(board)?.state;
+    if(!next||next.failed)continue;
+    const k=key(next);if(seen.has(k))continue;
     if(seen.size>=cap){limited=true;continue;}
-    seen.add(k);nodes.push({s:r.state,parent:i,a});
+    seen.add(k);nodes.push({s:next,parent:i,a});
    }
    if(limited)return {status:"limit",path:[],visited:seen.size,expanded:i+1};
   }

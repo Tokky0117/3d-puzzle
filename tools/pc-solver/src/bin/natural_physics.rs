@@ -150,13 +150,28 @@ fn choose(hits:&[Hit])->Choice{
  Choice{d:None,distance:None,alignment:0}
 }
 fn target_key(s:&State,q:Pos)->usize{q.z*(s.n*s.n) as usize+(q.p[1]*s.n+q.p[0]) as usize}
-fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Direction>,events:&mut Vec<String>)->bool{
+
+#[derive(Default)]
+struct SettlementHistory {
+ seen: HashSet<String>,
+ wind_field: Option<BTreeMap<Pos, Vec<Hit>>>,
+}
+impl SettlementHistory {
+ fn board_changed(&mut self) {
+  // Each freeze consumes a water. Between freezes, ice can only disappear.
+  self.seen.clear();
+  self.wind_field = None;
+ }
+}
+
+fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Direction>,events:&mut Vec<String>,history:&mut SettlementHistory)->bool{
  let fall=phase==0;
+ if phase==1&&s.sources().is_empty(){return false;}
  let actors=s.actors();let occupied:BTreeMap<_,_>=actors.iter().enumerate().map(|(i,b)|(b.at,i)).collect();
- let field=if phase==1{s.wind_field()}else{BTreeMap::new()};
+ let field=(phase==1).then(||history.wind_field.get_or_insert_with(||s.wind_field()));
  let mut proposals=Vec::new();let mut destinations=BTreeMap::new();let mut breaks=BTreeSet::new();let mut directions=BTreeMap::new();let mut freezes=Vec::new();
  for(i,b)in actors.iter().enumerate(){
-  let choice=if fall{Choice{d:None,distance:Some(0),alignment:0}}else if phase==1{choose(field.get(&b.at).map(Vec::as_slice).unwrap_or(&[]))}else{Choice{d:Some(G),distance:Some(0),alignment:0}};
+  let choice=if fall{Choice{d:None,distance:Some(0),alignment:0}}else if let Some(ref field)=field{choose(field.get(&b.at).map(Vec::as_slice).unwrap_or(&[]))}else{Choice{d:Some(G),distance:Some(0),alignment:0}};
   let dir=if fall{Direction::Fall}else{let Some(d)=choice.d else{continue;};Direction::Slide(d)};
   directions.insert(i,dir);
   let q=if fall{Pos{z:b.at.z+1,p:b.at.p}}else{Pos{z:b.at.z,p:add(b.at.p,choice.d.unwrap())}};
@@ -181,6 +196,7 @@ fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Directi
  let broken:BTreeSet<Pos>=moving.iter().filter(|&&i|breaks.contains(&i)).map(|i|destinations[i]).collect();
  let freezing:Vec<_>=freezes.into_iter().filter(|(_,q)|!broken.contains(q)).collect();
  if !freezing.is_empty(){
+  history.board_changed();
   for (i,_) in freezing{
    let b=actors[i];s.waters.retain(|w|w.id!=b.id);
    s.layers[b.at.z].blocks.push(Block{fixed:true,ice:true,cells:vec![b.at.p]});
@@ -205,6 +221,7 @@ fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Directi
    }
   }
  }
+ if !broken.is_empty(){history.board_changed();}
  for &i in &moving{if breaks.contains(&i){let q=destinations[&i];let j=s.block(q).expect("ice target");s.layers[q.z].blocks.remove(j);momentum.remove(&actors[i].key());events.push("ice-break".into());}}
  for(i,b)in actors.iter().enumerate(){let k=b.key();if moving.contains(&i){momentum.insert(k,directions[&i]);}else if directions.get(&i).is_some()&&momentum.get(&k)==directions.get(&i){momentum.remove(&k);}}
  if moving.is_empty(){return false;}
@@ -237,14 +254,15 @@ fn settle(mut s:State,opt:&Options)->Result<ResultState,String>{
  if !matches!(opt.non_treasure_exit.as_str(),"drain"|"block")||!matches!(opt.held_exit.as_str(),"clear"|"block"){return Err("explicit exit policies required".into());}
  let mut events=Vec::new();if s.clear||s.failed{return Ok(ResultState{state:s,events});}
  s.validate()?;for l in &mut s.layers{for b in &mut l.blocks{if b.ice{b.fixed=true;}}}s.capture();s.prune_support();
- let(mut phase,mut seen,mut momentum)=(0u8,HashSet::new(),BTreeMap::new());
+ let(mut phase,mut history,mut momentum)=(0u8,SettlementHistory::default(),BTreeMap::new());
  while !s.clear&&!s.failed{
-  let key=serde_json::to_string(&(phase,&s,&momentum)).map_err(|e|e.to_string())?;
-  if !seen.insert(key){s.failed=true;events.push("cycle".into());break;}
+  let dynamic=(phase,s.ball,&s.waters,&s.stones,s.held,s.rise_support,s.reached,&momentum);
+  let key=serde_json::to_string(&dynamic).map_err(|e|e.to_string())?;
+  if !history.seen.insert(key){s.failed=true;events.push("cycle".into());break;}
   match phase{
-   0=>{if !step(&mut s,opt,0,&mut momentum,&mut events){phase=1;}},
-   1=>{phase=if step(&mut s,opt,1,&mut momentum,&mut events){0}else{2};},
-   2=>{phase=if step(&mut s,opt,2,&mut momentum,&mut events){0}else{3};},
+   0=>{if !step(&mut s,opt,0,&mut momentum,&mut events,&mut history){phase=1;}},
+   1=>{phase=if step(&mut s,opt,1,&mut momentum,&mut events,&mut history){0}else{2};},
+   2=>{phase=if step(&mut s,opt,2,&mut momentum,&mut events,&mut history){0}else{3};},
    _=>{if rise(&mut s,&mut momentum,&mut events){phase=0;continue;}break;},
   }
  }
@@ -317,7 +335,48 @@ fn apply(s:&State,a:Action)->Result<Option<ResultState>,String>{
  }
  settle(t,&default_options()).map(Some)
 }
-fn key(s:&State)->String{serde_json::to_string(s).expect("serializable state")}
+fn key(s: &State) -> Vec<u8> {
+ // Board dimensions and wind sources are constant within a search. Preserve
+ // actor IDs, layer contents and piece order, including action indices.
+ let cell = |[x, y]: P| (y * s.n + x) as u8;
+ let position = |p: Pos| [p.z as u8, cell(p.p)];
+ let mut key = Vec::new();
+ key.extend(position(s.ball));
+ key.extend([u8::from(s.clear), u8::from(s.failed)]);
+ key.extend(s.reached.to_le_bytes());
+ for id in [s.held, s.rise_support] {
+  key.push(u8::from(id.is_some()));
+  if let Some(id) = id {
+   key.extend(id.to_le_bytes());
+  }
+ }
+ for bodies in [&s.waters, &s.stones] {
+  key.extend((bodies.len() as u16).to_le_bytes());
+  for body in bodies {
+   key.extend(body.id.to_le_bytes());
+   key.extend(position(body.at));
+  }
+ }
+ for layer in &s.layers {
+  // A validated layer has at most 144 cells, so each count fits in a byte.
+  key.push(layer.holes.len() as u8);
+  key.extend(layer.holes.iter().copied().map(cell));
+  key.push(layer.blocks.len() as u8);
+  for block in &layer.blocks {
+   key.extend([u8::from(block.fixed) | (u8::from(block.ice) << 1), block.cells.len() as u8]);
+   key.extend(block.cells.iter().copied().map(cell));
+  }
+  key.push(layer.caves.len() as u8);
+  for cave in &layer.caves {
+   key.push(cave.cells.len() as u8);
+   for cave_cell in &cave.cells {
+    key.extend([cell(cave_cell.p), cave_cell.openings.len() as u8]);
+    key.extend(cave_cell.openings.iter().map(|&[x, y]| ((y + 1) * 3 + x + 1) as u8));
+   }
+  }
+ }
+ key
+}
 #[derive(Deserialize)]
 struct GameRequest{state:State,#[serde(default)]actions:Vec<Action>,#[serde(default="default_cap")]cap:usize}
 fn default_cap()->usize{50000}

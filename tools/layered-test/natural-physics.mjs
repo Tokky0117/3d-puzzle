@@ -1,6 +1,6 @@
 import {resolveMoves} from './natural-move-resolution.mjs';
 // Experimental game-specific natural gimmick physics. Not wired to prototype 28.
-// Fixed +y side gravity and fixed exterior wind sources; full stage actions, Rust and rendering are not implemented.
+// Fixed +y side gravity and fixed exterior wind sources.
 // Rules 0.46. Optional exit overrides are retained only for comparison tests.
 export function createNaturalPhysics(){
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -115,9 +115,18 @@ export function createNaturalPhysics(){
   for(const o of [s.ball,...(s.waters||[]),...(s.stones||[])])if(o.z===z)o.p=rot(o.p);
   validateCaves(s);return s;
  }
- function settle(input,options={nonTreasureExit:'drain',heldExit:'clear'}){
+ const defaultOptions={nonTreasureExit:'drain',heldExit:'clear'};
+ function settle(input,options=defaultOptions){
+  return runSettlement(clone(input),options,true);
+ }
+ // The search passes an owned state from a legal action and needs no replay events.
+ function settleForSearch(state){
+  return runSettlement(state,defaultOptions,false).state;
+ }
+ function runSettlement(s,options,recordEvents){
   if(!["drain","block"].includes(options?.nonTreasureExit)||!["clear","block"].includes(options?.heldExit))throw Error("explicit experimental exit policies required");
-  const s=clone(input),events=[],seen=new Set(),momentum=new Map();
+  const events=[],seen=new Set(),momentum=new Map();
+  let cachedWindField;
   s.waters??=[];s.stones??=[];s.heldBy??=null;s.clear??=false;s.failed??=false;
   if(s.clear||s.failed)return {state:s,events};
   validateCaves(s);validateWinds(s);
@@ -144,10 +153,20 @@ export function createNaturalPhysics(){
   const dest=(o,kind,d)=>kind==="fall"?{z:o.z+1,p:o.p.slice()}:{z:o.z,p:[o.p[0]+d[0],o.p[1]+d[1]]};
   const outside=q=>q.z===s.layers.length;
   const mayExit=b=>b.type==="ball"|| (b.held?options.heldExit==="clear":options.nonTreasureExit==="drain");
-  const event=(kind,extra={})=>events.push({kind,...extra,state:clone(s)});
+  const event=(kind,extra={})=>{
+   if(recordEvents)events.push({kind,...extra,state:clone(s)});
+  };
+  function boardChanged(){
+   // Freezing removes a water permanently. Between freezes, ice only disappears.
+   // A board from an earlier ice configuration cannot recur in this settlement.
+   seen.clear();
+   cachedWindField=undefined;
+  }
   function step(kind){
+   if(kind==="wind"&&!sources(s).length)return false;
    const bs=bodies().sort((a,b)=>a.key.localeCompare(b.key));
-   const map=new Map(bs.map(b=>[pos(b.o),b])),field=kind==="wind"?windField(s):null;
+   const map=new Map(bs.map(b=>[pos(b.o),b]));
+   const field=kind==="wind"?(cachedWindField??=windField(s)):null;
    const claims=new Map(),breaks=new Map(),directions=new Map(),freezes=[];
    for(const b of bs){
     const choice=field?windChoice(field.get(pos(b.o))):{d:kind==="fall"?null:gravity,distance:0,alignment:0};
@@ -179,6 +198,7 @@ export function createNaturalPhysics(){
    const broken=new Set([...moving].filter(([k])=>breaks.has(k)).map(([,q])=>pos(q)));
    const freezing=freezes.filter(({q})=>!broken.has(pos(q)));
    if(freezing.length){
+    boardChanged();
     for(const {b} of freezing){
      s.waters=s.waters.filter(w=>w.id!==b.o.id);
      s.layers[b.o.z].blocks.push({fixed:true,ice:true,cells:[b.o.p.slice()]});
@@ -203,6 +223,7 @@ export function createNaturalPhysics(){
      event("capture",{actor:w.key});return true;
     }
    }
+   if(broken.size)boardChanged();
    for(const [k,q] of moving){
     const obstacle=breaks.get(k);if(!obstacle)continue;
     s.layers[q.z].blocks.splice(s.layers[q.z].blocks.indexOf(obstacle),1);
@@ -218,7 +239,7 @@ export function createNaturalPhysics(){
    const wasHeld=s.heldBy;
    for(const b of bs){
     const q=moving.get(b.key);if(!q)continue;
-    motions.push({actor:b.key,from:{z:b.o.z,p:b.o.p.slice()},to:outside(q)?null:q});
+    if(recordEvents)motions.push({actor:b.key,from:{z:b.o.z,p:b.o.p.slice()},to:outside(q)?null:q});
     if(outside(q)){
      if(b.type==="water")s.waters=s.waters.filter(o=>o.id!==b.o.id);
      if(b.type==="stone")s.stones=s.stones.filter(o=>o.id!==b.o.id);
@@ -241,7 +262,7 @@ export function createNaturalPhysics(){
   }
   let phase="fall";
   while(!s.clear&&!s.failed){
-   const k=JSON.stringify([phase,s,[...momentum.entries()].sort()]);
+   const k=JSON.stringify([phase,s.ball,s.waters,s.stones,s.heldBy,s.riseSupport,s.reached,[...momentum.entries()].sort()]);
    if(seen.has(k)){s.failed=true;event("cycle");break;}seen.add(k);
    if(phase==="fall"){if(!step("fall"))phase="wind";continue;}
    if(phase==="wind"){phase=step("wind")?"fall":"slide";continue;}
@@ -250,5 +271,5 @@ export function createNaturalPhysics(){
   }
   return {state:s,events};
  }
- return {settle,rotateLayer,validateCaves,caveAt,passage,validateWinds,windField,windChoice};
+ return {settle,settleForSearch,rotateLayer,validateCaves,caveAt,passage,validateWinds,windField,windChoice};
 }

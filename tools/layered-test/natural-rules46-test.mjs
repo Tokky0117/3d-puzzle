@@ -13,6 +13,10 @@ export function ruleFixtures(){
   {name:"chain freezing",state:S(P(0,4,4),[P(0,1,1,1),P(0,1,2,2)],[],[L([[0,0]],[B(1,3,true)])])},
   {name:"held freezing",state:S(P(0,1,1),[P(0,1,1,1)],[],[L([[0,0]],[B(1,2,true)])])},
   {name:"break before freeze",state:S(P(0,4,4),[P(0,4,2,1)],[P(0,0,2,1)],[L([[0,0]],[B(2,2,true)])],[W(0,2,E),W(4,2,Wst)])},
+  {name:"break opens wind lane",state:S(P(0,3,4),[],[P(0,0,2,1)],[L([[0,0]],[B(2,2,true)])],[W(0,2,E)])},
+  {name:"freeze shadows wind lane",state:{
+   ...S(P(0,0,6),[P(0,1,2,1)],[P(0,3,2,1)],[L([[2,2]]),L([[6,0]],[B(2,2,true)])],[W(0,2,E)]),n:7
+  }},
   {name:"fall before wind",state:S(P(0,0,2),[],[],[L([[0,2]]),L([[0,0]])],[W(0,2,E)])},
   {name:"global wind with local shadow",state:S(P(0,0,2),[],[P(1,0,2,1)],[L([[0,0]],[B(2,2)]),L([[0,0]])],[W(0,2,E)])},
   {name:"rise support",state:S(P(1,1,4),[P(1,1,4,1)],[],[L([[1,4]]),L([[0,0]])])},
@@ -39,6 +43,8 @@ function ruleTests(create,fixtures){
  eq(results["break before freeze"].state.waters.length,1,"break saves water");
  eq(results["break before freeze"].events.some(e=>e.kind==="freeze"),false,"no freeze on broken ice");
  eq(results["break before freeze"].events.some(e=>e.kind==="ice-break"),true,"break happened");
+ eq(results["break opens wind lane"].state.stones[0].p,[4,4],"wind extends past broken ice");
+ eq(results["freeze shadows wind lane"].state.stones[0].p,[4,6],"new ice blocks wind in the same settlement");
  eq(results["fall before wind"].events[0].kind,"fall","main gravity first");
  const f=fixtures().find(f=>f.name==="global wind with local shadow").state;
  eq(windField(f).has("0:3,2"),false,"upper shadow");eq(windField(f).has("1:3,2"),true,"lower wind");
