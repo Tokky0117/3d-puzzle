@@ -25,6 +25,13 @@
       "files": [
         "disk_astar_proof.py"
       ]
+    },
+    {
+      "version": "v0.10",
+      "commit": "93bd7909d22f4759b3adcba8c638cc778313804b",
+      "files": [
+        "fair_schedule.py"
+      ]
     }
   ]
 }
