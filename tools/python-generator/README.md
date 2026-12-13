@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.11（固定情報共有実験）
+# PC用 条件指定型ステージ生成 v0.12（操作制限付き下界実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -103,3 +103,8 @@ benchmark_witness_chain.py は同じ候補番号で誘導成功数と試行時�
 --search compact-astar-proof は候補ごとに4方向の固定盤面テンプレートを作り、穴・洞窟・通常固定ブロック・風源の重複保存を削減する。氷・可動ブロックと物体情報は動的に保持。実際のブロック順序とセル順序を復元し、テンプレートにない属性・配置は従来の可逆形式へ退避する。固定テンプレートは同じ初期盤面から再構成するため、別候補のキーとは比較できない。探索の意味は binary-astar-proof と同じ。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v11 --workers 2 --search compact-astar-proof --schedule fair
 [storage] transition_workers は1（既定）。旧版とDB非互換のため別worktree・別出力フォルダを使用する。benchmark_root_codec.py は同じ探索順・状態数のDB容量と処理時間を比較する。テンプレート照合コストがあるため高速化は保証しない。
+
+## v0.12（操作可能層を反映した下界）
+--search compact-access-astar-proof は従来の compact-astar-proof の緩和回転下界に、宝玉の現在層より下の回転禁止、固定非氷ブロックへの落下禁止、初期水球が存在しない場合の浮上禁止を反映する。実物理は変更しない。緩和グラフでの到達不能だけでは不採用にしない。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v12 --workers 2 --search compact-access-astar-proof --schedule fair
+[storage] transition_workers は1（既定）。別worktree・別出力フォルダを使用する。benchmark_access_bound.py は4×4完走と8×8・12×12の部分探索を比較する。大規模完走性能は別途検証。
