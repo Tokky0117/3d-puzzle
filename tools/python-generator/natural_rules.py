@@ -1,0 +1,295 @@
+"""Game-specific natural physics (rules 0.46), for offline PC generation.
+No UI, hints, rating or network dependency. Compare with JS/Rust fixtures.
+"""
+from copy import deepcopy
+from vendor.disk_bfs import encode
+from vendor.move_resolution import resolve_moves
+
+DIRS = ((0,-1),(1,0),(0,1),(-1,0))
+GRAVITY = (0,1)
+PROOF_EVENTS = ("ice-break","freeze","rise","wind","cave-exit","stone-break")
+
+class UnstableStart(ValueError):
+    pass
+
+def add(p,d): return (p[0]+d[0],p[1]+d[1])
+def neg(d): return (-d[0],-d[1])
+def pos(o): return (o["z"], *o["p"])
+def point(q): return {"z":q[0],"p":list(q[1:])}
+def inside(s,q):
+    z,x,y=q
+    return 0<=z<len(s["layers"]) and 0<=x<s["n"] and 0<=y<s["n"]
+def block(s,q):
+    return next((b for b in s["layers"][q[0]]["blocks"] if list(q[1:]) in b["cells"]),None)
+def cave(s,q):
+    return next((c for g in s["layers"][q[0]].get("caves",[]) for c in g["cells"] if tuple(c["p"])==q[1:]),None)
+def opens(c,d): return list(d) in c["openings"]
+def hole(s,q): return list(q[1:]) in s["layers"][q[0]]["holes"]
+def sources(s):
+    return s["winds"] if "winds" in s else next((l["winds"] for l in s["layers"] if l.get("winds")),[])
+def passage(s,q,t,kind):
+    a,b=cave(s,q),cave(s,t)
+    if a is None and b is None: return True
+    d=(t[1]-q[1],t[2]-q[2])
+    return kind=="ball" and q[0]==t[0] and d in DIRS and (a is None or opens(a,d)) and (b is None or opens(b,neg(d)))
+
+def key(s):
+    return encode([s["n"],s["ball"],s.get("waters",[]),s.get("stones",[]),
+        s.get("heldBy"),s.get("riseSupport"),bool(s.get("clear")),bool(s.get("failed")),
+        s.get("reached",0),s.get("winds"),s["layers"]])
+
+def validate(s):
+    n=s["n"]; layers=s["layers"]
+    if type(n) is not int or not 2<=n<=12 or not 1<=len(layers)<=5:
+        raise ValueError("bad board size")
+    for z,l in enumerate(layers):
+        holes=[tuple(p) for p in l["holes"]]
+        if not holes or len(set(holes))!=len(holes) or (z==len(layers)-1 and len(holes)!=1) or any(not inside(s,(z,*p)) for p in holes):
+            raise ValueError("bad holes")
+        used=set()
+        for b in l["blocks"]:
+            cells=[tuple(p) for p in b["cells"]]
+            if type(b["fixed"]) is not bool or not cells or (b.get("ice") and (not b["fixed"] or len(cells)!=1)):
+                raise ValueError("bad block")
+            if len(set(cells))!=len(cells) or used.intersection(cells) or any(not inside(s,(z,*p)) for p in cells):
+                raise ValueError("bad block occupancy")
+            reached={cells[0]}
+            while True:
+                new=reached|{p for p in cells if any(add(p,d) in reached for d in DIRS)}
+                if new==reached: break
+                reached=new
+            if len(reached)!=len(cells): raise ValueError("disconnected block")
+            used.update(cells)
+        for g in l.get("caves",[]):
+            if len(g["cells"]) not in (1,2): raise ValueError("bad cave size")
+            locations={tuple(c["p"]):c for c in g["cells"]}
+            external=0
+            for c in g["cells"]:
+                p=tuple(c["p"]); ds=[tuple(d) for d in c["openings"]]
+                if p in used or not inside(s,(z,*p)) or not 1<=len(ds)<=2 or len(set(ds))!=len(ds) or any(d not in DIRS for d in ds):
+                    raise ValueError("bad cave")
+                used.add(p)
+                for d in ds:
+                    other=locations.get(add(p,d))
+                    if other is None: external+=1
+                    elif not opens(other,neg(d)): raise ValueError("nonreciprocal cave")
+            if len(locations)==2:
+                a,b=locations
+                d=(b[0]-a[0],b[1]-a[1])
+                if d not in DIRS or not opens(locations[a],d) or not opens(locations[b],neg(d)) or external!=2:
+                    raise ValueError("bad two-cell tunnel")
+    winds=sources(s)
+    if "winds" in s and any(l.get("winds") for l in layers): raise ValueError("mixed wind schema")
+    if "winds" not in s and any(l.get("winds") and l["winds"]!=winds for l in layers): raise ValueError("inconsistent wind sources")
+    seen=set(); parity=set()
+    for w in winds:
+        p=tuple(w["p"]); d=tuple(w["d"])
+        if not inside(s,(0,*p)) or d not in DIRS or inside(s,(0,*add(p,neg(d)))) or (p,d) in seen:
+            raise ValueError("bad wind source")
+        seen.add((p,d)); parity.add(sum(p)%2)
+    if len(parity)>1: raise ValueError("wind source parity")
+    for kind in ("waters","stones"):
+        bodies=s.get(kind,[])
+        if any(type(o["id"]) is not int for o in bodies) or len({o["id"] for o in bodies})!=len(bodies) or len({pos(o) for o in bodies})!=len(bodies):
+            raise ValueError("bad actor IDs or occupancy")
+    ball=pos(s["ball"]); waters={pos(o) for o in s.get("waters",[])}; stones={pos(o) for o in s.get("stones",[])}
+    if stones.intersection(waters|{ball}): raise ValueError("illegal overlap")
+    if any(not inside(s,q) or block(s,q) is not None for q in waters|stones|{ball}): raise ValueError("bad actor position")
+    if any(cave(s,q) is not None for q in waters|stones): raise ValueError("non-treasure in cave")
+    if s.get("heldBy") is not None and not any(o["id"]==s["heldBy"] and pos(o)==ball for o in s.get("waters",[])):
+        raise ValueError("bad held treasure")
+
+def wind_choices(s,z):
+    hits={}
+    for w in sources(s):
+        p=tuple(w["p"]); d=tuple(w["d"]); distance=1; seen=set()
+        while inside(s,(z,*p)) and block(s,(z,*p)) is None:
+            c=cave(s,(z,*p)); incoming=neg(d)
+            if c is not None and not opens(c,incoming): break
+            outgoing=d if c is None else next((tuple(v) for v in c["openings"] if tuple(v)!=incoming),None)
+            token=(p,d)
+            if token in seen: break
+            seen.add(token)
+            hits.setdefault((z,*p),[]).append((outgoing,distance))
+            if outgoing is None: break
+            d=outgoing; p=add(p,d); distance+=1
+    def choice(group):
+        nearest={}; stop=float("inf")
+        for d,distance in group:
+            if d is None: stop=min(stop,distance)
+            else: nearest[d]=min(distance,nearest.get(d,float("inf")))
+        cancelled=[]
+        for d,distance in list(nearest.items()):
+            if d in nearest and nearest.get(neg(d))==distance:
+                del nearest[d]; del nearest[neg(d)]; cancelled.append(distance)
+        ranked=sorted(((distance,-d[1],d) for d,distance in nearest.items()),key=lambda a:a[:2])
+        if ranked:
+            distance,alignment,d=ranked[0]
+            if distance<=stop and (len(ranked)==1 or ranked[0][:2]!=ranked[1][:2]):
+                return d,distance,-alignment
+        return None,min([stop,*cancelled,*([ranked[0][0]] if ranked else [])]),0
+    return {q:choice(group) for q,group in hits.items()}
+
+def settle(s):
+    """Settle an owned, validated board. Return state plus event/proof names."""
+    events=set(); seen=set(); momentum={}; wind_cache={}
+    s.setdefault("waters",[]); s.setdefault("stones",[]); s.setdefault("heldBy",None)
+    s.setdefault("clear",False); s.setdefault("failed",False)
+    def capture():
+        s["heldBy"]=next((o["id"] for o in s["waters"] if pos(o)==pos(s["ball"])),None)
+    def support():
+        z,x,y=pos(s["ball"])
+        return s.get("riseSupport") is not None and s["heldBy"] is None and any(
+            o["id"]==s["riseSupport"] and pos(o)==(z+1,x,y) for o in s["waters"])
+    def prune():
+        if not support(): s.pop("riseSupport",None)
+    def board_changed():
+        seen.clear(); wind_cache.clear()
+    capture(); prune()
+    def step(kind):
+        if kind=="wind" and not sources(s): return False
+        bodies=[(f'w:{o["id"]}',"water",o,s["heldBy"]==o["id"]) for o in s["waters"]]
+        bodies += [(f's:{o["id"]}',"stone",o,False) for o in s["stones"]]
+        if s["heldBy"] is None: bodies.append(("ball","ball",s["ball"],False))
+        bodies.sort(key=lambda b:b[0]); occupancy={pos(b[2]):b for b in bodies}
+        claims={}; breaks={}; directions={}; freezes=[]
+        for actor,typ,o,held in bodies:
+            q=pos(o); z,x,y=q
+            if kind=="wind":
+                if z not in wind_cache: wind_cache[z]=wind_choices(s,z)
+                d,dist,alignment=wind_cache[z].get(q,(None,float("inf"),0))
+            else: d,dist,alignment=(None if kind=="fall" else GRAVITY),0,0
+            direction="fall" if kind=="fall" else (d if d is not None else None)
+            directions[actor]=direction
+            if kind!="fall" and d is None: continue
+            target=(z+1,x,y) if kind=="fall" else (z,*add((x,y),d))
+            if kind=="fall" and (not hole(s,q) or cave(s,q) is not None or (typ=="ball" and support())): continue
+            if target[0]!=len(s["layers"]):
+                if not inside(s,target) or not passage(s,q,target,typ): continue
+                obstacle=block(s,target)
+                if obstacle is not None and obstacle.get("ice") and typ=="water":
+                    freezes.append(((actor,typ,o,held),target)); continue
+                if obstacle is not None and not (obstacle.get("ice") and typ in ("ball","stone") and momentum.get(actor)==direction): continue
+                if obstacle is not None: breaks[actor]=obstacle
+            other=occupancy.get(target)
+            can_capture=other is not None and ((typ=="ball" and other[1]=="water" and not other[3]) or (typ=="water" and not held and other[1]=="ball"))
+            proposal={"id":actor,"target":target,"distance":dist,"alignment":alignment,
+                      "occupant":other[0] if other else None,"canCapture":can_capture}
+            claims.setdefault(target,[]).append(proposal)
+        proposals=[p for group in claims.values() for p in group]
+        dest={p["id"]:p["target"] for p in proposals}
+        moving={a:dest[a] for a in resolve_moves(proposals)}
+        broken={q for a,q in moving.items() if a in breaks}
+        freezing=[(b,q) for b,q in freezes if q not in broken]
+        if freezing:
+            board_changed()
+            for (actor,typ,o,held),q in freezing:
+                s["waters"]=[w for w in s["waters"] if w["id"]!=o["id"]]
+                s["layers"][o["z"]]["blocks"].append({"fixed":True,"ice":True,"cells":[o["p"][:]]})
+                momentum.pop(actor,None)
+                if held: s["heldBy"]=None; s["failed"]=True
+                events.add("freeze")
+            prune(); return True
+        winners={}
+        rank=lambda p:(p["distance"],-p["alignment"])
+        for group in claims.values():
+            group=sorted(group,key=rank)
+            if len(group)==1 or rank(group[0])!=rank(group[1]): winners[group[0]["id"]]=group[0]
+        if "ball" in winners:
+            w=occupancy.get(winners["ball"]["target"])
+            if w and w[1]=="water" and not w[3] and w[0] in winners and winners[w[0]]["target"]==pos(s["ball"]):
+                s["ball"]=point(pos(w[2])); capture(); prune()
+                momentum.pop("ball",None); momentum.pop(w[0],None); events.add("capture"); return True
+        if broken: board_changed()
+        for actor,q in moving.items():
+            if actor in breaks:
+                s["layers"][q[0]]["blocks"].remove(breaks[actor])
+                momentum.pop(actor,None); events.add("ice-break")
+                if actor.startswith("s:"): events.add("stone-break")
+        for actor,_,_,_ in bodies:
+            d=directions[actor]
+            if actor in moving: momentum[actor]=d
+            elif d is not None and momentum.get(actor)==d: momentum.pop(actor,None)
+        if not moving: return False
+        was_held=s["heldBy"]
+        for actor,typ,o,held in bodies:
+            if actor not in moving: continue
+            q=moving[actor]
+            if q[0]==len(s["layers"]):
+                if typ=="water": s["waters"]=[w for w in s["waters"] if w["id"]!=o["id"]]
+                if typ=="stone": s["stones"]=[w for w in s["stones"] if w["id"]!=o["id"]]
+                if typ=="ball" or held: s["clear"]=True; s["heldBy"]=None
+            else:
+                if typ=="ball" and kind!="fall" and cave(s,pos(o)) is not None and cave(s,q) is None: events.add("cave-exit")
+                o.update(point(q))
+                if held: s["ball"]=point(q)
+        if not s["clear"]:
+            capture(); s["reached"]=max(s.get("reached",0),s["ball"]["z"])
+        prune()
+        if was_held!=s["heldBy"]:
+            momentum.pop("ball",None)
+            if s["heldBy"] is not None: momentum.pop(f'w:{s["heldBy"]}',None)
+        events.add("goal" if s["clear"] else kind)
+        return True
+    def rise():
+        z,x,y=pos(s["ball"])
+        if s["heldBy"] is None or z==0: return False
+        q=(z-1,x,y)
+        if not hole(s,q) or block(s,q) is not None or cave(s,q) is not None or any(pos(o)==q for o in s["stones"]): return False
+        carrier=s["heldBy"]; s["ball"]=point(q); capture(); s["riseSupport"]=carrier
+        prune(); momentum.pop("ball",None); events.add("rise"); return True
+    phase="fall"
+    while not s["clear"] and not s["failed"]:
+        token=encode([phase,s["ball"],s["waters"],s["stones"],s["heldBy"],s.get("riseSupport"),s.get("reached"),sorted(momentum.items())])
+        if token in seen: s["failed"]=True; events.add("cycle"); break
+        seen.add(token)
+        if phase=="fall":
+            if not step("fall"): phase="wind"
+        elif phase=="wind": phase="fall" if step("wind") else "slide"
+        elif phase=="slide": phase="fall" if step("slide") else "rise"
+        elif rise(): phase="fall"
+        else: break
+    return s,events
+
+def initial(stage):
+    s=deepcopy(stage)
+    validate(s)
+    if s["ball"]["z"]!=0 or s.get("clear") or s.get("failed") or s.get("riseSupport") is not None:
+        raise ValueError("bad initial state")
+    s,events=settle(s)
+    if events or s["clear"] or s["failed"]: raise UnstableStart("unstable start")
+    return s
+
+def actions(s):
+    if s["clear"] or s["failed"]: return
+    actors={pos(o) for o in [s["ball"],*s["waters"],*s["stones"]]}
+    for z in range(s["ball"]["z"]+1):
+        for d in (-1,1): yield {"kind":"rotate","z":z,"d":d}
+        l=s["layers"][z]
+        for i,b in enumerate(l["blocks"]):
+            if b["fixed"] or b.get("ice"): continue
+            blocked={tuple(p) for j,other in enumerate(l["blocks"]) if i!=j for p in other["cells"]}
+            for d,v in enumerate(DIRS):
+                if all(inside(s,(z,*q)) and q not in blocked and cave(s,(z,*q)) is None and (z,*q) not in actors
+                       for q in (add(p,v) for p in b["cells"])):
+                    yield {"kind":"move","z":z,"i":i,"d":d}
+
+def apply(s,a):
+    t=deepcopy(s); z=a["z"]; l=t["layers"][z]; d=a["d"]; n=t["n"]
+    if a["kind"]=="move":
+        b=l["blocks"][a["i"]]; b["cells"]=[list(add(p,DIRS[d])) for p in b["cells"]]
+    else:
+        def rot(p): return [n-1-p[1],p[0]] if d==1 else [p[1],n-1-p[0]]
+        def vec(p): return [-p[1],p[0]] if d==1 else [p[1],-p[0]]
+        l["holes"]=[rot(p) for p in l["holes"]]
+        for b in l["blocks"]: b["cells"]=[rot(p) for p in b["cells"]]
+        for g in l.get("caves",[]):
+            for c in g["cells"]: c["p"]=rot(c["p"]); c["openings"]=[vec(v) for v in c["openings"]]
+        for o in [t["ball"],*t["waters"],*t["stones"]]:
+            if o["z"]==z: o["p"]=rot(o["p"])
+    return settle(t)
+
+def successors(s,avoid=None):
+    for a in actions(s):
+        child,events=apply(s,a)
+        if not child["failed"] and avoid not in events: yield a,child
