@@ -20,6 +20,7 @@ watercount { water(Z,X,Y):cell(Z,X,Y) } watercount.
 stonecount { stone(Z,X,Y):cell(Z,X,Y) } stonecount.
 cavecount { cavepick(C):cave_option(C) } cavecount.
 cave(Z,X,Y,0) :- cavepick(C), cave_cell(C,Z,X,Y).
+opening(Z,X,Y,DX,DY,0) :- cavepick(C),cave_open(C,Z,X,Y,DX,DY).
 :- cavepick(C),cavepick(D),C<D,cave_cell(C,Z,X,Y),cave_cell(D,Z,X,Y).
 1 { hole(Z,X,Y,0):xy(X),xy(Y) } maxholes :- layer(Z), Z<depth-1.
 1 { hole(depth-1,X,Y,0):xy(X),xy(Y) } 1.
@@ -40,6 +41,14 @@ own(P,Z,U+DX,V+DY,T) :- prev(T,Q),own(P,Z,X,Y,Q),map(T,Z,X,Y,U,V),shift(T,P,DX,D
 fixed(Z,U,V,T) :- prev(T,Q),fixed(Z,X,Y,Q),map(T,Z,X,Y,U,V).
 cave(Z,U,V,T) :- prev(T,Q),cave(Z,X,Y,Q),map(T,Z,X,Y,U,V).
 hole(Z,U,V,T) :- prev(T,Q),hole(Z,X,Y,Q),map(T,Z,X,Y,U,V).
+opening(Z,U,V,-DY,DX,T) :- prev(T,Q),opening(Z,X,Y,DX,DY,Q),map(T,Z,X,Y,U,V),rot(T,Z,1).
+opening(Z,U,V,DY,-DX,T) :- prev(T,Q),opening(Z,X,Y,DX,DY,Q),map(T,Z,X,Y,U,V),rot(T,Z,-1).
+opening(Z,X,Y,DX,DY,T) :- prev(T,Q),opening(Z,X,Y,DX,DY,Q),not rotated(T,Z).
+closed_down(T,Z,X,Y) :- time(T),cave(Z,X,Y,T),not opening(Z,X,Y,0,1,T).
+closed_up(T,Z,X,Y) :- time(T),cave(Z,X,Y,T),not opening(Z,X,Y,0,-1,T).
+slide_ok(T,Z,X,Y) :- time(T),cell(Z,X,Y),Y<n-1,not solid(T,Z,X,Y+1),not closed_down(T,Z,X,Y),not closed_up(T,Z,X,Y+1).
+fall_ok(T,Z,X,Y) :- time(T),cell(Z,X,Y),Z<depth-1,hole(Z,X,Y,T),not solid(T,Z+1,X,Y),not cave(Z,X,Y,T),not cave(Z+1,X,Y,T).
+exit_ok(T,X,Y) :- time(T),hole(depth-1,X,Y,T),not cave(depth-1,X,Y,T).
 :- own(P,Z,X,Y,T),own(Q,Z,X,Y,T),P<Q.
 :- own(_,Z,X,Y,T),fixed(Z,X,Y,T).
 :- own(_,Z,X,Y,T),cave(Z,X,Y,T).
@@ -64,17 +73,43 @@ solid(T,Z,X,Y) :- own(_,Z,X,Y,T).
 start(T,Z,U,V) :- prev(T,Q),ball(Q,Z,X,Y),map(T,Z,X,Y,U,V).
 :- start(T,Z,X,Y),solid(T,Z,X,Y).
 reach(T,Z,X,Y) :- start(T,Z,X,Y).
-reach(T,Z,X,Y+1) :- reach(T,Z,X,Y),Y<n-1,not solid(T,Z,X,Y+1).
-reach(T,Z+1,X,Y) :- reach(T,Z,X,Y),Z<depth-1,hole(Z,X,Y,T),not solid(T,Z+1,X,Y).
-reach(T,Z-1,X,Y) :- reach(T,Z,X,Y),Z>0,watercount>0,hole(Z-1,X,Y,T),not solid(T,Z-1,X,Y).
+reach(T,Z,X,Y+1) :- reach(T,Z,X,Y),slide_ok(T,Z,X,Y).
+reach(T,Z+1,X,Y) :- reach(T,Z,X,Y),fall_ok(T,Z,X,Y).
+reach(T,Z-1,X,Y) :- reach(T,Z,X,Y),Z>0,watercount>0,hole(Z-1,X,Y,T),not solid(T,Z-1,X,Y),not cave(Z-1,X,Y,T),not cave(Z,X,Y,T).
 :- ball(T,Z,X,Y),step(T),not reach(T,Z,X,Y).
-goal :- reach(h,depth-1,X,Y),hole(depth-1,X,Y,h).
+goal :- reach(h,depth-1,X,Y),exit_ok(h,X,Y).
 :- not goal.
-% For the ordinary-only subset, stable endpoints are necessary conditions.
-plain :- icecount=0,watercount=0,stonecount=0,cavecount=0.
-:- plain,ball(T,Z,X,Y),Y<n-1,not solid(T,Z,X,Y+1).
-:- plain,ball(T,Z,X,Y),Z<depth-1,hole(Z,X,Y,T),not solid(T,Z+1,X,Y).
-:- plain,ball(T,depth-1,X,Y),hole(depth-1,X,Y,T).
+% Exact deterministic settling for the dry domain (ordinary blocks and caves).
+% Automatic fall has priority over slide. All microsteps are monotone in z/y.
+dry :- icecount=0,watercount=0,stonecount=0.
+dry_at(T,Z,X,Y) :- dry,start(T,Z,X,Y).
+dry_at(T,Z+1,X,Y) :- dry_at(T,Z,X,Y),fall_ok(T,Z,X,Y).
+dry_exit(T,X,Y) :- dry_at(T,depth-1,X,Y),exit_ok(T,X,Y).
+can_exit(T,depth-1,X,Y) :- exit_ok(T,X,Y).
+dry_at(T,Z,X,Y+1) :- dry_at(T,Z,X,Y),slide_ok(T,Z,X,Y),not fall_ok(T,Z,X,Y),not can_exit(T,Z,X,Y).
+dry_rest(T,Z,X,Y) :- dry_at(T,Z,X,Y),not fall_ok(T,Z,X,Y),not can_exit(T,Z,X,Y),not slide_ok(T,Z,X,Y).
+:- dry,ball(T,Z,X,Y),step(T),not dry_rest(T,Z,X,Y).
+:- dry,dry_exit(T,X,Y),T<h.
+:- dry,not dry_exit(h,_,_).
+% Necessary initial stability checks across all domains. Single-direction
+% moves into completely unoccupied destinations cannot lose a same-direction claim.
+actor0(ball,Z,X,Y) :- ball(0,Z,X,Y).
+actor0(stone,Z,X,Y) :- stone(Z,X,Y).
+actor0(water,Z,X,Y) :- water(Z,X,Y).
+occupied0(Z,X,Y) :- solid(0,Z,X,Y).
+occupied0(Z,X,Y) :- ice(Z,X,Y).
+occupied0(Z,X,Y) :- actor0(_,Z,X,Y).
+initial_slide(ball,Z,X,Y) :- actor0(ball,Z,X,Y),slide_ok(0,Z,X,Y).
+initial_slide(K,Z,X,Y) :- actor0(K,Z,X,Y),K!=ball,Y<n-1,not cave(Z,X,Y+1,0).
+:- initial_slide(K,Z,X,Y),not occupied0(Z,X,Y+1).
+:- actor0(_,Z,X,Y),fall_ok(0,Z,X,Y),not occupied0(Z+1,X,Y).
+:- actor0(_,depth-1,X,Y),exit_ok(0,X,Y).
+:- initial_slide(water,Z,X,Y),ice(Z,X,Y+1).
+:- actor0(water,Z,X,Y),fall_ok(0,Z,X,Y),ice(Z+1,X,Y).
+:- initial_slide(water,Z,X,Y),ball(0,Z,X,Y+1).
+:- initial_slide(ball,Z,X,Y),water(Z,X,Y+1).
+:- actor0(water,Z,X,Y),fall_ok(0,Z,X,Y),ball(0,Z+1,X,Y).
+:- actor0(ball,Z,X,Y),fall_ok(0,Z,X,Y),water(Z+1,X,Y).
 #show own/5.
 #show fixed/4.
 #show hole/4.

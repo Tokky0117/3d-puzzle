@@ -16,7 +16,7 @@ from search_adapter import GateRotations
 from vendor.reasoning_cegis import a_star
 from vendor.experiment_records import append_record,fingerprint
 
-VERSION="joint-relaxed-v1"
+VERSION="joint-relaxed-v2"
 MODEL=Path(__file__).with_name("joint_synthesis.lp")
 RULESET="natural-0.46"
 
@@ -60,6 +60,8 @@ def models(r,seed=0):
         facts.append(f"cave_option({i}).")
         for c in cells:
             x,y=c["p"];facts.append(f"cave_cell({i},{z},{x},{y}).")
+            for dx,dy in c["openings"]:
+                facts.append(f"cave_open({i},{z},{x},{y},{dx},{dy}).")
     ctl=clingo.Control(["--warn=none","0",f"--seed={seed}","--rand-freq=0.05"]+
                        [v for k,a in r.items() for v in ("-c",f"{k}={a}")])
     ctl.add("base",[],MODEL.read_text(encoding="utf-8")+"\n"+"\n".join(facts))
