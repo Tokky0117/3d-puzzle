@@ -86,3 +86,38 @@ export function denseRun({n=4,depth=1,seed=7813,attempts=200,cap=8000,minimum=8,
  }
  return {version:'dense-goal-v1',settings:{n,depth,seed,attempts,cap,minimum,maximum,goalTrials,wanted,config,screen,required},counts,elapsedMs:Date.now()-start,accepted,records};
 }
+
+// Repair only counterfactually flagged blocks, with full reproof after every
+// deletion. The original remains an asset; the repair is a separate candidate.
+export function repairDeferred(row,{cap=20000,minDensity=.45,minimum=8,maximum=24,maxRepairs=3,screen={},required=[]}={}){
+ let current=row;const history=[];
+ if(current.review?.accepted)return {status:'already-accepted',row:current,history};
+ for(let round=0;round<maxRepairs;round++){
+  const objects=current.audit?.ablation?.objects??[];
+  const flagged=objects.filter(o=>o.deletion.status==='same-length'&&(o.kind==='fixed'||o.kind==='movable'&&o.immobilized?.status==='same-length'));
+  let next=null;
+  for(const o of flagged){
+   const stage=clone(current.stage);stage.layers[o.z].blocks.splice(o.i,1);
+   const g=geometryMetrics(stage);
+   if(g.movableDensity<minDensity)continue;
+   let root;try{root=game.initial(stage);}catch{continue;}
+   const proof=game.solve(root,cap,{maxMoves:maximum});
+   if(proof.status!=='solved'||proof.path.length<minimum)continue;
+   const d=proof.path.length,route=shortestRouteMetrics(stage,d,cap);
+   if(route.status!=='solved'||route.minimumSlides<(screen.minSlides??4))continue;
+   const audit={geometry:g,route,ablation:ablationMetrics(stage,d,cap)};
+   const review=assessBlockFirst(audit,screen);
+   const effectProof=required.length?certifyRequired(stage,required,d,cap):null;
+   if(effectProof&&effectProof.status!=='certified')continue;
+   const candidate={attempt:row.attempt,status:review.accepted?'accepted':'quality-deferred',stage,proof,audit,review,required,effectProof};
+   history.push({removed:{z:o.z,i:o.i,kind:o.kind},previousShortest:current.proof.path.length,newShortest:d,status:candidate.status});
+   if(review.accepted)return {status:'accepted',row:candidate,history};
+   if(review.reasons.length<current.review.reasons.length||
+      review.reasons.length===current.review.reasons.length&&review.unusedMovable+review.sameLengthFixed<current.review.unusedMovable+current.review.sameLengthFixed){
+      next=candidate;break;
+   }
+  }
+  if(!next)break;current=next;
+ }
+ return {status:'quality-deferred',row:current,history};
+}
