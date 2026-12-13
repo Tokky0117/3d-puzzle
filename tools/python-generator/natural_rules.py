@@ -336,3 +336,10 @@ def successors(s,avoid=None):
     for a in actions(s):
         child,events=apply(s,a)
         if not child["failed"] and avoid not in events: yield a,child
+
+def labeled_successors(s):
+    """Pure legal nonfailed transitions with event labels for exact proofs."""
+    for action in actions(s):
+        child,events=apply(s,action)
+        if not child["failed"]:
+            yield action,child,events
