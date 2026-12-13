@@ -31,9 +31,11 @@ def blocks_binary(n,layers,canonical=False):
             if not 1<=len(cells)<=255: raise Unsupported()
             coords=[]
             for p in cells:
-                if len(p)!=2 or any(type(v) is not int or not 0<=v<n for v in p):
+                if len(p)!=2: raise Unsupported()
+                x,y=p
+                if type(x) is not int or type(y) is not int or not (0<=x<n and 0<=y<n):
                     raise Unsupported()
-                coords.append(p[0]*n+p[1])
+                coords.append(x*n+y)
             if canonical: coords.sort()
             records.append(bytes([flags,len(coords),*coords]))
         if canonical: records.sort()

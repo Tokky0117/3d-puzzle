@@ -252,6 +252,7 @@ class EngineTests(unittest.TestCase):
             p=Path(d)/"out"
             c=load_config(HERE/"example.toml")
             c["search_mode"]="binary-astar"
+            c["transaction_batch"]=8
             guard=make_guard(p,0,0)
             original=guard.check
             calls=[]
@@ -267,6 +268,18 @@ class EngineTests(unittest.TestCase):
             report=json.loads((p/"stage-0001.json").read_text(encoding="utf-8"))
             self.assertEqual(report["shortest"],6)
             self.assertEqual(run,generate(c,p,make_guard(p,0,0)))
+            import sys
+            target=Path(d)/"blocked"
+            args=[sys.executable,str(HERE/"parallel.py"),str(HERE/"example.toml"),
+                  "--output",str(target),"--workers","2","--search","binary-astar"]
+            blocked=subprocess.run(args+["--min-free-gib","1000000000","--min-available-mib","0"],
+                                   capture_output=True,text=True)
+            self.assertEqual(blocked.returncode,75,blocked.stderr)
+            self.assertIn("Paused:",blocked.stderr)
+            result=subprocess.run(args+["--min-free-gib","0","--min-available-mib","0"],
+                                  capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertTrue((target/"stage-0001.json").exists())
 
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")
