@@ -57,3 +57,17 @@ The generator first proves the shortest move count with ordinary BFS. For each r
 Supported events are ice break, freeze, treasure rise, a wind movement step by any actor, a cave exit by the treasure, and an ice break caused by a stone. For generated cave stages the treasure starts outside the cave. `cave-exit` requires a resolved automatic move from a cave cell into an ordinary cell, so entry alone and motion between cave cells do not qualify. A return through the same opening qualifies. `stone-break` requires the stone to be the actor that breaks the ice. The two labels are reported in per-settlement `proofEvents`, alongside the existing replay events.
 
 A compound stage proves each selected event independently. The current generator covers up to three layers. The catalog uses shortest move count for ordering within each batch.
+
+## Draft difficulty calibration
+
+```sh
+node tools/pc-solver/natural-difficulty.mjs
+cargo test --release --manifest-path tools/pc-solver/Cargo.toml --test references
+node tools/pc-solver/natural-difficulty-test.mjs tools/pc-solver/target/release/natural_physics
+```
+
+`tools/pc-solver/natural-difficulty-v1.json` contains the draft profile of each proved puzzle, ordered within each generation batch. The raw score is `M + 0.5P + 2B + 3F + 5R`. Here `M` is shortest moves, `P` is moves with no automatic treasure movement, `B` is the mean log₂ of the distinct successor count (with a floor of 1), and `F` and `R` count the treasure's falls between layers and rises. Choice counts exclude immediate reversals to the previous state, self-loops and failed states. For dry puzzles they also exclude moves on past layers. The preparation and branching measurements come from one proved shortest witness.
+
+The draft anchor is the existing dry `reference-600`, a 10×10 three-layer puzzle with local optima of 18, 27 and 14 moves. The dry A* tests independently recheck each local optimum. The natural engine checks the dry proof conditions and agrees with the dry JS engine on the witness and alternative actions at each of its states. Each layer starts untouched on first arrival and has a unique accessible entrance. With downward-only travel and no other actors, changing past layers cannot affect the treasure's future path. The local optima therefore sum to the 59-move global optimum. The reference replays also run through natural Rust in CI.
+
+The anchor's raw score is 92.77664018808606. Draft Lv. is `max(1, round(100 × score / anchor score))`, with an open upper range and a fixed reference puzzle. The 53-move comparison puzzle `reference-400` is draft Lv.94. The 28 natural-gimmick candidates span draft Lv.5–21. Required events are recorded alongside the score. Playtesting is still needed to calibrate how the ranks feel to players.
