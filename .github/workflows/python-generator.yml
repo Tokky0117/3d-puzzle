@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -87,6 +87,17 @@ jobs:
       - name: Compare process-based transitions
         if: github.ref_name == 'python-generator-parallel-v08' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_parallel.py
+      - name: Audit shared A-star proof
+        if: github.ref_name == 'python-generator-astar-proof-v09'
+        run: |
+          sed '/^\[stage\]$/a construction = "witness"' tools/python-generator/example.toml > astar-proof.toml
+          python tools/python-generator/parallel.py astar-proof.toml --output "$RUNNER_TEMP/generated-astar-proof" --search binary-astar-proof --workers 2 --schedule fair --slice-expansions 64 --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-astar-proof/stage-0001.json" --verify-certificate
+      - name: Compare complete proofs and 8x8 partial exploration
+        if: github.ref_name == 'python-generator-astar-proof-v09' && runner.os == 'Linux'
+        run: |
+          python tools/python-generator/benchmark_proof.py
+          python tools/python-generator/benchmark_astar_proof.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
