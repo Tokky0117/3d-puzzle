@@ -77,5 +77,66 @@
     "stages": [
       {"stage":{"n":12,"layers":[{"holes":[[11,0]],"blocks":[{"fixed":false,"cells":[[11,0],[11,1]]}]},{"holes":[[11,0]],"blocks":[]},{"holes":[[5,0]],"blocks":[{"fixed":true,"ice":true,"cells":[[5,0]]}]}],"ball":{"z":0,"p":[0,11]}},"shortest":8,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"move","z":0,"i":0,"d":1},{"kind":"rotate","z":1,"d":1},{"kind":"rotate","z":1,"d":1},{"kind":"rotate","z":2,"d":-1},{"kind":"rotate","z":2,"d":-1},{"kind":"rotate","z":2,"d":-1}],"search":{"status":"solved","visited":1457,"expanded":862},"proofs":[{"event":"ice-break","maxMoves":8,"without":{"status":"no-solution-within-depth","visited":920,"expanded":920}}]}
     ]
+  },
+  {
+    "id": "cave",
+    "options": {"seed":24,"n":3,"depth":1,"required":["cave-exit"],"attempts":450,"cap":1200,"count":3,"minMoves":3,"maxMoves":12,"movableSize":1,"layout":"scatter"},
+    "stats": {"attempted":20,"invalid":1,"duplicate":0,"unsolvable":6,"limit":0,"moveRange":8,"avoidable":2,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":3,"layers":[{"holes":[[1,0]],"blocks":[{"fixed":false,"ice":false,"cells":[[1,0]]},{"fixed":true,"ice":false,"cells":[[2,1]]}],"caves":[{"cells":[{"p":[1,1],"openings":[[-1,0],[0,-1]]},{"p":[0,1],"openings":[[1,0],[0,1]]}]}]}],"ball":{"z":0,"p":[2,2]},"waters":[],"stones":[],"winds":[]},"shortest":5,"path":[{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":1},{"kind":"move","z":0,"i":0,"d":1}],"search":{"status":"solved","visited":30,"expanded":28},"proofs":[{"event":"cave-exit","maxMoves":5,"without":{"status":"no-solution-within-depth","visited":28,"expanded":28}}]},
+      {"stage":{"n":3,"layers":[{"holes":[[2,0]],"blocks":[{"fixed":false,"ice":false,"cells":[[0,1]]}],"caves":[{"cells":[{"p":[1,1],"openings":[[1,0],[-1,0]]},{"p":[2,1],"openings":[[-1,0],[0,1]]}]}]}],"ball":{"z":0,"p":[0,2]},"waters":[],"stones":[],"winds":[]},"shortest":6,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"move","z":0,"i":0,"d":1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1}],"search":{"status":"solved","visited":81,"expanded":66},"proofs":[{"event":"cave-exit","maxMoves":6,"without":{"status":"no-solution-within-depth","visited":62,"expanded":62}}]},
+      {"stage":{"n":3,"layers":[{"holes":[[0,2]],"blocks":[{"fixed":false,"ice":false,"cells":[[1,2]]}],"caves":[{"cells":[{"p":[1,1],"openings":[[-1,0],[0,-1]]},{"p":[0,1],"openings":[[1,0],[0,1]]}]}]}],"ball":{"z":0,"p":[2,2]},"waters":[],"stones":[],"winds":[]},"shortest":11,"path":[{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":-1},{"kind":"move","z":0,"i":0,"d":3},{"kind":"move","z":0,"i":0,"d":2},{"kind":"move","z":0,"i":0,"d":2},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":1}],"search":{"status":"solved","visited":62,"expanded":52},"proofs":[{"event":"cave-exit","maxMoves":11,"without":{"status":"no-solution-within-depth","visited":59,"expanded":59}}]}
+    ]
+  },
+  {
+    "id": "stone",
+    "options": {"seed":24,"n":3,"depth":1,"required":["stone-break"],"attempts":800,"cap":2000,"count":3,"minMoves":3,"maxMoves":12,"movableSize":1,"layout":"scatter"},
+    "stats": {"attempted":32,"invalid":5,"duplicate":0,"unsolvable":3,"limit":0,"moveRange":12,"avoidable":9,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":3,"layers":[{"holes":[[1,0]],"blocks":[{"fixed":true,"ice":true,"cells":[[0,0]]},{"fixed":false,"ice":false,"cells":[[1,0]]}]}],"ball":{"z":0,"p":[2,2]},"waters":[],"stones":[{"z":0,"p":[1,2],"id":1}],"winds":[]},"shortest":3,"path":[{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"move","z":0,"i":0,"d":3}],"search":{"status":"solved","visited":37,"expanded":16},"proofs":[{"event":"stone-break","maxMoves":3,"without":{"status":"no-solution-within-depth","visited":24,"expanded":24}}]},
+      {"stage":{"n":3,"layers":[{"holes":[[2,0]],"blocks":[{"fixed":true,"ice":true,"cells":[[2,0]]},{"fixed":true,"ice":false,"cells":[[0,0]]}]}],"ball":{"z":0,"p":[0,2]},"waters":[],"stones":[{"z":0,"p":[2,2],"id":1}],"winds":[]},"shortest":3,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":-1}],"search":{"status":"solved","visited":13,"expanded":9},"proofs":[{"event":"stone-break","maxMoves":3,"without":{"status":"no-solution-within-depth","visited":8,"expanded":8}}]},
+      {"stage":{"n":3,"layers":[{"holes":[[2,0]],"blocks":[{"fixed":true,"ice":true,"cells":[[2,0]]},{"fixed":false,"ice":false,"cells":[[2,1]]},{"fixed":true,"ice":false,"cells":[[0,0]]}]}],"ball":{"z":0,"p":[1,2]},"waters":[],"stones":[{"z":0,"p":[2,2],"id":1}],"winds":[]},"shortest":4,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"move","z":0,"i":1,"d":1},{"kind":"rotate","z":0,"d":-1}],"search":{"status":"solved","visited":95,"expanded":47},"proofs":[{"event":"stone-break","maxMoves":4,"without":{"status":"no-solution-within-depth","visited":47,"expanded":47}}]}
+    ]
+  },
+  {
+    "id": "cave-wind",
+    "options": {"seed":24,"n":4,"depth":1,"required":["cave-exit","wind"],"attempts":900,"cap":2000,"count":2,"minMoves":3,"maxMoves":12,"movableSize":1,"layout":"scatter"},
+    "stats": {"attempted":191,"invalid":34,"duplicate":0,"unsolvable":31,"limit":0,"moveRange":86,"avoidable":38,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":4,"layers":[{"holes":[[2,2]],"blocks":[{"fixed":false,"ice":false,"cells":[[3,1]]},{"fixed":true,"ice":false,"cells":[[2,0]]}],"caves":[{"cells":[{"p":[3,3],"openings":[[0,-1],[-1,0]]}]}]}],"ball":{"z":0,"p":[0,3]},"waters":[],"stones":[],"winds":[{"p":[3,0],"d":[-1,0]}]},"shortest":3,"path":[{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":1}],"search":{"status":"solved","visited":34,"expanded":17},"proofs":[{"event":"cave-exit","maxMoves":3,"without":{"status":"no-solution-within-depth","visited":27,"expanded":27}},{"event":"wind","maxMoves":3,"without":{"status":"no-solution-within-depth","visited":27,"expanded":27}}]},
+      {"stage":{"n":4,"layers":[{"holes":[[3,1]],"blocks":[{"fixed":false,"ice":false,"cells":[[3,3]]},{"fixed":true,"ice":false,"cells":[[1,3]]}],"caves":[{"cells":[{"p":[0,1],"openings":[[0,1],[0,-1]]}]}]}],"ball":{"z":0,"p":[0,3]},"waters":[],"stones":[],"winds":[{"p":[3,2],"d":[-1,0]}]},"shortest":5,"path":[{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"move","z":0,"i":0,"d":1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":1}],"search":{"status":"solved","visited":80,"expanded":50},"proofs":[{"event":"cave-exit","maxMoves":5,"without":{"status":"no-solution-within-depth","visited":34,"expanded":34}},{"event":"wind","maxMoves":5,"without":{"status":"no-solution-within-depth","visited":47,"expanded":47}}]}
+    ]
+  },
+  {
+    "id": "cave-stone",
+    "options": {"seed":24,"n":4,"depth":1,"required":["cave-exit","stone-break"],"attempts":900,"cap":2200,"count":1,"minMoves":3,"maxMoves":12,"movableSize":1,"layout":"scatter"},
+    "stats": {"attempted":273,"invalid":27,"duplicate":0,"unsolvable":23,"limit":5,"moveRange":97,"avoidable":120,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":4,"layers":[{"holes":[[1,2]],"blocks":[{"fixed":true,"ice":true,"cells":[[0,2]]}],"caves":[{"cells":[{"p":[2,1],"openings":[[1,0],[0,1]]}]}]}],"ball":{"z":0,"p":[2,3]},"waters":[],"stones":[{"z":0,"p":[3,3],"id":1}],"winds":[]},"shortest":6,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1}],"search":{"status":"solved","visited":30,"expanded":24},"proofs":[{"event":"cave-exit","maxMoves":6,"without":{"status":"no-solution-within-depth","visited":17,"expanded":17}},{"event":"stone-break","maxMoves":6,"without":{"status":"no-solution-within-depth","visited":21,"expanded":21}}]}
+    ]
+  },
+  {
+    "id": "medium-cave",
+    "options": {"seed":24,"n":6,"depth":2,"required":["cave-exit"],"attempts":45,"cap":5000,"count":1,"minMoves":5,"maxMoves":12,"movableSize":2,"layout":"scatter"},
+    "stats": {"attempted":13,"invalid":0,"duplicate":0,"unsolvable":1,"limit":1,"moveRange":1,"avoidable":9,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":6,"layers":[{"holes":[[1,1]],"blocks":[{"fixed":false,"cells":[[5,1],[4,1]]}],"caves":[{"cells":[{"p":[5,5],"openings":[[-1,0],[0,-1]]}]}]},{"holes":[[5,3]],"blocks":[{"fixed":false,"cells":[[2,2],[2,1]]},{"fixed":true,"ice":false,"cells":[[2,5]]}]}],"ball":{"z":0,"p":[4,5]},"waters":[],"stones":[],"winds":[]},"shortest":8,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"move","z":0,"i":0,"d":2},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":1,"d":-1},{"kind":"rotate","z":1,"d":-1},{"kind":"rotate","z":1,"d":-1},{"kind":"rotate","z":1,"d":-1}],"search":{"status":"solved","visited":1992,"expanded":999},"proofs":[{"event":"cave-exit","maxMoves":8,"without":{"status":"no-solution-within-depth","visited":388,"expanded":388}}]}
+    ]
+  },
+  {
+    "id": "medium-stone",
+    "options": {"seed":12,"n":6,"depth":2,"required":["stone-break"],"attempts":90,"cap":4500,"count":1,"minMoves":5,"maxMoves":12,"movableSize":2,"layout":"scatter"},
+    "stats": {"attempted":47,"invalid":1,"duplicate":0,"unsolvable":1,"limit":7,"moveRange":9,"avoidable":28,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":6,"layers":[{"holes":[[4,3]],"blocks":[{"fixed":false,"cells":[[4,2],[4,3]]}]},{"holes":[[4,2]],"blocks":[{"fixed":true,"ice":true,"cells":[[5,3]]},{"fixed":false,"cells":[[1,2],[1,1]]},{"fixed":true,"ice":false,"cells":[[2,5]]}]}],"ball":{"z":0,"p":[3,5]},"waters":[],"stones":[{"z":1,"p":[4,5],"id":1}],"winds":[]},"shortest":7,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"move","z":0,"i":0,"d":1},{"kind":"move","z":0,"i":0,"d":2},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":1,"d":1},{"kind":"rotate","z":1,"d":1}],"search":{"status":"solved","visited":701,"expanded":393},"proofs":[{"event":"stone-break","maxMoves":7,"without":{"status":"no-solution-within-depth","visited":424,"expanded":424}}]}
+    ]
+  },
+  {
+    "id": "medium-cave-wind",
+    "options": {"seed":6,"n":6,"depth":2,"required":["cave-exit","wind"],"attempts":65,"cap":4500,"count":1,"minMoves":6,"maxMoves":12,"movableSize":2,"layout":"scatter"},
+    "stats": {"attempted":46,"invalid":4,"duplicate":0,"unsolvable":4,"limit":4,"moveRange":17,"avoidable":16,"proofLimit":0},
+    "stages": [
+      {"stage":{"n":6,"layers":[{"holes":[[4,5]],"blocks":[{"fixed":false,"cells":[[4,5],[3,5]]}],"caves":[{"cells":[{"p":[5,5],"openings":[[0,-1],[-1,0]]}]}]},{"holes":[[4,4]],"blocks":[{"fixed":false,"cells":[[3,2],[3,3]]}]}],"ball":{"z":0,"p":[0,5]},"waters":[],"stones":[],"winds":[{"p":[0,0],"d":[1,0]}]},"shortest":8,"path":[{"kind":"rotate","z":0,"d":1},{"kind":"rotate","z":0,"d":-1},{"kind":"rotate","z":0,"d":-1},{"kind":"move","z":0,"i":0,"d":2},{"kind":"rotate","z":1,"d":1},{"kind":"move","z":1,"i":0,"d":3},{"kind":"move","z":1,"i":0,"d":3},{"kind":"rotate","z":1,"d":1}],"search":{"status":"solved","visited":2891,"expanded":1275},"proofs":[{"event":"cave-exit","maxMoves":8,"without":{"status":"no-solution-within-depth","visited":574,"expanded":574}},{"event":"wind","maxMoves":8,"without":{"status":"no-solution-within-depth","visited":419,"expanded":419}}]}
+    ]
   }
 ]

@@ -27,6 +27,7 @@ for(let i=0;i<cases.length;i++){
   if(x===null){eq(y,null,'illegal action');continue;}
   eq(normalize(x.state),normalize(y.state),f.name+' replay state');
   eq(x.events.map(e=>e.kind),y.events,f.name+' replay events');
+  eq(x.proofEvents,y.proofEvents??[],f.name+' replay proof events');
   t=x.state;transitions++;
  }
  if(r.status==='solved')eq(t.clear,true,f.name+' clear');

@@ -1,5 +1,5 @@
 import {createNaturalPhysics} from './natural-physics.mjs';
-export const naturalProofEvents=Object.freeze(["ice-break","freeze","rise","wind"]);
+export const naturalProofEvents=Object.freeze(["ice-break","freeze","rise","wind","cave-exit","stone-break"]);
 export function createNaturalGame(physics=createNaturalPhysics()){
  const {settle,settleForSearch,rotateLayer,validateCaves,validateWinds,caveAt}=physics;
  const clone=s=>JSON.parse(JSON.stringify(s)),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -56,7 +56,8 @@ export function createNaturalGame(physics=createNaturalPhysics()){
  function searchSuccessor(board,avoidEvent){
   if(settleForSearch)return settleForSearch(board,avoidEvent);
   const result=settle(board);
-  return result?.events.some(event=>event.kind===avoidEvent)?null:result?.state;
+  if(!result||result.events.some(event=>event.kind===avoidEvent)||result.proofEvents?.includes(avoidEvent))return null;
+  return result.state;
  }
  function solve(root,cap=50000,{avoidEvent,maxMoves}={}){
   if(!Number.isInteger(cap)||cap<0)throw Error("bad cap");

@@ -13,7 +13,12 @@ function runTests(create){
  r=settle(S(o(0,3,3),[o(0,1,3,1)],[o(0,1,1,1)]),opt);eq(r.state.stones[0].p,[1,2],"water blocks stone");
  r=settle(S(o(0,3,3),[o(0,1,1,1)],[o(0,1,3,1)]),opt);eq(r.state.waters[0].p,[1,2],"stone blocks water");
  r=settle(S(o(0,3,3),[],[o(0,1,0,1)],[L([[3,0]],[ice(1,2)])]),opt);eq(r.state.layers[0].blocks.length,0,"stone breaks ice");eq(r.state.stones[0].p,[1,3],"stone continues");
+ eq(r.proofEvents,["stone-break"],"record stone as the breaker");
  r=settle(S(o(0,3,3),[],[o(0,1,1,1)],[L([[3,0]],[ice(1,2)])]),opt);eq(r.state.layers[0].blocks.length,1,"no static impact");
+ eq(r.proofEvents,[],"static stone contact is not a break");
+ r=settle(S(o(0,1,0),[],[],[L([[3,0]],[ice(1,2)])]),opt);
+ eq(r.events.some(e=>e.kind==="ice-break"),true,"treasure can break ice");
+ eq(r.proofEvents,[],"treasure break is not a stone break");
  r=settle(S(o(0,3,3),[],[o(0,1,0,1)],[L([[1,0]]),L([[1,0]]),L([[3,0]],[ice(1,0)])]),opt);eq(r.state.layers[2].blocks.length,0,"vertical impact");eq(r.state.stones[0].z,2,"fall continues");
  r=settle(S(o(1,1,3),[o(1,1,3,1)],[],[L([[1,3]]),L([[3,0]])]),opt);eq(r.state.ball.z,0,"rise");eq(r.state.heldBy,null,"detach");
  r=settle(S(o(0,3,3),[o(1,1,3,1)],[o(0,1,3,1)],[L([[1,3]]),L([[3,0]])]),opt);eq(r.state.stones[0].z,0,"vertical support");

@@ -9,6 +9,29 @@ function randomIndex(seed){
  };
 }
 
+function makeCave(n,p,occupied,pick){
+ const directions=[[0,-1],[1,0],[0,1],[-1,0]];
+ const add=([x,y],[dx,dy])=>[x+dx,y+dy];
+ const inside=point=>point.every(value=>value>=0&&value<n);
+ const openingsFrom=point=>directions.filter(d=>inside(add(point,d)));
+ const choices=openingsFrom(p);
+ const first=choices[pick(choices.length)];
+ if(pick(2)===0){
+  const q=add(p,first);
+  if(!occupied.has(String(q))){
+   const reverse=directions.find(([dx,dy])=>dx===-first[0]&&dy===-first[1]);
+   const entrances=choices.filter(d=>d!==first);
+   const exits=openingsFrom(q).filter(d=>d!==reverse);
+   return {cells:[
+    {p,openings:[first,entrances[pick(entrances.length)]]},
+    {p:q,openings:[reverse,exits[pick(exits.length)]]},
+   ]};
+  }
+ }
+ const second=choices.filter(d=>d!==first);
+ return {cells:[{p,openings:[first,second[pick(second.length)]]}]};
+}
+
 function candidate({n,depth,required,movableSize,layout},pick){
  if(layout==='covered-exit'){
   const layers=Array.from({length:depth},()=>({holes:[[n-1,0]],blocks:[]}));
@@ -38,11 +61,20 @@ function candidate({n,depth,required,movableSize,layout},pick){
   const p=[pick(n),n-1];
   if(place(z,p))state.waters.push({z,p,id:1});
  }
- if(required.includes('ice-break')||required.includes('freeze')){
+ const stoneRequired=required.includes('stone-break');
+ if(stoneRequired||required.includes('ice-break')||required.includes('freeze')){
   block(pick(depth),point(),true,true);
-  if(pick(2)===0){
+  if(stoneRequired||pick(2)===0){
    const z=pick(depth),p=[pick(n),n-1];
    if(place(z,p))state.stones.push({z,p,id:1});
+  }
+ }
+ if(required.includes('cave-exit')){
+  const z=pick(depth),p=point();
+  if(place(z,p)){
+   const cave=makeCave(n,p,occupied[z],pick);
+   for(const cell of cave.cells)occupied[z].add(String(cell.p));
+   layers[z].caves=[cave];
   }
  }
  if(required.includes('wind')){
@@ -76,6 +108,7 @@ function replayEvents(game,root,path){
   const next=game.apply(state,action);
   if(!next||next.state.failed)throw Error('invalid search witness');
   for(const event of next.events)kinds.add(event.kind);
+  for(const event of next.proofEvents)kinds.add(event);
   state=next.state;
  }
  if(!state.clear)throw Error('search witness did not clear');

@@ -39,7 +39,17 @@ struct Options{#[serde(rename="nonTreasureExit")]non_treasure_exit:String,#[serd
 struct Request{state:State,#[serde(default="default_options")]options:Options}
 fn default_options()->Options{Options{non_treasure_exit:"drain".into(),held_exit:"clear".into()}}
 #[derive(Serialize)]
-struct ResultState{state:State,events:Vec<String>}
+struct ResultState {
+ state: State,
+ events: Vec<String>,
+ #[serde(rename = "proofEvents", skip_serializing_if = "Vec::is_empty")]
+ proof_events: Vec<ProofEvent>,
+}
+impl ResultState {
+ fn has_proof_event(&self, event: ProofEvent) -> bool {
+  self.proof_events.contains(&event) || self.events.iter().any(|kind| kind == event.name())
+ }
+}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Type{Ball,Water,Stone}
 #[derive(Clone,Copy,Debug)]
@@ -155,12 +165,18 @@ fn target_key(s:&State,q:Pos)->usize{q.z*(s.n*s.n) as usize+(q.p[1]*s.n+q.p[0]) 
 struct SettlementHistory {
  seen: HashSet<String>,
  wind_field: Option<BTreeMap<Pos, Vec<Hit>>>,
+ proof_events: Vec<ProofEvent>,
 }
 impl SettlementHistory {
  fn board_changed(&mut self) {
   // Each freeze consumes a water. Between freezes, ice can only disappear.
   self.seen.clear();
   self.wind_field = None;
+ }
+ fn mark_proof(&mut self, event: ProofEvent) {
+  if !self.proof_events.contains(&event) {
+   self.proof_events.push(event);
+  }
  }
 }
 
@@ -222,7 +238,18 @@ fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Directi
   }
  }
  if !broken.is_empty(){history.board_changed();}
- for &i in &moving{if breaks.contains(&i){let q=destinations[&i];let j=s.block(q).expect("ice target");s.layers[q.z].blocks.remove(j);momentum.remove(&actors[i].key());events.push("ice-break".into());}}
+ for &i in &moving {
+  if breaks.contains(&i) {
+   let q=destinations[&i];
+   let j=s.block(q).expect("ice target");
+   s.layers[q.z].blocks.remove(j);
+   momentum.remove(&actors[i].key());
+   events.push("ice-break".into());
+   if actors[i].kind == Type::Stone {
+    history.mark_proof(ProofEvent::StoneBreak);
+   }
+  }
+ }
  for(i,b)in actors.iter().enumerate(){let k=b.key();if moving.contains(&i){momentum.insert(k,directions[&i]);}else if directions.get(&i).is_some()&&momentum.get(&k)==directions.get(&i){momentum.remove(&k);}}
  if moving.is_empty(){return false;}
  let was=s.held;
@@ -233,7 +260,12 @@ fn step(s:&mut State,opt:&Options,phase:u8,momentum:&mut BTreeMap<String,Directi
    if b.kind==Type::Ball||b.held{s.clear=true;s.held=None;}
   }else{
    match b.kind{
-    Type::Ball=>s.ball=q,
+    Type::Ball=>{
+     if !fall && s.cave(b.at).is_some() && s.cave(q).is_none() {
+      history.mark_proof(ProofEvent::CaveExit);
+     }
+     s.ball=q;
+    },
     Type::Water=>s.waters.iter_mut().find(|x|x.id==b.id).unwrap().at=q,
     Type::Stone=>s.stones.iter_mut().find(|x|x.id==b.id).unwrap().at=q,
    }
@@ -252,7 +284,7 @@ fn rise(s:&mut State,momentum:&mut BTreeMap<String,Direction>,events:&mut Vec<St
 }
 fn settle(mut s:State,opt:&Options)->Result<ResultState,String>{
  if !matches!(opt.non_treasure_exit.as_str(),"drain"|"block")||!matches!(opt.held_exit.as_str(),"clear"|"block"){return Err("explicit exit policies required".into());}
- let mut events=Vec::new();if s.clear||s.failed{return Ok(ResultState{state:s,events});}
+ let mut events=Vec::new();if s.clear||s.failed{return Ok(ResultState{state:s,events,proof_events:Vec::new()});}
  s.validate()?;for l in &mut s.layers{for b in &mut l.blocks{if b.ice{b.fixed=true;}}}s.capture();s.prune_support();
  let(mut phase,mut history,mut momentum)=(0u8,SettlementHistory::default(),BTreeMap::new());
  while !s.clear&&!s.failed{
@@ -266,7 +298,7 @@ fn settle(mut s:State,opt:&Options)->Result<ResultState,String>{
    _=>{if rise(&mut s,&mut momentum,&mut events){phase=0;continue;}break;},
   }
  }
- Ok(ResultState{state:s,events})
+ Ok(ResultState{state:s,events,proof_events:history.proof_events})
 }
 // Reuse GameFactory's bounded unit-cost BFS; keep legacy solver unchanged.
 #[path="../vendor/gamefactory/search.rs"]
@@ -377,21 +409,25 @@ fn key(s: &State) -> Vec<u8> {
  }
  key
 }
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
-enum AvoidEvent {
+enum ProofEvent {
  IceBreak,
  Freeze,
  Rise,
  Wind,
+ CaveExit,
+ StoneBreak,
 }
-impl AvoidEvent {
+impl ProofEvent {
  fn name(self) -> &'static str {
   match self {
    Self::IceBreak => "ice-break",
    Self::Freeze => "freeze",
    Self::Rise => "rise",
    Self::Wind => "wind",
+   Self::CaveExit => "cave-exit",
+   Self::StoneBreak => "stone-break",
   }
  }
 }
@@ -404,7 +440,7 @@ struct GameRequest {
  #[serde(default = "default_cap")]
  cap: usize,
  #[serde(rename = "avoidEvent")]
- avoid_event: Option<AvoidEvent>,
+ avoid_event: Option<ProofEvent>,
  #[serde(rename = "maxMoves")]
  max_moves: Option<usize>,
 }
@@ -417,7 +453,7 @@ fn game_request(req:GameRequest)->Result<GameResult,String>{
  let mut replay=Vec::new();let mut cur=root.clone();
  for a in req.actions{let r=apply(&cur,a)?;if let Some(ref r)=r{cur=r.state.clone();}replay.push(r);}
  // Unexpected physics errors must not be treated as unsolvable edges.
- let avoided = req.avoid_event.map(AvoidEvent::name);
+ let avoided = req.avoid_event;
  let mut error=None;
  let result = search::bounded_bfs(
   (root, 0),
@@ -426,7 +462,7 @@ fn game_request(req:GameRequest)->Result<GameResult,String>{
   |(state, _)| state.clear,
   |(state, depth)| if Some(*depth) == req.max_moves { Vec::new() } else { actions(state) },
   |(state, depth), action| match apply(state, action) {
-   Ok(Some(r)) if !r.state.failed && !r.events.iter().any(|event| Some(event.as_str()) == avoided) =>
+   Ok(Some(r)) if !r.state.failed && !avoided.is_some_and(|event| r.has_proof_event(event)) =>
     Some((r.state, depth + 1)),
    Ok(_) => None,
    Err(e) => { error = Some(e); None }

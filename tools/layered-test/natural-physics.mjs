@@ -122,14 +122,14 @@ export function createNaturalPhysics(){
  // The search passes an owned state from a legal action and needs no replay events.
  function settleForSearch(state,avoidEvent){
   const result=runSettlement(state,defaultOptions,false,avoidEvent);
-  return result.events.length?null:result.state;
+  return result.events.length||result.proofEvents.length?null:result.state;
  }
  function runSettlement(s,options,recordEvents,avoidEvent){
   if(!["drain","block"].includes(options?.nonTreasureExit)||!["clear","block"].includes(options?.heldExit))throw Error("explicit experimental exit policies required");
-  const events=[],seen=new Set(),momentum=new Map();
+  const events=[],proofEvents=[],seen=new Set(),momentum=new Map();
   let cachedWindField;
   s.waters??=[];s.stones??=[];s.heldBy??=null;s.clear??=false;s.failed??=false;
-  if(s.clear||s.failed)return {state:s,events};
+  if(s.clear||s.failed)return {state:s,events,proofEvents};
   validateCaves(s);validateWinds(s);
   for(const l of s.layers)for(const b of l.blocks)if(b.ice){if(b.cells.length!==1)throw Error('ice must be one cell');b.fixed=true;}
   const capture=()=>{const w=at(s.waters,s.ball);s.heldBy=w?.id??null;};
@@ -158,6 +158,9 @@ export function createNaturalPhysics(){
    if(recordEvents)events.push({kind,...extra,state:clone(s)});
    else if(kind===avoidEvent)events.push(kind);
   };
+  function markProof(kind){
+   if((recordEvents||kind===avoidEvent)&&!proofEvents.includes(kind))proofEvents.push(kind);
+  }
   function boardChanged(){
    // Freezing removes a water permanently. Between freezes, ice only disappears.
    // A board from an earlier ice configuration cannot recur in this settlement.
@@ -230,6 +233,7 @@ export function createNaturalPhysics(){
     const obstacle=breaks.get(k);if(!obstacle)continue;
     s.layers[q.z].blocks.splice(s.layers[q.z].blocks.indexOf(obstacle),1);
     momentum.delete(k);event("ice-break",{actor:k,position:q});
+    if(k.startsWith("s:"))markProof("stone-break");
    }
    for(const b of bs){
     const d=directions.get(b.key);
@@ -247,6 +251,9 @@ export function createNaturalPhysics(){
      if(b.type==="stone")s.stones=s.stones.filter(o=>o.id!==b.o.id);
      if(b.type==="ball"||b.held){s.clear=true;s.heldBy=null;}
     }else{
+     if((recordEvents||avoidEvent==="cave-exit")&&b.type==="ball"&&kind!=="fall"&&caveAt(s,b.o)&&!caveAt(s,q)){
+      markProof("cave-exit");
+     }
      b.o.z=q.z;b.o.p=q.p.slice();
      if(b.held)s.ball={z:q.z,p:q.p.slice()};
     }
@@ -271,7 +278,7 @@ export function createNaturalPhysics(){
    if(phase==="slide"){phase=step("slide")?"fall":"rise";continue;}
    if(rise()){phase="fall";continue;}break;
   }
-  return {state:s,events};
+  return {state:s,events,proofEvents};
  }
  return {settle,settleForSearch,rotateLayer,validateCaves,caveAt,passage,validateWinds,windField,windChoice};
 }

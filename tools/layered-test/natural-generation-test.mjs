@@ -13,17 +13,20 @@ function verify(state,cap,{avoidEvent,maxMoves}={}){
  const result=game.solve(root,cap,{avoidEvent,maxMoves});
  const {path,status}=result;
  const events=[];
+ const proofEvents=[];
  let current=root;
  for(const action of path){
   const next=game.apply(current,action);
   assert.ok(next&&!next.state.failed);
   current=next.state;
   events.push(next.events.map(event=>event.kind));
+  proofEvents.push(next.proofEvents);
  }
  if(status==='solved')assert.equal(current.clear,true);
- if(avoidEvent)assert.ok(!events.flat().includes(avoidEvent));
- cases.push({request:{state,cap,avoidEvent,maxMoves,actions:path},expected:{...result,events}});
- return {...result,events:events.flat()};
+ const allEvents=[...events.flat(),...proofEvents.flat()];
+ if(avoidEvent)assert.ok(!allEvents.includes(avoidEvent));
+ cases.push({request:{state,cap,avoidEvent,maxMoves,actions:path},expected:{...result,events,proofEvents}});
+ return {...result,events:allEvents};
 }
 
 let stageCount=0;
@@ -42,6 +45,10 @@ for(const {id,...batch} of batches){
   assert.deepEqual(proofs.map(proof=>proof.event),batch.options.required);
   for(const {event,maxMoves,without} of proofs){
    proofCount++;
+   if(event==='cave-exit'){
+    const {z,p}=stage.ball;
+    assert.ok(!stage.layers[z].caves?.some(cave=>cave.cells.some(cell=>String(cell.p)===String(p))));
+   }
    assert.ok(solved.events.includes(event));
    assert.equal(maxMoves,shortest);
    const restricted=verify(stage,batch.options.cap,{avoidEvent:event,maxMoves});
@@ -85,7 +92,11 @@ if(binary){
  for(const [i,result] of results.entries()){
   assert.ok(result.Ok,JSON.stringify(result));
   const {status,path,visited,expanded,replay}=result.Ok;
-  assert.deepEqual({status,path,visited,expanded,events:replay.map(step=>step.events)},cases[i].expected);
+  assert.deepEqual({
+   status,path,visited,expanded,
+   events:replay.map(step=>step.events),
+   proofEvents:replay.map(step=>step.proofEvents??[]),
+  },cases[i].expected);
   if(status==='solved')assert.equal(replay.at(-1).state.clear,true);
  }
 }

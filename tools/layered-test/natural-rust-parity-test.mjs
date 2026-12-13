@@ -55,8 +55,8 @@ for(let i=0;i<requests.length;i++){
  const q=requests[i],r=results[i];
  if(!r.Ok)throw Error('Rust rejected case '+i+': '+JSON.stringify(r)+' '+JSON.stringify(q));
  const js=settle(q.state,q.options);
- const a={state:normalize(js.state),events:js.events.map(e=>e.kind)};
- const b={state:normalize(r.Ok.state),events:r.Ok.events};
+ const a={state:normalize(js.state),events:js.events.map(e=>e.kind),proofEvents:js.proofEvents};
+ const b={state:normalize(r.Ok.state),events:r.Ok.events,proofEvents:r.Ok.proofEvents??[]};
  if(canonical(a)!==canonical(b))throw Error('Parity mismatch '+i+'\n'+JSON.stringify(q)+'\nJS '+JSON.stringify(a)+'\nRust '+JSON.stringify(b));
 }
 console.log('natural JS/Rust parity cases:',requests.length);

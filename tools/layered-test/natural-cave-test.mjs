@@ -13,11 +13,14 @@ function caveTests(create){
  const throws=(f,label)=>{let ok=false;try{f();}catch{ok=true;}eq(ok,true,label);};
  let s=state(obj(1,0),[group(cell(1,1,N))]);
  eq(result(s).ball.p,[1,1],"enter dead end");
+ eq(settle(s,opt).proofEvents,[],"entering without emerging is not a cave exit");
  eq(result(state(obj(1,0),[group(cell(1,1,E))])).ball.p,[1,0],"closed entrance");
  eq(result(state(obj(1,0),[group(cell(1,1,N,S))])).ball.p,[1,3],"one cell straight");
+ eq(settle(state(obj(1,0),[group(cell(1,1,N,S))]),opt).proofEvents,["cave-exit"],"record exit to normal cell");
  eq(result(state(obj(1,0),[group(cell(1,1,N,E))])).ball.p,[1,1],"one cell bend stops without turn");
  eq(result(state(obj(1,0),[group(cell(1,1,N,S),cell(1,2,N,S))])).ball.p,[1,3],"two cell straight");
  eq(result(state(obj(1,0),[group(cell(1,1,N,S),cell(1,2,N,E))])).ball.p,[1,2],"two cell bend stops");
+ eq(settle(state(obj(1,0),[group(cell(1,1,N,S),cell(1,2,N,E))]),opt).proofEvents,[],"internal movement alone is not an exit");
  s=state(obj(1,0),[group(cell(1,1,N,E),cell(2,1,W,S))]);
  eq(result(s).ball.p,[1,1],"internal east-west turn stops");
  eq(passage(s,obj(1,1),obj(2,1),"ball"),true,"reciprocal internal");
