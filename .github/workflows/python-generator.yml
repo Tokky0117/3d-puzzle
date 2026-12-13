@@ -7,6 +7,10 @@ on:
       - 'tools/pc-solver/natural-quality.mjs'
       - 'tools/pc-solver/evaluate-pool.mjs'
       - 'tools/layered-test/natural-*.mjs'
+      - 'tools/layered-test/index.html'
+      - 'tools/layered-test/trial-aids.mjs'
+      - 'tools/layered-test/checkpoint-test.mjs'
+      - 'tools/layered-test/sw.js'
       - 'tools/layered-test/natural-generated-stages.json'
       - '.github/workflows/python-generator.yml'
   workflow_dispatch:
