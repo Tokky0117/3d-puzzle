@@ -239,6 +239,34 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_cave_routing_plans(self):
+        from plan_cave_routing import ROUTES,make_plan,build_stage,construct
+        from natural_rules import validate,initial,actions,apply
+        for n in (5,8,12):
+            for route in ROUTES:
+                with self.subTest(n=n,route=route):
+                    plan=make_plan(n,route)
+                    stage=build_stage(plan)
+                    validate(stage)
+                    self.assertEqual(len(stage["layers"]),3)
+                    self.assertEqual(len(stage["layers"][2]["caves"][0]["cells"]),
+                                     2 if route=="wind-turn-two" else 1)
+                    self.assertEqual(stage["winds"],[dict(p=[n-1,0],d=[-1,0])])
+                    s,w,p,status,steps=construct(n,route)
+                    self.assertEqual((s,w,p,status,steps),construct(n,route))
+                    self.assertEqual(stage,s)
+                    if w is not None:
+                        root=initial(stage); events=set()
+                        for a in w:
+                            self.assertIn(a,list(actions(root)))
+                            root,new=apply(root,a); events.update(new)
+                        self.assertTrue(root["clear"])
+                        self.assertFalse(root["failed"])
+                        if status=="witness-verified":
+                            self.assertTrue(set(p["required_events"])<=events)
+        with self.assertRaises(ValueError):
+            make_plan(13,"wind-turn")
+
     def test_compound_plan_recipes(self):
         from plan_compound import FAMILIES,make_plan,build_stage,construct
         from natural_rules import validate,initial,actions,apply
