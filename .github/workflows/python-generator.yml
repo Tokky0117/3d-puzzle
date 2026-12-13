@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22, python-generator-gate-bound-v23, python-generator-plan-first-v24, python-generator-plan-families-v25]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17, python-generator-targeted-v18, python-generator-short-witness-v19, python-generator-compare-v20, python-generator-exact-screen-v21, python-generator-pool-v22, python-generator-gate-bound-v23, python-generator-plan-first-v24, python-generator-plan-families-v25, python-generator-compound-v26]
     paths:
       - 'tools/python-generator/**'
       - 'tools/pc-solver/natural-quality.mjs'
@@ -255,6 +255,21 @@ jobs:
               node tools/pc-solver/audit-plan-first.mjs "$file" 250000
             fi
           done
+      - name: Compare composed three-layer plans
+        if: github.ref_name == 'python-generator-compound-v26' && runner.os == 'Linux'
+        run: |
+          python tools/python-generator/benchmark_plan_compound.py --output "$RUNNER_TEMP/plan-compound" --proof-seconds 8
+          for file in "$RUNNER_TEMP"/plan-compound/certified-*-plan-first.json; do
+            if [ -f "$file" ]; then
+              node tools/pc-solver/audit-plan-first.mjs "$file" 250000
+              node tools/pc-solver/evaluate-generated.mjs "$file"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref_name == 'python-generator-compound-v26' && runner.os == 'Linux'
+        with:
+          name: plan-compound-experiment
+          path: ${{ runner.temp }}/plan-compound
       - uses: actions/upload-artifact@v4
         if: always() && github.ref_name == 'python-generator-plan-families-v25' && runner.os == 'Linux'
         with:

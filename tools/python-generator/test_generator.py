@@ -239,6 +239,34 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_compound_plan_recipes(self):
+        from plan_compound import FAMILIES,make_plan,build_stage,construct
+        from natural_rules import validate,initial,actions,apply
+        for n in (5,8,12):
+            for family in FAMILIES:
+                with self.subTest(n=n,family=family):
+                    plan=make_plan(n,family)
+                    stage=build_stage(plan)
+                    validate(stage)
+                    self.assertEqual(len(stage["layers"]),3)
+                    self.assertEqual(plan["minimum"],15)
+                    s,w,p,status,steps=construct(n,family)
+                    self.assertEqual(s,stage)
+                    self.assertEqual(p,plan)
+                    self.assertEqual((s,w,p,status,steps),construct(n,family))
+                    if w is not None:
+                        root=initial(stage); events=set()
+                        for a in w:
+                            self.assertIn(a,list(actions(root)))
+                            root,new=apply(root,a)
+                            events.update(new)
+                        self.assertTrue(root["clear"])
+                        self.assertFalse(root["failed"])
+                        if status=="witness-verified":
+                            self.assertTrue(set(plan["required_events"])<=events)
+        with self.assertRaises(ValueError):
+            make_plan(13,"gate-rise")
+
     def test_additional_plan_families(self):
         from plan_families import SPECS, construct, make_plan, build_stage
         from natural_rules import validate
