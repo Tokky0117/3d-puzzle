@@ -14,7 +14,7 @@ assert.deepEqual(anchor.movesByLayer,[18,27,14]);
 assert.equal(anchor.draftLevel,100);
 assert.equal(scaledLevel(anchor.score*1.2,anchor.score),120);
 const puzzles=report.groups.flatMap(group=>group.puzzles);
-assert.equal(puzzles.length,28);
+assert.equal(puzzles.length,31);
 assert.ok(puzzles.some(row=>row.layerRises>0&&row.layerFalls>=2));
 
 const binary=process.argv[2];

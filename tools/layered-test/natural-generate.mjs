@@ -50,15 +50,14 @@ function candidate({n,depth,required,movableSize,layout,coveredLayers=1},pick){
   const x=value=>mirror?n-1-value:value;
   const p=(a,b)=>[x(a),b];
   const layers=Array.from({length:depth},()=>({holes:[p(n-1,0)],blocks:[]}));
-  const top={fixed:false,cells:[p(n-1,0)]};
-  if(movableSize===2)top.cells.push(p(n-1,1));
-  layers[0].blocks.push(top);
-  // Cover additional intermediate holes to demand block manipulation in
-  // multiple layers. The bottom ice gate stays unchanged.
-  for(let z=1;z<coveredLayers;z++){
+  // Three-cell gates form an elbow around a fixed obstacle. This can
+  // force additional preparation moves instead of simply shifting a tile.
+  for(let z=0;z<coveredLayers;z++){
    const cells=[p(n-1,0)];
-   if(movableSize===2)cells.push(p(n-1,1));
+   if(movableSize>=2)cells.push(p(n-1,1));
+   if(movableSize===3)cells.push(p(n-2,1));
    layers[z].blocks.push({fixed:false,cells});
+   if(movableSize===3)layers[z].blocks.push({fixed:true,cells:[p(n-2,0)]});
   }
   if(required.includes('cave-exit')){
    const cx=1+pick(n-2);
@@ -153,7 +152,7 @@ export function generateNaturalStages(input={}){
     (options.experimentalDepth!==undefined&&typeof options.experimentalDepth!=='boolean')||attempts<1||cap<1||count<1||
     typeof diagnostics!=='boolean'||!Number.isInteger(coveredLayers)||coveredLayers<1||
     (layout==='guided-compound'?coveredLayers>=depth:coveredLayers!==1)||
-    minMoves<1||maxMoves<minMoves||![1,2].includes(movableSize)||!['scatter','covered-exit','guided-compound'].includes(layout)||
+    minMoves<1||maxMoves<minMoves||!([1,2].includes(movableSize)||(movableSize===3&&layout==='guided-compound'&&!required?.includes?.('cave-exit')))||!['scatter','covered-exit','guided-compound'].includes(layout)||
     !Array.isArray(required)||!required.length||
     new Set(required).size!==required.length||required.some(event=>!naturalProofEvents.includes(event))||
     (required.includes('rise')&&depth<2)||(layout==='covered-exit'&&(depth<2||required.length!==1||required[0]!=='ice-break'))||

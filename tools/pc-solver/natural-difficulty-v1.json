@@ -3,118 +3,654 @@
   "calibration": "draft",
   "referenceId": "reference-600",
   "referenceScore": 92.77664018808606,
-  "weights": {"shortest":1,"preparationMoves":0.5,"meanLog2Choices":2,"layerFalls":3,"layerRises":5},
+  "weights": {
+    "shortest": 1,
+    "preparationMoves": 0.5,
+    "meanLog2Choices": 2,
+    "layerFalls": 3,
+    "layerRises": 5
+  },
   "references": [
-    {"id":"reference-400","n":10,"layers":3,"movesByLayer":[18,16,19],"shortest":53,"preparationMoves":43,"layerFalls":2,"layerRises":0,"meanDistinctChoices":11.18867924528302,"meanLog2Choices":3.4663314727507615,"score":87.43266294550152,"draftLevel":94},
-    {"id":"reference-600","n":10,"layers":3,"movesByLayer":[18,27,14],"shortest":59,"preparationMoves":45,"layerFalls":2,"layerRises":0,"meanDistinctChoices":6.423728813559322,"meanLog2Choices":2.6383200940430305,"score":92.77664018808606,"draftLevel":100}
+    {
+      "id": "reference-400",
+      "n": 10,
+      "layers": 3,
+      "movesByLayer": [
+        18,
+        16,
+        19
+      ],
+      "shortest": 53,
+      "preparationMoves": 43,
+      "layerFalls": 2,
+      "layerRises": 0,
+      "meanDistinctChoices": 11.18867924528302,
+      "meanLog2Choices": 3.4663314727507615,
+      "score": 87.43266294550152,
+      "draftLevel": 94
+    },
+    {
+      "id": "reference-600",
+      "n": 10,
+      "layers": 3,
+      "movesByLayer": [
+        18,
+        27,
+        14
+      ],
+      "shortest": 59,
+      "preparationMoves": 45,
+      "layerFalls": 2,
+      "layerRises": 0,
+      "meanDistinctChoices": 6.423728813559322,
+      "meanLog2Choices": 2.6383200940430305,
+      "score": 92.77664018808606,
+      "draftLevel": 100
+    }
   ],
   "groups": [
     {
       "id": "ice",
       "puzzles": [
-        {"puzzle":2,"n":3,"layers":1,"requiredEvents":["ice-break"],"shortest":3,"preparationMoves":1,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3,"meanLog2Choices":1.5283208335737186,"score":6.556641667147437,"draftLevel":7},
-        {"puzzle":1,"n":3,"layers":1,"requiredEvents":["ice-break"],"shortest":3,"preparationMoves":1,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6666666666666665,"meanLog2Choices":1.861654166907052,"score":7.223308333814105,"draftLevel":8},
-        {"puzzle":3,"n":3,"layers":1,"requiredEvents":["ice-break"],"shortest":3,"preparationMoves":1,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6666666666666665,"meanLog2Choices":1.861654166907052,"score":7.223308333814105,"draftLevel":8}
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "ice-break"
+          ],
+          "shortest": 3,
+          "preparationMoves": 1,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3,
+          "meanLog2Choices": 1.5283208335737186,
+          "score": 6.556641667147437,
+          "draftLevel": 7
+        },
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "ice-break"
+          ],
+          "shortest": 3,
+          "preparationMoves": 1,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6666666666666665,
+          "meanLog2Choices": 1.861654166907052,
+          "score": 7.223308333814105,
+          "draftLevel": 8
+        },
+        {
+          "puzzle": 3,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "ice-break"
+          ],
+          "shortest": 3,
+          "preparationMoves": 1,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6666666666666665,
+          "meanLog2Choices": 1.861654166907052,
+          "score": 7.223308333814105,
+          "draftLevel": 8
+        }
       ]
     },
     {
       "id": "freeze",
       "puzzles": [
-        {"puzzle":1,"n":3,"layers":1,"requiredEvents":["freeze"],"shortest":5,"preparationMoves":3,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3,"meanLog2Choices":1.5509775004326936,"score":9.601955000865388,"draftLevel":10},
-        {"puzzle":2,"n":3,"layers":1,"requiredEvents":["freeze"],"shortest":6,"preparationMoves":2,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6666666666666665,"meanLog2Choices":1.861654166907052,"score":10.723308333814105,"draftLevel":12}
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "freeze"
+          ],
+          "shortest": 5,
+          "preparationMoves": 3,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3,
+          "meanLog2Choices": 1.5509775004326936,
+          "score": 9.601955000865388,
+          "draftLevel": 10
+        },
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "freeze"
+          ],
+          "shortest": 6,
+          "preparationMoves": 2,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6666666666666665,
+          "meanLog2Choices": 1.861654166907052,
+          "score": 10.723308333814105,
+          "draftLevel": 12
+        }
       ]
     },
     {
       "id": "rise",
       "puzzles": [
-        {"puzzle":1,"n":3,"layers":2,"requiredEvents":["rise"],"shortest":4,"preparationMoves":0,"layerFalls":2,"layerRises":1,"meanDistinctChoices":3.75,"meanLog2Choices":1.896240625180289,"score":18.792481250360577,"draftLevel":20},
-        {"puzzle":2,"n":3,"layers":2,"requiredEvents":["rise"],"shortest":5,"preparationMoves":1,"layerFalls":2,"layerRises":1,"meanDistinctChoices":2.6,"meanLog2Choices":1.3169925001442313,"score":19.13398500028846,"draftLevel":21}
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 2,
+          "requiredEvents": [
+            "rise"
+          ],
+          "shortest": 4,
+          "preparationMoves": 0,
+          "layerFalls": 2,
+          "layerRises": 1,
+          "meanDistinctChoices": 3.75,
+          "meanLog2Choices": 1.896240625180289,
+          "score": 18.792481250360577,
+          "draftLevel": 20
+        },
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 2,
+          "requiredEvents": [
+            "rise"
+          ],
+          "shortest": 5,
+          "preparationMoves": 1,
+          "layerFalls": 2,
+          "layerRises": 1,
+          "meanDistinctChoices": 2.6,
+          "meanLog2Choices": 1.3169925001442313,
+          "score": 19.13398500028846,
+          "draftLevel": 21
+        }
       ]
     },
     {
       "id": "wind",
       "puzzles": [
-        {"puzzle":1,"n":4,"layers":1,"requiredEvents":["wind"],"shortest":3,"preparationMoves":0,"layerFalls":0,"layerRises":0,"meanDistinctChoices":4.666666666666667,"meanLog2Choices":2.214618729924908,"score":7.429237459849816,"draftLevel":8},
-        {"puzzle":2,"n":4,"layers":1,"requiredEvents":["wind"],"shortest":3,"preparationMoves":0,"layerFalls":0,"layerRises":0,"meanDistinctChoices":4.666666666666667,"meanLog2Choices":2.2146187299249083,"score":7.4292374598498165,"draftLevel":8}
+        {
+          "puzzle": 1,
+          "n": 4,
+          "layers": 1,
+          "requiredEvents": [
+            "wind"
+          ],
+          "shortest": 3,
+          "preparationMoves": 0,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 4.666666666666667,
+          "meanLog2Choices": 2.214618729924908,
+          "score": 7.429237459849816,
+          "draftLevel": 8
+        },
+        {
+          "puzzle": 2,
+          "n": 4,
+          "layers": 1,
+          "requiredEvents": [
+            "wind"
+          ],
+          "shortest": 3,
+          "preparationMoves": 0,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 4.666666666666667,
+          "meanLog2Choices": 2.2146187299249083,
+          "score": 7.4292374598498165,
+          "draftLevel": 8
+        }
       ]
     },
     {
       "id": "ice-wind",
       "puzzles": [
-        {"puzzle":1,"n":3,"layers":1,"requiredEvents":["ice-break","wind"],"shortest":4,"preparationMoves":1,"layerFalls":0,"layerRises":0,"meanDistinctChoices":1.5,"meanLog2Choices":0.5,"score":5.5,"draftLevel":6},
-        {"puzzle":2,"n":3,"layers":1,"requiredEvents":["ice-break","wind"],"shortest":5,"preparationMoves":2,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.2,"meanLog2Choices":1.6339850002884624,"score":9.267970000576925,"draftLevel":10}
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "ice-break",
+            "wind"
+          ],
+          "shortest": 4,
+          "preparationMoves": 1,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 1.5,
+          "meanLog2Choices": 0.5,
+          "score": 5.5,
+          "draftLevel": 6
+        },
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "ice-break",
+            "wind"
+          ],
+          "shortest": 5,
+          "preparationMoves": 2,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.2,
+          "meanLog2Choices": 1.6339850002884624,
+          "score": 9.267970000576925,
+          "draftLevel": 10
+        }
       ]
     },
     {
       "id": "freeze-wind",
       "puzzles": [
-        {"puzzle":1,"n":3,"layers":1,"requiredEvents":["freeze","wind"],"shortest":7,"preparationMoves":4,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.2857142857142856,"meanLog2Choices":1.6792696431662097,"score":12.35853928633242,"draftLevel":13},
-        {"puzzle":2,"n":3,"layers":1,"requiredEvents":["freeze","wind"],"shortest":9,"preparationMoves":4,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6666666666666665,"meanLog2Choices":1.8513086775302208,"score":14.702617355060442,"draftLevel":16}
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "freeze",
+            "wind"
+          ],
+          "shortest": 7,
+          "preparationMoves": 4,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.2857142857142856,
+          "meanLog2Choices": 1.6792696431662097,
+          "score": 12.35853928633242,
+          "draftLevel": 13
+        },
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "freeze",
+            "wind"
+          ],
+          "shortest": 9,
+          "preparationMoves": 4,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6666666666666665,
+          "meanLog2Choices": 1.8513086775302208,
+          "score": 14.702617355060442,
+          "draftLevel": 16
+        }
       ]
     },
     {
       "id": "medium-ice",
       "puzzles": [
-        {"puzzle":1,"n":6,"layers":2,"requiredEvents":["ice-break"],"shortest":9,"preparationMoves":1,"layerFalls":1,"layerRises":0,"meanDistinctChoices":5.888888888888889,"meanLog2Choices":2.4698687433884308,"score":17.439737486776863,"draftLevel":19}
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 2,
+          "requiredEvents": [
+            "ice-break"
+          ],
+          "shortest": 9,
+          "preparationMoves": 1,
+          "layerFalls": 1,
+          "layerRises": 0,
+          "meanDistinctChoices": 5.888888888888889,
+          "meanLog2Choices": 2.4698687433884308,
+          "score": 17.439737486776863,
+          "draftLevel": 19
+        }
       ]
     },
     {
       "id": "medium-mixed",
       "puzzles": [
-        {"puzzle":1,"n":6,"layers":2,"requiredEvents":["ice-break","wind"],"shortest":6,"preparationMoves":4,"layerFalls":1,"layerRises":0,"meanDistinctChoices":6.666666666666667,"meanLog2Choices":2.6245239996977907,"score":16.249047999395582,"draftLevel":18}
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 2,
+          "requiredEvents": [
+            "ice-break",
+            "wind"
+          ],
+          "shortest": 6,
+          "preparationMoves": 4,
+          "layerFalls": 1,
+          "layerRises": 0,
+          "meanDistinctChoices": 6.666666666666667,
+          "meanLog2Choices": 2.6245239996977907,
+          "score": 16.249047999395582,
+          "draftLevel": 18
+        }
       ]
     },
     {
       "id": "large-ice",
       "puzzles": [
-        {"puzzle":1,"n":12,"layers":3,"requiredEvents":["ice-break"],"shortest":8,"preparationMoves":1,"layerFalls":2,"layerRises":0,"meanDistinctChoices":6.375,"meanLog2Choices":2.5674402934651233,"score":19.634880586930247,"draftLevel":21}
+        {
+          "puzzle": 1,
+          "n": 12,
+          "layers": 3,
+          "requiredEvents": [
+            "ice-break"
+          ],
+          "shortest": 8,
+          "preparationMoves": 1,
+          "layerFalls": 2,
+          "layerRises": 0,
+          "meanDistinctChoices": 6.375,
+          "meanLog2Choices": 2.5674402934651233,
+          "score": 19.634880586930247,
+          "draftLevel": 21
+        }
       ]
     },
     {
       "id": "cave",
       "puzzles": [
-        {"puzzle":1,"n":3,"layers":1,"requiredEvents":["cave-exit"],"shortest":5,"preparationMoves":1,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.8,"meanLog2Choices":1.9169925001442312,"score":9.333985000288463,"draftLevel":10},
-        {"puzzle":2,"n":3,"layers":1,"requiredEvents":["cave-exit"],"shortest":6,"preparationMoves":0,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6666666666666665,"meanLog2Choices":1.861654166907052,"score":9.723308333814105,"draftLevel":10},
-        {"puzzle":3,"n":3,"layers":1,"requiredEvents":["cave-exit"],"shortest":11,"preparationMoves":5,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.272727272727273,"meanLog2Choices":1.6827068185751761,"score":16.865413637150354,"draftLevel":18}
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "cave-exit"
+          ],
+          "shortest": 5,
+          "preparationMoves": 1,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.8,
+          "meanLog2Choices": 1.9169925001442312,
+          "score": 9.333985000288463,
+          "draftLevel": 10
+        },
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "cave-exit"
+          ],
+          "shortest": 6,
+          "preparationMoves": 0,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6666666666666665,
+          "meanLog2Choices": 1.861654166907052,
+          "score": 9.723308333814105,
+          "draftLevel": 10
+        },
+        {
+          "puzzle": 3,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "cave-exit"
+          ],
+          "shortest": 11,
+          "preparationMoves": 5,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.272727272727273,
+          "meanLog2Choices": 1.6827068185751761,
+          "score": 16.865413637150354,
+          "draftLevel": 18
+        }
       ]
     },
     {
       "id": "stone",
       "puzzles": [
-        {"puzzle":2,"n":3,"layers":1,"requiredEvents":["stone-break"],"shortest":3,"preparationMoves":0,"layerFalls":0,"layerRises":0,"meanDistinctChoices":2,"meanLog2Choices":1,"score":5,"draftLevel":5},
-        {"puzzle":1,"n":3,"layers":1,"requiredEvents":["stone-break"],"shortest":3,"preparationMoves":0,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6666666666666665,"meanLog2Choices":1.861654166907052,"score":6.723308333814105,"draftLevel":7},
-        {"puzzle":3,"n":3,"layers":1,"requiredEvents":["stone-break"],"shortest":4,"preparationMoves":2,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.25,"meanLog2Choices":1.6229632740824185,"score":8.245926548164837,"draftLevel":9}
+        {
+          "puzzle": 2,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "stone-break"
+          ],
+          "shortest": 3,
+          "preparationMoves": 0,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 2,
+          "meanLog2Choices": 1,
+          "score": 5,
+          "draftLevel": 5
+        },
+        {
+          "puzzle": 1,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "stone-break"
+          ],
+          "shortest": 3,
+          "preparationMoves": 0,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6666666666666665,
+          "meanLog2Choices": 1.861654166907052,
+          "score": 6.723308333814105,
+          "draftLevel": 7
+        },
+        {
+          "puzzle": 3,
+          "n": 3,
+          "layers": 1,
+          "requiredEvents": [
+            "stone-break"
+          ],
+          "shortest": 4,
+          "preparationMoves": 2,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.25,
+          "meanLog2Choices": 1.6229632740824185,
+          "score": 8.245926548164837,
+          "draftLevel": 9
+        }
       ]
     },
     {
       "id": "cave-wind",
       "puzzles": [
-        {"puzzle":1,"n":4,"layers":1,"requiredEvents":["cave-exit","wind"],"shortest":3,"preparationMoves":1,"layerFalls":0,"layerRises":0,"meanDistinctChoices":4.333333333333333,"meanLog2Choices":2.107309364962454,"score":7.714618729924908,"draftLevel":8},
-        {"puzzle":2,"n":4,"layers":1,"requiredEvents":["cave-exit","wind"],"shortest":5,"preparationMoves":2,"layerFalls":0,"layerRises":0,"meanDistinctChoices":3.6,"meanLog2Choices":1.8339850002884623,"score":9.667970000576926,"draftLevel":10}
+        {
+          "puzzle": 1,
+          "n": 4,
+          "layers": 1,
+          "requiredEvents": [
+            "cave-exit",
+            "wind"
+          ],
+          "shortest": 3,
+          "preparationMoves": 1,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 4.333333333333333,
+          "meanLog2Choices": 2.107309364962454,
+          "score": 7.714618729924908,
+          "draftLevel": 8
+        },
+        {
+          "puzzle": 2,
+          "n": 4,
+          "layers": 1,
+          "requiredEvents": [
+            "cave-exit",
+            "wind"
+          ],
+          "shortest": 5,
+          "preparationMoves": 2,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 3.6,
+          "meanLog2Choices": 1.8339850002884623,
+          "score": 9.667970000576926,
+          "draftLevel": 10
+        }
       ]
     },
     {
       "id": "cave-stone",
       "puzzles": [
-        {"puzzle":1,"n":4,"layers":1,"requiredEvents":["cave-exit","stone-break"],"shortest":6,"preparationMoves":2,"layerFalls":0,"layerRises":0,"meanDistinctChoices":1.8333333333333333,"meanLog2Choices":0.8333333333333334,"score":8.666666666666666,"draftLevel":9}
+        {
+          "puzzle": 1,
+          "n": 4,
+          "layers": 1,
+          "requiredEvents": [
+            "cave-exit",
+            "stone-break"
+          ],
+          "shortest": 6,
+          "preparationMoves": 2,
+          "layerFalls": 0,
+          "layerRises": 0,
+          "meanDistinctChoices": 1.8333333333333333,
+          "meanLog2Choices": 0.8333333333333334,
+          "score": 8.666666666666666,
+          "draftLevel": 9
+        }
       ]
     },
     {
       "id": "medium-cave",
       "puzzles": [
-        {"puzzle":1,"n":6,"layers":2,"requiredEvents":["cave-exit"],"shortest":8,"preparationMoves":0,"layerFalls":1,"layerRises":0,"meanDistinctChoices":7.125,"meanLog2Choices":2.689566383755666,"score":16.379132767511333,"draftLevel":18}
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 2,
+          "requiredEvents": [
+            "cave-exit"
+          ],
+          "shortest": 8,
+          "preparationMoves": 0,
+          "layerFalls": 1,
+          "layerRises": 0,
+          "meanDistinctChoices": 7.125,
+          "meanLog2Choices": 2.689566383755666,
+          "score": 16.379132767511333,
+          "draftLevel": 18
+        }
       ]
     },
     {
       "id": "medium-stone",
       "puzzles": [
-        {"puzzle":1,"n":6,"layers":2,"requiredEvents":["stone-break"],"shortest":7,"preparationMoves":2,"layerFalls":1,"layerRises":0,"meanDistinctChoices":6.714285714285714,"meanLog2Choices":2.630102333372038,"score":16.260204666744077,"draftLevel":18}
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 2,
+          "requiredEvents": [
+            "stone-break"
+          ],
+          "shortest": 7,
+          "preparationMoves": 2,
+          "layerFalls": 1,
+          "layerRises": 0,
+          "meanDistinctChoices": 6.714285714285714,
+          "meanLog2Choices": 2.630102333372038,
+          "score": 16.260204666744077,
+          "draftLevel": 18
+        }
       ]
     },
     {
       "id": "medium-cave-wind",
       "puzzles": [
-        {"puzzle":1,"n":6,"layers":2,"requiredEvents":["cave-exit","wind"],"shortest":8,"preparationMoves":4,"layerFalls":1,"layerRises":0,"meanDistinctChoices":6.875,"meanLog2Choices":2.6072719138219362,"score":18.214543827643872,"draftLevel":20}
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 2,
+          "requiredEvents": [
+            "cave-exit",
+            "wind"
+          ],
+          "shortest": 8,
+          "preparationMoves": 4,
+          "layerFalls": 1,
+          "layerRises": 0,
+          "meanDistinctChoices": 6.875,
+          "meanLog2Choices": 2.6072719138219362,
+          "score": 18.214543827643872,
+          "draftLevel": 20
+        }
+      ]
+    },
+    {
+      "id": "guided-cave-ice-wind-3",
+      "puzzles": [
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 3,
+          "requiredEvents": [
+            "ice-break",
+            "wind",
+            "cave-exit"
+          ],
+          "shortest": 6,
+          "preparationMoves": 1,
+          "layerFalls": 2,
+          "layerRises": 0,
+          "meanDistinctChoices": 5.833333333333333,
+          "meanLog2Choices": 2.2799500009615414,
+          "score": 17.059900001923083,
+          "draftLevel": 18
+        }
+      ]
+    },
+    {
+      "id": "gated-domino-3",
+      "puzzles": [
+        {
+          "puzzle": 1,
+          "n": 6,
+          "layers": 3,
+          "requiredEvents": [
+            "ice-break",
+            "wind"
+          ],
+          "shortest": 9,
+          "preparationMoves": 2,
+          "layerFalls": 2,
+          "layerRises": 0,
+          "meanDistinctChoices": 8.444444444444445,
+          "meanLog2Choices": 2.9504632359650436,
+          "score": 21.900926471930088,
+          "draftLevel": 24
+        }
+      ]
+    },
+    {
+      "id": "gated-elbow-3",
+      "puzzles": [
+        {
+          "puzzle": 1,
+          "n": 5,
+          "layers": 3,
+          "requiredEvents": [
+            "ice-break",
+            "wind"
+          ],
+          "shortest": 13,
+          "preparationMoves": 8,
+          "layerFalls": 2,
+          "layerRises": 0,
+          "meanDistinctChoices": 7.076923076923077,
+          "meanLog2Choices": 2.6898009527168227,
+          "score": 28.379601905433645,
+          "draftLevel": 31
+        }
       ]
     }
   ]

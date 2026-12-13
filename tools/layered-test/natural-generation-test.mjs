@@ -37,6 +37,13 @@ let proofCount=0;
 for(const {id,...batch} of batches){
  assert.deepEqual(generateNaturalStages(batch.options),batch,id+' reproducibility');
  assert.equal(batch.stages.length,batch.options.count,id+' stage count');
+ if(id==='gated-elbow-3'){
+  const {stage,path,shortest}=batch.stages[0];
+  assert.equal(shortest,13);
+  assert.equal(path.filter(a=>a.kind==='move').length,8);
+  assert.equal(new Set(path.filter(a=>a.kind==='move').map(a=>a.z)).size,2);
+  assert.ok(stage.layers.slice(0,2).every(l=>l.blocks.some(b=>!b.fixed&&b.cells.length===3)&&l.blocks.some(b=>b.fixed)));
+ }
  for(const {stage,shortest,path,search,proofs} of batch.stages){
   stageCount++;
   const solved=verify(stage,batch.options.cap);
@@ -149,6 +156,8 @@ assert.throws(()=>generateNaturalStages({n:4,depth:2,layout:'guided-compound',re
 assert.throws(()=>generateNaturalStages({n:3,depth:2,layout:'guided-compound',required:['ice-break','wind']}),/invalid natural stage generator options/);
 assert.throws(()=>generateNaturalStages({n:6,depth:3,layout:'guided-compound',required:['ice-break','wind'],coveredLayers:3}),/invalid natural stage generator options/);
 assert.throws(()=>generateNaturalStages({diagnostics:'true'}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({movableSize:3}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({n:5,depth:3,movableSize:3,layout:'guided-compound',required:['ice-break','wind','cave-exit']}),/invalid natural stage generator options/);
 const knownBatch=batches.find(b=>b.id==='ice-wind');
 const diagnosticBatch=generateNaturalStages({...knownBatch.options,diagnostics:true});
 assert.deepEqual(diagnosticBatch.stats,knownBatch.stats);
