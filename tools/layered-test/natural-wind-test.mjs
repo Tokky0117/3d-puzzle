@@ -1,6 +1,7 @@
 import {createNaturalPhysics} from './natural-physics.mjs';
 function windTests(create){
- const {settle,windField,windChoice,rotateLayer,validateWinds}=create(),opt={nonTreasureExit:"drain",heldExit:"clear"};
+ const {settle,settleForSearch,windField,windChoice,rotateLayer,validateWinds}=create(),opt={nonTreasureExit:"drain",heldExit:"clear"};
+ const uncached=createNaturalPhysics({windCache:false});
  const N=[0,-1],S=[0,1],E=[1,0],W=[-1,0];
  const w=(x,y,d)=>({p:[x,y],d});
  const o=(x,y,id,z=0)=>({p:[x,y],z,...(id===undefined?{}:{id})});
@@ -14,7 +15,16 @@ function windTests(create){
  const rejects=(fn,label)=>{let rejected=false;try{fn();}catch{rejected=true;}yes(rejected,label);};
  const hit=(s,x,y)=>windField(s).get(`0:${x},${y}`);
  const choice=(s,x,y)=>windChoice(hit(s,x,y)).d;
- const run=s=>settle(s,opt);
+ const clone=s=>JSON.parse(JSON.stringify(s));
+ const run=s=>{
+  const result=settle(s,opt);
+  for(const avoidEvent of [undefined,'wind','freeze','ice-break','stone-break','cave-exit','rise']){
+   const expected=uncached.settleForSearch(clone(s),avoidEvent);
+   eq(settleForSearch(clone(s),avoidEvent),expected,'cached vs uncached search '+avoidEvent);
+   if(!avoidEvent)eq(expected,result.state,'search vs full settlement');
+  }
+  return result;
+ };
  let s=st(o(0,2),[w(0,2,E)],[],[],[],[],[[4,4]]);
  eq(hit(s,3,2),[{d:E,distance:4}],"distance");
  eq(run(s).state.ball.p,[4,4],"wind then ordinary gravity");
@@ -64,6 +74,19 @@ function windTests(create){
  s=st(o(4,4),[w(0,2,E)],[b(2,2,true)],[],[],[o(0,2,1)],[[3,4]]);
  eq(run(s).state.layers[0].blocks.length,0,"wind same-direction ice impact");
  eq(run(s).state.stones[0].p,[4,3],"wind extends after ice breaks then ordinary gravity");
+ // Freezing inserts a blocker during settlement. Warm caches from other
+ // boards and prior searches must not preserve obsolete wind geometry.
+ s=st(o(0,2),[w(0,2,E)],[b(2,2,true)],[],[o(1,2,1)],[],[[4,4]]);
+ const frozen=run(s);
+ yes(frozen.events.some(e=>e.kind==='freeze'),'water freezes against wind-facing ice');
+ eq(frozen.state.layers[0].blocks.length,2,'freeze adds blocker');
+ eq(run(s),frozen,'warm cache preserves freezing');
+ // A source shared by several layers can have different terrain on each.
+ const multi={n:5,ball:o(0,2),waters:[],stones:[o(0,2,1,1)],
+  winds:[w(0,2,E)],layers:[layer([],[],[],[[4,4]]),layer([],[b(2,2)],[],[[3,4]])]};
+ const multiResult=run(multi);
+ eq(multiResult.state.stones[0].p,[1,4],'layer-specific wind shadow');
+ eq(run(rotateLayer(multi,1,1)),settle(rotateLayer(multi,1,1),opt),'rotated layer cache');
  // Direction changes at the junction must not grant same-direction momentum.
  s=st(o(1,2),[w(0,2,E)], [b(2,3,true)], [cave(2,2,W,S)],[],[],[[4,4]]);
  eq(run(s).state.layers[0].blocks.length,1,"bend is not same-direction impact");
