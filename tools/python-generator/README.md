@@ -37,4 +37,6 @@ work/ 内のSQLiteは探索中に逐次保存。Ctrl+Cで中断でき、同条�
 ## 生成後のゲーム側評価（任意）
 既存のNode.js開発ツールで操作列を再生して暫定難易度を算出する。
     node tools/pc-solver/evaluate-generated.mjs generation-output/stage-0001.json
-これは生成実行には不要。Pythonの最短性・必須性証明をJSで独立再探索する処理ではない。
+これは生成実行には不要。既定では操作列の再生のみで、最短性・必須性の独立再探索はしない。
+小規模な証明の独立照合には末尾に --verify-certificate を追加できる。
+この監査はJSのRAM探索を使用するため大規模な結果に対しては注意する。

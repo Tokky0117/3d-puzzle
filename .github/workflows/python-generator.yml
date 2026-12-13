@@ -23,4 +23,10 @@ jobs:
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --check
       - run: python tools/python-generator/test_generator.py
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example"
-      - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json"
+      - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json" --verify-certificate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-generated-example
+          path: |
+            ${{ runner.temp }}/generated-example/stage-0001.json
+            ${{ runner.temp }}/generated-example/run.json
