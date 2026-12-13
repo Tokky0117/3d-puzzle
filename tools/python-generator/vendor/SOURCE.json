@@ -12,10 +12,11 @@
   ],
   "additional_modules": [
     {
-      "version": "v0.6",
-      "commit": "abbabc041a87f1f4ad3d6f0b4c574187c8cb19e1",
+      "version": "v0.7",
+      "commit": "0e0d3fc79674b1a09236317475fe47181032a7c6",
       "files": [
-        "disk_proof.py"
+        "disk_proof.py",
+        "transition_pool.py"
       ]
     }
   ]
