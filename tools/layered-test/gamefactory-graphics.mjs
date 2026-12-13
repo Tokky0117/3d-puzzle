@@ -1,15 +1,15 @@
 // Game-specific camera, materials and renderer; shared math from GameFactory.
 import {perspectiveCoordinates,hexRgba,triangle,transformMesh,circlePoints,clipPolygon,segmentDistance,linkProgram} from './vendor/gamefactory/graphics.mjs';
-export function wallShape(n,angle=0){
+export function wallShape(n,angle=0,height=.6){
  const thickness=.12,floorDepth=.12,c=Math.cos(angle),s=Math.sin(angle),half=n/2;
  const rot=([x,y])=>[half+(x-half)*c-(y-half)*s,half+(x-half)*s+(y-half)*c];
  const inner=[[0,0],[n,0],[n,n],[0,n]].map(rot);
  const outer=[[-thickness,-thickness],[n+thickness,-thickness],[n+thickness,n+thickness],[-thickness,n+thickness]].map(rot);
- const heights=inner.map(()=>.6);
+ const heights=inner.map(()=>height);
  return {inner,outer,heights,thickness,floorDepth};
 }
 export function bowAngle(dx){return Math.max(-Math.PI/2,Math.min(Math.PI/2,-dx*Math.PI/140));}
-export function makeView(n,below=0){
+export function makeView(n,below=0,zoom=1){
  if(!Number.isInteger(n)||n<2)throw Error("Invalid board size");
  const angle=Math.PI/6,c=Math.cos(angle),s=Math.sin(angle),D=3.4*n,center=[160,136],pitch=1.12;
  // Trial 15: fit all possible lower layers once per stage.
@@ -19,17 +19,19 @@ export function makeView(n,below=0){
  const ys=[];for(const v of [-rad,rad])for(const z of [-.12,topZ])ys.push(rawY(v,z));
  if(below>0)ys.push(rawY(n/2+.12,-below*pitch-.12));
  const lo=Math.min(...ys),hi=Math.max(...ys);
- const scale=Math.min(126/(rad*D/minW),248/(hi-lo));
+ const scale=zoom*Math.min(126/(rad*D/minW),248/(hi-lo));
  center[1]=Math.max(10-lo*scale,Math.min(258-hi*scale,136));
  const {point,inverse}=perspectiveCoordinates({origin:[n/2,n/2],center,D,c,s,scale});
 
  return {n,D,c,s,scale,center,pitch,point,inverse};
 }
+// The trial's layers only render at settled right angles.
+export const makeNaturalView=(n,below)=>makeView(n,below,1.4);
 export const sameCell=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 export function openAbove(state,z,p){const a=state.layers[z-1];return !a||a.holes.some(q=>sameCell(q,p))&&!a.blocks.some(b=>b.cells.some(q=>sameCell(q,p)));}
 export function floatingHeight(state,z,p,r=.32){return z===0?1.20:openAbove(state,z,p)?.96:1-r;}
 export function waterCap(state,w){if(state.clear)return 0;const b=state.ball;if(!sameCell(b.p,w.p))return 0;if(b.z===w.z)return openAbove(state,w.z,w.p)?-.08:-.23;if(b.z===w.z-1&&openAbove(state,w.z,w.p))return .12;return 0;}
-export function geometry(){
+export function geometry({natural=false}={}){
  const B=.045,R=.32,WR=.5,P=1.12,TAU=Math.PI*2;
  const color=hexRgba;
 
@@ -49,7 +51,7 @@ export function geometry(){
  for(const [a,b] of f.edges)face(m,[[...a,B],[...b,B],[...b,1-B],[...a,1-B]],col);}
  return m;}
  function rim(n,angle=0){
- const m=[],q=wallShape(n,angle),inside=color('#c6a77e'),outside=color('#b3946e'),top=color('#e0c49c'),base=color('#9f805d');
+ const m=[],q=wallShape(n,angle,natural ? .5 : .6),inside=color('#c6a77e'),outside=color('#b3946e'),top=color('#e0c49c'),base=color('#9f805d');
  const pt=(p,z)=>[p[0],p[1],z];
  for(let i=0;i<4;i++){const j=(i+1)%4,a=q.inner[i],b=q.inner[j],u=q.outer[i],v=q.outer[j],ha=q.heights[i],hb=q.heights[j],z=-q.floorDepth;
    // The four mitered corner pairs are shared exactly by adjacent walls.
@@ -66,14 +68,53 @@ export function geometry(){
  // Thin recessed grid grooves, deliberately subordinate to the objects.
  const grid=color('#c9b38f');for(let i=1;i<n;i++){const t=.006;face(mesh,[[i-t,0,.001],[i+t,0,.001],[i+t,n,.001],[i-t,n,.001]],grid);face(mesh,[[0,i-t,.001],[n,i-t,.001],[n,i+t,.001],[0,i+t,.001]],grid);}
  return {mesh,mask};}
- function layer(state,z,view,preview={}){const n=state.n,l=state.layers[z],offset=-(z-view)*P,isActive=z===view,angle=isActive?preview.angle||0:0,occ=(p)=>l.blocks.some(b=>b.cells.some(c=>c[0]===p[0]&&c[1]===p[1])),holes=l.holes.filter(p=>!occ(p)),{mesh,mask}=floor(n,holes,z===state.layers.length-1),shadow=[],waterMesh=[],marks=[],turn=(l.woodTurn||0)*Math.PI/2;
+ function caveMark(mesh,{p:[x,y],openings}){
+  const h=.014;
+  face(mesh,[[x,y,h],[x+1,y,h],[x+1,y+1,h],[x,y+1,h]],color('#3f514c'));
+  const cx=x+.5,cy=y+.5;
+  disc(mesh,cx,cy,h+.002,.16,color('#a8c7b1'));
+  for(const [dx,dy] of openings){
+   const ex=cx+dx*.5,ey=cy+dy*.5,wx=-dy*.14,wy=dx*.14;
+   face(mesh,[[cx+wx,cy+wy,h+.002],[cx-wx,cy-wy,h+.002],
+    [ex-wx,ey-wy,h+.002],[ex+wx,ey+wy,h+.002]],color('#a8c7b1'));
+  }
+ }
+ function windMark(mesh,{p:[x,y],d:[dx,dy]}){
+  const cx=x+.5,cy=y+.5;
+  const point=(along,across)=>[cx+dx*along-dy*across,cy+dy*along+dx*across,.028];
+  const col=color('#216d81');
+  face(mesh,[point(-.31,-.045),point(.05,-.045),point(.05,.045),point(-.31,.045)],col);
+  tri(mesh,point(.32,0),point(.03,.15),point(.03,-.15),col);
+ }
+ function layer(state,z,view,preview={}){const n=state.n,l=state.layers[z],offset=-(z-view)*P,isActive=z===view,angle=isActive?preview.angle||0:0,occ=(p)=>l.blocks.some(b=>b.cells.some(c=>sameCell(c,p))),caves=natural?(l.caves??[]).flatMap(cave=>cave.cells):[],holes=l.holes.filter(p=>!occ(p)&&!caves.some(c=>sameCell(c.p,p))),{mesh,mask}=floor(n,holes,z===state.layers.length-1),shadow=[],waterMesh=[],marks=[],turn=(l.woodTurn||0)*Math.PI/2;
  wood(mesh,[n/2,n/2],turn,.35,z*.47);
  for(const [i,b] of l.blocks.entries()){let part=block(b.cells,b.fixed,isActive&&preview.i===i,!!b.ice),move=isActive&&preview.i===i?[preview.dx||0,preview.dy||0]:[0,0];wood(part,[b.cells[0][0]+.5,b.cells[0][1]+.5 ],turn,b.ice?0:1,(i+1)*.719+z*.37);transform(part,n,0,...move);for(let k=0;k<part.length;k++)mesh.push(part[k]);for(const [x,y] of b.cells){let cx=x+.5+move[0],cy=y+.5+move[1];if(!holes.some(([hx,hy])=>hx===Math.floor(cx)&&hy===Math.floor(cy)))disc(shadow,cx-.04,cy-.035,.004,.43,color('#645746',.12));}}
  const waters=preview.waters||state.waters||[];
  for(const w of waters){if(w.z!==z)continue;const x=w.draw?w.draw[0]:w.p[0]+.5,y=w.draw?w.draw[1]:w.p[1]+.5,zz=w.draw?w.draw[2]:WR;
- sphere(waterMesh,x,y,zz,WR,color('#65a9cf',.65),w.cap??waterCap(state,w));}
+ sphere(waterMesh,x,y,zz,WR,color('#65a9cf',.65),w.cap??(natural?0:waterCap(state,w)));}
  const ball=state.ball;
- if(ball.z===z&&!state.clear){let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;const isHole=holes.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1]);if(!isHole)y+=.18;else if(state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>p[0]===ball.p[0]&&p[1]===ball.p[1])))zz-=.12;if((state.waters||[]).some(w=>w.z===z&&w.p[0]===ball.p[0]&&w.p[1]===ball.p[1])){zz=floatingHeight(state,z,ball.p,R);y=ball.p[1]+.5;}if(preview.ball&&(preview.ballZ??view)===z){[x,y,zz]=preview.ball;}sphere(mesh,x,y,zz,R,color('#dfad6c'));if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}}
+ if(ball.z===z&&!state.clear){
+  let x=ball.p[0]+.5,y=ball.p[1]+.5,zz=R;
+  const isHole=holes.some(p=>sameCell(p,ball.p));
+  if(!isHole&&!natural)y+=.18;
+  if(isHole&&state.layers[z+1]?.blocks.some(b=>b.cells.some(p=>sameCell(p,ball.p))))zz-=.12;
+  if(natural){
+   if(state.heldBy!=null)zz=.84;
+   if(state.failed&&l.blocks.some(b=>b.ice&&b.cells.some(p=>sameCell(p,ball.p))))zz=1.15;
+  }else if((state.waters??[]).some(w=>w.z===z&&sameCell(w.p,ball.p))){
+   zz=floatingHeight(state,z,ball.p,R);y=ball.p[1]+.5;
+  }
+  if(preview.ball&&(preview.ballZ??view)===z)[x,y,zz]=preview.ball;
+  sphere(mesh,x,y,zz,R,color('#dfad6c'));
+  if(zz>=R-.02&&!isHole){disc(shadow,x-.055,y-.06,.006,.27,color('#614c35',.22));disc(shadow,x-.025,y-.025,.008,.17,color('#614c35',.18));}
+ }
+ if(natural){
+  for(const {z:depth,p:[x,y]} of state.stones??[]){
+   if(depth===z)sphere(mesh,x+.5,y+.5,WR,WR,color('#626669'));
+  }
+  for(const cave of caves)caveMark(marks,cave);
+  if(isActive)for(const arrow of preview.windArrows??[])windMark(marks,arrow);
+ }
  if(isActive&&preview.legalHoles){for(const [x,y] of preview.legalHoles){const outer=circle(x+.5,y+.5,.012,.49),inner=circle(x+.5,y+.5,.012,.40);for(let i=0;i<outer.length;i++){const j=(i+1)%outer.length;face(marks,[outer[i],outer[j],inner[j],inner[i]],color('#2688bb'));}}}
  // Previously exposed holes remain identifiable on the covering block.
  if(isActive&&preview.coveredHoles){for(const [x,y] of preview.coveredHoles){
@@ -90,7 +131,7 @@ export function geometry(){
  return {mesh,mask,shadow,waterMesh,marks,holes:holes.length};}
  return {B,R,WR,P,block,floor,layer,transform,sphere,rim};
 }
-export function createRenderer(canvas){
+export function createRenderer(canvas,options){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,stencil:true,depth:true,premultipliedAlpha:false});
  if(!gl||!gl.getContextAttributes().stencil)throw Error('3D描画に対応していない環境です');
  const vertex='attribute vec3 p;attribute vec3 normal;attribute vec4 color;attribute vec3 woodpos;attribute float grain;uniform vec2 trig;uniform float n;uniform float D;uniform float focal;uniform float cy;uniform vec2 planes;varying mediump vec3 N;varying mediump vec4 C;varying mediump vec3 W;varying mediump float G;void main(){float u=p.x-n*.5;float v=p.y-n*.5;float w=D-v*trig.y-p.z*trig.x;float Y=v*trig.x-p.z*trig.y;float a=(planes.y+planes.x)/(planes.y-planes.x);float b=2.0*planes.y*planes.x/(planes.y-planes.x);gl_Position=vec4(u*focal,-Y*focal+cy*w,a*w-b,w);N=normal;C=color;W=woodpos;G=grain;}';
@@ -98,12 +139,13 @@ export function createRenderer(canvas){
 
  const program=linkProgram(gl,vertex,frag);
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(const [name,count,off] of [['p',3,0],['normal',3,12],['color',4,24],['woodpos',3,40],['grain',1,52]]){let a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,count,gl.FLOAT,false,56,off);}
- const U=Object.fromEntries(['trig','n','D','focal','cy','planes','unlit'].map(k=>[k,gl.getUniformLocation(program,k)])),G=geometry();
+ const U=Object.fromEntries(['trig','n','D','focal','cy','planes','unlit'].map(k=>[k,gl.getUniformLocation(program,k)])),G=geometry(options);
  function drawMesh(m,flat=false){if(!m.length)return;gl.uniform1f(U.unlit,flat?1:0);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,m.length/14);}
  function draw(state,view,preview={}){
  const size=Math.max(1,Math.round(canvas.clientWidth*Math.min(2,window.devicePixelRatio||1)));if(canvas.width!==size||canvas.height!==size){canvas.width=size;canvas.height=size;}
  gl.viewport(0,0,size,size);gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
- const p=makeView(state.n,state.layers.length-1);gl.uniform2f(U.trig,p.c,p.s);gl.uniform1f(U.n,state.n);gl.uniform1f(U.D,p.D);gl.uniform1f(U.focal,p.D*p.scale/160);gl.uniform1f(U.cy,1-p.center[1]/160);gl.uniform2f(U.planes,Math.max(.1,p.D-2*state.n-4),p.D+2*state.n+G.P*state.layers.length+4);
+ const camera=options?.natural?makeNaturalView:makeView;
+ const p=camera(state.n,state.layers.length-1);gl.uniform2f(U.trig,p.c,p.s);gl.uniform1f(U.n,state.n);gl.uniform1f(U.D,p.D);gl.uniform1f(U.focal,p.D*p.scale/160);gl.uniform1f(U.cy,1-p.center[1]/160);gl.uniform2f(U.planes,Math.max(.1,p.D-2*state.n-4),p.D+2*state.n+G.P*state.layers.length+4);
  gl.colorMask(true,true,true,true);gl.depthMask(true);gl.stencilMask(255);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);
  // Solid floors and blocks occlude lower geometry; side gaps and holes expose actual lower objects.
  const layers=[];for(let z=state.layers.length-1;z>=view;z--)layers.push(G.layer(state,z,view,preview));

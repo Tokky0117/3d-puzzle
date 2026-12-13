@@ -18,6 +18,8 @@ jobs:
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-game-test.mjs
           node tools/layered-test/natural-physics-exhaustive-test.mjs
+          node tools/layered-test/gamefactory-graphics-test.mjs
+          node tools/layered-test/natural-play/stages-test.mjs
   rust-resolution:
     runs-on: ubuntu-latest
     steps:
