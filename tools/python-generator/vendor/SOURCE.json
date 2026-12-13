@@ -20,8 +20,8 @@
       ]
     },
     {
-      "version": "v0.8",
-      "commit": "26399c95ff8e236c031628aa6b956c2320c0828d",
+      "version": "v0.9",
+      "commit": "f05cd6b200061e3bbd3d456f4bc0ff6d5b981069",
       "files": [
         "disk_astar_proof.py"
       ]
