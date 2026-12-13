@@ -129,3 +129,8 @@ TOML [stage] の construction = "witness-chain" と併用できる。誘導結�
 共有証明BFSに加え、すべての共有証明A*モードで [storage] transition_workers = 2 などを指定可能。既定1。GameFactory v0.11が同一(f,g)の最大16状態の物理遷移を先行計算し、結果は正確な優先度順で採用する。置換された状態IDの先行結果は破棄。SQLiteは親プロセスのみが更新する。従来の再開・必然性証明・実解上界を維持する。
     py tools/python-generator/generate.py tools/python-generator/custom.toml --output generation-8x8-v16 --search fast-bounded-astar-proof --schedule adaptive
 候補並列と併用する場合はプロセス数・RAMに注意する。benchmark_parallel_astar.py で1、2、4プロセスの実測を比較する。先行計算が無駄になる場合や転送が遅い場合もあるため、高速化を保証しない。旧DBを再開せず別worktree・別出力を使う。
+
+## v0.17（物理演算高速化）
+探索用Python物理の操作列挙と相互捕捉判定の重複処理を削減した。操作順序・物理結果・イベントラベルは従来と同じ。検索モードは変えず、fast-bounded-astar-proof 等に適用する。benchmark_physics.py はv0.16の natural_rules.py を指定して差分検証と同一探索量の速度比較を行う。
+    py tools/python-generator/benchmark_physics.py --baseline <v0.16のnatural_rules.py>
+新実装のため別worktree・別出力フォルダを使用する。公開ゲームの物理ルール変更ではない。大盤面の完走時間は未確認。
