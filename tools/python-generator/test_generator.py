@@ -622,6 +622,21 @@ class EngineTests(unittest.TestCase):
             for k in ("stage","path","search","shortest","proofs","events"):
                 self.assertEqual(expected[k],actual[k],k)
 
+    def test_parallel_astar_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="fast-bounded-astar-proof"
+            base=Path(d)/"serial"
+            generate(c,base)
+            c["transition_workers"]=2
+            folder=Path(d)/"processes"
+            result=generate(c,folder)
+            self.assertEqual(result,generate(c,folder))
+            expected=json.loads((base/"stage-0001.json").read_text(encoding="utf-8"))
+            actual=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            for k in ("stage","path","search","shortest","proofs","events"):
+                self.assertEqual(expected[k],actual[k],k)
+
     def test_witness_chain(self):
         from generate import prepare_candidate
         from witness_generation import replay,guide,propose_layer_hole
