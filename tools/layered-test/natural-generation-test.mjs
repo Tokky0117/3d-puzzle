@@ -80,11 +80,67 @@ const equal=verify(ties,150,avoidance);
 assert.equal(equal.status,'solved');
 assert.equal(equal.path.length,3);
 
+// Experimental scale generation: never relax the production three-layer default.
+// Each workload runs in a fresh process for independently measured peak RSS.
+assert.throws(()=>generateNaturalStages({depth:4}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({depth:6,experimentalDepth:true}),/invalid natural stage generator options/);
+assert.throws(()=>generateNaturalStages({depth:4,experimentalDepth:'true'}),/invalid natural stage generator options/);
+
+const generatorUrl=new URL('./natural-generate.mjs',import.meta.url).href;
+const generationWorker=`
+ import {performance} from 'node:perf_hooks';
+ import {generateNaturalStages} from ${JSON.stringify(generatorUrl)};
+ const start=performance.now();
+ const batch=generateNaturalStages(JSON.parse(process.argv[1]));
+ console.log(JSON.stringify({batch,ms:Math.round(performance.now()-start),
+  peakRssMiB:Math.round(process.resourceUsage().maxRSS/1024)}));
+`;
+const scaleCases=[
+ {n:6,depth:3,cap:6000},
+ {n:8,depth:4,cap:8000,experimentalDepth:true},
+ {n:12,depth:5,cap:12000,experimentalDepth:true},
+];
+for(const options of scaleCases){
+ const run=spawnSync(process.execPath,['--input-type=module','-e',generationWorker,JSON.stringify({
+  seed:24,required:['ice-break'],attempts:3,count:1,minMoves:3,maxMoves:20,
+  movableSize:1,layout:'covered-exit',...options,
+ })],{encoding:'utf8',maxBuffer:16*1024*1024});
+ if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
+ const {batch,ms,peakRssMiB}=JSON.parse(run.stdout);
+ const {stats,stages}=batch;
+ const rejected=Object.entries(stats).filter(([key])=>key!=='attempted').reduce((sum,[,v])=>sum+v,0);
+ assert.equal(stats.attempted,rejected+stages.length);
+ for(const {stage,shortest,path,proofs} of stages){
+  assert.equal(stage.layers.length,options.depth);
+  assert.equal(stage.n,options.n);
+  const solved=verify(stage,options.cap);
+  assert.equal(solved.status,'solved');
+  assert.equal(solved.path.length,shortest);
+  assert.deepEqual(solved.path,path);
+  assert.ok(solved.events.includes('ice-break'));
+  assert.deepEqual(proofs.map(p=>p.event),['ice-break']);
+  for(const {event,maxMoves,without} of proofs){
+   assert.equal(maxMoves,shortest);
+   const restricted=verify(stage,options.cap,{avoidEvent:event,maxMoves});
+   assert.equal(restricted.status,'no-solution-within-depth');
+   assert.deepEqual({status:restricted.status,visited:restricted.visited,expanded:restricted.expanded},without);
+   proofCount++;
+  }
+  stageCount++;
+ }
+ console.log('Natural scale generation:',JSON.stringify({
+  ...options,stats,accepted:stages.length,
+  stages:stages.map(({shortest,search,proofs})=>({shortest,search,proofs})),
+  ms,peakRssMiB,
+ }));
+ // An empty experimental batch is a measurement, not a certified puzzle.
+}
+
 const binary=process.argv[2];
 if(binary){
  const run=spawnSync(binary,['game'],{
   input:JSON.stringify(cases.map(test=>test.request)),
-  encoding:'utf8',
+  encoding:'utf8',maxBuffer:16*1024*1024,
  });
  if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
  const results=JSON.parse(run.stdout);
