@@ -16,6 +16,7 @@ jobs:
           node tools/layered-test/natural-cave-test.mjs
           node tools/layered-test/natural-wind-test.mjs
           node tools/layered-test/natural-rules46-test.mjs
+          node tools/layered-test/natural-game-test.mjs
           node tools/layered-test/natural-physics-exhaustive-test.mjs
   rust-resolution:
     runs-on: ubuntu-latest
@@ -35,3 +36,4 @@ jobs:
           node-version: '22'
       - run: cargo build --manifest-path tools/pc-solver/Cargo.toml --bin natural_physics
       - run: node tools/layered-test/natural-rust-parity-test.mjs tools/pc-solver/target/debug/natural_physics
+      - run: node tools/layered-test/natural-game-parity-test.mjs tools/pc-solver/target/debug/natural_physics
