@@ -37,6 +37,9 @@ jobs:
         run: |
           python tools/python-generator/test_rule_contract.py
           python tools/python-generator/test_reasoning_observation.py
+          python -m pip install clingo==5.8.0
+          python tools/python-generator/test_reasoning_model.py
+          python tools/python-generator/reasoning_model.py
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
