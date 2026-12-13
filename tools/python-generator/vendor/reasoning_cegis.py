@@ -37,7 +37,7 @@ def breadth_first(root, key, goal, successors, initial_memory=None,
                 visited=len(parent),expanded=expanded)
 
 class CandidateStream:
-    """Multi-shot ASP. Exact assignment exclusion, no unproved generalization.
+    """Multi-shot ASP. Exact exclusion or caller-certified partial assignment.
 
     One finite ground domain. All atoms of the listed predicates are part
     of the model identity, including negative literals. Exclusion is local
@@ -73,13 +73,18 @@ class CandidateStream:
         self.pending=tuple(a if a in true else "not "+a for a in self.atoms)
         return shown
 
-    def record(self, verdict):
+    def record(self, verdict, literals=None):
         if self.pending is None or verdict not in ("rejected","accepted","deferred"):
             raise ValueError("invalid candidate verdict")
+        selected=self.pending if literals is None else tuple(literals)
+        if literals is not None and (verdict!="rejected" or not selected or
+                len(set(selected))!=len(selected) or not set(selected)<=set(self.pending)):
+            raise ValueError("partial exclusion must match a rejected model")
+        # The caller must certify all completions of a partial assignment.
         self.count+=1
         name=f"exclude_{self.count}"
         # Deferred = skip for this sampling run only, not learned infeasibility.
-        clause=":- "+", ".join(self.pending)+"." if self.pending else ":-."
+        clause=":- "+", ".join(selected)+"." if selected else ":-."
         self.ctl.add(name,[],clause)
         self.ctl.ground([(name,[])])
         self.pending=None
