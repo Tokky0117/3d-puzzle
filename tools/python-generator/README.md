@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.12（操作制限付き下界実験）
+# PC用 条件指定型ステージ生成 v0.13（実解上界実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -108,3 +108,9 @@ benchmark_witness_chain.py は同じ候補番号で誘導成功数と試行時�
 --search compact-access-astar-proof は従来の compact-astar-proof の緩和回転下界に、宝玉の現在層より下の回転禁止、固定非氷ブロックへの落下禁止、初期水球が存在しない場合の浮上禁止を反映する。実物理は変更しない。緩和グラフでの到達不能だけでは不採用にしない。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v12 --workers 2 --search compact-access-astar-proof --schedule fair
 [storage] transition_workers は1（既定）。別worktree・別出力フォルダを使用する。benchmark_access_bound.py は4×4完走と8×8・12×12の部分探索を比較する。大規模完走性能は別途検証。
+
+## v0.13（実解経路による上界）
+--search bounded-access-astar-proof は compact-access-astar-proof と同じ下界・圧縮方式に、誘導済みの実解経路による安全な上界を追加する。GameFactory v0.9 が実際の合法遷移を再生して上界を検証する。f=g+h が解長を超える状態のみ省略し、等しい状態は全最短解証明のため残す。解経路のない候補は上界なしで探索する。
+TOML [stage] の construction = "witness-chain" と併用できる。誘導結果を prepared.json に保存し、公平スケジュールでの再計算を省く。旧版とのDB互換性はない。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v13 --workers 2 --search bounded-access-astar-proof --schedule fair
+[storage] transition_workers は1（既定）。benchmark_upper_witness.py は同一候補で上界の有無を比較する。実解の上界が長い場合は削減効果が小さいことがある。再生検証にも処理時間が必要で、大規模完走時間は保証しない。
