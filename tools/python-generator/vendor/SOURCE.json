@@ -18,6 +18,13 @@
         "disk_proof.py",
         "transition_pool.py"
       ]
+    },
+    {
+      "version": "v0.8",
+      "commit": "26399c95ff8e236c031628aa6b956c2320c0828d",
+      "files": [
+        "disk_astar_proof.py"
+      ]
     }
   ]
 }
