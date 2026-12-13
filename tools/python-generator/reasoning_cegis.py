@@ -6,6 +6,7 @@ not certified by an event-only proof. Production search is unchanged.
 """
 import json
 import time
+from copy import deepcopy
 from collections import Counter
 from pathlib import Path
 from natural_rules import initial, actions, apply, key, pos, cave, DIRS, UnstableStart
@@ -80,6 +81,25 @@ def rise_monitor(trace):
             return True
     return False
 
+def blocker_moves(good,bad,kind):
+    """Same target move becomes legal after removing only blocking actors."""
+    if bad["clear"] or bad["failed"]: return ()
+    if kind=="waters" and bad.get("heldBy") is not None: return ()
+    repaired=deepcopy(bad)
+    removed={pos(o) for o in bad[kind]}
+    repaired[kind]=[]
+    bad_actions=list(actions(bad))
+    repaired_actions=list(actions(repaired))
+    result=[]
+    for a in actions(good):
+        if a["kind"]!="move" or a in bad_actions or a not in repaired_actions: continue
+        z,i=a["z"],a["i"]
+        if i>=len(bad["layers"][z]["blocks"]): continue
+        if good["layers"][z]["blocks"][i]!=bad["layers"][z]["blocks"][i]: continue
+        cells=entered(good,a)&removed
+        if cells: result.append((z,i,a["d"],tuple(sorted(cells))))
+    return tuple(result)
+
 def rock_monitor(s,a,child,memory):
     # Strict observed pattern: one preparation move, same rotation with
     # and without prep, then an actual move into a cell blocked by rock.
@@ -91,24 +111,63 @@ def rock_monitor(s,a,child,memory):
             bad,_=apply(prior,a)
             if not bad["clear"] and not bad["failed"]:
                 blocked=tuple(sorted({pos(o) for o in bad["stones"]}-{pos(o) for o in child["stones"]}))
-    # Require the same target piece and same coordinates in the comparator;
-    # prep must have moved a different piece. Store candidate cells only
-    # when the target block geometry itself agrees.
     if blocked:
-        candidates=[]
-        for move in actions(child):
-            if move["kind"]!="move" or move in actions(bad): continue
-            z,i=move["z"],move["i"]
-            if i>=len(bad["layers"][z]["blocks"]): continue
-            if child["layers"][z]["blocks"][i]!=bad["layers"][z]["blocks"][i]: continue
-            candidates.append((z,i,move["d"],tuple(sorted(entered(child,move)&set(blocked)))))
-        blocked=tuple(c for c in candidates if c[3])
+        blocked=blocker_moves(child,bad,"stones")
     # Pending items are specific legal moves, not just cells.
     used=a["kind"]=="move" and any((a["z"],a["i"],a["d"])==item[:3] for item in pending)
     next_previous=json.dumps(s,sort_keys=True,separators=(",",":")) if a["kind"]=="move" else None
     return (next_previous,blocked),used
 
-def certify(stage,family,cap=2500):
+def freeze_monitor(s,a,child,ev,trace,memory):
+    """Local control: replace the single trigger ice with ordinary fixed
+    wood, replay the same actions, require water to block the target move.
+    No modified physics or assumed treasure stopping effect.
+    """
+    from reasoning_observation import ice_cells
+    previous,pending,frozen=memory or (None,(),())
+    used=a["kind"]=="move" and any((a["z"],a["i"],a["d"])==item[:3] for item in pending)
+    next_memory=(None,(),())
+    if previous is not None and a["kind"]=="rotate":
+        bad=json.loads(previous)
+        if a in actions(bad):
+            bad,_=apply(bad,a)
+            cells=tuple(sorted(rotate_cell(q,s["n"],a) for q in frozen))
+            if cells and set(cells)<=ice_cells(child):
+                next_memory=(None,blocker_moves(child,bad,"waters"),())
+    if "freeze" in ev and len(ice_cells(s))==1 and s.get("heldBy") is None:
+        control=deepcopy(s)
+        for layer in control["layers"]:
+            for block in layer["blocks"]:
+                if block.get("ice"): block["ice"]=False
+        if a in actions(control):
+            bad,_=apply(control,a)
+            cells=tuple(sorted(f["cell"] for t in trace[1:] for f in t["facts"] if f["kind"]=="frozen"))
+            if cells and set(cells)<=ice_cells(child) and not bad["clear"] and not bad["failed"]:
+                next_memory=(json.dumps(bad,sort_keys=True,separators=(",",":")),(),cells)
+    return next_memory,used
+
+def monitor(family,s,a,child,ev,tr,m):
+    if family in VACANCY: return vacancy_monitor(family,s,a,tr,m)
+    if family=="rise-around": return None,rise_monitor(tr)
+    if family=="rock-control": return rock_monitor(s,a,child,m)
+    if family=="freeze-control": return freeze_monitor(s,a,child,ev,tr,m)
+    raise ValueError(family)
+
+def initial_memory(family):
+    return frozenset() if family in VACANCY else None
+
+def replay_avoid(root,family,path,d):
+    if len(path)!=d: return False
+    s=root;m=initial_memory(family)
+    for a in path:
+        if a not in actions(s): return False
+        child,ev,tr=transition(s,a)
+        m,used=monitor(family,s,a,child,ev,tr,m)
+        if used or child["failed"]: return False
+        s=child
+    return s["clear"]
+
+def certify(stage,family,cap=2500,counterexamples=()):
     try: root=initial(stage)
     except (ValueError,UnstableStart): return dict(status="invalid-stage")
     def plain(s,m):
@@ -119,28 +178,22 @@ def certify(stage,family,cap=2500):
     if normal["status"]!="solved":
         return dict(status=normal["status"],normal=normal)
     d=normal["depth"]
+    for path in counterexamples:
+        if replay_avoid(root,family,path,d):
+            return dict(status="counterexample",normal=normal,
+                        avoid=dict(status="solved",path=path,depth=d,expanded=0,visited=0),
+                        reused=True)
     def avoid(s,m):
         for a in actions(s):
             child,ev,tr=transition(s,a)
             if child["failed"]: continue
-            if family in VACANCY:
-                nxt,used=vacancy_monitor(family,s,a,tr,m)
-            elif family=="rise-around":
-                nxt,used=None,rise_monitor(tr)
-            elif family=="rock-control":
-                nxt,used=rock_monitor(s,a,child,m)
-            elif family=="freeze-control":
-                nxt,used=None,"freeze" in ev
-            else: raise ValueError(family)
+            nxt,used=monitor(family,s,a,child,ev,tr,m)
             if not used: yield a,child,nxt
-    memory=frozenset() if family in VACANCY else None
-    counter=breadth_first(root,key,lambda s:s["clear"],avoid,memory,max_depth=d,max_states=cap)
+    counter=breadth_first(root,key,lambda s:s["clear"],avoid,initial_memory(family),max_depth=d,max_states=cap)
     if counter["status"]=="incomplete":
         return dict(status="incomplete",normal=normal,avoid=counter)
     if counter["status"]=="solved":
         return dict(status="counterexample",normal=normal,avoid=counter)
-    if family=="freeze-control":
-        return dict(status="freeze-event-only",normal=normal,avoid=counter)
     if family=="rise-around":
         def no_rise(s,m):
             for a in actions(s):
@@ -162,7 +215,7 @@ def certify(stage,family,cap=2500):
         return dict(status="effect-certified",normal=normal,avoid=counter,alternative=alternative)
     return dict(status="effect-certified",normal=normal,avoid=counter)
 
-def run(output,n=4,budget=24,maxfixed=2,cap=2500):
+def run(output,n=4,budget=24,maxfixed=2,cap=2500,reuse=False):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     if any(output.iterdir()): raise ValueError("use empty output")
     summary=[]
@@ -171,7 +224,7 @@ def run(output,n=4,budget=24,maxfixed=2,cap=2500):
         depth,source=program(family,n,maxfixed)
         stream=CandidateStream(source,dict(n=n,depth=depth,maxfixed=maxfixed),
                                {("at",4),("h",4),("fixed",3),("wall",1)})
-        rows=[]; counts=Counter(); exhausted=False
+        rows=[]; counts=Counter(); exhausted=False; cache=[]; known=set()
         for i in range(budget):
             model=stream.next()
             if model is None:
@@ -179,7 +232,12 @@ def run(output,n=4,budget=24,maxfixed=2,cap=2500):
             stage,target=decode(model,n,depth,family)
             local=replay(stage,target,family)
             if local["status"] in ("local-effect-verified","partial-effect-verified"):
-                proof=certify(stage,family,cap)
+                proof=certify(stage,family,cap,cache if reuse else ())
+                if proof["status"]=="counterexample":
+                    path=proof["avoid"]["path"]
+                    token=json.dumps(path,sort_keys=True)
+                    if token not in known:
+                        known.add(token);cache.append(path)
             else:
                 proof=dict(status="template-mismatch")
             status=proof["status"]
@@ -190,7 +248,8 @@ def run(output,n=4,budget=24,maxfixed=2,cap=2500):
             rows.append(dict(stage=stage,target=target,local=local,proof=proof,
                              verdict=verdict,exact_assignment_exclusion=clause))
         row=dict(family=family,counts=dict(counts),total=len(rows),domain_exhausted=exhausted,
-                 seconds=round(time.perf_counter()-started,4),
+                 seconds=round(time.perf_counter()-started,4),reuse=reuse,
+                 reused=sum(bool(r["proof"].get("reused")) for r in rows),
                  normal_expanded=sum(r["proof"].get("normal",{}).get("expanded",0) for r in rows),
                  avoid_expanded=sum(r["proof"].get("avoid",{}).get("expanded",0) for r in rows))
         (output/(family+".json")).write_text(json.dumps(dict(summary=row,rows=rows),indent=2),encoding="utf-8")
@@ -207,6 +266,7 @@ if __name__=="__main__":
     p.add_argument("--budget",type=int,default=24)
     p.add_argument("--max-fixed",type=int,default=2)
     p.add_argument("--state-cap",type=int,default=2500)
+    p.add_argument("--reuse",action="store_true")
     a=p.parse_args()
     if min(a.budget,a.state_cap)<1:p.error("positive experimental budgets")
-    run(a.output,a.size,a.budget,a.max_fixed,a.state_cap)
+    run(a.output,a.size,a.budget,a.max_fixed,a.state_cap,a.reuse)

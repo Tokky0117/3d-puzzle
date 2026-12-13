@@ -43,7 +43,8 @@ jobs:
           python tools/python-generator/test_reasoning_spatial.py
           python tools/python-generator/reasoning_spatial.py --output "$RUNNER_TEMP/reasoning-spatial" --budget 40
           python tools/python-generator/test_reasoning_cegis.py
-          python tools/python-generator/reasoning_cegis.py --output "$RUNNER_TEMP/reasoning-cegis" --budget 24 --state-cap 2500
+          python tools/python-generator/test_reasoning_generalization.py
+          python tools/python-generator/benchmark_reasoning_reuse.py --output "$RUNNER_TEMP/reasoning-cegis" --budget 24 --state-cap 2500
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
