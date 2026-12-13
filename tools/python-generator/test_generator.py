@@ -670,6 +670,52 @@ class EngineTests(unittest.TestCase):
         self.assertGreater(found,0)
         self.assertEqual(prepare_candidate(c,0),(candidate(c,0),None))
 
+    def test_shortened_upper_witness(self):
+        import generate as engine
+        from witness_shortening import trace,shorten,remove_loops
+        from root_codec import RootCodec,CODEC_ID
+        from natural_rules import labeled_successors
+        from search_adapter import RelaxedRotations
+        from vendor.disk_astar_proof import solve as shared_astar
+        from unittest.mock import patch
+        self.assertEqual(remove_loops(["a","b","c","d"],[0,1,0,2,3]),["c","d"])
+        self.assertEqual(remove_loops(["a","b","c","d","e"],[0,1,2,1,0,3]),["e"])
+        c=load_config(HERE/"example.toml")
+        c["construction"]="witness-targeted"
+        found=0
+        for i in range(1,40,2):
+            stage,w=engine.prepare_candidate(c,i)
+            if w is None:
+                continue
+            short=shorten(stage,w)
+            self.assertLessEqual(len(short),len(w))
+            self.assertEqual(short,shorten(stage,w))
+            self.assertTrue(trace(stage,short)[-1]["clear"])
+            root=initial(stage)
+            codec=RootCodec(root)
+            args=dict(signature="short",key=codec.key,state_pack=codec.pack,
+                      state_unpack=codec.unpack,codec_id=CODEC_ID,
+                      goal=lambda s:s["clear"],successors=labeled_successors,
+                      heuristic=RelaxedRotations(root,access_aware=True),
+                      required_events=["ice-break","wind"])
+            with tempfile.TemporaryDirectory() as d:
+                p=Path(d)
+                a=shared_astar(p/"a.sqlite",root,upper_witness=w,**args)
+                b=shared_astar(p/"b.sqlite",root,upper_witness=short,**args)
+                self.assertEqual(a["status"],b["status"])
+                self.assertEqual(len(a["path"]),len(b["path"]))
+                self.assertEqual(a["avoidable_events"],b["avoidable_events"])
+                self.assertLessEqual(b["visited"],a["visited"])
+                with patch.object(engine,"shorten",wraps=shorten) as f:
+                    self.assertEqual(engine.prepared_upper(stage,w,p/"cache","one"),short)
+                    self.assertEqual(engine.prepared_upper(stage,w,p/"cache","one"),short)
+                    self.assertEqual(f.call_count,1)
+                    with self.assertRaises(ValueError):
+                        engine.prepared_upper(stage,w,p/"cache","two")
+            found+=1
+        self.assertGreater(found,0)
+        self.assertIsNone(shorten(None,None))
+
     def test_targeted_witness(self):
         from generate import prepare_candidate
         from witness_generation import replay,guide_chain
