@@ -145,6 +145,56 @@ class EngineTests(unittest.TestCase):
                     self.assertEqual(s["clear"],case["search"]["status"]=="solved",case["name"])
                     for proof in case["proofs"]:
                         self.assertEqual(search(proof["event"],proof["maxMoves"])["status"],proof["without"]["status"])
+    def test_shared_proof(self):
+        from board_codec import binary_key,pack_state,unpack_state,CODEC_ID
+        from vendor.disk_proof import solve as shared
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        for case in data:
+            if case["name"] not in ("rotation","covered goal","ice-0","freeze-wind-0","cave-stone-0","rise-0","gated-elbow-3-0"):
+                continue
+            root=initial(case["stage"])
+            required=[p["event"] for p in case["proofs"]]
+            # Also test avoidable events, not only already-certified ones.
+            required=list(dict.fromkeys(required+["ice-break","wind"]))
+            def labeled(s):
+                for a in actions(s):
+                    child,events=apply(s,a)
+                    if not child["failed"]:
+                        yield a,child,events
+            with tempfile.TemporaryDirectory() as d:
+                folder=Path(d)
+                result=shared(folder/"shared.sqlite",root,signature=case["name"],
+                    key=binary_key,goal=lambda s:s["clear"],successors=labeled,
+                    required_events=required,state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
+                self.assertEqual(result["status"],case["search"]["status"],case["name"])
+                if result["status"]!="solved": continue
+                shortest=len(case["path"])
+                self.assertEqual(len(result["path"]),shortest,case["name"])
+                s=root
+                for a in result["path"]: s,_=apply(s,a)
+                self.assertTrue(s["clear"])
+                for i,event in enumerate(required):
+                    without=solve(folder/(str(i)+".sqlite"),root,signature=event,
+                        key=key,goal=lambda s:s["clear"],successors=lambda s:successors(s,event),
+                        max_depth=shortest,record_path=False)
+                    self.assertEqual(event in result["avoidable_events"],
+                                     without["status"]=="solved",case["name"]+":"+event)
+
+    def test_shared_generation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="binary-proof"
+            folder=Path(d)/"shared"
+            result=generate(c,folder)
+            self.assertEqual(len(result["accepted"]),1)
+            self.assertEqual(result,generate(c,folder))
+            report=json.loads((folder/"stage-0001.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["search"]["avoidable_events"],[])
+            self.assertTrue(report["proofs"])
+            for proof in report["proofs"]:
+                self.assertEqual(proof["without"]["method"],"shared-shortest-prefix")
+            self.assertFalse(any((folder/"work").glob("**/*.sqlite")))
+
     def test_relaxed_rotation_lower_bound(self):
         from search_adapter import RelaxedRotations,canonical_key
         from vendor.disk_astar import solve as astar
