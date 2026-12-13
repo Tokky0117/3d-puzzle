@@ -154,3 +154,7 @@ benchmark_scale_completion.py --output <測定用フォルダ> は疎な既知�
     node tools/pc-solver/evaluate-generated.mjs comparison-8x8-v20/optimized-stage.json --verify-certificate
 JSの独立監査には別の検証用予算があり、大規模では監査未完了になり得る。通常生成の完全探索には固定上限を加えない。
 v0.19の疎な10×10の氷必然性の想定を修正。benchmark_scale_completion.py の通常密度測定は --dense-seconds を明示した場合だけ実施する。通常密度8×8の完走を意味しない。
+
+## v0.21（短い実解による厳密な事前不採用判定）
+shortened-bounded-astar-proof では短縮経路を一度再生し、最低手数より短い合法なクリアが存在する場合のみ too-short として探索DBを作らず次の候補へ進む。最低手数と同じ長さでは不採用にしない。経路未発見の場合も完全探索する。既存の最短性・必然性証明を維持する。
+初期版8×8が完了するまでは旧探索環境を維持し、v0.21をPC側に適用しない。通常密度の新旧比較は初期版の完了後に別worktree・別出力で行う。
