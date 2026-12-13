@@ -124,3 +124,8 @@ TOML [stage] の construction = "witness-chain" と併用できる。誘導結�
 --schedule adaptive は保留数に応じて候補追加の間隔を調整し、各ラウンド上位約25%の候補に2倍の探索枠を割り当てる。全保留候補は各ラウンド少なくとも基本枠を得る。候補数上限ではなく、順位による不採用は行わない。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v15 --workers 2 --search fast-bounded-astar-proof --schedule adaptive
 別worktree・別出力を使用する。既存 fair と serial も選択可能。benchmark_adaptive_schedule.py は全候補が未完了の合成モデルを比較するもので、実盤面の完走時間やディスク容量の測定ではない。上位候補の優先度が実際の探索費用や合格確率と一致する保証はない。
+
+## v0.16（同時証明A*の候補内並列）
+共有証明BFSに加え、すべての共有証明A*モードで [storage] transition_workers = 2 などを指定可能。既定1。GameFactory v0.11が同一(f,g)の最大16状態の物理遷移を先行計算し、結果は正確な優先度順で採用する。置換された状態IDの先行結果は破棄。SQLiteは親プロセスのみが更新する。従来の再開・必然性証明・実解上界を維持する。
+    py tools/python-generator/generate.py tools/python-generator/custom.toml --output generation-8x8-v16 --search fast-bounded-astar-proof --schedule adaptive
+候補並列と併用する場合はプロセス数・RAMに注意する。benchmark_parallel_astar.py で1、2、4プロセスの実測を比較する。先行計算が無駄になる場合や転送が遅い場合もあるため、高速化を保証しない。旧DBを再開せず別worktree・別出力を使う。
