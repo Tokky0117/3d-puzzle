@@ -12,7 +12,8 @@ from pathlib import Path
 from .disk_bfs import encode,pack,unpack
 
 def solve(path,root,*,signature,key,goal,successors,heuristic,max_depth=None,
-          batch_size=128,progress=None,record_path=True):
+          batch_size=128,progress=None,record_path=True,
+          state_pack=pack,state_unpack=unpack,codec_id='json-zlib-v1'):
     if max_depth is not None and (type(max_depth) is not int or max_depth<0):
         raise ValueError("invalid depth bound")
     if type(batch_size) is not int or batch_size<1: raise ValueError("invalid batch size")
@@ -26,7 +27,7 @@ def solve(path,root,*,signature,key,goal,successors,heuristic,max_depth=None,
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
     identity=encode(dict(format="astar-1",signature=signature,root=root,
                          max_depth=max_depth,record_path=record_path,
-                         zlib=zlib.ZLIB_RUNTIME_VERSION))
+                         zlib=zlib.ZLIB_RUNTIME_VERSION,state_codec=codec_id))
     db=sqlite3.connect(path,timeout=30)
     try:
         db.execute("PRAGMA journal_mode=WAL")
@@ -58,7 +59,7 @@ def solve(path,root,*,signature,key,goal,successors,heuristic,max_depth=None,
             row=db.execute("SELECT identity FROM meta WHERE id=1").fetchone()
             if row is None:
                 db.execute("INSERT INTO best VALUES(?,0,1)",(token(root),))
-                db.execute("INSERT INTO frontier VALUES(1,?,0,?)",(estimate(root),pack(root)))
+                db.execute("INSERT INTO frontier VALUES(1,?,0,?)",(estimate(root),state_pack(root)))
                 if record_path: db.execute("INSERT INTO links VALUES(1,NULL,NULL)")
                 db.execute("INSERT INTO meta VALUES(1,?,'running',NULL,0,1,2)",(identity,))
             elif row[0]!=identity: raise ValueError("checkpoint belongs to a different search")
@@ -74,7 +75,7 @@ def solve(path,root,*,signature,key,goal,successors,heuristic,max_depth=None,
                         status="unsolvable" if max_depth is None else "no-solution-within-depth"
                         break
                     node_id,f,g,blob=row
-                    state=unpack(blob)
+                    state=state_unpack(blob)
                     if goal(state):
                         status,goal_id="solved",node_id
                         break
@@ -92,7 +93,7 @@ def solve(path,root,*,signature,key,goal,successors,heuristic,max_depth=None,
                             else:
                                 db.execute("INSERT INTO best VALUES(?,?,?)",(k,ng,next_id))
                                 visited+=1
-                            db.execute("INSERT INTO frontier VALUES(?,?,?,?)",(next_id,nf,ng,pack(child)))
+                            db.execute("INSERT INTO frontier VALUES(?,?,?,?)",(next_id,nf,ng,state_pack(child)))
                             if record_path:
                                 db.execute("INSERT INTO links VALUES(?,?,?)",(next_id,node_id,encode(action)))
                             next_id+=1

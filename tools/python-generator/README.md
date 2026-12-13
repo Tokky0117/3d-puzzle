@@ -68,3 +68,9 @@ SSD空き容量とRAMに応じ、初めは2ワーカー以下を推奨する。�
 各ラウンドですべての保留候補を一度ずつ優先順位順に探索。約4096展開（--slice-expansions）ごとにコミット済みのDBを保留し、次の候補へ移る。1バッチの粒度で切り替えるので厳密な状態数/時間上限ではない。保留候補は次ラウンドで必ず再探索する。run.json に schedule.round/pending/queue/paused_slices を記録。通常探索と必須性証明の確定結果を再利用。
     py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v04 --workers 2 --search astar --schedule fair
 設定、探索モード、切替設定、ワーカー数、実装は再開時に固定。旧出力は非互換。目標達成時は既定で保留DBも削除する。中断時は保存。保留候補が無制限に増えうるため、SSD使用量はむしろ増える場合がある。順位付けは経験的で、生成時間短縮は保証しない。容量監視・候補内並列は今後の課題。
+
+## v0.5（資源監視とバイナリ盤面）
+SSDの空き20GiB、利用可能物理RAM 1024MiBを既定予約量として監視する。下回ると終了コード75で一時停止し、探索DBを保持する。--min-free-gib と --min-available-mib で変更でき、0は当該監視を無効化する。予約量は実行時設定であり、再開時の変更は可能（盤面・探索設定は変更不可）。Windows/LinuxのRAM監視を実装。他OS等でRAM取得不能なら通知する。各コミット後等に約1秒間隔で確認するため急激な消費を完全には防げない。並列親も監視し、ワーカーが保留したら他ワーカーを終了する。
+--search binary-bfs / binary-astar はブロック座標・属性をバイト列にした可逆キーと、実際のブロック順序を保持する可逆キューを使用する。他のJSON情報は保持し、未知属性を持つブロックは完全JSONへフォールバックする。既存JSONモードは比較基準として維持。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v05 --workers 2 --search binary-astar --schedule fair
+旧版DB非互換。容量監視は資源不足時の停止であって検索打切りや不採用ではない。保留候補を自動削除したり、OSのメモリを強制解放したりはしない。実機と大規模生成性能は別途検証する。

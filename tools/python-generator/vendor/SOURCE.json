@@ -1,12 +1,13 @@
 {
   "repository": "Tokky0117/GameFactory",
-  "commit": "9632761c2ceddc03eaf8e1c443547fda716c6ec1",
-  "version": "v0.4",
+  "commit": "805a53307a0a76964b947b22eb5f3ca571561b5c",
+  "version": "v0.5",
   "files": [
     "disk_bfs.py",
     "disk_astar.py",
     "move_resolution.py",
     "worker_group.py",
-    "fair_schedule.py"
+    "fair_schedule.py",
+    "resource_guard.py"
   ]
 }

@@ -67,12 +67,12 @@ class EngineTests(unittest.TestCase):
             # immutable input; then resume the same parallel run.
             with patch("vendor.worker_group._pause",side_effect=KeyboardInterrupt):
                 with self.assertRaises(KeyboardInterrupt):
-                    parallel(p,folder,2)
-            report=parallel(p,folder,2)
+                    parallel(p,folder,2,min_free_gib=0,min_available_mib=0)
+            report=parallel(p,folder,2,min_free_gib=0,min_available_mib=0)
             self.assertEqual(len(report["accepted"]),2)
             self.assertEqual(len({r["stage_id"] for r in report["accepted"]}),2)
-            self.assertEqual(report,parallel(p,folder,2))
-            with self.assertRaises(ValueError): parallel(p,folder,3)
+            self.assertEqual(report,parallel(p,folder,2,min_free_gib=0,min_available_mib=0))
+            with self.assertRaises(ValueError): parallel(p,folder,3,min_free_gib=0,min_available_mib=0)
             for r in report["accepted"]:
                 record=json.loads((folder/r["file"]).read_text(encoding="utf-8"))
                 self.assertEqual(record["candidate"]%2,r["worker"])
@@ -81,7 +81,7 @@ class EngineTests(unittest.TestCase):
                 self.assertTrue(state["clear"])
             self.assertFalse(any((folder/"workers").glob("**/*.sqlite")))
             fast=Path(d)/"astar-parallel"
-            result=parallel(p,fast,2,"astar")
+            result=parallel(p,fast,2,"astar",min_free_gib=0,min_available_mib=0)
             self.assertEqual(len(result["accepted"]),2)
             for r in result["accepted"]:
                 record=json.loads((fast/r["file"]).read_text(encoding="utf-8"))
@@ -89,9 +89,9 @@ class EngineTests(unittest.TestCase):
                 state=initial(record["stage"])
                 for a in record["path"]: state,_=apply(state,a)
                 self.assertTrue(state["clear"])
-            with self.assertRaises(ValueError): parallel(p,fast,2,"bfs")
+            with self.assertRaises(ValueError): parallel(p,fast,2,"bfs",min_free_gib=0,min_available_mib=0)
             fair=Path(d)/"fair-parallel"
-            result=parallel(p,fair,2,"astar","fair",2,2)
+            result=parallel(p,fair,2,"astar","fair",2,2,min_free_gib=0,min_available_mib=0)
             self.assertEqual(len(result["accepted"]),2)
             for r in result["accepted"]:
                 record=json.loads((fair/r["file"]).read_text(encoding="utf-8"))
@@ -100,6 +100,7 @@ class EngineTests(unittest.TestCase):
             self.assertFalse(any((fair/"workers").glob("**/*.sqlite")))
     def test_optimized_search(self):
         from search_adapter import canonical_key,RelaxedRotations
+        from board_codec import binary_key,pack_state,unpack_state,CODEC_ID
         from vendor.disk_astar import solve as astar
         data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
         for case in data:
@@ -128,12 +129,14 @@ class EngineTests(unittest.TestCase):
                 self.assertTrue(s["clear"],case["name"])
                 self.assertEqual(h(s),0,case["name"])
             with tempfile.TemporaryDirectory() as d:
-                for mode in ("canonical-bfs","astar"):
+                for mode in ("canonical-bfs","astar","binary-bfs","binary-astar"):
                     def search(event=None,depth=None):
                         args=dict(signature=case["name"]+str(event)+mode,key=canonical_key,goal=lambda s:s["clear"],
                                   successors=lambda s:successors(s,event),max_depth=depth,record_path=event is None)
+                        if mode.startswith("binary-"):
+                            args.update(key=binary_key,state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
                         db=Path(d)/(mode+str(event)+".sqlite")
-                        return astar(db,root,heuristic=h,**args) if mode=="astar" else solve(db,root,**args)
+                        return astar(db,root,heuristic=h,**args) if mode.endswith("astar") else solve(db,root,**args)
                     actual=search()
                     self.assertEqual(actual["status"],case["search"]["status"])
                     self.assertEqual(len(actual["path"]),len(case["path"]))
@@ -214,6 +217,56 @@ class EngineTests(unittest.TestCase):
                     self.assertIsNone(status)
                     self.assertTrue(rank)
         self.assertGreater(rejected,0)
+
+    def test_binary_board_codec(self):
+        from board_codec import binary_key,pack_state,unpack_state
+        from search_adapter import canonical_key
+        import copy
+        data=json.loads(subprocess.check_output(["node",str(HERE/"parity.mjs")],encoding="utf-8"))
+        forward={}; backward={}
+        def check(s):
+            self.assertEqual(unpack_state(pack_state(s)),s)
+            a,b=canonical_key(s),binary_key(s)
+            self.assertEqual(forward.setdefault(a,b),b)
+            self.assertEqual(backward.setdefault(b,a),a)
+            other=copy.deepcopy(s)
+            for l in other["layers"]:
+                l["blocks"].reverse()
+                for block in l["blocks"]: block["cells"].reverse()
+            self.assertEqual(binary_key(s),binary_key(other))
+        for case in data:
+            for step in case["steps"]:
+                check(step["state"])
+                for edge in step["actions"]: check(edge["state"])
+        root=initial(candidate(load_config(HERE/"example.toml"),0))
+        extended=copy.deepcopy(root)
+        extended["layers"][0]["blocks"][0]["extra"]="custom"
+        check(extended)
+        self.assertNotEqual(binary_key(extended),binary_key(root))
+
+    def test_resource_pause_resume(self):
+        from vendor.resource_guard import ResourcePause
+        from unittest.mock import patch
+        from generate import make_guard
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"out"
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="binary-astar"
+            guard=make_guard(p,0,0)
+            original=guard.check
+            calls=[]
+            def pause(force=False):
+                calls.append(force)
+                if len(calls)==4: raise ResourcePause("test low disk")
+                original(force)
+            with patch.object(guard,"check",side_effect=pause):
+                with self.assertRaises(ResourcePause): generate(c,p,guard)
+            self.assertTrue(any((p/"work").glob("**/*.sqlite")))
+            run=generate(c,p,make_guard(p,0,0))
+            self.assertEqual(len(run["accepted"]),1)
+            report=json.loads((p/"stage-0001.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["shortest"],6)
+            self.assertEqual(run,generate(c,p,make_guard(p,0,0)))
 
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")

@@ -8,8 +8,9 @@ import json
 import sys
 from pathlib import Path
 import shutil
-from generate import HERE, atomic_json, digest, exclusive_output, load_config, rule_version, schedule_config
-from vendor.worker_group import run_workers
+from generate import HERE, atomic_json, digest, exclusive_output, load_config, rule_version, schedule_config, SEARCH_MODES, add_resource_options, make_guard
+from vendor.worker_group import run_workers, WorkerPaused
+from vendor.resource_guard import ResourcePause, RESOURCE_PAUSE_EXIT
 
 def collect(folder,manifest,run,workers):
     ids={r["stage_id"] for r in run["accepted"]}
@@ -35,16 +36,18 @@ def collect(folder,manifest,run,workers):
             print("parallel accepted",len(run["accepted"]),"/",run["config"]["count"],
                   "candidate",record["candidate"],flush=True)
 
-def parallel(conditions,folder,workers,search='bfs',schedule='serial',quantum=4096,admit=2):
+def parallel(conditions,folder,workers,search='bfs',schedule='serial',quantum=4096,admit=2,
+             min_free_gib=20,min_available_mib=1024):
     if type(workers) is not int or workers<1: raise ValueError("workers must be positive")
     conditions=Path(conditions).resolve(); folder=Path(folder).resolve()
     c=load_config(conditions)
-    if search not in ("bfs","canonical-bfs","astar"): raise ValueError("invalid search mode")
+    if search not in SEARCH_MODES: raise ValueError("invalid search mode")
     config=schedule_config({**c,**({"search_mode":search} if search!="bfs" else {})},schedule,quantum,admit)
     implementation={**rule_version(),"parallel.py":digest((HERE/"parallel.py").read_text(encoding="utf-8"))}
     identity=digest(dict(config=config,implementation=implementation,workers=workers,
                          python=list(sys.version_info[:2])))
     with exclusive_output(folder):
+        guard=make_guard(folder,min_free_gib,min_available_mib)
         manifest=folder/"parallel-run.json"
         if manifest.exists():
             run=json.loads(manifest.read_text(encoding="utf-8"))
@@ -68,10 +71,15 @@ def parallel(conditions,folder,workers,search='bfs',schedule='serial',quantum=40
         commands=[[sys.executable,str(HERE/"generate.py"),str(snapshot),
                    "--output",str(folder/"workers"/str(index)),
                    "--candidate-offset",str(index),"--candidate-stride",str(workers),"--search",search,
-                   "--schedule",schedule,"--slice-expansions",str(quantum),"--admit-candidates",str(admit)]
+                   "--schedule",schedule,"--slice-expansions",str(quantum),"--admit-candidates",str(admit),
+                   "--min-free-gib",str(min_free_gib),"--min-available-mib",str(min_available_mib)]
                   for index in range(workers)]
-        run_workers(commands,collect=lambda:collect(folder,manifest,run,workers),
-                    done=lambda:len(run["accepted"])>=c["count"])
+        def collect_checked():
+            collect(folder,manifest,run,workers)
+            if len(run["accepted"])<c["count"]: guard.check()
+        run_workers(commands,collect=collect_checked,
+                    done=lambda:len(run["accepted"])>=c["count"],
+                    paused_exit_codes=(RESOURCE_PAUSE_EXIT,))
         if len(run["accepted"])==c["count"] and not c["keep_search_databases"]:
             # Only delete after all child processes have exited. A lock
             # prevents deletion if an older orphan worker is still running.
@@ -86,14 +94,19 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("conditions",type=Path); p.add_argument("--output",type=Path,required=True)
     p.add_argument("--workers",type=int,default=2)
-    p.add_argument("--search",choices=("bfs","canonical-bfs","astar"),default="bfs")
+    p.add_argument("--search",choices=SEARCH_MODES,default="bfs")
     p.add_argument("--schedule",choices=("serial","fair"),default="serial")
     p.add_argument("--slice-expansions",type=int,default=4096)
     p.add_argument("--admit-candidates",type=int,default=2)
+    add_resource_options(p)
     a=p.parse_args()
     try:
-        parallel(a.conditions,a.output,a.workers,a.search,a.schedule,a.slice_expansions,a.admit_candidates)
+        parallel(a.conditions,a.output,a.workers,a.search,a.schedule,a.slice_expansions,a.admit_candidates,
+                 a.min_free_gib,a.min_available_mib)
         return 0
+    except (ResourcePause,WorkerPaused) as exc:
+        print("Paused:",exc,". Checkpoints retained; free resources and rerun.",file=sys.stderr,flush=True)
+        return RESOURCE_PAUSE_EXIT
     except KeyboardInterrupt:
         print("Interrupted. Run the same command to resume.",file=sys.stderr)
         return 130

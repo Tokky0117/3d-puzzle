@@ -21,7 +21,10 @@ def stop_workers(processes):
 def _pause(seconds):
     time.sleep(seconds)
 
-def run_workers(commands, *, collect, done, poll_seconds=0.5):
+class WorkerPaused(Exception):
+    """A worker requested a recoverable resource pause."""
+
+def run_workers(commands, *, collect, done, poll_seconds=0.5, paused_exit_codes=()):
     """Run disjoint workers until caller's criterion is met; always reap them.
     Each command must provide its own durable checkpoints. On Ctrl+C or
     worker error, preserve those checkpoints and propagate the interruption.
@@ -37,6 +40,8 @@ def run_workers(commands, *, collect, done, poll_seconds=0.5):
             collect()
             if done(): return
             codes=[p.poll() for p in processes]
+            if any(x is not None and x in paused_exit_codes for x in codes):
+                raise WorkerPaused('worker requested a resource pause; checkpoints retained')
             if any(x is not None and x!=0 for x in codes):
                 raise ValueError("worker stopped with error; checkpoints retained")
             if all(x is not None for x in codes):

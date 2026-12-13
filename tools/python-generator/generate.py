@@ -16,6 +16,8 @@ from vendor.disk_bfs import solve, encode
 from vendor.disk_astar import solve as astar
 from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
+from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
+from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -173,7 +175,7 @@ def candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -211,12 +213,13 @@ def exclusive_output(folder):
             try: yield
             finally: fcntl.flock(lock.fileno(),fcntl.LOCK_UN)
 
-def generate(c,folder):
+def generate(c,folder,guard=None):
     folder=Path(folder)
     with exclusive_output(folder):
-        return _generate(c,folder)
+        if guard is not None: guard.check(force=True)
+        return _generate(c,folder,guard)
 
-def _generate(c,folder):
+def _generate(c,folder,guard=None):
     identity=digest({"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2])})
     manifest=folder/"run.json"
     if manifest.exists():
@@ -240,10 +243,11 @@ def _generate(c,folder):
                           int(stale.name)<run["next_candidate"]) if fair else int(stale.name)<run["next_candidate"]
                 if obsolete: shutil.rmtree(stale)
     if fair:
-        return _generate_fair(c,folder,manifest,run,identity)
+        return _generate_fair(c,folder,manifest,run,identity,guard)
     while len(run["accepted"])<c["count"]:
         i=run["next_candidate"]
-        status,record=_evaluate_candidate(c,folder,run,i,identity)
+        if guard is not None: guard.check()
+        status,record=_evaluate_candidate(c,folder,run,i,identity,guard=guard)
         _record_completion(folder,run,status,record)
         run["next_candidate"]=i+c.get("candidate_stride",1)
         atomic_json(manifest,run)
@@ -251,7 +255,7 @@ def _generate(c,folder):
         print("candidate",i,status,"accepted",len(run["accepted"]),"/",c["count"],flush=True)
     return run
 
-def _evaluate_candidate(c,folder,run,i,identity,budget=None):
+def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None):
     stage=candidate(c,i); status="packing"; record=None
     work=folder/"work"/str(i)
     if stage is not None:
@@ -273,18 +277,22 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None):
                         now=time.monotonic()
                         if now-last>=5 or report["status"]!="running":
                             print("candidate",i,label,report,flush=True); last=now
+                        if report["status"]=="running" and guard is not None: guard.check()
                         if budget is not None: budget.progress(label,report)
                     dbpath=work/(label+".sqlite")
                     summary=work/(label+".result.json")
                     if summary.exists():
                         result=json.loads(summary.read_text(encoding="utf-8"))
                     else:
+                        if guard is not None: guard.check(force=True)
                         args=dict(signature={"run":identity,"candidate":i,"avoid":avoid},
-                            key=key if mode=="bfs" else canonical_key,
+                            key=key if mode=="bfs" else binary_key if mode.startswith("binary-") else canonical_key,
                             goal=lambda s:s["clear"],successors=lambda s:successors(s,avoid),
                             max_depth=depth,batch_size=c["transaction_batch"],progress=progress,
                             record_path=avoid is None)
-                        if mode=="astar":
+                        if mode.startswith("binary-"):
+                            args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
+                        if mode in ("astar","binary-astar"):
                             if heuristic is None: heuristic=RelaxedRotations(root)
                             result=astar(dbpath,root,heuristic=heuristic,**args)
                         else: result=solve(dbpath,root,**args)
@@ -337,9 +345,10 @@ def _screen_candidate(c,i):
     except UnstableStart: return (), "unstable"
     return candidate_priority(root,c)
 
-def _generate_fair(c,folder,manifest,run,identity):
+def _generate_fair(c,folder,manifest,run,identity,guard=None):
     s=run["schedule"]
     while len(run["accepted"])<c["count"]:
+        if guard is not None: guard.check()
         if not s["queue"]:
             rejected=open_round(s,admit=c["admit_candidates"],stride=c.get("candidate_stride",1),
                                 classify=lambda i:_screen_candidate(c,i))
@@ -355,7 +364,7 @@ def _generate_fair(c,folder,manifest,run,identity):
         i=s["queue"][0]
         budget=ExpansionSlice(c["slice_expansions"],c["transaction_batch"])
         try:
-            status,record=_evaluate_candidate(c,folder,run,i,identity,budget)
+            status,record=_evaluate_candidate(c,folder,run,i,identity,budget,guard)
         except SearchPaused:
             finish_turn(s,i,completed=False)
             atomic_json(manifest,run)
@@ -380,11 +389,24 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar")
+
+def add_resource_options(parser):
+    parser.add_argument("--min-free-gib",type=int,default=20,
+                        help="pause below this free SSD capacity in GiB; 0 disables")
+    parser.add_argument("--min-available-mib",type=int,default=1024,
+                        help="pause below this available physical RAM in MiB; 0 disables")
+
+def make_guard(folder,min_free_gib,min_available_mib):
+    return ResourceGuard(folder,min_free_bytes=min_free_gib*1024**3,
+                         min_available_bytes=min_available_mib*1024**2,
+                         notice=lambda message:print(message,file=sys.stderr,flush=True))
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("conditions",type=Path); parser.add_argument("--output",type=Path,default=Path("generation-output"))
     parser.add_argument("--check",action="store_true",help="validate and display exact cell targets without generation")
-    parser.add_argument("--search",choices=("bfs","canonical-bfs","astar"),default="bfs",
+    parser.add_argument("--search",choices=SEARCH_MODES,default="bfs",
                         help="exact search mode; new modes use equivalent block states")
     parser.add_argument("--schedule",choices=("serial","fair"),default="serial",
                         help="fair mode saves a slice and rotates through ranked candidates")
@@ -392,6 +414,7 @@ def main():
     parser.add_argument("--admit-candidates",type=int,default=2)
     parser.add_argument("--candidate-offset",type=int,default=0,help=argparse.SUPPRESS)
     parser.add_argument("--candidate-stride",type=int,default=1,help=argparse.SUPPRESS)
+    add_resource_options(parser)
     args=parser.parse_args()
     try:
         c=load_config(args.conditions)
@@ -402,8 +425,12 @@ def main():
         if args.search!="bfs": c["search_mode"]=args.search
         schedule_config(c,args.schedule,args.slice_expansions,args.admit_candidates)
         if args.check: print(json.dumps(c,ensure_ascii=False,indent=2)); return 0
-        generate(c,args.output)
+        guard=make_guard(args.output,args.min_free_gib,args.min_available_mib)
+        generate(c,args.output,guard)
         return 0
+    except ResourcePause as exc:
+        print("Paused:",exc,". Checkpoints retained; free resources and rerun.",file=sys.stderr,flush=True)
+        return RESOURCE_PAUSE_EXIT
     except KeyboardInterrupt:
         print("Interrupted. Run the same command to resume.",file=sys.stderr); return 130
     except (OSError,ValueError,KeyError,TypeError,sqlite3.Error) as exc:

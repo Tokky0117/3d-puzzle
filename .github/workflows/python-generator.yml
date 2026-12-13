@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -28,9 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python tools/python-generator/generate.py tools/python-generator/example.toml --check
+      - run: python tools/python-generator/generate.py tools/python-generator/example.toml --check --min-free-gib 0 --min-available-mib 0
       - run: python tools/python-generator/test_generator.py
-      - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example"
+      - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example" --min-free-gib 0 --min-available-mib 0
       - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json" --verify-certificate
       - name: Compare v0.1 and v0.2 on the same 8x8 candidate
         if: github.ref_name == 'python-generator-performance-work' && runner.os == 'Linux'
@@ -41,21 +41,29 @@ jobs:
       - name: Audit optimized search certificates
         if: github.ref_name == 'python-generator-search-v03' || github.ref_name == 'python-generator-schedule-v04'
         run: |
-          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-astar" --search astar
+          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-astar" --search astar --min-free-gib 0 --min-available-mib 0
           node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-astar/stage-0001.json" --verify-certificate
-          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-canonical" --search canonical-bfs
+          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-canonical" --search canonical-bfs --min-free-gib 0 --min-available-mib 0
           node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-canonical/stage-0001.json" --verify-certificate
       - name: Compare exact search modes
         if: github.ref_name == 'python-generator-search-v03' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_search.py --expanded 2048
       - name: Audit fair scheduling with exact A*
-        if: github.ref_name == 'python-generator-schedule-v04'
+        if: github.ref_name == 'python-generator-schedule-v04' || github.ref_name == 'python-generator-resources-v05'
         run: |
-          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-fair" --search astar --schedule fair --slice-expansions 64 --admit-candidates 2
+          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-fair" --search astar --schedule fair --slice-expansions 64 --admit-candidates 2 --min-free-gib 0 --min-available-mib 0
           node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-fair/stage-0001.json" --verify-certificate
       - name: Measure candidate screen on 8x8
         if: github.ref_name == 'python-generator-schedule-v04' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_schedule.py
+      - name: Audit binary A* and resource pause
+        if: github.ref_name == 'python-generator-resources-v05'
+        run: |
+          python tools/python-generator/parallel.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-binary" --search binary-astar --workers 2 --schedule fair --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-binary/stage-0001.json" --verify-certificate
+      - name: Compare binary and JSON storage
+        if: github.ref_name == 'python-generator-resources-v05' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_search.py --expanded 2048
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
