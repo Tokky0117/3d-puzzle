@@ -238,3 +238,116 @@ def guide_chain(stage, config, index):
                 seen={key(state)}
     # Preserve the previously available single-hole proposal as a fallback.
     return guide(stage,config,index)
+
+
+def can_drop(state):
+    """Nonbinding preference for a treasure cell with room in the next layer."""
+    z=state["ball"]["z"]
+    p=state["ball"]["p"]
+    if z==len(state["layers"])-1:
+        return True
+    below=state["layers"][z+1]
+    if any(p in b["cells"] and not b.get("ice") for b in below["blocks"]):
+        return False
+    if any(p==c["p"] for g in below.get("caves",[]) for c in g["cells"]):
+        return False
+    return not any(o["z"]==z+1 and o["p"]==p for o in state["stones"])
+
+
+def guide_targeted(stage,config,index):
+    """Try several legal next actions before committing the hole placement.
+
+    Proposals only: a failed probe never discards an exact-search candidate.
+    The previous chain guide remains a fallback, including its successful
+    witnesses. Every accepted modified stage is replayed from the start.
+    """
+    if stage is None:
+        return None,None
+    try:
+        state=initial(stage)
+    except UnstableStart:
+        return stage,None
+    rng=random.Random(f'{config["seed"]}:{index}:targeted-v1')
+    required=set(config["required_events"])
+    minimum=config["min_moves"]
+    depth=len(stage["layers"])
+    n=stage["n"]
+    current=stage
+    path=[]
+    events=set()
+    turns=[0]*depth
+    seen={key(state)}
+    for _ in range(3*n*depth):
+        legal=list(actions(state))
+        if not legal:
+            break
+        z0=state["ball"]["z"]
+        # Do not let dozens of irrelevant block moves hide the rotations
+        # of the current layer. Also sample legal moves across all layers.
+        rotations=[a for a in legal if a["kind"]=="rotate" and a["z"]==z0]
+        other=[a for a in legal if a not in rotations]
+        sample=rotations+rng.sample(other,min(10,len(other)))
+        options=[]
+        for a in sample:
+            child,new=apply(state,a)
+            if child["failed"]:
+                continue
+            accumulated=events|new
+            if child["clear"]:
+                if len(path)+1>=minimum and required<=accumulated:
+                    witness=replay(current,path+[a],required,minimum)
+                    if witness is not None:
+                        return current,witness
+                continue
+            z=child["ball"]["z"]
+            token=key(child)
+            x,y=child["ball"]["p"]
+            distance=min(abs(x-u)+abs(y-v) for u,v in child["layers"][z]["holes"])
+            # Keep missing-event evidence and deeper progress. Prefer a
+            # changed actor position over rearrangements with no effect.
+            score=(len(accumulated&required),z,int(token not in seen),
+                   int(can_drop(child)),int(child["ball"]!=state["ball"]),
+                   -distance,rng.random())
+            nt=turns[:]
+            if a["kind"]=="rotate":
+                nt[a["z"]]=(nt[a["z"]]+a["d"])%4
+            options.append((score,a,child,accumulated,token,nt))
+        if not options:
+            break
+        options.sort(key=lambda o:o[0],reverse=True)
+        advanced=False
+        probes=0
+        for _,a,child,accumulated,token,nt in options:
+            z=child["ball"]["z"]
+            if z<z0 or not can_drop(child):
+                continue
+            if z==depth-1:
+                if len(path)+1<minimum or not required<=accumulated:
+                    continue
+            elif len(path)+1<max(2,minimum*(z+1)//depth):
+                continue
+            proposed=propose_layer_hole(current,z,child["ball"]["p"],nt[z])
+            if proposed is None:
+                continue
+            probes+=1
+            prefix=path+[a]
+            check=replay_prefix(proposed,prefix)
+            if check is not None:
+                actual,actual_events=check
+                if actual["clear"] and len(prefix)>=minimum and required<=actual_events:
+                    witness=replay(proposed,prefix,required,minimum)
+                    if witness is not None:
+                        return proposed,witness
+                if not actual["clear"] and actual["ball"]["z"]>z:
+                    current,state,events,turns=proposed,actual,actual_events,nt
+                    path=prefix
+                    seen={key(state)}
+                    advanced=True
+                    break
+            if probes>=3:
+                break
+        if not advanced:
+            _,a,state,events,token,turns=options[0]
+            path.append(a)
+            seen.add(token)
+    return guide_chain(stage,config,index)
