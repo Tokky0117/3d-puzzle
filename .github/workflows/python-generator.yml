@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08, python-generator-astar-proof-v09, python-generator-witness-chain-v10, python-generator-compact-v11, python-generator-access-bound-v12, python-generator-bounded-v13, python-generator-fast-codec-v14, python-generator-adaptive-v15, python-generator-parallel-astar-v16, python-generator-physics-v17]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -159,6 +159,16 @@ jobs:
       - name: Compare parallel A-star physical transitions
         if: github.ref_name == 'python-generator-parallel-astar-v16' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_parallel_astar.py
+      - name: Audit optimized physics and exact proof
+        if: github.ref_name == 'python-generator-physics-v17'
+        run: |
+          python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-physics" --search fast-bounded-astar-proof --schedule adaptive --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-physics/stage-0001.json" --verify-certificate
+      - name: Differential audit and physics benchmark
+        if: github.ref_name == 'python-generator-physics-v17' && runner.os == 'Linux'
+        run: |
+          git show 9d06e01cfd0171618d14a2845e269978c3fbe9aa:tools/python-generator/natural_rules.py > "$RUNNER_TEMP/baseline_physics.py"
+          python tools/python-generator/benchmark_physics.py --baseline "$RUNNER_TEMP/baseline_physics.py"
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
