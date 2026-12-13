@@ -1,5 +1,6 @@
 import {spawnSync} from 'node:child_process';
 import {createNaturalPhysics} from './natural-physics.mjs';
+import {ruleFixtures} from './natural-rules46-test.mjs';
 const {settle,rotateLayer}=createNaturalPhysics();
 const binary=process.argv[2];
 if(!binary)throw Error('pass compiled Rust natural_physics binary');
@@ -40,8 +41,9 @@ const fixtures=[
 for(const s of fixtures)for(const opt of opts){
  let t=s;for(let i=0;i<4;i++){add(t,opt);t=rotateLayer(t,0,1);}
 }
+for(const {state} of ruleFixtures())for(const opt of opts){let t=state;for(let i=0;i<4;i++){add(t,opt);t=rotateLayer(t,0,1);}}
 function normalize(s){
- return {n:s.n,ball:s.ball,waters:s.waters??[],stones:s.stones??[],heldBy:s.heldBy??null,clear:!!s.clear,failed:!!s.failed,reached:s.reached??0,
+ return {n:s.n,ball:s.ball,waters:s.waters??[],stones:s.stones??[],heldBy:s.heldBy??null,riseSupport:s.riseSupport??null,winds:s.winds??null,clear:!!s.clear,failed:!!s.failed,reached:s.reached??0,
  layers:s.layers.map(l=>({holes:l.holes,blocks:l.blocks.map(b=>({fixed:b.fixed,cells:b.cells,ice:!!b.ice})),caves:l.caves??[],winds:l.winds??[]}))};
 }
 const canonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
