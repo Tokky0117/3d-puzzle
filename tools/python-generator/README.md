@@ -138,3 +138,9 @@ TOML [stage] の construction = "witness-chain" と併用できる。誘導結�
 ## v0.18（次層進行を優先した解経路誘導）
 TOML [stage] に construction = "witness-targeted" を指定可能。奇数候補では宝玉の現在層の回転を必ず試し、他の合法手を抽出して、落下先の空きや現象の証拠を考慮する。選んだ複数の穴変更案を実際に再生し、次層に進む案を採用する。失敗時は witness-chain に戻る。変更対象は穴位置のみ。既存のランダム・witness・witness-chain は維持する。
 benchmark_witness_targeted.py は同一候補番号で旧誘導と比較する。誘導は提案にすぎず、探索本体に手数や状態数の固定打切りを設けない。正式な採用は従来の完全証明による。別worktree・別出力フォルダを使用する。
+
+## v0.19（上界解経路の短縮）
+--search shortened-bounded-astar-proof は、誘導済み実解経路の完全一致状態によるループ除去と合法な1手の短絡を試みる。生成時の条件付き解経路は維持し、短縮経路は上界専用とする。短縮結果を候補別に保存し、完全再生・最短性・全最短解の必然性を検証する。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v19 --workers 2 --search shortened-bounded-astar-proof --schedule adaptive
+TOML [stage] construction = "witness-targeted" などと併用可能。旧版と別worktree・別出力フォルダを使う。
+benchmark_scale_completion.py --output <測定用フォルダ> は疎な既知構成で三規模の完走証明を行い、通常密度8×8の解経路短縮と探索を別に測定する。--dense-seconds は比較測定のチェックポイントで、未完了は paused-benchmark として記録する。通常生成の探索時間制限ではない。
