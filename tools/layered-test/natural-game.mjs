@@ -5,9 +5,22 @@ export function createNaturalGame(physics=createNaturalPhysics()){
  const clone=s=>JSON.parse(JSON.stringify(s)),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
  const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
  const inside=(s,p)=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<s.n);
- const canon=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
- // Keep actor IDs and ordered pieces: conservative identity; no symmetry pruning yet.
- function key(s){return canon([s.n,s.ball,s.waters??[],s.stones??[],s.heldBy??null,s.riseSupport??null,!!s.clear,!!s.failed,s.reached??0,s.winds??null,s.layers]);}
+ const legacyCanon=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+ // Natural game states are JSON data. Order the object fields once, then use
+ // native JSON serialization without a replacer on every scalar/array entry.
+ // Retain every field (including metadata), actor ID, and piece order.
+ function orderedJson(x){
+  if(!x||typeof x!=="object")return x;
+  if(Array.isArray(x))return x.map(orderedJson);
+  const out=Object.create(null);
+  for(const k of Object.keys(x).sort())out[k]=orderedJson(x[k]);
+  return out;
+ }
+ const canon=v=>JSON.stringify(orderedJson(v));
+ const keyFields=s=>[s.n,s.ball,s.waters??[],s.stones??[],s.heldBy??null,s.riseSupport??null,!!s.clear,!!s.failed,s.reached??0,s.winds??null,s.layers];
+ // Keep the public key representation identical, including field order.
+ function key(s){return canon(keyFields(s));}
+ function legacyKey(s){return legacyCanon(keyFields(s));}
  function initial(input){
   const s=clone(input);
   if(!Number.isInteger(s.n)||s.n<2||s.n>12||!Array.isArray(s.layers)||s.layers.length<1||s.layers.length>5||s.ball?.z!==0||s.clear||s.failed||s.riseSupport!=null)throw Error("bad initial state");
@@ -62,12 +75,14 @@ export function createNaturalGame(physics=createNaturalPhysics()){
   if(!result||result.events.some(event=>event.kind===avoidEvent)||result.proofEvents?.includes(avoidEvent))return null;
   return result.state;
  }
- function solve(root,cap=50000,{avoidEvent,maxMoves}={}){
+ function solve(root,cap=50000,{avoidEvent,maxMoves,keyMode='ordered'}={}){
+  if(!['ordered','legacy'].includes(keyMode))throw Error('bad key mode');
+  const searchKey=keyMode==='legacy'?legacyKey:key;
   if(!Number.isInteger(cap)||cap<0)throw Error("bad cap");
   if(avoidEvent!==undefined&&!naturalProofEvents.includes(avoidEvent))throw Error("bad avoided event");
   if(maxMoves!==undefined&&(!Number.isSafeInteger(maxMoves)||maxMoves<0))throw Error("bad move limit");
   if(!cap)return {status:"limit",path:[],visited:0,expanded:0};
-  const nodes=[{s:root,parent:0,a:null,depth:0}],seen=new Set([key(root)]);
+  const nodes=[{s:root,parent:0,a:null,depth:0}],seen=new Set([searchKey(root)]);
   for(let i=0;i<nodes.length;i++){
    const {s,depth}=nodes[i];
    nodes[i].s=null;
@@ -77,7 +92,7 @@ export function createNaturalGame(physics=createNaturalPhysics()){
    for(const a of actions(s)){
     const next=searchSuccessor(moveBoard(s,a),avoidEvent);
     if(!next||next.failed)continue;
-    const k=key(next);if(seen.has(k))continue;
+    const k=searchKey(next);if(seen.has(k))continue;
     if(seen.size>=cap){limited=true;continue;}
     seen.add(k);nodes.push({s:next,parent:i,a,depth:depth+1});
    }
@@ -86,5 +101,5 @@ export function createNaturalGame(physics=createNaturalPhysics()){
   const status=maxMoves===undefined?"unsolvable":"no-solution-within-depth";
   return {status,path:[],visited:seen.size,expanded:nodes.length};
  }
- return {initial,legal,actions,apply,solve,key};
+ return {initial,legal,actions,apply,solve,key,legacyKey};
 }
