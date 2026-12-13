@@ -132,7 +132,8 @@ class RelaxedRotations:
                             continue
                     update(oldcode*stride+z*area+prev,value+1,1)
 
-    def __call__(self,s):
+    def rotation_lower(self,s):
+        """Pure rotation-count lower bound; zero fallback for relaxed dead ends."""
         if s.get("clear"): return 0
         code=0
         for z,layer in enumerate(s["layers"]):
@@ -144,7 +145,10 @@ class RelaxedRotations:
             code|=orient<<(2*z)
         z,x,y=pos(s["ball"])
         value=self.dist[code*self.stride+z*self.area+y*self.n+x]
-        return max(1,value)
+        return max(0,value)
+
+    def __call__(self,s):
+        return 0 if s.get("clear") else max(1,self.rotation_lower(s))
 
 def candidate_priority(root,config):
     """Exact one-action rejection and nonbinding preference."""
@@ -163,3 +167,64 @@ def candidate_priority(root,config):
         if best is None or score<best: best=score
     if best is None: return (), "unsolvable"
     return (*best,branches),None
+
+
+def hole_translation_lower(cells,hole):
+    """Minimum L1 translation to stop covering a hole, ignoring boundaries
+    and every other obstacle. The shape and hole rotate together, so layer
+    rotations cannot reduce this relative translation requirement.
+    """
+    p=tuple(hole)
+    shape=set(map(tuple,cells))
+    if p not in shape:
+        return 0
+    for distance in range(1,len(shape)+1):
+        for dx in range(-distance,distance+1):
+            dy=distance-abs(dx)
+            if (p[0]-dx,p[1]-dy) not in shape or (p[0]-dx,p[1]+dy) not in shape:
+                return distance
+    # Finite shape always admits a free translation; conservative fallback.
+    return 0
+
+
+def gate_moves_lower(state):
+    """Sum obligatory translations for layers still to be crossed.
+
+    Every clear path traverses one hole in each layer at/under the current
+    treasure. Ordinary movable pieces never vanish or move by physics.
+    Rotations carry the holes and pieces together. Freezing, ice break and
+    water/stone effects cannot remove an ordinary movable piece. For each
+    layer take the cheapest possible exit, ignoring all other constraints.
+    Distinct layers require distinct translation actions.
+    """
+    if state.get("clear"):
+        return 0
+    total=0
+    for layer in state["layers"][state["ball"]["z"]:]:
+        best=None
+        for hole in layer["holes"]:
+            covering=next((b for b in layer["blocks"] if hole in b["cells"]),None)
+            if covering is None or covering.get("ice"):
+                best=0
+                break
+            if covering["fixed"]:
+                # Permanent ordinary obstacle never leaves this hole.
+                continue
+            cost=hole_translation_lower(covering["cells"],hole)
+            best=cost if best is None else min(best,cost)
+            if best==0:
+                break
+        # Do not treat a relaxed dead end as a rejection.
+        total+=0 if best is None else best
+    return total
+
+
+class GateRotations(RelaxedRotations):
+    """Add disjoint lower bounds on rotation and translation actions."""
+    def __init__(self,root):
+        super().__init__(root,access_aware=True)
+
+    def __call__(self,state):
+        if state.get("clear"):
+            return 0
+        return max(1,self.rotation_lower(state)+gate_moves_lower(state))
