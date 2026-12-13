@@ -1,4 +1,4 @@
-# PC用 条件指定型ステージ生成 v0.10（多層解経路誘導実験）
+# PC用 条件指定型ステージ生成 v0.11（固定情報共有実験）
 Python 3.11以上の標準ライブラリのみ。Node.js、Rust、ネット接続、有料API、GameFactory本体の起動は不要。
 ゲーム固有物理は natural_rules.py、汎用SQLite探索は GameFactory の版固定コピー vendor/。
 既存試遊画面、公開アプリ、難易度算出、ヒント機能には変更を加えない。
@@ -98,3 +98,8 @@ parallel.py の候補並列と併用すると候補ワーカー数×遷移ワー
 ## v0.10（多層解経路誘導）
 TOMLの [stage] に construction = "witness-chain" を指定する。奇数候補に対し、複数の優先順位で合法操作を試し、途中層の穴も変更して全操作列を再生する。実際により深い層へ進める中間案を選択し、最後に条件を満たすクリア経路を再確認する。失敗すれば従来 witness、さらに元候補へ戻す。偶数候補はランダム生成のまま。初期配置の穴座標以外は変えない。
 benchmark_witness_chain.py は同じ候補番号で誘導成功数と試行時間を比較する。誘導成功は正式な合格ステージ数ではない。探索本体には固定打切りを設けない。新しいworktreeと出力フォルダを使用する。
+
+## v0.11（固定盤面テンプレート共有）
+--search compact-astar-proof は候補ごとに4方向の固定盤面テンプレートを作り、穴・洞窟・通常固定ブロック・風源の重複保存を削減する。氷・可動ブロックと物体情報は動的に保持。実際のブロック順序とセル順序を復元し、テンプレートにない属性・配置は従来の可逆形式へ退避する。固定テンプレートは同じ初期盤面から再構成するため、別候補のキーとは比較できない。探索の意味は binary-astar-proof と同じ。
+    py tools/python-generator/parallel.py tools/python-generator/custom.toml --output generation-8x8-v11 --workers 2 --search compact-astar-proof --schedule fair
+[storage] transition_workers は1（既定）。旧版とDB非互換のため別worktree・別出力フォルダを使用する。benchmark_root_codec.py は同じ探索順・状態数のDB容量と処理時間を比較する。テンプレート照合コストがあるため高速化は保証しない。
