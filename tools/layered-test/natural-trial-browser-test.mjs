@@ -10,6 +10,7 @@ import {stages as legacyStages,makeEngine} from './engine.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??'playwright');
 const engine=createTrialEngine();
 const catalogue=JSON.parse(readFileSync(new URL('./natural-generated-stages.json',import.meta.url),'utf8'));
+let simulateUpdate=false;
 const server=createServer((request,response)=>{
  const prefix='/tools/layered-test/';
  const pathname=new URL(request.url,'http://localhost').pathname;
@@ -21,7 +22,7 @@ const server=createServer((request,response)=>{
   /\.[m]?js$/.test(file.pathname)?'text/javascript':
   file.pathname.endsWith('.webmanifest')?'application/manifest+json':'text/html; charset=utf-8';
  response.setHeader('Content-Type',mime);
- try{response.end(readFileSync(file));}catch{response.statusCode=404;response.end();}
+ try{let body=readFileSync(file);if(simulateUpdate&&file.pathname.endsWith('/sw.js'))body=body.toString().replace("const VERSION = 'v44'","const VERSION = 'v45'");if(simulateUpdate&&file.pathname.endsWith('/index.html'))body=body.toString().replace('data-pwa-cache="v44"','data-pwa-cache="v45"').replace('試作 33','試作 34');response.end(body);}catch{response.statusCode=404;response.end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port+'/tools/layered-test/';
@@ -168,6 +169,19 @@ try{
  await page.locator('#closeexport').click();
  assert.equal(await page.evaluate(()=>{const e=new Event('gesturestart',{cancelable:true});document.dispatchEvent(e);return e.defaultPrevented;}),true);
  assert.equal(await page.evaluate(()=>{const e=new Event('touchmove',{cancelable:true,bubbles:true});Object.defineProperty(e,'touches',{value:[{},{}]});document.querySelector('#board').dispatchEvent(e);return e.defaultPrevented;}),true);
+ await page.waitForFunction(()=>navigator.serviceWorker.controller);
+ await page.locator('#reset').click();
+ await page.locator('#savepoint').click();
+ simulateUpdate=true;
+ await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+ await page.locator('#pwa-update').waitFor({state:'visible',timeout:30000});
+ assert.match(await page.locator('h1').textContent(),/試作 33/);
+ await page.locator('#pwa-update').click();await ready();
+ assert.match(await page.locator('h1').textContent(),/試作 34/);
+ assert.ok(await page.locator('#restorepoint').isEnabled());
+ await context.setOffline(true);await page.reload();await ready();
+ assert.match(await page.locator('h1').textContent(),/試作 34/);
+ await context.setOffline(false);
  assert.deepEqual(errors,[]);
  console.log('Existing path: drag, stack wheel, clear, persisted rating, checkpoint restore, reset, offline, legacy and learning catalogue verified ('+(touch?'touch':'mouse')+')');
 }finally{await browser.close();server.close();}
