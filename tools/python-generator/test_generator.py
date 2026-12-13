@@ -239,6 +239,38 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(a["status"],b["status"])
             self.assertEqual(len(a["path"]),len(b["path"]))
             self.assertLessEqual(h(root),len(b["path"]))
+    def test_interior_route_and_cave_removal(self):
+        from plan_interior_route import construct,make_plan,build_stage,without_cave,replay
+        from natural_rules import validate
+        for n in (5,8,12):
+            for x,y in ((1,2),(2,3)):
+                with self.subTest(n=n,x=x,y=y):
+                    plan=make_plan(n,x,y)
+                    stage=build_stage(plan)
+                    validate(stage)
+                    control=without_cave(stage)
+                    validate(control)
+                    self.assertEqual(control["layers"][:2],stage["layers"][:2])
+                    self.assertEqual(control["layers"][2]["holes"],stage["layers"][2]["holes"])
+                    self.assertEqual(control["layers"][2]["blocks"],stage["layers"][2]["blocks"])
+                    self.assertEqual(control["winds"],stage["winds"])
+                    self.assertEqual(control["ball"],stage["ball"])
+                    self.assertEqual(control["layers"][2]["caves"],[])
+                    self.assertEqual(len(stage["layers"][2]["caves"]),1)
+                    self.assertEqual(stage["layers"][2]["holes"],[[n-1-y,x]])
+                    s,w,p,status,steps=construct(n,x,y)
+                    self.assertEqual((s,w,p,status,steps),construct(n,x,y))
+                    self.assertEqual(s,stage)
+                    if w is not None:
+                        result,kind,_,events=replay(stage,w)
+                        self.assertEqual(result,w)
+                        self.assertEqual(kind,"clear")
+                        if status=="witness-verified":
+                            self.assertTrue(set(p["required_events"])<=events)
+                        replay(control,w)
+        with self.assertRaises(ValueError):
+            make_plan(8,0,2)
+
     def test_cave_routing_plans(self):
         from plan_cave_routing import ROUTES,make_plan,build_stage,construct
         from natural_rules import validate,initial,actions,apply
