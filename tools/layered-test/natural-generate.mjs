@@ -42,6 +42,25 @@ function candidate({n,depth,required,movableSize,layout},pick){
   layers[depth-1]={holes:[exit],blocks:[{fixed:true,ice:true,cells:[exit]}]};
   return {n,layers,ball:{z:0,p:[0,n-1]}};
  }
+ if(layout==='guided-compound'){
+  // Start with a covered upper exit and a mandatory ice gate at the bottom.
+  // A fixed world-space wind crosses the top row. Optionally place a tunnel
+  // in its path; actual necessity is decided only by restricted BFS.
+  const mirror=pick(2)===0;
+  const x=value=>mirror?n-1-value:value;
+  const p=(a,b)=>[x(a),b];
+  const layers=Array.from({length:depth},()=>({holes:[p(n-1,0)],blocks:[]}));
+  const top={fixed:false,cells:[p(n-1,0)]};
+  if(movableSize===2)top.cells.push(p(n-1,1));
+  layers[0].blocks.push(top);
+  if(required.includes('cave-exit')){
+   const cx=1+pick(n-2);
+   layers[0].caves=[{cells:[{p:p(cx,0),openings:[[-1,0],[1,0]]}]}];
+  }
+  const exit=p(pick(n),pick(2));
+  layers[depth-1]={holes:[exit],blocks:[{fixed:true,ice:true,cells:[exit]}]};
+  return {n,layers,ball:{z:0,p:p(0,n-1)},winds:[{p:p(0,0),d:[mirror?-1:1,0]}]};
+ }
  const point=()=>[pick(n),pick(n)];
  const layers=Array.from({length:depth},()=>({holes:[point()],blocks:[]}));
  const state={n,layers,ball:{z:0,p:[pick(n),n-1]},waters:[],stones:[],winds:[]};
@@ -125,10 +144,12 @@ export function generateNaturalStages(input={}){
  if(![seed,n,depth,attempts,cap,count,minMoves,maxMoves].every(Number.isInteger)||
     seed<0||seed>0xffffffff||n<3||n>12||depth<1||depth>(options.experimentalDepth===true?5:3)||
     (options.experimentalDepth!==undefined&&typeof options.experimentalDepth!=='boolean')||attempts<1||cap<1||count<1||
-    minMoves<1||maxMoves<minMoves||![1,2].includes(movableSize)||!['scatter','covered-exit'].includes(layout)||
+    minMoves<1||maxMoves<minMoves||![1,2].includes(movableSize)||!['scatter','covered-exit','guided-compound'].includes(layout)||
     !Array.isArray(required)||!required.length||
     new Set(required).size!==required.length||required.some(event=>!naturalProofEvents.includes(event))||
-    (required.includes('rise')&&depth<2)||(layout==='covered-exit'&&(depth<2||required.length!==1||required[0]!=='ice-break'))){
+    (required.includes('rise')&&depth<2)||(layout==='covered-exit'&&(depth<2||required.length!==1||required[0]!=='ice-break'))||
+    (layout==='guided-compound'&&(n<4||depth<2||!required.includes('ice-break')||!required.includes('wind')||
+     required.some(event=>!['ice-break','wind','cave-exit'].includes(event))))){
   throw Error('invalid natural stage generator options');
  }
  const game=createNaturalGame(),pick=randomIndex(seed),seen=new Set();
