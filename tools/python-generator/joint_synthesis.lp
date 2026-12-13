@@ -7,6 +7,7 @@ step(1..h).
 prev(T,U) :- step(T), U=T-1.
 piece(1..pieces).
 dir(0,0,-1;1,1,0;2,0,1;3,-1,0).
+turn(-1;1).
 1 { pz(P,Z):layer(Z) } 1 :- piece(P).
 1 { own(P,Z,X,Y,0):xy(X),xy(Y) } maxshape :- pz(P,Z).
 seed(P,Z,X,Y) :- own(P,Z,X,Y,0), X*n+Y = #min { U*n+V : own(P,Z,U,V,0) }.
@@ -24,7 +25,7 @@ cave(Z,X,Y,0) :- cavepick(C), cave_cell(C,Z,X,Y).
 1 { hole(depth-1,X,Y,0):xy(X),xy(Y) } 1.
 1 { ball(0,0,X,Y):xy(X),xy(Y) } 1.
 1 { ball(T,Z,X,Y):cell(Z,X,Y) } 1 :- step(T),T<h.
-1 { rot(T,Z,D):layer(Z),D=(-1;1); move(T,P,D):piece(P),dir(D,_,_) } 1 :- step(T).
+1 { rot(T,Z,D):layer(Z),turn(D); move(T,P,D):piece(P),dir(D,_,_) } 1 :- step(T).
 :- rot(T,Z,_),prev(T,U),ball(U,L,_,_), Z>L.
 :- move(T,P,_),pz(P,Z),prev(T,U),ball(U,L,_,_), Z>L.
 rotated(T,Z) :- rot(T,Z,_).

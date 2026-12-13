@@ -21,7 +21,7 @@ MODEL=Path(__file__).with_name("joint_synthesis.lp")
 RULESET="natural-0.46"
 
 def cave_options(n,depth):
-    """All existing primitive cave shapes; not攻略 templates."""
+    """All existing primitive cave shapes; not strategy templates."""
     for z in range(depth):
         for x in range(n):
             for y in range(n):
@@ -111,7 +111,7 @@ def replay(stage,path):
     # Track movable blocks by ordinal among movable blocks, stable across
     # all physics changes (only independent fixed ice can appear/disappear).
     for i,a in enumerate(path):
-        if s["clear"]: return dict(status="early-clear",history=history)
+        if s["clear"]: break
         if a["kind"]=="move":
             z=a["z"]
             root_blocks=stage["layers"][z]["blocks"]
@@ -122,7 +122,7 @@ def replay(stage,path):
         if a not in actions(s): return dict(status="illegal",history=history)
         child,ev,trace=transition(s,a)
         events.update(ev);last.append(a)
-        history.append(dict(action=a,events=sorted(ev),
+        history.append(dict(action=a,events=sorted(ev),ball_after=child["ball"],
             phases=[dict(phase=t["phase"],facts=t["facts"]) for t in trace]))
         s=child
         if s["failed"]: return dict(status="failed",history=history)
@@ -149,22 +149,32 @@ def certify(stage,required=(),cap=5000):
 
 def run(request,output,budget=100,cap=5000,seed=0,required=(),minimum=1):
     if not set(required)<=set(PROOF_EVENTS): raise ValueError("unknown primitive event")
+    if budget<1 or cap<1 or minimum<1: raise ValueError("positive experiment bounds required")
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
+    if (output/"records.jsonl").exists() or (output/"summary.json").exists():
+        raise FileExistsError("use a new experiment output directory")
+    provenance={name:fingerprint(Path(__file__).with_name(name).read_text(encoding="utf-8"))
+                for name in ("joint_synthesis.lp","joint_synthesis.py","natural_rules.py")}
     counts=Counter();started=time.monotonic()
     stream=models(request,seed)
     try:
-        for index,(stage,path,trajectory) in enumerate(itertools.islice(stream,budget)):
-            begin=time.monotonic();result=replay(stage,path);proof=None
+        for index in range(budget):
+            begin=time.monotonic()
+            try: stage,path,trajectory=next(stream)
+            except StopIteration: break
+            proposal_seconds=time.monotonic()-begin
+            result=replay(stage,path);proof=None
             if result["status"]=="clear":
                 proof=certify(stage,required,cap)
             status=result["status"] if proof is None else proof["status"]
             if status=="certified" and proof["normal"]["depth"]<minimum: status="below-target"
             counts[status]+=1
             append_record(output/"records.jsonl",dict(schema=1,version=VERSION,
-                rules=RULESET,request=request,seed=seed,index=index,
+                rules=RULESET,provenance=provenance,request=request,seed=seed,index=index,
+                required=list(required),minimum=minimum,cap=cap,
                 stage_id=fingerprint(stage),stage=stage,proposed_path=path,
                 relaxed_trajectory=trajectory,replay=result,proof=proof,status=status,
-                seconds=time.monotonic()-begin))
+                proposal_seconds=proposal_seconds,seconds=time.monotonic()-begin))
     finally: stream.close()
     summary=dict(counts=dict(counts),total_seconds=time.monotonic()-started,
                  request=request,version=VERSION,seed=seed,budget=budget,
