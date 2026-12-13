@@ -1,0 +1,27 @@
+name: Natural gimmicks experimental checks
+on:
+  push:
+    branches: [natural-gimmicks-work]
+  workflow_dispatch:
+jobs:
+  js-physics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tools/layered-test/natural-physics-test.mjs
+          node tools/layered-test/natural-cave-test.mjs
+          node tools/layered-test/natural-wind-test.mjs
+          node tools/layered-test/natural-physics-exhaustive-test.mjs
+  rust-resolution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustc --version
+      - run: |
+          rustc --edition=2021 --test tools/pc-solver/src/natural_move_resolution.rs -o /tmp/natural-move-test
+          /tmp/natural-move-test
+      - run: cargo test --manifest-path tools/pc-solver/Cargo.toml natural_move_resolution
