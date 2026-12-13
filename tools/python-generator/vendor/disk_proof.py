@@ -28,7 +28,7 @@ def unpack(blob):
 
 def solve(path, root, *, signature, key, goal, successors, required_events,
           batch_size=128, progress=None, state_pack=pack, state_unpack=unpack,
-          codec_id="json-zlib-v1"):
+          codec_id="json-zlib-v1", batch_successors=None):
     """Find a shortest witness and all individually avoidable required events.
 
     Only a completed search certifies necessity. Each committed transaction
@@ -46,7 +46,7 @@ def solve(path, root, *, signature, key, goal, successors, required_events,
         return mask.to_bytes(width, "little")
     def from_blob(blob):
         return int.from_bytes(blob, "little")
-    identity = encode(dict(format="shared-proof-1", signature=signature, root=root,
+    identity = encode(dict(format="shared-proof-2", signature=signature, root=root,
                            events=events, codec=codec_id, zlib=zlib.ZLIB_RUNTIME_VERSION))
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -92,16 +92,22 @@ def solve(path, root, *, signature, key, goal, successors, required_events,
                 goal_mask = from_blob(blob)
                 if status != "running":
                     break
-                for _ in range(batch_size):
-                    row = db.execute("SELECT id,state,depth,mask FROM nodes WHERE id>=? ORDER BY id LIMIT 1",
-                                     (cursor,)).fetchone()
-                    if row is None or (best_depth is not None and row[2] >= best_depth):
-                        status = "solved" if goal_id is not None else "unsolvable"
-                        break
-                    node_id, state_blob, depth, mask_blob = row
-                    state = state_unpack(state_blob)
+                rows = db.execute("SELECT id,state,depth,mask FROM nodes WHERE id>=? ORDER BY id LIMIT ?",
+                                  (cursor,batch_size)).fetchall()
+                if not rows or (best_depth is not None and rows[0][2] >= best_depth):
+                    status = "solved" if goal_id is not None else "unsolvable"
+                    rows = []
+                else:
+                    # Equal-depth nodes have finalized shortest-prefix masks.
+                    # Never compute a deeper batch before all its parents commit.
+                    depth = rows[0][2]
+                    rows = [row for row in rows if row[2] == depth]
+                states = [state_unpack(row[1]) for row in rows]
+                groups = (batch_successors(states) if batch_successors is not None and rows
+                          else (successors(state) for state in states))
+                for (node_id, _, depth, mask_blob), transitions in zip(rows,groups,strict=True):
                     mask = from_blob(mask_blob)
-                    for action, child, occurred in successors(state):
+                    for action, child, occurred in transitions:
                         child_mask = mask
                         for event in occurred:
                             child_mask &= ~bits.get(event, 0)
