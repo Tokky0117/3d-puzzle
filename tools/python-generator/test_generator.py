@@ -670,6 +670,60 @@ class EngineTests(unittest.TestCase):
         self.assertGreater(found,0)
         self.assertEqual(prepare_candidate(c,0),(candidate(c,0),None))
 
+    def test_completed_stage_comparison(self):
+        from compare_completed import compare
+        from vendor.resource_guard import ResourcePause
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            c=load_config(HERE/"example.toml")
+            c["search_mode"]="bfs"
+            generate(c,p/"baseline")
+            source=p/"baseline"/"stage-0001.json"
+            original=source.read_bytes()
+            expected=json.loads(original)
+            options=dict(min_free_gib=0,min_available_mib=0)
+            with self.assertRaises(ValueError):
+                compare(source,p/"baseline"/"new",**options)
+            with self.assertRaises(ValueError):
+                compare(source,p,**options)
+            output=p/"comparison"
+            def interrupt(r):
+                if r["status"]=="running":
+                    raise KeyboardInterrupt()
+            with self.assertRaises(KeyboardInterrupt):
+                compare(source,output,progress_hook=interrupt,**options)
+            self.assertTrue((output/"proof.sqlite").exists())
+            paused=json.loads((output/"comparison.json").read_text(encoding="utf-8"))
+            self.assertEqual(paused["status"],"paused")
+            result=compare(source,output,**options)
+            self.assertEqual(result["status"],"match")
+            self.assertEqual(result["optimized_shortest"],expected["shortest"])
+            self.assertTrue(result["necessity_matches"])
+            self.assertFalse(result["settings"]["seed_witness"])
+            self.assertEqual(result,compare(source,output,**options))
+            self.assertEqual(source.read_bytes(),original)
+            with self.assertRaises(ValueError):
+                compare(source,output,seed_witness=True,**options)
+            seeded=compare(source,p/"seeded",seed_witness=True,**options)
+            self.assertEqual(seeded["status"],"match")
+            self.assertTrue(seeded["settings"]["seed_witness"])
+            with self.assertRaises(ResourcePause):
+                compare(source,p/"resource",min_free_gib=10**9,min_available_mib=0)
+            self.assertEqual(compare(source,p/"resource",**options)["status"],"match")
+            # A report with a replayable path but falsified proof claims
+            # must not be treated as a match just because its path clears.
+            invalid=dict(expected)
+            invalid["proofs"]=[]
+            bad=p/"baseline"/"bad.json"
+            bad.write_text(json.dumps(invalid),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                compare(bad,p/"bad-comparison",**options)
+            # Changing only the report bytes still invalidates its checkpoint.
+            source.write_bytes(original+b"\n")
+            with self.assertRaises(ValueError):
+                compare(source,output,**options)
+            source.write_bytes(original)
+
     def test_shortened_upper_witness(self):
         import generate as engine
         from witness_shortening import trace,shorten,remove_loops
