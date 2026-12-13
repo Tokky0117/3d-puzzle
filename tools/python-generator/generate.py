@@ -24,7 +24,7 @@ from board_codec import binary_key, pack_state, unpack_state, CODEC_ID
 from witness_generation import guide,guide_chain,guide_targeted
 from root_codec import RootCodec, CODEC_ID as ROOT_CODEC_ID
 from fast_root_codec import FastRootCodec, CODEC_ID as FAST_ROOT_CODEC_ID
-from witness_shortening import shorten
+from witness_shortening import shorten,trace
 
 HERE=Path(__file__).resolve().parent
 SHAPES={
@@ -299,6 +299,17 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
             else:
                 last=0.0
                 mode=c.get("search_mode","bfs")
+                upper=witness
+                if mode=="shortened-bounded-astar-proof":
+                    if guard is not None: guard.check(force=True)
+                    upper=prepared_upper(stage,witness,work,identity)
+                    if upper is not None and len(upper)<c["min_moves"]:
+                        # A concrete legal clearing path shorter than the
+                        # minimum disproves eligibility, regardless of its
+                        # event set. Validate even cached paths before using
+                        # them for rejection. No shortest-proof DB is needed.
+                        trace(stage,upper)
+                        return "too-short",None
                 heuristic=None
                 compact=(FastRootCodec(root) if mode in ("fast-bounded-astar-proof","shortened-bounded-astar-proof") else
                          RootCodec(root) if mode in ("compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof") else None)
@@ -335,7 +346,7 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None,batch_suc
                             args.update(successors=labeled_successors,required_events=c["required_events"])
                             if mode in ("binary-astar-proof","compact-astar-proof","compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"):
                                 if heuristic is None: heuristic=RelaxedRotations(root,access_aware=mode in ("compact-access-astar-proof","bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"))
-                                if mode in ("bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"): args["upper_witness"]=(prepared_upper(stage,witness,work,identity) if mode=="shortened-bounded-astar-proof" else witness)
+                                if mode in ("bounded-access-astar-proof","fast-bounded-astar-proof","shortened-bounded-astar-proof"): args["upper_witness"]=upper
                                 result=astar_proof(dbpath,root,heuristic=heuristic,batch_successors=batch_successors,**args)
                             else:
                                 result=shared_proof(dbpath,root,batch_successors=batch_successors,**args)
