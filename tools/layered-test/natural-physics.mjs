@@ -131,6 +131,11 @@ export function createNaturalPhysics(){
   if(new Set(s.waters.map(pos)).size!==s.waters.length||new Set(s.stones.map(pos)).size!==s.stones.length||s.stones.some(o=>same(o,s.ball)||at(s.waters,o)))throw Error("illegal overlap");
   if(s.heldBy!==null&&!s.waters.some(w=>w.id===s.heldBy&&same(w,s.ball)))throw Error("invalid retained treasure");
   capture();
+  // A treasure that has just emerged is supported by its former carrier
+  // directly below the opening. Keep support across turns until alignment is lost.
+  const support=()=>s.riseSupport!=null&&s.heldBy===null&&s.waters.some(w=>w.id===s.riseSupport&&w.z===s.ball.z+1&&sameP(w.p,s.ball.p));
+  const pruneSupport=()=>{if(!support())delete s.riseSupport;};
+  pruneSupport();
   const bodies=()=>[
    ...s.waters.map(o=>({type:"water",key:`w:${o.id}`,o,held:s.heldBy===o.id})),
    ...s.stones.map(o=>({type:"stone",key:`s:${o.id}`,o,held:false})),
@@ -150,7 +155,7 @@ export function createNaturalPhysics(){
     directions.set(b.key,direction);
     if(kind!=="fall"&&!choice.d)continue;
     const q=dest(b.o,kind,choice.d);
-    if(kind==="fall"&&(!hole(s,b.o)||caveAt(s,b.o)))continue;
+    if(kind==="fall"&&(!hole(s,b.o)||caveAt(s,b.o)||(b.type==="ball"&&support())))continue;
     if(outside(q)){if(!mayExit(b))continue;}
     else {
      if(!inside(s,q)||!passage(s,b.o,q,b.type))continue;
@@ -181,7 +186,7 @@ export function createNaturalPhysics(){
      if(b.held){s.heldBy=null;s.failed=true;}
      event("freeze",{actor:b.key,position:{z:b.o.z,p:b.o.p.slice()}});
     }
-    return true;
+    pruneSupport();return true;
    }
    // A mutually approaching unheld treasure/water pair captures at the
    // water's original cell, provided both are unique winning claims.
@@ -194,7 +199,7 @@ export function createNaturalPhysics(){
    if(ballClaim){
     const w=map.get(pos(ballClaim.q)),back=w&&winners.get(w.key);
     if(w?.type==="water"&&!w.held&&back&&same(back.q,ballClaim.b.o)){
-     s.ball={z:w.o.z,p:w.o.p.slice()};capture();momentum.delete("ball");momentum.delete(w.key);
+     s.ball={z:w.o.z,p:w.o.p.slice()};capture();pruneSupport();momentum.delete("ball");momentum.delete(w.key);
      event("capture",{actor:w.key});return true;
     }
    }
@@ -223,7 +228,7 @@ export function createNaturalPhysics(){
      if(b.held)s.ball={z:q.z,p:q.p.slice()};
     }
    }
-   if(!s.clear){capture();s.reached=Math.max(s.reached??0,s.ball.z);}
+   if(!s.clear){capture();s.reached=Math.max(s.reached??0,s.ball.z);}pruneSupport();
    if(wasHeld!==s.heldBy){momentum.delete("ball");if(s.heldBy!==null)momentum.delete(`w:${s.heldBy}`);}
    event(s.clear?"goal":kind,{motions});return true;
   }
@@ -231,7 +236,7 @@ export function createNaturalPhysics(){
    if(s.heldBy===null||s.ball.z===0)return false;
    const q={z:s.ball.z-1,p:s.ball.p.slice()};
    if(!hole(s,q)||block(s,q)||caveAt(s,q)||at(s.stones,q))return false;
-   const from=clone(s.ball);s.ball=q;capture();momentum.delete("ball");
+   const from=clone(s.ball),carrier=s.heldBy;s.ball=q;capture();s.riseSupport=carrier;pruneSupport();momentum.delete("ball");
    event("rise",{from,to:q});return true;
   }
   let phase="fall";
