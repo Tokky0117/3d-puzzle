@@ -10,7 +10,13 @@ on:
   workflow_dispatch:
 jobs:
   python-generator:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -27,14 +33,14 @@ jobs:
       - run: python tools/python-generator/generate.py tools/python-generator/example.toml --output "$RUNNER_TEMP/generated-example"
       - run: node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-example/stage-0001.json" --verify-certificate
       - name: Compare v0.1 and v0.2 on the same 8x8 candidate
-        if: github.ref_name == 'python-generator-performance-work'
+        if: github.ref_name == 'python-generator-performance-work' && runner.os == 'Linux'
         run: |
           mkdir -p "$RUNNER_TEMP/baseline"
           git archive d130794c33b32e03233603fe01c719cbdd9363d6 tools/python-generator | tar -x -C "$RUNNER_TEMP/baseline"
           python tools/python-generator/benchmark.py --baseline "$RUNNER_TEMP/baseline/tools/python-generator" --expanded 2048
       - uses: actions/upload-artifact@v4
         with:
-          name: python-generated-example
+          name: python-generated-example-${{ runner.os }}
           path: |
             ${{ runner.temp }}/generated-example/stage-0001.json
             ${{ runner.temp }}/generated-example/run.json

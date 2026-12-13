@@ -199,8 +199,14 @@ def settle(s):
                       "occupant":other[0] if other else None,"canCapture":can_capture}
             claims.setdefault(target,[]).append(proposal)
         proposals=[p for group in claims.values() for p in group]
-        dest={p["id"]:p["target"] for p in proposals}
-        moving={a:dest[a] for a in resolve_moves(proposals)}
+        if len(proposals)==1:
+            p=proposals[0]
+            moving={p["id"]:p["target"]} if p["occupant"] is None or p["canCapture"] else {}
+        elif proposals:
+            dest={p["id"]:p["target"] for p in proposals}
+            moving={a:dest[a] for a in resolve_moves(proposals)}
+        else:
+            moving={}
         broken={q for a,q in moving.items() if a in breaks}
         freezing=[(b,q) for b,q in freezes if q not in broken]
         if freezing:
@@ -262,7 +268,13 @@ def settle(s):
         prune(); momentum.pop("ball",None); events.add("rise"); return True
     phase="fall"
     while not s["clear"] and not s["failed"]:
-        token=encode([phase,s["ball"],s["waters"],s["stones"],s["heldBy"],s.get("riseSupport"),s.get("reached"),sorted(momentum.items())])
+        # Within one settle call, only actor positions/list membership,
+        # support, reached and momentum change between geometry resets.
+        token=(phase,pos(s["ball"]),
+               tuple((o["id"],*pos(o)) for o in s["waters"]),
+               tuple((o["id"],*pos(o)) for o in s["stones"]),
+               s["heldBy"],s.get("riseSupport"),s.get("reached"),
+               tuple(sorted(momentum.items())))
         if token in seen: s["failed"]=True; events.add("cycle"); break
         seen.add(token)
         if phase=="fall":

@@ -214,7 +214,7 @@ def _generate(c,folder):
     else:
         if any(folder.glob('stage-*.json')) or (folder/'work').exists():
             raise ValueError('output folder has data but no run manifest')
-        run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":0,
+        run={"identity":identity,"config":c,"implementation":rule_version(),"python":list(sys.version_info[:2]),"next_candidate":c.get("candidate_offset",0),
              "accepted":[],"stats":{}}
         atomic_json(manifest,run)
     # A crash after persisting the manifest but before cleanup must not
@@ -286,7 +286,7 @@ def _generate(c,folder):
             atomic_json(folder/filename,record)
             run["accepted"].append({"stage_id":record["stage_id"],"file":filename,"shortest":record["shortest"]})
         run["stats"][status]=run["stats"].get(status,0)+1
-        run["next_candidate"]=i+1
+        run["next_candidate"]=i+c.get("candidate_stride",1)
         atomic_json(manifest,run)
         if not c["keep_search_databases"] and work.exists(): shutil.rmtree(work)
         print("candidate",i,status,"accepted",len(run["accepted"]),"/",c["count"],flush=True)
@@ -296,9 +296,15 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("conditions",type=Path); parser.add_argument("--output",type=Path,default=Path("generation-output"))
     parser.add_argument("--check",action="store_true",help="validate and display exact cell targets without generation")
+    parser.add_argument("--candidate-offset",type=int,default=0,help=argparse.SUPPRESS)
+    parser.add_argument("--candidate-stride",type=int,default=1,help=argparse.SUPPRESS)
     args=parser.parse_args()
     try:
         c=load_config(args.conditions)
+        if not 1<=args.candidate_stride or not 0<=args.candidate_offset<args.candidate_stride:
+            raise ValueError("invalid candidate shard")
+        if args.candidate_stride!=1:
+            c.update(candidate_offset=args.candidate_offset,candidate_stride=args.candidate_stride)
         if args.check: print(json.dumps(c,ensure_ascii=False,indent=2)); return 0
         generate(c,args.output)
         return 0

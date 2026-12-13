@@ -56,6 +56,24 @@ class EngineTests(unittest.TestCase):
             for a in report["path"]: state,_=apply(state,a)
             self.assertTrue(state["clear"])
 
+    def test_parallel_generation(self):
+        from parallel import parallel
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"conditions.toml"
+            p.write_text('[stage]\nsize=3\nlayers=1\ncount=2\nseed=24\n[blocks]\nfill_percent=0\nshapes=["single"]\n',encoding="utf-8")
+            folder=Path(d)/"parallel"
+            report=parallel(p,folder,2)
+            self.assertEqual(len(report["accepted"]),2)
+            self.assertEqual(len({r["stage_id"] for r in report["accepted"]}),2)
+            self.assertEqual(report,parallel(p,folder,2))
+            with self.assertRaises(ValueError): parallel(p,folder,3)
+            for r in report["accepted"]:
+                record=json.loads((folder/r["file"]).read_text(encoding="utf-8"))
+                self.assertEqual(record["candidate"]%2,r["worker"])
+                state=initial(record["stage"])
+                for a in record["path"]: state,_=apply(state,a)
+                self.assertTrue(state["clear"])
+            self.assertFalse(any((folder/"workers").glob("**/*.sqlite")))
     def test_exact_conditions(self):
         c=load_config(HERE/"example.toml")
         c.update(gimmicks=dict(ice=2,water=2,stone=1,cave=2,wind=2))
