@@ -1,0 +1,1344 @@
+{
+  "schema": 1,
+  "sourceCommit": "e03fcb8f8cde76139fd87a3c5d6e3837125da885",
+  "results": [
+    {
+      "id": "joint-learning-4x4-01",
+      "group": "ice",
+      "shortest": 8,
+      "geometry": {
+        "area": 16,
+        "movablePieces": 2,
+        "fixedPieces": 2,
+        "icePieces": 1,
+        "movableCells": 5,
+        "fixedCells": 2,
+        "iceCells": 1,
+        "movableDensity": 0.3125,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.5,
+        "layers": [
+          {
+            "movableCells": 5,
+            "fixedCells": 2
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 8,
+        "visited": 53,
+        "expanded": 37,
+        "minimumSlides": 2,
+        "maximumSlides": 2,
+        "optimalBranchStates": 12,
+        "optimalForcedStates": 8,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 8,
+              "visited": 65
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 2,
+              "visited": 34
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 2,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 27
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 8
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 3,
+            "cells": 3,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 7,
+              "visited": 74
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 10
+            }
+          },
+          {
+            "kind": "ice",
+            "z": 0,
+            "i": 4,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 6,
+              "visited": 100
+            },
+            "immobilized": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-02",
+      "group": "water",
+      "shortest": 5,
+      "geometry": {
+        "area": 32,
+        "movablePieces": 2,
+        "fixedPieces": 4,
+        "icePieces": 0,
+        "movableCells": 4,
+        "fixedCells": 4,
+        "iceCells": 0,
+        "movableDensity": 0.125,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.6666666666666666,
+        "layers": [
+          {
+            "movableCells": 1,
+            "fixedCells": 1
+          },
+          {
+            "movableCells": 3,
+            "fixedCells": 3
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 5,
+        "visited": 466,
+        "expanded": 171,
+        "minimumSlides": 2,
+        "maximumSlides": 2,
+        "optimalBranchStates": 1,
+        "optimalForcedStates": 5,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 505
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 194
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 197
+            }
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 488
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 4,
+              "visited": 482
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 484
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 3,
+            "cells": 3,
+            "deletion": {
+              "status": "invalid-initial"
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 215
+            }
+          },
+          {
+            "kind": "water",
+            "z": 1,
+            "i": 0,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 377
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-03",
+      "group": "ordinary-three",
+      "shortest": 6,
+      "geometry": {
+        "area": 48,
+        "movablePieces": 3,
+        "fixedPieces": 5,
+        "icePieces": 0,
+        "movableCells": 9,
+        "fixedCells": 5,
+        "iceCells": 0,
+        "movableDensity": 0.1875,
+        "fixedDensity": 0.10416666666666667,
+        "fixedPieceFraction": 0.625,
+        "layers": [
+          {
+            "movableCells": 3,
+            "fixedCells": 1
+          },
+          {
+            "movableCells": 3,
+            "fixedCells": 0
+          },
+          {
+            "movableCells": 3,
+            "fixedCells": 4
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 6,
+        "visited": 388,
+        "expanded": 187,
+        "minimumSlides": 2,
+        "maximumSlides": 2,
+        "optimalBranchStates": 4,
+        "optimalForcedStates": 7,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "invalid-initial"
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 1,
+            "cells": 3,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 12
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 131
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 0,
+            "cells": 3,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 4,
+              "visited": 125
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 215
+            }
+          },
+          {
+            "kind": "fixed",
+            "z": 2,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 388
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 2,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 388
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 2,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 388
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 2,
+            "i": 3,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 388
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 2,
+            "i": 4,
+            "cells": 3,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 388
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 388
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-04",
+      "group": "ordinary-one",
+      "shortest": 4,
+      "geometry": {
+        "area": 16,
+        "movablePieces": 2,
+        "fixedPieces": 3,
+        "icePieces": 0,
+        "movableCells": 2,
+        "fixedCells": 3,
+        "iceCells": 0,
+        "movableDensity": 0.125,
+        "fixedDensity": 0.1875,
+        "fixedPieceFraction": 0.6,
+        "layers": [
+          {
+            "movableCells": 2,
+            "fixedCells": 3
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 4,
+        "visited": 83,
+        "expanded": 42,
+        "minimumSlides": 2,
+        "maximumSlides": 2,
+        "optimalBranchStates": 3,
+        "optimalForcedStates": 4,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 88
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 159
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 3,
+              "visited": 105
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 3,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 2,
+              "visited": 10
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 22
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 4,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 60
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 54
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-05",
+      "group": "stone-two",
+      "shortest": 5,
+      "geometry": {
+        "area": 32,
+        "movablePieces": 2,
+        "fixedPieces": 4,
+        "icePieces": 0,
+        "movableCells": 5,
+        "fixedCells": 4,
+        "iceCells": 0,
+        "movableDensity": 0.15625,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.6666666666666666,
+        "layers": [
+          {
+            "movableCells": 3,
+            "fixedCells": 2
+          },
+          {
+            "movableCells": 2,
+            "fixedCells": 2
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 5,
+        "visited": 73,
+        "expanded": 39,
+        "minimumSlides": 2,
+        "maximumSlides": 2,
+        "optimalBranchStates": 2,
+        "optimalForcedStates": 5,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 114
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 91
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 3,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 49
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 20
+            }
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 73
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 73
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 2,
+            "cells": 2,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 4,
+              "visited": 39
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 69
+            }
+          },
+          {
+            "kind": "stone",
+            "z": 0,
+            "i": 0,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 61
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-06",
+      "group": "stone-ice",
+      "shortest": 6,
+      "geometry": {
+        "area": 16,
+        "movablePieces": 2,
+        "fixedPieces": 2,
+        "icePieces": 1,
+        "movableCells": 4,
+        "fixedCells": 2,
+        "iceCells": 1,
+        "movableDensity": 0.25,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.5,
+        "layers": [
+          {
+            "movableCells": 4,
+            "fixedCells": 2
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 6,
+        "visited": 204,
+        "expanded": 141,
+        "minimumSlides": 2,
+        "maximumSlides": 2,
+        "optimalBranchStates": 7,
+        "optimalForcedStates": 6,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "invalid-initial"
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 371
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 32
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 10
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 3,
+            "cells": 3,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 5,
+              "visited": 139
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 130
+            }
+          },
+          {
+            "kind": "ice",
+            "z": 0,
+            "i": 4,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 3,
+              "visited": 111
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "stone",
+            "z": 0,
+            "i": 0,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 64
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-07",
+      "group": "freeze",
+      "shortest": 4,
+      "geometry": {
+        "area": 16,
+        "movablePieces": 2,
+        "fixedPieces": 2,
+        "icePieces": 1,
+        "movableCells": 4,
+        "fixedCells": 2,
+        "iceCells": 1,
+        "movableDensity": 0.25,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.5,
+        "layers": [
+          {
+            "movableCells": 4,
+            "fixedCells": 2
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 4,
+        "visited": 107,
+        "expanded": 49,
+        "minimumSlides": 1,
+        "maximumSlides": 1,
+        "optimalBranchStates": 1,
+        "optimalForcedStates": 4,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 154
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "invalid-initial"
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 3,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 72
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 46
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 3,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 47
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 47
+            }
+          },
+          {
+            "kind": "ice",
+            "z": 0,
+            "i": 4,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 1,
+              "visited": 6
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "water",
+            "z": 0,
+            "i": 0,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 97
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-08",
+      "group": "ordinary-two",
+      "shortest": 5,
+      "geometry": {
+        "area": 32,
+        "movablePieces": 3,
+        "fixedPieces": 4,
+        "icePieces": 0,
+        "movableCells": 5,
+        "fixedCells": 4,
+        "iceCells": 0,
+        "movableDensity": 0.15625,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.5714285714285714,
+        "layers": [
+          {
+            "movableCells": 4,
+            "fixedCells": 1
+          },
+          {
+            "movableCells": 1,
+            "fixedCells": 3
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 5,
+        "visited": 139,
+        "expanded": 72,
+        "minimumSlides": 1,
+        "maximumSlides": 1,
+        "optimalBranchStates": 1,
+        "optimalForcedStates": 5,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 344
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 1,
+            "cells": 3,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 120
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 80
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 4,
+              "visited": 51
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 10
+            }
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 139
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 139
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 1,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 145
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 3,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 139
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 5,
+              "visited": 139
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-09",
+      "group": "stone-one",
+      "shortest": 6,
+      "geometry": {
+        "area": 16,
+        "movablePieces": 2,
+        "fixedPieces": 3,
+        "icePieces": 0,
+        "movableCells": 4,
+        "fixedCells": 3,
+        "iceCells": 0,
+        "movableDensity": 0.25,
+        "fixedDensity": 0.1875,
+        "fixedPieceFraction": 0.6,
+        "layers": [
+          {
+            "movableCells": 4,
+            "fixedCells": 3
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 6,
+        "visited": 184,
+        "expanded": 98,
+        "minimumSlides": 1,
+        "maximumSlides": 1,
+        "optimalBranchStates": 3,
+        "optimalForcedStates": 6,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 184
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 196
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 5,
+              "visited": 189
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 3,
+            "cells": 2,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 5,
+              "visited": 106
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 24
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 4,
+            "cells": 2,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 5,
+              "visited": 202
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 6,
+              "visited": 77
+            }
+          },
+          {
+            "kind": "stone",
+            "z": 0,
+            "i": 0,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 3,
+              "visited": 62
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "joint-learning-4x4-10",
+      "group": "cave",
+      "shortest": 4,
+      "geometry": {
+        "area": 16,
+        "movablePieces": 2,
+        "fixedPieces": 2,
+        "icePieces": 0,
+        "movableCells": 3,
+        "fixedCells": 2,
+        "iceCells": 0,
+        "movableDensity": 0.1875,
+        "fixedDensity": 0.125,
+        "fixedPieceFraction": 0.5,
+        "layers": [
+          {
+            "movableCells": 3,
+            "fixedCells": 2
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 4,
+        "visited": 86,
+        "expanded": 45,
+        "minimumSlides": 1,
+        "maximumSlides": 1,
+        "optimalBranchStates": 7,
+        "optimalForcedStates": 6,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 0,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 161
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "fixed",
+            "z": 0,
+            "i": 1,
+            "cells": 1,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 157
+            },
+            "immobilized": null
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 3,
+              "visited": 18
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 6
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 3,
+            "cells": 2,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 54
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 41
+            }
+          },
+          {
+            "kind": "cave",
+            "z": 0,
+            "i": 0,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 4,
+              "visited": 130
+            },
+            "ordinaryReplacement": {
+              "status": "invalid-initial"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
