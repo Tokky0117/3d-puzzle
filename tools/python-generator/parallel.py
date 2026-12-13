@@ -95,7 +95,7 @@ def main():
     p.add_argument("conditions",type=Path); p.add_argument("--output",type=Path,required=True)
     p.add_argument("--workers",type=int,default=2)
     p.add_argument("--search",choices=SEARCH_MODES,default="bfs")
-    p.add_argument("--schedule",choices=("serial","fair"),default="serial")
+    p.add_argument("--schedule",choices=("serial","fair","adaptive"),default="serial")
     p.add_argument("--slice-expansions",type=int,default=4096)
     p.add_argument("--admit-candidates",type=int,default=2)
     add_resource_options(p)
