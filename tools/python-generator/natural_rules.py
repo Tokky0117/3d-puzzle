@@ -132,7 +132,7 @@ def wind_choices(s,z,block_at=None,cave_at=None):
         return None,min([stop,*cancelled,*([ranked[0][0]] if ranked else [])]),0
     return {q:choice(group) for q,group in hits.items()}
 
-def settle(s):
+def settle(s, observer=None):
     """Settle an owned, validated board. Return state plus event/proof names."""
     events=set(); seen=set(); momentum={}; wind_cache={}
     n=s["n"]; depth=len(s["layers"]); has_wind=bool(sources(s))
@@ -169,7 +169,10 @@ def settle(s):
         nonlocal block_index
         block_index=None
         seen.clear(); wind_cache.clear()
+    before=clone_json(s) if observer is not None else None
     capture(); prune()
+    if observer is not None and before!=s:
+        observer("normalize",before,clone_json(s),{}, {})
     def step(kind):
         if kind=="wind" and not has_wind: return False
         bodies=[(f'w:{o["id"]}',"water",o,s["heldBy"]==o["id"]) for o in s["waters"]]
@@ -286,6 +289,23 @@ def settle(s):
         if q not in holes or block_at(q) is not None or cave_at(q) is not None or any(pos(o)==q for o in s["stones"]): return False
         carrier=s["heldBy"]; s["ball"]=point(q); capture(); s["riseSupport"]=carrier
         prune(); momentum.pop("ball",None); events.add("rise"); return True
+    # Only the optional observation path makes snapshots.
+    def observed_step(kind):
+        before=clone_json(s)
+        old_momentum=dict(momentum)
+        changed=step(kind)
+        if changed:
+            observer(kind,before,clone_json(s),old_momentum,dict(momentum))
+        return changed
+    def observed_rise():
+        before=clone_json(s)
+        old_momentum=dict(momentum)
+        changed=rise()
+        if changed:
+            observer("rise",before,clone_json(s),old_momentum,dict(momentum))
+        return changed
+    advance=step if observer is None else observed_step
+    ascend=rise if observer is None else observed_rise
     phase="fall"
     while not s["clear"] and not s["failed"]:
         # Within one settle call, only actor positions/list membership,
@@ -295,13 +315,18 @@ def settle(s):
                tuple((o["id"],*pos(o)) for o in s["stones"]),
                s["heldBy"],s.get("riseSupport"),s.get("reached"),
                tuple(sorted(momentum.items())))
-        if token in seen: s["failed"]=True; events.add("cycle"); break
+        if token in seen:
+            before=clone_json(s) if observer is not None else None
+            s["failed"]=True; events.add("cycle")
+            if observer is not None:
+                observer("cycle",before,clone_json(s),dict(momentum),dict(momentum))
+            break
         seen.add(token)
         if phase=="fall":
-            if not step("fall"): phase="wind"
-        elif phase=="wind": phase="fall" if step("wind") else "slide"
-        elif phase=="slide": phase="fall" if step("slide") else "rise"
-        elif rise(): phase="fall"
+            if not advance("fall"): phase="wind"
+        elif phase=="wind": phase="fall" if advance("wind") else "slide"
+        elif phase=="slide": phase="fall" if advance("slide") else "rise"
+        elif ascend(): phase="fall"
         else: break
     return s,events
 
@@ -343,7 +368,7 @@ def clone_json(value):
     if type(value) is list: return [clone_json(v) for v in value]
     return value
 
-def apply(s,a):
+def apply(s,a,observer=None):
     t=clone_json(s); z=a["z"]; l=t["layers"][z]; d=a["d"]; n=t["n"]
     if a["kind"]=="move":
         b=l["blocks"][a["i"]]; b["cells"]=[list(add(p,DIRS[d])) for p in b["cells"]]
@@ -356,7 +381,9 @@ def apply(s,a):
             for c in g["cells"]: c["p"]=rot(c["p"]); c["openings"]=[vec(v) for v in c["openings"]]
         for o in [t["ball"],*t["waters"],*t["stones"]]:
             if o["z"]==z: o["p"]=rot(o["p"])
-    return settle(t)
+    if observer is not None:
+        observer("action",clone_json(s),clone_json(t),{}, {})
+    return settle(t,observer)
 
 def successors(s,avoid=None):
     for a in actions(s):

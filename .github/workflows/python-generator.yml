@@ -36,6 +36,7 @@ jobs:
         if: github.ref_name == 'python-generator-concept-cegis-v29'
         run: |
           python tools/python-generator/test_rule_contract.py
+          python tools/python-generator/test_reasoning_observation.py
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
