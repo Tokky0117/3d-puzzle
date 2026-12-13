@@ -307,6 +307,43 @@ class EngineTests(unittest.TestCase):
                 self.assertEqual(len(audit["path"]),record["shortest"])
             with self.assertRaises(ValueError): generate({**c,"slice_expansions":2},folder)
 
+    def test_adaptive_generation_resume(self):
+        import generate as engine
+        from unittest.mock import patch
+        from vendor.fair_schedule import adaptive_quantum
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"conditions.toml"
+            p.write_text('[stage]\nsize=3\nlayers=1\ncount=2\nseed=24\n[blocks]\nfill_percent=0\nshapes=["single"]\n[storage]\ntransaction_batch=1\n',encoding="utf-8")
+            c=engine.schedule_config(load_config(p),"adaptive",1,2)
+            folder=Path(d)/"resumed"
+            original=engine._evaluate_candidate
+            calls=[]
+            def interrupt_second(*a,**kw):
+                calls.append(a[3])
+                if len(calls)==2: raise KeyboardInterrupt()
+                return original(*a,**kw)
+            with patch.object(engine,"_evaluate_candidate",side_effect=interrupt_second):
+                with self.assertRaises(KeyboardInterrupt):
+                    generate(c,folder)
+            saved=json.loads((folder/"run.json").read_text(encoding="utf-8"))
+            state=saved["schedule"]
+            self.assertTrue(state["queue"])
+            self.assertIn("boost_cutoff",state)
+            self.assertIn(adaptive_quantum(state,state["queue"][0],1),(1,2))
+            result=generate(c,folder)
+            clean=generate(c,Path(d)/"clean")
+            self.assertEqual(result["accepted"],clean["accepted"])
+            self.assertEqual(result,generate(c,folder))
+            self.assertFalse((folder/"work").exists())
+            for item in result["accepted"]:
+                record=json.loads((folder/item["file"]).read_text(encoding="utf-8"))
+                root=initial(record["stage"])
+                audit=solve(Path(d)/(item["stage_id"]+".sqlite"),root,signature="audit",
+                            key=key,goal=lambda s:s["clear"],successors=successors)
+                self.assertEqual(len(audit["path"]),record["shortest"])
+            with self.assertRaises(ValueError):
+                generate({**c,"schedule_mode":"fair"},folder)
+
     def test_exact_candidate_screen(self):
         from search_adapter import candidate_priority
         c=load_config(HERE/"example.toml")
