@@ -376,6 +376,39 @@ class EngineTests(unittest.TestCase):
             for k in ("stage","path","search","shortest","proofs","events"):
                 self.assertEqual(expected[k],actual[k],k)
 
+    def test_witness_chain(self):
+        from generate import prepare_candidate
+        from witness_generation import replay,guide,propose_layer_hole
+        c=load_config(HERE/"example.toml")
+        c.update(construction="witness-chain",size=4,layers=2,
+                 ordinary_cells=[2,2],movable_cells=[2,2],
+                 gimmicks=dict(ice=1,water=0,stone=0,cave=0,wind=0),
+                 required_events=["ice-break"],min_moves=1)
+        found=0
+        for i in range(1,30,2):
+            original=candidate(c,i)
+            s,w=prepare_candidate(c,i)
+            self.assertEqual((s,w),prepare_candidate(c,i))
+            if original is None:
+                self.assertIsNone(s)
+                continue
+            old_s,old_w=guide(original,c,i)
+            if old_w is not None:
+                self.assertIsNotNone(w)
+            if w is None:
+                self.assertEqual(s,original)
+                continue
+            found+=1
+            self.assertEqual(replay(s,w,{"ice-break"},1),w)
+            import copy
+            restored=copy.deepcopy(s)
+            for a,b in zip(restored["layers"],original["layers"]):
+                self.assertEqual(len(a["holes"]),len(b["holes"]))
+                a["holes"]=b["holes"]
+            self.assertEqual(restored,original)
+        self.assertGreater(found,0)
+        self.assertEqual(prepare_candidate(c,0),(candidate(c,0),None))
+
     def test_witness_construction(self):
         from generate import prepare_candidate
         from witness_generation import guide,propose_goal,replay
