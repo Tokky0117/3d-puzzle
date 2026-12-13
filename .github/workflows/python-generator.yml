@@ -1,7 +1,7 @@
 name: Python offline stage generator
 on:
   push:
-    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07]
+    branches: [natural-gimmicks-work, prototype, python-generator-performance-work, python-generator-search-v03, python-generator-schedule-v04, python-generator-resources-v05, python-generator-shared-v06, python-generator-witness-v07, python-generator-parallel-v08]
     paths:
       - 'tools/python-generator/**'
       - 'tools/layered-test/natural-*.mjs'
@@ -78,6 +78,15 @@ jobs:
       - name: Compare shared proof and witness proposals
         if: github.ref_name == 'python-generator-witness-v07' && runner.os == 'Linux'
         run: python tools/python-generator/benchmark_proof.py
+      - name: Audit within-candidate parallel proof
+        if: github.ref_name == 'python-generator-parallel-v08'
+        run: |
+          sed '/^\[storage\]$/a transition_workers = 2' tools/python-generator/example.toml > parallel-proof.toml
+          python tools/python-generator/generate.py parallel-proof.toml --output "$RUNNER_TEMP/generated-parallel-proof" --search binary-proof --schedule fair --slice-expansions 64 --min-free-gib 0 --min-available-mib 0
+          node tools/pc-solver/evaluate-generated.mjs "$RUNNER_TEMP/generated-parallel-proof/stage-0001.json" --verify-certificate
+      - name: Compare process-based transitions
+        if: github.ref_name == 'python-generator-parallel-v08' && runner.os == 'Linux'
+        run: python tools/python-generator/benchmark_parallel.py
       - uses: actions/upload-artifact@v4
         with:
           name: python-generated-example-${{ runner.os }}
