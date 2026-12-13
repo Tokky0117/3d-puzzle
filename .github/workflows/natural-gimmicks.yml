@@ -15,6 +15,7 @@ jobs:
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
           node tools/layered-test/natural-wind-test.mjs
+          node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-exhaustive-test.mjs
   rust-resolution:
     runs-on: ubuntu-latest
