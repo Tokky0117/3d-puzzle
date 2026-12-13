@@ -50,6 +50,7 @@ jobs:
           python tools/python-generator/reasoning_cegis.py --output "$RUNNER_TEMP/reasoning-cegis/open-cube" --budget 24 --state-cap 2500 --reuse --generalize
           python tools/python-generator/test_reasoning_scale.py
           python tools/python-generator/test_reasoning_assets.py
+          node tools/layered-test/checkpoint-test.mjs
           node tools/layered-test/natural-rules46-test.mjs
           node tools/layered-test/natural-physics-test.mjs
           node tools/layered-test/natural-cave-test.mjs
