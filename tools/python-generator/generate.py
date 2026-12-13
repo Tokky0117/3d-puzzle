@@ -11,9 +11,10 @@ import sys
 import time
 import tomllib
 from pathlib import Path
-from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, successors, apply
+from natural_rules import DIRS, PROOF_EVENTS, UnstableStart, initial, key, successors, apply, actions
 from vendor.disk_bfs import solve, encode
 from vendor.disk_astar import solve as astar
+from vendor.disk_proof import solve as shared_proof
 from search_adapter import canonical_key, RelaxedRotations, candidate_priority
 from vendor.fair_schedule import SearchPaused, ExpansionSlice, initial_schedule, open_round, finish_turn
 from vendor.resource_guard import ResourceGuard, ResourcePause, RESOURCE_PAUSE_EXIT
@@ -175,7 +176,7 @@ def candidate(c,index):
 
 def digest(data): return hashlib.sha256(encode(data)).hexdigest()
 def rule_version():
-    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py"]
+    files=[HERE/"generate.py",HERE/"natural_rules.py",HERE/"vendor/disk_bfs.py",HERE/"vendor/move_resolution.py",HERE/"vendor/worker_group.py",HERE/"vendor/disk_astar.py",HERE/"search_adapter.py",HERE/"vendor/fair_schedule.py",HERE/"vendor/resource_guard.py",HERE/"board_codec.py",HERE/"vendor/disk_proof.py"]
     return {p.relative_to(HERE).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 def atomic_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -292,7 +293,18 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None):
                             record_path=avoid is None)
                         if mode.startswith("binary-"):
                             args.update(state_pack=pack_state,state_unpack=unpack_state,codec_id=CODEC_ID)
-                        if mode in ("astar","binary-astar"):
+                        if mode=="binary-proof":
+                            def labeled(s):
+                                for action in actions(s):
+                                    child,events=apply(s,action)
+                                    if not child["failed"]:
+                                        yield action,child,events
+                            # The shared search certifies all shortest paths at once.
+                            args.pop("max_depth")
+                            args.pop("record_path")
+                            args.update(successors=labeled,required_events=c["required_events"])
+                            result=shared_proof(dbpath,root,**args)
+                        elif mode in ("astar","binary-astar"):
                             if heuristic is None: heuristic=RelaxedRotations(root)
                             result=astar(dbpath,root,heuristic=heuristic,**args)
                         else: result=solve(dbpath,root,**args)
@@ -316,7 +328,14 @@ def _evaluate_candidate(c,folder,run,i,identity,budget=None,guard=None):
                         proofs=[]; status="accepted"
                         for event in c["required_events"]:
                             if event not in events: status="missing:"+event; break
-                            restricted=search(event,shortest)
+                            if mode=="binary-proof":
+                                if event in normal["avoidable_events"]:
+                                    status="avoidable:"+event; break
+                                restricted=dict(status="no-solution-within-depth",
+                                    method="shared-shortest-prefix",
+                                    expanded=normal["expanded"],visited=normal["visited"])
+                            else:
+                                restricted=search(event,shortest)
                             if restricted["status"]!="no-solution-within-depth":
                                 status="avoidable:"+event; break
                             proofs.append({"event":event,"maxMoves":shortest,"without":{k:v for k,v in restricted.items() if k!="path"}})
@@ -389,7 +408,7 @@ def schedule_config(c,mode,quantum,admit):
     return c
 
 
-SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar")
+SEARCH_MODES=("bfs","canonical-bfs","astar","binary-bfs","binary-astar","binary-proof")
 
 def add_resource_options(parser):
     parser.add_argument("--min-free-gib",type=int,default=20,
