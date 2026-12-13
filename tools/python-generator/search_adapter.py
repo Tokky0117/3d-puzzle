@@ -36,10 +36,15 @@ class RelaxedRotations:
     anywhere. Movable blocks, ice, water/stone occupancy and cave passage
     restrictions are ignored. Real actions embed as at most one rotation
     plus free moves. Thus distance is a lower bound, not an estimate based
-    on gameplay difficulty. No unreachable-state pruning is performed.
+    on gameplay difficulty. Optional access_aware restricts rotation to
+    accessible layers, excludes falls into permanent blocks and disables
+    rises when there was no initial water (water cannot be created).
+    Unreachable estimates still fall back to one, not rejection.
     """
-    def __init__(self,root):
+    def __init__(self,root,*,access_aware=False):
         n=self.n=root["n"]; layers=self.layers=len(root["layers"]); area=self.area=n*n
+        self.access_aware=access_aware
+        self.allow_rise=not access_aware or bool(root.get("waters"))
         def idx(p): return p[1]*n+p[0]
         def xy(i): return (i%n,i//n)
         def inside(p): return 0<=p[0]<n and 0<=p[1]<n
@@ -109,16 +114,22 @@ class RelaxedRotations:
             orient=(code>>(2*z))&3
             for prev in reverse[z][orient][p]:
                 update(code*stride+z*area+prev,value,0)
-            if z and p in holes[z-1][(code>>(2*(z-1)))&3]:
+            if z and p in holes[z-1][(code>>(2*(z-1)))&3] and (not access_aware or p in opens[z][orient]):
                 update(code*stride+(z-1)*area+p,value,0)
-            if z+1<layers and p in holes[z][orient] and p in opens[z+1][(code>>(2*(z+1)))&3]:
+            if self.allow_rise and z+1<layers and p in holes[z][orient] and p in opens[z+1][(code>>(2*(z+1)))&3]:
                 update(code*stride+(z+1)*area+p,value,0)
-            for j in range(layers):
+            # A real operation cannot rotate a layer below the treasure.
+            # Reverse rotation keeps z unchanged, so the same test applies.
+            for j in range(z+1 if access_aware else layers):
                 shift=2*j; current=(code>>shift)&3
                 for delta in (-1,1):
                     other=(current+delta)%4
                     oldcode=(code&~(3<<shift))|(other<<shift)
                     prev=(rotate_cw if delta==1 else rotate_ccw)[p] if j==z else p
+                    if access_aware:
+                        prev_orient=other if j==z else orient
+                        if p not in opens[z][orient] or prev not in opens[z][prev_orient]:
+                            continue
                     update(oldcode*stride+z*area+prev,value+1,1)
 
     def __call__(self,s):
