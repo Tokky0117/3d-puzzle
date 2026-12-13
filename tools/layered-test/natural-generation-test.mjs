@@ -11,6 +11,7 @@ const cases=[];
 
 function verify(state,cap,{avoidEvent,maxMoves}={}){
  const root=game.initial(state);
+ assert.equal(game.key(root),game.legacyKey(root),'root canonical key');
  const result=game.solve(root,cap,{avoidEvent,maxMoves});
  const {path,status}=result;
  const events=[];
@@ -20,6 +21,7 @@ function verify(state,cap,{avoidEvent,maxMoves}={}){
   const next=game.apply(current,action);
   assert.ok(next&&!next.state.failed);
   current=next.state;
+  assert.equal(game.key(current),game.legacyKey(current),'replay canonical key');
   events.push(next.events.map(event=>event.kind));
   proofEvents.push(next.proofEvents);
  }
@@ -147,7 +149,7 @@ const profileWorker=`
  import {Session} from 'node:inspector';
  import {performance} from 'node:perf_hooks';
  import {createNaturalGame} from ${JSON.stringify(gameUrl)};
- const {state,cap,avoidEvent,maxMoves}=JSON.parse(process.argv[1]);
+ const {state,cap,avoidEvent,maxMoves,keyMode}=JSON.parse(process.argv[1]);
  const game=createNaturalGame(),root=game.initial(state);
  const session=new Session();
  session.connect();
@@ -159,7 +161,7 @@ const profileWorker=`
   await post('Profiler.setSamplingInterval',{interval:1000});
   await post('Profiler.start');
   const start=performance.now();
-  const result=game.solve(root,cap,{avoidEvent,maxMoves});
+  const result=game.solve(root,cap,{avoidEvent,maxMoves,keyMode});
   const ms=Math.round(performance.now()-start);
   const peakRssMiB=Math.round(process.resourceUsage().maxRSS/1024);
   const {profile}=await post('Profiler.stop');
@@ -186,20 +188,35 @@ const profileCases=[
  {name:'5-layer dense capped search',state:largeBoardFixture(12,5,'load'),cap:12000,expected:'limit'},
 ];
 for(const {name,state,cap,avoidEvent,maxMoves,expected,moves} of profileCases){
- const run=spawnSync(process.execPath,['--input-type=module','-e',profileWorker,JSON.stringify({state,cap,avoidEvent,maxMoves})],
-  {encoding:'utf8',maxBuffer:16*1024*1024});
- if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
- const {result,ms,peakRssMiB,hot,samples}=JSON.parse(run.stdout);
- assert.equal(result.status,expected,name);
- if(moves!==undefined)assert.equal(result.path.length,moves,name);
  const reference=verify(state,cap,{avoidEvent,maxMoves});
  const {events,...referenceResult}=reference;
- assert.deepEqual(result,referenceResult,name+' profiling preserves search');
- console.log('Natural search profile:',JSON.stringify({
-  name,cap,avoidEvent,maxMoves,status:result.status,moves:result.path.length,
-  visited:result.visited,expanded:result.expanded,ms,peakRssMiB,samples,hot,
- }));
+ for(const keyMode of ['legacy','ordered']){
+  const run=spawnSync(process.execPath,['--input-type=module','-e',profileWorker,JSON.stringify({state,cap,avoidEvent,maxMoves,keyMode})],
+   {encoding:'utf8',maxBuffer:16*1024*1024});
+  if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
+  const {result,ms,peakRssMiB,hot,samples}=JSON.parse(run.stdout);
+  assert.equal(result.status,expected,name);
+  if(moves!==undefined)assert.equal(result.path.length,moves,name);
+  assert.deepEqual(result,referenceResult,name+' '+keyMode+' preserves search');
+  console.log('Natural search profile:',JSON.stringify({
+   name,keyMode,cap,avoidEvent,maxMoves,status:result.status,moves:result.path.length,
+   visited:result.visited,expanded:result.expanded,ms,peakRssMiB,samples,hot,
+  }));
+ }
 }
+
+// Exercise exact key strings for JSON metadata and different property orders,
+// not just collision counts or shortest-path results.
+const keyFixture=game.initial(largestCertifiedStage);
+const reorder=x=>{
+ if(!x||typeof x!=='object')return x;
+ if(Array.isArray(x))return x.map(reorder);
+ return Object.fromEntries(Object.keys(x).reverse().map(k=>[k,reorder(x[k])]));
+};
+keyFixture.layers[0].metadata=JSON.parse('{"z":null,"10":false,"2":[true,0,"あ"],"__proto__":{"a":1},"a":{"y":2,"x":1}}');
+assert.equal(game.key(keyFixture),game.legacyKey(keyFixture));
+assert.equal(game.key(keyFixture),game.key(reorder(keyFixture)));
+assert.notEqual(game.key(keyFixture),game.key({...keyFixture,riseSupport:99}));
 
 const binary=process.argv[2];
 if(binary){
