@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
 const cli=fileURLToPath(new URL('./ordinary-group-library-cli.mjs',import.meta.url));
-const hook=fileURLToPath(new URL('./ordinary-recovery-hook.mjs',import.meta.url));
+const hook=new URL('./ordinary-recovery-hook.mjs',import.meta.url).href;
 const dir=mkdtempSync(join(tmpdir(),'ordinary-recovery-'));
 const total=16,target=6,results=[];
 const opts=['--seed','34121','--pairs','8','--cap','3000','--maxMoves','16'];
