@@ -1,0 +1,29 @@
+// Experimental PC entry point. Never writes to the v2 catalogue.
+import {openSearch} from './ordinary-persistent-search.mjs';
+import {mkdirSync,statfsSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+const [command,...args]=process.argv.slice(2),o={};
+const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count']);
+for(let i=0;i<args.length;i+=2){const k=args[i].slice(2),v=args[i+1];if(!args[i].startsWith('--')||!allowed.has(k)||v===undefined||v.startsWith('--'))throw Error('invalid option '+args[i]);o[k]=v;}
+if(!['recover','work','status','export','guide','generate','check'].includes(command)||!o.db)throw Error('usage: ordinary-search-pc.mjs recover|work|status|export|guide|generate|check --db SIDECAR [--catalogue V2_DB] [--size 4..12 --limit 100 --budget 512 --slices 100 --minFreeMB 2048]');
+const num=(k,d,min,max)=>{const v=Number(o[k]??d);if(!Number.isSafeInteger(v)||v<min||v>max)throw Error('invalid '+k);return v;};
+const path=resolve(o.db),catalogue=o.catalogue?resolve(o.catalogue):null;mkdirSync(dirname(path),{recursive:true});
+const size=o.size?num('size',4,4,12):null,limit=num('limit',100,1,100000),seed=num('seed',34123,0,0xffffffff),search=openSearch(path,{catalogue,heuristic:o.heuristic??'pdb'});
+try{
+ if(command==='recover')console.log(JSON.stringify({recover:search.recover({limit,scanLimit:num('scanLimit',1000,1,1000000),size})}));
+ if(command==='guide')console.log(JSON.stringify({guide:search.guide({size,limit,seed,steps:num('steps',12,1,1000)})}));
+ if(command==='generate'){
+  if(size===null)throw Error('size required');const ranges={4:[3,5],5:[4,7],6:[5,9],7:[8,12],8:[10,16],9:[13,20],10:[16,25],11:[19,31],12:[23,36]},[minPieces,maxPieces]=ranges[size];
+  console.log(JSON.stringify({generate:search.addLayouts({n:size,seed,minPieces,maxPieces,pairs:size>=7?2:4,qualityCap:0},num('from',0,0,0xfffffffe),num('count',100,1,100000))}));
+ }
+ if(command==='work'){
+  const budget=num('budget',512,1,100000),slices=num('slices',100,1,1000000),free=num('minFreeMB',2048,0,1000000);
+  for(let i=0;i<slices;i++){
+   const fs=statfsSync(dirname(path));if(fs.bavail*fs.bsize<free*1048576){console.log(JSON.stringify({paused:'low disk space'}));break;}
+   const start=performance.now(),r=search.slice(budget);if(!r)break;console.log(JSON.stringify({...r,elapsedMs:Math.round(performance.now()-start)}));
+  }
+ }
+ if(command==='check'){const r=search.db.prepare('PRAGMA integrity_check').all();if(r.length!==1||r[0].integrity_check!=='ok')throw Error(JSON.stringify(r));console.log(JSON.stringify({integrity:'ok'}));}
+ if(command==='export'){for(const a of search.exportSolved())console.log(JSON.stringify(a));}
+ else console.log(JSON.stringify({status:search.status()}));
+}finally{search.close();}
