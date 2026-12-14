@@ -1,0 +1,6290 @@
+{
+  "version": 1,
+  "records": {
+    "joint-learning-4x4-b2-01": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 261,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 8
+              }
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "blind": true,
+          "elapsedMs": 44451,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 8
+              }
+            },
+            {
+              "type": "solution-revealed",
+              "ms": 9920,
+              "payload": {
+                "moves": 0,
+                "clear": false,
+                "beforeRating": true
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 10983,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 12216,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 13200,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 14032,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 14549,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 14932,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 15664,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 43277,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 44451,
+              "payload": {
+                "moves": 8,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  }
+                ],
+                "shortest": 8,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 44451,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 44451,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 4,
+        "difficulty": 3,
+        "note": "回転2回でもいけそうに見えるが、それだと最短にならないのが良い。\nクリア自体は簡単で、やり込みとしてよい。",
+        "clear": true,
+        "failed": false,
+        "moves": 8,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": true,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 8,
+        "optimal": true,
+        "visit": 2,
+        "elapsedMs": 44451,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-02": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 39168,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9551,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 10604,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11103,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11520,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 12020,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 12403,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 13743,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 16492,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 17303,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 17853,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 2
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 18169,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 19685,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 21872,
+              "payload": {
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24958,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 25757,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 27624,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 28739,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 29407,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 30973,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31405,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31856,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 37729,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 39167,
+              "payload": {
+                "moves": 9,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  }
+                ],
+                "shortest": 9,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 39168,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 39168,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 3,
+        "difficulty": 1,
+        "note": "ギミック入門としては良い。\n解は一直線なので簡単",
+        "clear": true,
+        "failed": false,
+        "moves": 9,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 9,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 39168,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-03": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 52973,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 1,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 3846,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 4279,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 4821,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 6113,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7697,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8713,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9580,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 2
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 10230,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 10830,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11196,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 12232,
+              "payload": {
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 40667,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 41567,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 42167,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 42634,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 45204,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 45969,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 47385,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 47902,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 48302,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 51535,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 52973,
+              "payload": {
+                "moves": 10,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  }
+                ],
+                "shortest": 10,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 52973,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 52973,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 4,
+        "difficulty": 2,
+        "note": "積み木を一旦動かして玉転がしてから積み木戻す操作が、積み木パズル感ある",
+        "clear": true,
+        "failed": false,
+        "moves": 10,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 10,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 52973,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-04": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 39237,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 3396,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9002,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9885,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11118,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11735,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 13369,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 14119,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 15285,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 16852,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 17570,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 18753,
+              "payload": {
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 20537,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 21486,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24070,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24636,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 25186,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 30375,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31526,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 33228,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 34312,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 38065,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 39237,
+              "payload": {
+                "moves": 10,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  }
+                ],
+                "shortest": 10,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 39237,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 39237,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 4,
+        "difficulty": 2,
+        "note": "",
+        "clear": true,
+        "failed": false,
+        "moves": 10,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 10,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 39237,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-05": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 30264,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 4715,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 5249,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 5917,
+              "payload": {
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 6683,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 8585,
+              "payload": {
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 18226,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 19309,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 19693,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 20175,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 20576,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24641,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24991,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 3
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 25441,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 0
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 25875,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 26825,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 29276,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 2
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 30264,
+              "payload": {
+                "moves": 11,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 4,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 4,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 2
+                  }
+                ],
+                "shortest": 11,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 30264,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 30264,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 5,
+        "difficulty": 2,
+        "note": "積み木パズル感あって良い。\n回転と積み木移動の順番が大事なのが良い",
+        "clear": true,
+        "failed": false,
+        "moves": 11,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 11,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 30264,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-06": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 75558,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 3496,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 4646,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 6646,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7346,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7712,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8496,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9113,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9496,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9962,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 12781,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 13482,
+              "payload": {
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 21203,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 23019,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 23453,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 23769,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24219,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 25586,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 25969,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 28905,
+              "payload": {
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 33043,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 35794,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 36860,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 37259,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 39009,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 39826,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 43548,
+              "payload": {
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 58232,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 60800,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 61516,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 62550,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 63217,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 64734,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 69321,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 71037,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 72137,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 72854,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 73656,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 74570,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 75558,
+              "payload": {
+                "moves": 12,
+                "path": [
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 2
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  }
+                ],
+                "shortest": 12,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 75558,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 75558,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 5,
+        "difficulty": 3,
+        "note": "",
+        "clear": true,
+        "failed": false,
+        "moves": 12,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 12,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 75558,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-07": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 264381,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 3096,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 3697,
+              "payload": {
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7248,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8415,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8915,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 10915,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 16820,
+              "payload": {
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 29632,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 30949,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31348,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 34701,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 35468,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 39337,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 40837,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 41805,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 48947,
+              "payload": {
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 66611,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 67794,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 68343,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 74666,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 75649,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 80219,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 81218,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 96637,
+              "payload": {
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 176757,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 177592,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 178475,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 2
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 178942,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 183329,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 185697,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 187246,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 198877,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 201512,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 208370,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 209769,
+              "payload": {
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 219183,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 220266,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 220699,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 221233,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 222349,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 223983,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 229657,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 230705,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 236328,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 239797,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 240163,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 250577,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 251591,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 252557,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 253324,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 15
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 254757,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 16
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 255575,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 17
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 256191,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 0
+                },
+                "moves": 18
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 258910,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 19
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 260309,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 20
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 261293,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 21
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 261726,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 22
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 262193,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 23
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 262942,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 24
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 264380,
+              "payload": {
+                "moves": 24,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  }
+                ],
+                "shortest": 14,
+                "optimal": false
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 264381,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 264381,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 5,
+        "difficulty": 4,
+        "note": "クリアが難しい系",
+        "clear": true,
+        "failed": false,
+        "moves": 24,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 14,
+        "optimal": false,
+        "visit": 1,
+        "elapsedMs": 264381,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-08": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 111320,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 0,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 15
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 4863,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 5863,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7231,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8563,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9512,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 15885,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 17100,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 18917,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 19900,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 20917,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 21766,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 22500,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 23050,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 24700,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 26650,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 15
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 27634,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 16
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 28117,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 3
+                },
+                "moves": 17
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 28700,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 18
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 29901,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 19
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 30685,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 20
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31236,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 21
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31752,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 2
+                },
+                "moves": 22
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 32921,
+              "payload": {
+                "moves": 22
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 44581,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 45547,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 47498,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 48781,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 49464,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 59573,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 60672,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 63523,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 64490,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 65057,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 65757,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 67941,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 68658,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 69341,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 70240,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 15
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 74074,
+              "payload": {
+                "moves": 15
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 79751,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 83857,
+              "payload": {
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 84739,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 85789,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 88490,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 91292,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 92008,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 98931,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 3
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 99880,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 100664,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 101946,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 102580,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 103046,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 104780,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 105330,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 107932,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 110149,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 15
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 111320,
+              "payload": {
+                "moves": 15,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 3
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  }
+                ],
+                "shortest": 15,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 111320,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 111320,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 3,
+        "difficulty": 2,
+        "note": "最初に氷を壊すところが、簡単すぎる。氷は壊した方が良いのに、ここまで一直線。その後の積み木パズルは面白い",
+        "clear": true,
+        "failed": false,
+        "moves": 15,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 15,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 111320,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-09": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 68735,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 1,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 16
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 6667,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7651,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 2
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8968,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 10151,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11034,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 12934,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 2
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 13417,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 14150,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 14566,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 15000,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 16183,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 17666,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 3
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 18032,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 20766,
+              "payload": {
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 32083,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 2
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 33233,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 2
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 36636,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 37836,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 45227,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 2
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 46446,
+              "payload": {
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 52283,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 2
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 54284,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 2
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 54768,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 55567,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 55950,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 56484,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 57217,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 58951,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 60250,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 60700,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 61100,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 63082,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 4,
+                  "d": 0
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 64268,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 65397,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 66149,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 15
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 67300,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 16
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 68735,
+              "payload": {
+                "moves": 16,
+                "path": [
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 4,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 4,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  }
+                ],
+                "shortest": 16,
+                "optimal": true
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 68735,
+              "payload": {}
+            },
+            {
+              "type": "leave",
+              "ms": 68735,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 4,
+        "difficulty": 2,
+        "note": "",
+        "clear": true,
+        "failed": false,
+        "moves": 16,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 16,
+        "optimal": true,
+        "visit": 1,
+        "elapsedMs": 68735,
+        "blind": true
+      }
+    },
+    "joint-learning-4x4-b2-10": {
+      "visits": [
+        {
+          "number": 1,
+          "blind": true,
+          "elapsedMs": 55190,
+          "events": [
+            {
+              "type": "enter",
+              "ms": 0,
+              "payload": {}
+            },
+            {
+              "type": "trial-protocol",
+              "ms": 1,
+              "payload": {
+                "version": 3,
+                "batch": 2,
+                "shortestVisible": true,
+                "solutionOnDemand": true,
+                "solutionHiddenUntilRating": false,
+                "shortest": 17
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 5247,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 6130,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 2
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 6581,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 7863,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8214,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 8579,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 9445,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 11732,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 0
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 12164,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "reset",
+              "ms": 13464,
+              "payload": {
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 17450,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 1
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 19649,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 2
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 20765,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 1
+                },
+                "moves": 3
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 21203,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 4
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 22182,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 5
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 23698,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 6
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 28596,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 2
+                },
+                "moves": 7
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 29030,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 8
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 29480,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 1
+                },
+                "moves": 9
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 30346,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 10
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 31212,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 11
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 32295,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 12
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 33195,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 13
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 34361,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 0
+                },
+                "moves": 14
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 35178,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 15
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 35844,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 16
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 36695,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 17
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 37861,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 18
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 41577,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 1,
+                  "d": 0
+                },
+                "moves": 19
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 42610,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 0,
+                  "d": 3
+                },
+                "moves": 20
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 43577,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 2
+                },
+                "moves": 21
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 43977,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 0,
+                  "i": 3,
+                  "d": 2
+                },
+                "moves": 22
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 44510,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 23
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 45127,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": 1
+                },
+                "moves": 24
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 46243,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 0,
+                  "d": -1
+                },
+                "moves": 25
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 49409,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 1,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 26
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 49793,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 1,
+                  "i": 0,
+                  "d": 2
+                },
+                "moves": 27
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 50625,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 1,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 28
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 50975,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 1,
+                  "i": 2,
+                  "d": 3
+                },
+                "moves": 29
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 51524,
+              "payload": {
+                "action": {
+                  "kind": "move",
+                  "z": 1,
+                  "i": 1,
+                  "d": 3
+                },
+                "moves": 30
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 52357,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 1,
+                  "d": 1
+                },
+                "moves": 31
+              }
+            },
+            {
+              "type": "operation",
+              "ms": 53507,
+              "payload": {
+                "action": {
+                  "kind": "rotate",
+                  "z": 1,
+                  "d": 1
+                },
+                "moves": 32
+              }
+            },
+            {
+              "type": "clear",
+              "ms": 55190,
+              "payload": {
+                "moves": 32,
+                "path": [
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 0
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 1,
+                    "d": 0
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 0,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 0,
+                    "i": 3,
+                    "d": 2
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 0,
+                    "d": -1
+                  },
+                  {
+                    "kind": "move",
+                    "z": 1,
+                    "i": 0,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 1,
+                    "i": 0,
+                    "d": 2
+                  },
+                  {
+                    "kind": "move",
+                    "z": 1,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 1,
+                    "i": 2,
+                    "d": 3
+                  },
+                  {
+                    "kind": "move",
+                    "z": 1,
+                    "i": 1,
+                    "d": 3
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 1,
+                    "d": 1
+                  },
+                  {
+                    "kind": "rotate",
+                    "z": 1,
+                    "d": 1
+                  }
+                ],
+                "shortest": 17,
+                "optimal": false
+              }
+            },
+            {
+              "type": "rating-submitted",
+              "ms": 55190,
+              "payload": {}
+            }
+          ]
+        }
+      ],
+      "rating": {
+        "fun": 3,
+        "difficulty": 3,
+        "note": "1層目は面白く、最短も分からなかった\n2層目は手抜き感",
+        "clear": true,
+        "failed": false,
+        "moves": 32,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 1,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 1,
+            "d": 1
+          }
+        ],
+        "trialProtocol": 3,
+        "solutionViewedBeforeRating": false,
+        "batch": 2,
+        "shortestVisible": true,
+        "shortest": 17,
+        "optimal": false,
+        "visit": 1,
+        "elapsedMs": 55190,
+        "blind": true
+      }
+    }
+  },
+  "batch": 2,
+  "provenance": "Transcribed from user chat JSON; not a byte-identical export. Operation lengths and final move counts checked; original chat is authoritative for exact timestamps."
+}
