@@ -146,18 +146,25 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  }
  function status(){return {jobs:db.prepare('SELECT status,count(*) AS count,sum(expanded) AS expanded FROM jobs GROUP BY status').all(),witnessUnproved:db.prepare("SELECT count(*) AS n FROM jobs WHERE status='queued' AND best IS NOT NULL").get().n,nodes:db.prepare('SELECT count(*) AS n FROM nodes').get().n,frontier:db.prepare('SELECT count(*) AS n FROM nodes WHERE closed=0').get().n};}
  function* exportSolved(){for(const r of db.prepare("SELECT root,best,shortest,origin FROM jobs WHERE status='solved' ORDER BY id").iterate()){const a=decodeOrdinaryAsset(str(r.root),r.best);if(a.shortest!==r.shortest)throw Error('bad proof');yield {...a,origin:JSON.parse(r.origin)};}}
- function guide({size,limit=10,steps=12,seed=34123}={}){
-  if(!old)throw Error('catalogue required');
+ function guide({size,limit=10,steps=2,seed=34123}={}){
   if(!Number.isSafeInteger(size)||size<4||size>12)throw Error('invalid size');
-  const rows=old.prepare("SELECT a.k,a.path,c.example FROM assets a JOIN classes c ON a.g=c.id WHERE hex(substr(c.header,5,1))=? ORDER BY a.shortest DESC,a.g,a.k LIMIT ?").all(size.toString(16).toUpperCase().padStart(2,'0'),limit);
+  const sizeHex=size.toString(16).toUpperCase().padStart(2,'0');
+  const seeds=new Map();
+  if(old){
+   const rows=old.prepare("SELECT a.k,a.path,a.shortest,c.example FROM assets a JOIN classes c ON a.g=c.id WHERE hex(substr(c.header,5,1))=? ORDER BY a.shortest DESC,a.g,a.k LIMIT ?").all(sizeHex,limit);
+   for(const a of rows){const k=ordinaryClassCodec(str(a.example)).decode(str(a.k));seeds.set(k,{root:k,path:unpack(a.path),shortest:a.shortest});}
+  }
+  for(const a of db.prepare("SELECT root,best,shortest FROM jobs WHERE status='solved' AND hex(substr(root,1,1))=? ORDER BY shortest DESC,id LIMIT ?").all(sizeHex,limit)){
+   const k=str(a.root);seeds.set(k,{root:k,path:unpack(a.best),shortest:a.shortest});
+  }
+  const rows=[...seeds.values()].sort((a,b)=>b.shortest-a.shortest||(a.root<b.root?-1:1)).slice(0,limit);
   let added=0,moves=0,slides=0;
   for(let i=0;i<rows.length;i++){
-   const a=rows[i],root=ordinaryClassCodec(str(a.example)).decode(str(a.k));
-   const v=reverseConstruct(root,unpack(a.path),{seed:(seed+i)>>>0,steps});
+   const a=rows[i],v=reverseConstruct(a.root,a.path,{seed:(seed+i)>>>0,steps});
    moves+=v.addedSteps;slides+=v.slides;
-   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,knownWitness:v.witness.length},v.witness)))added++;
+   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,parentShortest:a.shortest,knownWitness:v.witness.length},v.witness)))added++;
   }
-  return {seeds:rows.length,added,moves,slides};
+  return {seeds:rows.length,added,moves,slides,steps};
  }
  return {db,enqueue:(k,o,w)=>atomic(()=>enqueue(k,o,w)),recover,addLayouts,guide,slice,status,exportSolved,close(){old?.close();db.close();}};
 }
