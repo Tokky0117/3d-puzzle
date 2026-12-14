@@ -12,6 +12,7 @@ on:
       - 'tools/pc-solver/dense-trial-test.mjs'
       - 'tools/pc-solver/b3-trial-test.mjs'
       - 'tools/pc-solver/ordinary-assets*.mjs'
+      - 'tools/pc-solver/ordinary-exits*.mjs'
       - 'tools/pc-solver/joint-trials/**'
       - 'tools/pc-solver/vendor/reasoning-portfolio.mjs'
       - 'tools/layered-test/learning-*.mjs'
@@ -72,6 +73,7 @@ jobs:
           node tools/pc-solver/b3-trial-test.mjs
           python tools/python-generator/test_joint_trial.py
           node tools/pc-solver/ordinary-assets-test.mjs
+          node tools/pc-solver/ordinary-exits-test.mjs
           python tools/python-generator/test_ordinary_assets.py
           node tools/pc-solver/ordinary-assets-cli.mjs --out "$RUNNER_TEMP/ordinary-assets" --count 1 --pairs 2 --qualityCap 0
           node tools/pc-solver/ordinary-assets-cli.mjs --out "$RUNNER_TEMP/ordinary-assets" --count 1 --pairs 2 --qualityCap 0
