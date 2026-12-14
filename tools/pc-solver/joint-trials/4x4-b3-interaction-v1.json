@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "scope": "all shortest paths in existing JS physics; first milestone timing includes triggering slide; not a measure of fun",
+  "rows": [
+    {
+      "id": "joint-learning-4x4-b3-01",
+      "group": "stone",
+      "status": "solved",
+      "depth": 8,
+      "visited": 1692,
+      "expanded": 943,
+      "effects": [
+        {
+          "label": "stone-stop",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 2,
+          "lastFirstStep": 2,
+          "minSlidesThroughFirst": 0,
+          "maxSlidesThroughFirst": 0
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 8,
+          "lastFirstStep": 8,
+          "minSlidesThroughFirst": 4,
+          "maxSlidesThroughFirst": 4
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-02",
+      "group": "cave",
+      "status": "solved",
+      "depth": 9,
+      "visited": 288,
+      "expanded": 232,
+      "effects": [
+        {
+          "label": "cave-exit",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 5,
+          "lastFirstStep": 8,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 5
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 9,
+          "lastFirstStep": 9,
+          "minSlidesThroughFirst": 5,
+          "maxSlidesThroughFirst": 5
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-03",
+      "group": "ice",
+      "status": "solved",
+      "depth": 10,
+      "visited": 1549,
+      "expanded": 1192,
+      "effects": [
+        {
+          "label": "ice-break",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 3,
+          "lastFirstStep": 8,
+          "minSlidesThroughFirst": 0,
+          "maxSlidesThroughFirst": 5
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 10,
+          "lastFirstStep": 10,
+          "minSlidesThroughFirst": 4,
+          "maxSlidesThroughFirst": 5
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-04",
+      "group": "water",
+      "status": "solved",
+      "depth": 10,
+      "visited": 3287,
+      "expanded": 2068,
+      "effects": [
+        {
+          "label": "rise",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 2,
+          "lastFirstStep": 2,
+          "minSlidesThroughFirst": 1,
+          "maxSlidesThroughFirst": 1
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 2,
+          "lastFirstStep": 2,
+          "minSlidesThroughFirst": 1,
+          "maxSlidesThroughFirst": 1
+        },
+        {
+          "label": "exit:1",
+          "layer": 1,
+          "mandatory": true,
+          "firstStep": 10,
+          "lastFirstStep": 10,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 2
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-05",
+      "group": "water",
+      "status": "solved",
+      "depth": 14,
+      "visited": 1250,
+      "expanded": 837,
+      "effects": [
+        {
+          "label": "rise",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 13,
+          "lastFirstStep": 13,
+          "minSlidesThroughFirst": 8,
+          "maxSlidesThroughFirst": 8
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 10,
+          "lastFirstStep": 10,
+          "minSlidesThroughFirst": 7,
+          "maxSlidesThroughFirst": 7
+        },
+        {
+          "label": "exit:1",
+          "layer": 1,
+          "mandatory": true,
+          "firstStep": 14,
+          "lastFirstStep": 14,
+          "minSlidesThroughFirst": 1,
+          "maxSlidesThroughFirst": 1
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-06",
+      "group": "ice",
+      "status": "solved",
+      "depth": 16,
+      "visited": 463,
+      "expanded": 447,
+      "effects": [
+        {
+          "label": "ice-break",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 3,
+          "lastFirstStep": 5,
+          "minSlidesThroughFirst": 0,
+          "maxSlidesThroughFirst": 3
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 16,
+          "lastFirstStep": 16,
+          "minSlidesThroughFirst": 5,
+          "maxSlidesThroughFirst": 9
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-07",
+      "group": "stone",
+      "status": "solved",
+      "depth": 8,
+      "visited": 3037,
+      "expanded": 1711,
+      "effects": [
+        {
+          "label": "stone-stop",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 2,
+          "lastFirstStep": 2,
+          "minSlidesThroughFirst": 0,
+          "maxSlidesThroughFirst": 0
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 8,
+          "lastFirstStep": 8,
+          "minSlidesThroughFirst": 4,
+          "maxSlidesThroughFirst": 4
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-08",
+      "group": "ordinary-three",
+      "status": "solved",
+      "depth": 11,
+      "visited": 3951,
+      "expanded": 1698,
+      "effects": [],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 5,
+          "lastFirstStep": 5,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 2
+        },
+        {
+          "label": "exit:1",
+          "layer": 1,
+          "mandatory": true,
+          "firstStep": 9,
+          "lastFirstStep": 9,
+          "minSlidesThroughFirst": 1,
+          "maxSlidesThroughFirst": 1
+        },
+        {
+          "label": "exit:2",
+          "layer": 2,
+          "mandatory": true,
+          "firstStep": 11,
+          "lastFirstStep": 11,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 2
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-09",
+      "group": "water",
+      "status": "solved",
+      "depth": 25,
+      "visited": 1937,
+      "expanded": 1612,
+      "effects": [
+        {
+          "label": "rise",
+          "layer": null,
+          "mandatory": true,
+          "firstStep": 4,
+          "lastFirstStep": 7,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 5
+        }
+      ],
+      "exits": [
+        {
+          "label": "exit:0",
+          "layer": 0,
+          "mandatory": true,
+          "firstStep": 4,
+          "lastFirstStep": 7,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 5
+        },
+        {
+          "label": "exit:1",
+          "layer": 1,
+          "mandatory": true,
+          "firstStep": 25,
+          "lastFirstStep": 25,
+          "minSlidesThroughFirst": 2,
+          "maxSlidesThroughFirst": 2
+        }
+      ],
+      "upperActionsWhileBallBelow": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  ]
+}
