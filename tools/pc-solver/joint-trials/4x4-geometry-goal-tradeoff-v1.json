@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "source": "4x4-geometry-goal-joint-v1.json, water id11",
+  "rows": [
+    {
+      "goal": [
+        0,
+        2
+      ],
+      "effect": {
+        "status": "counterexample",
+        "normal": {
+          "status": "solved",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 1,
+              "d": 1
+            }
+          ],
+          "visited": 3057,
+          "expanded": 2942
+        },
+        "observed": {
+          "status": "clear",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 1,
+              "d": 1
+            }
+          ],
+          "labels": [
+            "fall",
+            "goal",
+            "slide"
+          ],
+          "frames": []
+        }
+      },
+      "full": null,
+      "elapsedMs": 763
+    },
+    {
+      "goal": [
+        0,
+        3
+      ],
+      "effect": {
+        "status": "counterexample",
+        "normal": {
+          "status": "solved",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 1,
+              "d": 1
+            }
+          ],
+          "visited": 3057,
+          "expanded": 2942
+        },
+        "observed": {
+          "status": "clear",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 1,
+              "d": 1
+            }
+          ],
+          "labels": [
+            "fall",
+            "goal",
+            "slide"
+          ],
+          "frames": []
+        }
+      },
+      "full": null,
+      "elapsedMs": 748
+    }
+  ]
+}
