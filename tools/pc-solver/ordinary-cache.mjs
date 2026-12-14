@@ -87,3 +87,23 @@ export function solveCachedOrdinary(root,cap=5000,{maxMoves=26,cache=null,learnB
  }
  return {status:best?'solved':'no-solution-within-depth',path:best??[],visited:seen.size,expanded,exactHits,boundPrunes};
 }
+
+// Compact asset: canonical initial key plus 2-byte actions, independent of
+// arbitrary piece order. A decoder always checks the full legal replay.
+export function encodeOrdinaryAsset(stage,path){
+ let s=game.initial(stage);check(s);
+ const key=ordinaryBinaryKey(s),bytes=new Uint8Array(path.length*2),v=new DataView(bytes.buffer);
+ for(let i=0;i<path.length;i++){v.setUint16(2*i,encodeAction(s,path[i]),true);s=advance(s,path[i]);}
+ if(!s.clear)throw Error('asset does not clear');return {key,bytes};
+}
+export function decodeOrdinaryAsset(k,bytes){
+ const n=k.charCodeAt(0),hole=k.charCodeAt(1),ball=k.charCodeAt(2),count=k.charCodeAt(3),point=i=>[i%n,Math.floor(i/n)];
+ if(!Number.isInteger(n)||n<2||n>12||hole>=n*n||ball>=n*n||bytes.length%2)throw Error('invalid asset');
+ let p=4;const blocks=[];for(let i=0;i<count;i++){const size=k.charCodeAt(p++);if(!size||p+size>k.length)throw Error('bad block length');const cells=[];for(let j=0;j<size;j++){const c=k.charCodeAt(p++);if(c>=n*n)throw Error('bad cell');cells.push(point(c));}blocks.push({fixed:false,cells});}
+ if(p!==k.length)throw Error('bad asset key');
+ const stage={n,layers:[{holes:[point(hole)],blocks,caves:[]}],ball:{z:0,p:point(ball)},waters:[],stones:[],winds:[]};
+ let s=game.initial(stage);if(ordinaryBinaryKey(s)!==k)throw Error('noncanonical asset');
+ const path=[],v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ for(let i=0;i<bytes.length;i+=2){const a=decodeAction(s,v.getUint16(i,true));path.push(a);s=advance(s,a);}
+ if(!s.clear)throw Error('asset replay failed');return {stage,path,shortest:path.length};
+}
