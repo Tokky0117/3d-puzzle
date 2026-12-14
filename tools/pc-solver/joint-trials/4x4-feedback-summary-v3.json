@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "batch": 3,
+  "source": "User-provided JSON and explicit duplicate report in chat; summary transcription, not raw event log",
+  "trialProtocol": 3,
+  "records": [
+    {
+      "id": "joint-learning-4x4-b3-01",
+      "group": "stone",
+      "shortest": 8,
+      "rating": {
+        "fun": 5,
+        "difficulty": 4,
+        "elapsedMs": 389066,
+        "solutionViewedBeforeRating": true,
+        "note": "",
+        "clear": true,
+        "optimal": true,
+        "moves": 8
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-02",
+      "group": "cave",
+      "shortest": 9,
+      "rating": {
+        "fun": 1,
+        "difficulty": 1,
+        "elapsedMs": 22375,
+        "solutionViewedBeforeRating": false,
+        "note": "トンネルがある＝トンネルを使うルートと推測される。そうなると一直線",
+        "clear": true,
+        "optimal": true,
+        "moves": 9
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-03",
+      "group": "ice",
+      "shortest": 10,
+      "rating": {
+        "fun": 1,
+        "difficulty": 1,
+        "elapsedMs": 42789,
+        "solutionViewedBeforeRating": false,
+        "note": "氷は早く壊した方が良いので、氷を壊しにいく。その場合一直線",
+        "clear": true,
+        "optimal": true,
+        "moves": 10
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-04",
+      "group": "water",
+      "shortest": 10,
+      "rating": {
+        "fun": 4,
+        "difficulty": 4,
+        "elapsedMs": 328385,
+        "solutionViewedBeforeRating": false,
+        "note": "穴に落とすときの場所＝回転向きで正解不正解が変わるのが良かった。ただし水球である必要はない",
+        "clear": true,
+        "optimal": true,
+        "moves": 10
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-05",
+      "group": "water",
+      "shortest": 14,
+      "rating": {
+        "fun": 5,
+        "difficulty": 5,
+        "elapsedMs": 233110,
+        "solutionViewedBeforeRating": true,
+        "note": "水球に求めてたもの。そして非常に難しい",
+        "clear": true,
+        "optimal": true,
+        "moves": 14
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-06",
+      "group": "ice",
+      "shortest": 16,
+      "rating": {
+        "fun": 2,
+        "difficulty": 2,
+        "elapsedMs": 116881,
+        "solutionViewedBeforeRating": false,
+        "note": "氷を壊すところまでは一直線。その後の積み木パズルは面白い。",
+        "clear": true,
+        "optimal": true,
+        "moves": 16
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-07",
+      "group": "stone",
+      "shortest": 8,
+      "rating": null
+    },
+    {
+      "id": "joint-learning-4x4-b3-08",
+      "group": "ordinary-three",
+      "shortest": 11,
+      "rating": {
+        "fun": 2,
+        "difficulty": 2,
+        "elapsedMs": 124770,
+        "solutionViewedBeforeRating": false,
+        "note": "一応2→3層への2択は面白いが、1層目の存在感が謎",
+        "clear": true,
+        "optimal": true,
+        "moves": 11
+      }
+    },
+    {
+      "id": "joint-learning-4x4-b3-09",
+      "group": "water",
+      "shortest": 25,
+      "rating": {
+        "fun": 3,
+        "difficulty": 2,
+        "elapsedMs": 143442,
+        "solutionViewedBeforeRating": false,
+        "note": "1層単体での積み木パズルとしては面白い。2層は水球である必要のなさ含めて不要レベル。",
+        "clear": true,
+        "optimal": true,
+        "moves": 25
+      }
+    }
+  ],
+  "duplicates": [
+    {
+      "ids": [
+        "joint-learning-4x4-b3-01",
+        "joint-learning-4x4-b3-07"
+      ],
+      "userReport": "1と7は同じステージ",
+      "geometry": "one three-cell block differs; same source family; do not count as independent quality cases"
+    }
+  ],
+  "aggregate": {
+    "rated": 8,
+    "optimal": 8,
+    "solutionViewed": 2,
+    "unassistedOptimal": 6,
+    "meanFun": 2.875,
+    "meanDifficulty": 2.625,
+    "ordinarySingleLayerB2MeanFun": 4.5
+  },
+  "assessment": [
+    "01 and 05 high-quality references, not independent blind solves",
+    "04 rewards orientation-dependent descent, not water-specific value",
+    "02 and 03/06 indicate obvious gimmick-first routes; mandatory effect is insufficient for quality",
+    "08/09 show weak layer contribution despite shortest proof",
+    "No hard quality threshold inferred from one tester"
+  ],
+  "ci": {
+    "pythonIndependent": {
+      "run": 49257902574,
+      "step": "Audit rule contract before reasoning model",
+      "os": [
+        "windows-latest",
+        "ubuntu-latest"
+      ],
+      "status": "success",
+      "includes": "test_joint_trial.py"
+    },
+    "browser": {
+      "run": 49258085658,
+      "status": "success",
+      "desktopTouch": true
+    },
+    "pc": {
+      "run": 49258085671,
+      "status": "success",
+      "executed": 7
+    },
+    "gameFactory": {
+      "run": 49258085697,
+      "status": "success",
+      "executed": 7
+    }
+  }
+}
