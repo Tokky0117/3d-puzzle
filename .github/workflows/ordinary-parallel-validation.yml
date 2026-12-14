@@ -1,0 +1,28 @@
+name: Ordinary parallel validation
+on:
+  push:
+    branches: [python-generator-concept-cegis-v29]
+    paths:
+      - 'tools/pc-solver/ordinary-parallel-*.mjs'
+      - 'tools/pc-solver/ordinary-group-library-cli.mjs'
+      - 'tools/pc-solver/ordinary-pc.mjs'
+      - '.github/workflows/ordinary-parallel-validation.yml'
+  workflow_dispatch:
+jobs:
+  parallel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/pc-solver/ordinary-parallel-test.mjs ordinary-parallel-test.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ordinary-parallel-${{ runner.os }}
+          path: ordinary-parallel-test.json
