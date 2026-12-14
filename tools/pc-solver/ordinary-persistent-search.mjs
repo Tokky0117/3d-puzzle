@@ -1,5 +1,6 @@
 // Persistent exact A* over ordinary canonical states. Separate sidecar DB;
 // the running v2 catalogue is never opened for writing here.
+import {solveCompact} from './ordinary-compact-solver.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -7,14 +8,14 @@ import {resolve} from 'node:path';
 import {generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,ordinaryBinaryKey,decodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
-import {successors,lowerBound,officialWitness,stageFromKey,actionCode} from './ordinary-search-kernel.mjs';
+import {successors,supportBound,lowerBound,officialWitness,stageFromKey,actionCode} from './ordinary-search-kernel.mjs';
 import {reverseConstruct} from './ordinary-reverse-construction.mjs';
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 const game=createNaturalGame(),blob=k=>Buffer.from(k,'latin1'),str=k=>Buffer.from(k).toString('latin1');
-const signatureFiles=['./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-reverse-construction.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
+const signatureFiles=['./ordinary-compact-solver.mjs','./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-reverse-construction.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
 function signature(files){const hash=createHash('sha256');for(const f of files)hash.update(readFileSync(new URL(f,import.meta.url)));return hash.digest('hex');}
 export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
- if(!['pdb','zero'].includes(heuristic))throw Error('unknown heuristic');
+ if(!['pdb','zero','support'].includes(heuristic))throw Error('unknown heuristic');
  if(catalogue&&resolve(catalogue)===resolve(path))throw Error('sidecar must differ from catalogue');
  const db=new DatabaseSync(path);
  db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000; PRAGMA cache_size=-32768;
@@ -33,7 +34,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   const expected=JSON.stringify({schema:2,source:signature(['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])});
   if(old.prepare('SELECT v FROM metadata WHERE k=?').get('signature').v!==expected)throw Error('catalogue version differs');
  }
- const h=k=>heuristic==='pdb'?lowerBound(k):0;
+ const h=heuristic==='support'?supportBound:heuristic==='pdb'?lowerBound:()=>0;
  const insertJob=db.prepare("INSERT OR IGNORE INTO jobs(root,status,origin) VALUES(?,'queued',?)");
  const jobByRoot=db.prepare('SELECT id,status FROM jobs WHERE root=?');
  const addNode=db.prepare('INSERT INTO nodes(job,k,g,f,parent,action) VALUES(?,?,?,?,?,?) ON CONFLICT(job,k) DO UPDATE SET g=excluded.g,f=excluded.f,parent=excluded.parent,action=excluded.action,closed=0 WHERE excluded.g<nodes.g');
@@ -103,18 +104,43 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  }
  function pack(a){const b=Buffer.alloc(a.length*2);a.forEach((v,i)=>b.writeUInt16LE(v,i*2));return b;}
  function unpack(b){b=Buffer.from(b);return Array.from({length:b.length/2},(_,i)=>b.readUInt16LE(i*2));}
- function slice(budget){
+ function slice(budget,{memoryNodes=0,trace=null}={}){
+  if(!Number.isSafeInteger(memoryNodes)||memoryNodes<0)throw Error('bad memory threshold');
   if(!Number.isSafeInteger(budget)||budget<1)throw Error('bad expansion budget');
   return atomic(()=>{
    const j=selectJob.get();if(!j)return null;
    const codec=ordinaryClassCodec(str(j.root)),g=oldGroup?.get(blob(codec.header))?.id;
    let expanded=0,status='queued',best=j.best===null?null:unpack(j.best);
    function witness(a){if(best===null||a.length<best.length)best=a;}
-   while(expanded<budget){
+   // The transaction owns a consistent snapshot. Save only changed rows.
+   // A soft threshold can be exceeded by one expansion. Continue on disk
+   // within the same transaction, including all previously closed states.
+   let ramExpanded=0;
+   if(memoryNodes&&db.prepare('SELECT count(*) n FROM nodes WHERE job=?').get(j.id).n<memoryNodes){
+    function* restore(){
+     for(const a of db.prepare('SELECT k,g,f,parent,action,closed FROM nodes WHERE job=?').iterate(j.id))
+      yield {k:str(a.k),g:a.g,f:a.f,parent:a.parent===null?null:str(a.parent),action:a.action,closed:a.closed};
+    }
+    function checkpoint(nodes,dirty,path){
+     best=path;
+     for(const key of dirty){
+      const a=nodes.get(key),k=blob(key);
+      addNode.run(j.id,k,a.g,a.f,a.parent===null?null:blob(a.parent),a.action);
+      if(a.closed)closeNode.run(j.id,k);
+     }
+    }
+    const useCache=old||db.prepare('SELECT 1 FROM exact LIMIT 1').get();
+    const r=solveCompact(str(j.root),{budget,heuristic:heuristic==='zero'?false:heuristic,capacity:memoryNodes,
+     restore:restore(),initialBest:best,checkpoint,trace,lookup:useCache?k=>knownSuffix(k,codec,g):null});
+    expanded=ramExpanded=r.expanded;
+    if(r.status!=='incomplete'){status=r.status;best=r.codes??null;}
+   }
+   while(status==='queued'&&expanded<budget){
     const r=next.get(j.id);
     if(!r){status=best?'solved':'unsolvable';break;}
     if(best&&r.f>=best.length){status='solved';break;}
     const raw=str(r.k),suffix=knownSuffix(raw,codec,g);
+    trace?.(raw);
     if(suffix){witness([...pathTo(j.id,r.k),...suffix]);closeNode.run(j.id,r.k);expanded++;continue;}
     for(const t of successors(raw)){
      if(t.clear){witness([...pathTo(j.id,r.k),t.action]);continue;}
@@ -141,12 +167,12 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    db.prepare('UPDATE jobs SET status=?,expanded=expanded+?,rounds=rounds+1,best=?,shortest=? WHERE id=?').run(status,expanded,best?pack(best):null,status==='solved'?best.length:null,j.id);
    // Retain best witness and proof status; reclaim search space only on proof.
    if(status!=='queued')db.prepare('DELETE FROM nodes WHERE job=?').run(j.id);
-   return {id:j.id,status:status==='queued'?(best?'witness-unproved':'incomplete'):status,expanded,totalExpanded:j.expanded+expanded,best:best?.length??null};
+   return {id:j.id,ramExpanded,status:status==='queued'?(best?'witness-unproved':'incomplete'):status,expanded,totalExpanded:j.expanded+expanded,best:best?.length??null};
   });
  }
  function status(){return {jobs:db.prepare('SELECT status,count(*) AS count,sum(expanded) AS expanded FROM jobs GROUP BY status').all(),witnessUnproved:db.prepare("SELECT count(*) AS n FROM jobs WHERE status='queued' AND best IS NOT NULL").get().n,nodes:db.prepare('SELECT count(*) AS n FROM nodes').get().n,frontier:db.prepare('SELECT count(*) AS n FROM nodes WHERE closed=0').get().n};}
  function* exportSolved(){for(const r of db.prepare("SELECT root,best,shortest,origin FROM jobs WHERE status='solved' ORDER BY id").iterate()){const a=decodeOrdinaryAsset(str(r.root),r.best);if(a.shortest!==r.shortest)throw Error('bad proof');yield {...a,origin:JSON.parse(r.origin)};}}
- function guide({size,limit=10,steps=2,seed=34123}={}){
+ function guide({size,limit=10,steps=2,seed=34123,variants=1}={}){
   if(!Number.isSafeInteger(size)||size<4||size>12)throw Error('invalid size');
   const sizeHex=size.toString(16).toUpperCase().padStart(2,'0');
   const seeds=new Map();
@@ -160,9 +186,18 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   const rows=[...seeds.values()].sort((a,b)=>b.shortest-a.shortest||(a.root<b.root?-1:1)).slice(0,limit);
   let added=0,moves=0,slides=0;
   for(let i=0;i<rows.length;i++){
-   const a=rows[i],v=reverseConstruct(a.root,a.path,{seed:(seed+i)>>>0,steps});
+   const a=rows[i];
+   let v=null,score=-1;
+   for(let attempt=0;attempt<variants;attempt++){
+    const trialSeed=(seed+i+Math.imul(attempt,0x9e3779b9))>>>0;
+    const trial=reverseConstruct(a.root,a.path,{seed:trialSeed,steps});
+    if(!trial.addedSteps||jobByRoot.get(blob(trial.root))||existing(trial.root))continue;
+    const bound=supportBound(trial.root);
+    if(bound>score){v={...trial,trialSeed};score=bound;}
+   }
+   if(!v)continue;
    moves+=v.addedSteps;slides+=v.slides;
-   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,parentShortest:a.shortest,knownWitness:v.witness.length},v.witness)))added++;
+   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,trialSeed:v.trialSeed,lowerBound:score,parentShortest:a.shortest,knownWitness:v.witness.length},v.witness)))added++;
   }
   return {seeds:rows.length,added,moves,slides,steps};
  }

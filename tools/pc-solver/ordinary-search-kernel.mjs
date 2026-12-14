@@ -84,3 +84,34 @@ export function officialWitness(rootKey,codes){
  const encoded=encodeOrdinaryAsset(stage,path);if(encoded.key!==rootKey)throw Error('witness root mismatch');
  return {stage,path,bytes:encoded.bytes,shortest:path.length};
 }
+
+// One-step relaxation. Rotations settle exactly. Only the supporting
+// piece can release a stable ball in a slide. All other slides project
+// to a wait. Include wait even if no such slide exists.
+// h <= H = 1 + min h(projected successor) <= 1 + h(real successor)
+// so H remains consistent and dominates the original PDB.
+export function supportBound(k){
+ const {n,h,b,blocks}=parseKey(k);
+ if(h===b)return 0;
+ const {step,rot}=geometry(n),occ=new Int16Array(n*n).fill(-1);
+ blocks.forEach((p,i)=>p.forEach(c=>occ[c]=i));
+ let best=lowerBound(k);
+ function consider(hole,ball){
+  best=Math.min(best,lowerBound(String.fromCharCode(n,hole,ball)));
+ }
+ for(let i=0;i<2;i++){
+  let c=b;
+  const d=i===0?3:1;
+  while(c!==h&&step[c][d]>=0&&occ[step[c][d]]<0)c=step[c][d];
+  consider(rot[i][h],rot[i][c]);
+ }
+ const id=occ[b+n];
+ if(id>=0)for(let d=0;d<4;d++){
+  const q=blocks[id].map(c=>step[c][d]);
+  if(q.some(c=>c<0||c===b||occ[c]>=0&&occ[c]!==id))continue;
+  let c=b;
+  while(c!==h&&c+n<n*n&&(occ[c+n]<0||occ[c+n]===id)&&!q.includes(c+n))c+=n;
+  consider(h,c);
+ }
+ return best+1;
+}

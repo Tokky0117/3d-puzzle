@@ -24,7 +24,7 @@ const fixture=codes(seed);
 function init(path){const s=openSearch(path);assert.ok(s.enqueue(fixture.root,{fixture:seed.id},fixture.witness));s.close();}
 function snapshot(path){const s=openSearch(path);try{assert.equal(s.db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');return {status:s.status(),jobs:s.db.prepare('SELECT * FROM jobs ORDER BY id').all(),nodes:s.db.prepare('SELECT * FROM nodes ORDER BY job,k').all()};}finally{s.close();}}
 function killAt(path,phase){return new Promise((resolve,reject)=>{
- const p=spawn(process.execPath,['--import',hook,cli,'work','--db',path,'--budget','1','--slices','4','--minFreeMB','0'],{env:{...process.env,ORDINARY_RECOVERY_PHASE:phase,ORDINARY_RECOVERY_COMMIT:'2'},stdio:['ignore','pipe','pipe']});
+ const p=spawn(process.execPath,['--import',hook,cli,'work','--db',path,'--memoryNodes',process.env.ORDINARY_TEST_MEMORY_NODES??'0','--budget','1','--slices','4','--minFreeMB','0'],{env:{...process.env,ORDINARY_RECOVERY_PHASE:phase,ORDINARY_RECOVERY_COMMIT:'2'},stdio:['ignore','pipe','pipe']});
  let stderr='',ready=false,killed=false;p.stdout.resume();
  const timer=setTimeout(()=>{p.kill('SIGKILL');reject(Error('marker timeout '+stderr));},60000);
  p.stderr.on('data',c=>{stderr+=c.toString();if(!ready&&stderr.includes('ORDINARY_RECOVERY_READY '+phase+' 2\n')){ready=true;killed=p.kill('SIGKILL');}});
