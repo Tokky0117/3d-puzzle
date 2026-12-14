@@ -8,9 +8,10 @@ import {generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,ordinaryBinaryKey,decodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
 import {successors,lowerBound,officialWitness,stageFromKey,actionCode} from './ordinary-search-kernel.mjs';
+import {reverseConstruct} from './ordinary-reverse-construction.mjs';
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 const game=createNaturalGame(),blob=k=>Buffer.from(k,'latin1'),str=k=>Buffer.from(k).toString('latin1');
-const signatureFiles=['./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
+const signatureFiles=['./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-reverse-construction.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
 function signature(files){const hash=createHash('sha256');for(const f of files)hash.update(readFileSync(new URL(f,import.meta.url)));return hash.digest('hex');}
 export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  if(!['pdb','zero'].includes(heuristic))throw Error('unknown heuristic');
@@ -22,6 +23,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  CREATE INDEX IF NOT EXISTS job_queue ON jobs(status,rounds,id);
  CREATE TABLE IF NOT EXISTS nodes(job INTEGER NOT NULL,k BLOB NOT NULL,g INTEGER NOT NULL,f INTEGER NOT NULL,parent BLOB,action INTEGER,closed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(job,k)) WITHOUT ROWID;
  CREATE INDEX IF NOT EXISTS frontier ON nodes(job,closed,f,g DESC,k);
+ CREATE TABLE IF NOT EXISTS exact(k BLOB PRIMARY KEY,d INTEGER NOT NULL,action INTEGER NOT NULL) WITHOUT ROWID;
  CREATE TABLE IF NOT EXISTS origins(run TEXT NOT NULL,idx INTEGER NOT NULL,PRIMARY KEY(run,idx)) WITHOUT ROWID;`);
  const meta=JSON.stringify({schema:1,source:signature(signatureFiles),heuristic});
  db.prepare('INSERT OR IGNORE INTO metadata VALUES(?,?)').run('signature',meta);
@@ -46,11 +48,9 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   const codec=ordinaryClassCodec(k),g=oldGroup.get(blob(codec.header))?.id;
   return g!==undefined&&!!oldAsset.get(g,blob(codec.encode(k)));
  }
- function oldSuffix(k){
-  if(!old)return null;
-  const codec=ordinaryClassCodec(k),g=oldGroup.get(blob(codec.header))?.id;
-  if(g===undefined)return null;
-  const cache=new OrdinaryCache();cache.records={get:raw=>oldRecord.get(g,blob(codec.encode(raw)))};
+ const exactGet=db.prepare('SELECT d,action FROM exact WHERE k=?'),exactPut=db.prepare('INSERT OR IGNORE INTO exact VALUES(?,?,?)');
+ function knownSuffix(k,codec,g){
+  const cache=new OrdinaryCache();cache.records={get:raw=>exactGet.get(blob(raw))??(g!==undefined?oldRecord.get(g,blob(codec.encode(raw))):undefined)};
   const r=cache.records.get(k);if(!r||r.action===65535)return null;
   let s;
   try{s=game.initial(stageFromKey(k));}catch{return null;}
@@ -60,6 +60,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   return codes;
  }
  function enqueue(k,origin={}){
+  const s=game.initial(stageFromKey(k));if(ordinaryBinaryKey(s)!==k)throw Error('invalid root');
   if(existing(k))return false;
   const r=insertJob.run(blob(k),JSON.stringify(origin));if(!r.changes)return false;
   addNode.run(r.lastInsertRowid,blob(k),0,h(k),null,null);return true;
@@ -104,13 +105,14 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   if(!Number.isSafeInteger(budget)||budget<1)throw Error('bad expansion budget');
   return atomic(()=>{
    const j=selectJob.get();if(!j)return null;
+   const codec=ordinaryClassCodec(str(j.root)),g=oldGroup?.get(blob(codec.header))?.id;
    let expanded=0,status='queued',best=j.best===null?null:unpack(j.best);
    function witness(a){if(best===null||a.length<best.length)best=a;}
    while(expanded<budget){
     const r=next.get(j.id);
     if(!r){status=best?'solved':'unsolvable';break;}
     if(best&&r.f>=best.length){status='solved';break;}
-    const raw=str(r.k),suffix=oldSuffix(raw);
+    const raw=str(r.k),suffix=knownSuffix(raw,codec,g);
     if(suffix){witness([...pathTo(j.id,r.k),...suffix]);closeNode.run(j.id,r.k);expanded++;continue;}
     for(const t of successors(raw)){
      if(t.clear){witness([...pathTo(j.id,r.k),t.action]);continue;}
@@ -125,7 +127,15 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    }
    // Final proof may be available exactly at a slice boundary.
    if(status==='queued'){const r=next.get(j.id);if(!r)status=best?'solved':'unsolvable';else if(best&&r.f>=best.length)status='solved';}
-   if(status==='solved'){const v=officialWitness(str(j.root),best);if(v.shortest!==best.length)throw Error('proof mismatch');}
+   if(status==='solved'){
+    const v=officialWitness(str(j.root),best);if(v.shortest!==best.length)throw Error('proof mismatch');
+    let s=game.initial(v.stage);
+    for(let i=0;i<v.path.length;i++){
+     const k=blob(ordinaryBinaryKey(s)),d=v.path.length-i,old=exactGet.get(k);
+     if(old&&old.d!==d)throw Error('contradictory exact suffix');
+     exactPut.run(k,d,actionCode(s,v.path[i]));s=game.apply(s,v.path[i]).state;
+    }
+   }
    db.prepare('UPDATE jobs SET status=?,expanded=expanded+?,rounds=rounds+1,best=?,shortest=? WHERE id=?').run(status,expanded,best?pack(best):null,status==='solved'?best.length:null,j.id);
    // Retain best witness and proof status; reclaim search space only on proof.
    if(status!=='queued')db.prepare('DELETE FROM nodes WHERE job=?').run(j.id);
@@ -133,6 +143,19 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   });
  }
  function status(){return {jobs:db.prepare('SELECT status,count(*) AS count,sum(expanded) AS expanded FROM jobs GROUP BY status').all(),witnessUnproved:db.prepare("SELECT count(*) AS n FROM jobs WHERE status='queued' AND best IS NOT NULL").get().n,nodes:db.prepare('SELECT count(*) AS n FROM nodes').get().n,frontier:db.prepare('SELECT count(*) AS n FROM nodes WHERE closed=0').get().n};}
- function exportSolved(){return db.prepare("SELECT root,best,shortest,origin FROM jobs WHERE status='solved' ORDER BY id").all().map(r=>{const a=decodeOrdinaryAsset(str(r.root),r.best);if(a.shortest!==r.shortest)throw Error('bad proof');return {...a,origin:JSON.parse(r.origin)};});}
- return {db,enqueue:(k,o)=>atomic(()=>enqueue(k,o)),recover,addLayouts,slice,status,exportSolved,close(){old?.close();db.close();}};
+ function* exportSolved(){for(const r of db.prepare("SELECT root,best,shortest,origin FROM jobs WHERE status='solved' ORDER BY id").iterate()){const a=decodeOrdinaryAsset(str(r.root),r.best);if(a.shortest!==r.shortest)throw Error('bad proof');yield {...a,origin:JSON.parse(r.origin)};}}
+ function guide({size,limit=10,steps=12,seed=34123}={}){
+  if(!old)throw Error('catalogue required');
+  if(!Number.isSafeInteger(size)||size<4||size>12)throw Error('invalid size');
+  const rows=old.prepare("SELECT a.k,a.path,c.example FROM assets a JOIN classes c ON a.g=c.id WHERE hex(substr(c.header,5,1))=? ORDER BY a.shortest DESC,a.g,a.k LIMIT ?").all(size.toString(16).toUpperCase().padStart(2,'0'),limit);
+  let added=0,moves=0,slides=0;
+  for(let i=0;i<rows.length;i++){
+   const a=rows[i],root=ordinaryClassCodec(str(a.example)).decode(str(a.k));
+   const v=reverseConstruct(root,unpack(a.path),{seed:(seed+i)>>>0,steps});
+   moves+=v.addedSteps;slides+=v.slides;
+   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,knownWitness:v.witness.length})))added++;
+  }
+  return {seeds:rows.length,added,moves,slides};
+ }
+ return {db,enqueue:(k,o)=>atomic(()=>enqueue(k,o)),recover,addLayouts,guide,slice,status,exportSolved,close(){old?.close();db.close();}};
 }
