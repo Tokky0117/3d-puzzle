@@ -39,7 +39,7 @@ export function replayAsset(stage,path){
  if(!state.clear)throw Error('replay did not clear');
  return {exitWorld:state.ball.p.slice(),quarterTurns:turns};
 }
-export function generateLayout(index,options={}){
+export function generateLayout(index,options={},solve=game.solve){
  const s=assetSettings(options);if(!Number.isSafeInteger(index)||index<0||index>0xfffffffe)throw Error('invalid layout index');
  const r=rng(s.seed,index);let layout=null;for(let i=0;i<s.packAttempts&&!layout;i++)layout=pack(s,r);
  if(!layout)return {index,status:'packing-failed',assets:[],counts:{}};
@@ -53,7 +53,7 @@ export function generateLayout(index,options={}){
   if(attempted>=s.pairs)break;
   const stage={n:s.n,layers:[{holes:[h],blocks:copy(blocks),caves:[]}],ball:{z:0,p},waters:[],stones:[],winds:[]};
   let root;try{root=game.initial(stage);}catch{add('invalid-start');continue;}
-  attempted++;const proof=game.solve(root,s.cap,{maxMoves:s.maxMoves});searchVisited+=proof.visited;add(proof.status);
+  attempted++;const proof=solve(root,s.cap,{maxMoves:s.maxMoves});searchVisited+=proof.visited;add(proof.status);
   if(proof.status!=='solved')continue;
   const d=proof.path.length,witnessSlides=proof.path.filter(a=>a.kind==='move').length;
   const row={id:'ordinary-'+s.n+'-'+s.seed+'-'+index+'-'+attempted,key:stageKey(stage),stage,shortest:d,proof,replay:replayAsset(stage,proof.path),quality:{status:'not-screened'}};
