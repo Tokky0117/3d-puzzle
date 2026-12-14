@@ -22,10 +22,13 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/pc-solver/ordinary-parallel-test.mjs ordinary-parallel-test.json
+      - run: node tools/pc-solver/ordinary-parallel-recovery-test.mjs ordinary-parallel-recovery.json
       - uses: actions/upload-artifact@v4
         with:
           name: ordinary-parallel-${{ runner.os }}
-          path: ordinary-parallel-test.json
+          path: |
+            ordinary-parallel-test.json
+            ordinary-parallel-recovery.json
   schedule:
     strategy:
       fail-fast: false
