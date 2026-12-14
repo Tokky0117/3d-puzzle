@@ -76,6 +76,7 @@ jobs:
           node tools/pc-solver/ordinary-assets-test.mjs
           node tools/pc-solver/ordinary-exits-test.mjs
           node tools/pc-solver/ordinary-layer-compose-test.mjs
+          python tools/python-generator/test_ordinary_layer_compose.py
           python tools/python-generator/test_ordinary_assets.py
           node tools/pc-solver/ordinary-assets-cli.mjs --out "$RUNNER_TEMP/ordinary-assets" --count 1 --pairs 2 --qualityCap 0
           node tools/pc-solver/ordinary-assets-cli.mjs --out "$RUNNER_TEMP/ordinary-assets" --count 1 --pairs 2 --qualityCap 0
