@@ -1,5 +1,6 @@
 // Persistent exact A* over ordinary canonical states. Separate sidecar DB;
 // the running v2 catalogue is never opened for writing here.
+import {frontierCodec} from './ordinary-frontier-codec.mjs';
 import {solveCompact} from './ordinary-compact-solver.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
@@ -12,7 +13,7 @@ import {successors,supportBound,lowerBound,officialWitness,stageFromKey,actionCo
 import {reverseConstruct} from './ordinary-reverse-construction.mjs';
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 const game=createNaturalGame(),blob=k=>Buffer.from(k,'latin1'),str=k=>Buffer.from(k).toString('latin1');
-const signatureFiles=['./ordinary-compact-solver.mjs','./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-reverse-construction.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
+const signatureFiles=['./ordinary-frontier-codec.mjs','./ordinary-compact-solver.mjs','./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-reverse-construction.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
 function signature(files){const hash=createHash('sha256');for(const f of files)hash.update(readFileSync(new URL(f,import.meta.url)));return hash.digest('hex');}
 export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  if(!['pdb','zero','support'].includes(heuristic))throw Error('unknown heuristic');
@@ -23,10 +24,10 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,root BLOB UNIQUE NOT NULL,status TEXT NOT NULL,expanded INTEGER NOT NULL DEFAULT 0,rounds INTEGER NOT NULL DEFAULT 0,best BLOB,shortest INTEGER,origin TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS job_queue ON jobs(status,rounds,id);
  CREATE TABLE IF NOT EXISTS nodes(job INTEGER NOT NULL,k BLOB NOT NULL,g INTEGER NOT NULL,f INTEGER NOT NULL,parent BLOB,action INTEGER,closed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(job,k)) WITHOUT ROWID;
- CREATE INDEX IF NOT EXISTS frontier ON nodes(job,closed,f,g DESC,k);
+ CREATE INDEX IF NOT EXISTS frontier ON nodes(job,f,g DESC,k) WHERE closed=0;
  CREATE TABLE IF NOT EXISTS exact(k BLOB PRIMARY KEY,d INTEGER NOT NULL,action INTEGER NOT NULL) WITHOUT ROWID;
  CREATE TABLE IF NOT EXISTS origins(run TEXT NOT NULL,idx INTEGER NOT NULL,PRIMARY KEY(run,idx)) WITHOUT ROWID;`);
- const meta=JSON.stringify({schema:1,source:signature(signatureFiles),heuristic});
+ const meta=JSON.stringify({schema:2,source:signature(signatureFiles),heuristic});
  db.prepare('INSERT OR IGNORE INTO metadata VALUES(?,?)').run('signature',meta);
  if(db.prepare('SELECT v FROM metadata WHERE k=?').get('signature').v!==meta)throw Error('sidecar version differs');
  const old=catalogue?new DatabaseSync(catalogue,{readOnly:true}):null;
@@ -39,7 +40,9 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  const jobByRoot=db.prepare('SELECT id,status FROM jobs WHERE root=?');
  const addNode=db.prepare('INSERT INTO nodes(job,k,g,f,parent,action) VALUES(?,?,?,?,?,?) ON CONFLICT(job,k) DO UPDATE SET g=excluded.g,f=excluded.f,parent=excluded.parent,action=excluded.action,closed=0 WHERE excluded.g<nodes.g');
  const getNode=db.prepare('SELECT g,parent,action,closed FROM nodes WHERE job=? AND k=?');
- const priorCost=db.prepare('SELECT g,closed FROM nodes WHERE job=? AND k=?');
+ // All enabled lower bounds are consistent. A lower g on a closed
+ // state signals a broken invariant and must roll back the whole slice.
+ db.exec("CREATE TEMP TRIGGER guard_closed BEFORE UPDATE OF g ON nodes WHEN OLD.closed=1 AND NEW.g<OLD.g BEGIN SELECT RAISE(ABORT,'inconsistent heuristic'); END");
  const next=db.prepare('SELECT k,g,f FROM nodes WHERE job=? AND closed=0 ORDER BY f,g DESC,k LIMIT 1');
  const closeNode=db.prepare('UPDATE nodes SET closed=1 WHERE job=? AND k=?');
  const selectJob=db.prepare("SELECT * FROM jobs WHERE status='queued' ORDER BY rounds,id LIMIT 1");
@@ -65,7 +68,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   const s=game.initial(stageFromKey(k));if(ordinaryBinaryKey(s)!==k||s.layers[0].blocks.some(b=>b.cells.some(p=>p[0]===s.layers[0].holes[0][0]&&p[1]===s.layers[0].holes[0][1])))throw Error('invalid root');
   if(existing(k))return false;
   const r=insertJob.run(blob(k),JSON.stringify(origin));if(!r.changes)return false;
-  addNode.run(r.lastInsertRowid,blob(k),0,h(k),null,null);
+  addNode.run(r.lastInsertRowid,frontierCodec(ordinaryClassCodec(k)).encode(k),0,h(k),null,null);
   if(witness){officialWitness(k,witness);db.prepare('UPDATE jobs SET best=? WHERE id=?').run(pack(witness),r.lastInsertRowid);}
   return true;
  }
@@ -125,6 +128,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    const reused=!!cached&&cached.id===j.id&&cached.rounds===j.rounds&&cached.nodes.size<memoryNodes;
    if(!reused)cached=null;
    const codec=ordinaryClassCodec(str(j.root)),g=oldGroup?.get(blob(codec.header))?.id;
+   const disk=frontierCodec(codec);
    let expanded=0,status='queued',best=j.best===null?null:unpack(j.best);
    function witness(a){if(best===null||a.length<best.length)best=a;}
    // The transaction owns a consistent snapshot. Save only changed rows.
@@ -134,14 +138,14 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    if(reused||memoryNodes&&!overLimit.get(j.id,memoryNodes-1)){
     function* restore(){
      for(const a of db.prepare('SELECT k,g,f,parent,action,closed FROM nodes WHERE job=?').iterate(j.id))
-      yield {k:str(a.k),g:a.g,f:a.f,parent:a.parent===null?null:str(a.parent),action:a.action,closed:a.closed};
+      yield {k:disk.decode(a.k),g:a.g,f:a.f,parent:a.parent===null?null:disk.decode(a.parent),action:a.action,closed:a.closed};
     }
     function checkpoint(nodes,dirty,path,heap){
      if(nodes.size<memoryNodes)pending={nodes,heap,id:j.id,rounds:j.rounds+1,epoch};
      best=path;
      for(const key of dirty){
-      const a=nodes.get(key),k=blob(key);
-      addNode.run(j.id,k,a.g,a.f,a.parent===null?null:blob(a.parent),a.action);
+      const a=nodes.get(key),k=disk.encode(key);
+      addNode.run(j.id,k,a.g,a.f,a.parent===null?null:disk.encode(a.parent),a.action);
       if(a.closed)closeNode.run(j.id,k);
      }
     }
@@ -155,17 +159,15 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
     const r=next.get(j.id);
     if(!r){status=best?'solved':'unsolvable';break;}
     if(best&&r.f>=best.length){status='solved';break;}
-    const raw=str(r.k),suffix=knownSuffix(raw,codec,g);
+    const raw=disk.decode(r.k),suffix=knownSuffix(raw,codec,g);
     trace?.(raw);
     if(suffix){witness([...pathTo(j.id,r.k),...suffix]);closeNode.run(j.id,r.k);expanded++;continue;}
     for(const t of successors(raw)){
      if(t.clear){witness([...pathTo(j.id,r.k),t.action]);continue;}
      const g=r.g+1;
-     const k=blob(t.k),prior=priorCost.get(j.id,k);
-     if(prior&&prior.g<=g)continue;
      const f=g+h(t.k);if(best&&f>=best.length)continue;
-     if(prior?.closed)throw Error('inconsistent heuristic');
-     addNode.run(j.id,k,g,f,r.k,t.action);
+     // The conditional UPSERT also rejects equal or worse duplicates.
+     addNode.run(j.id,disk.encode(t.k),g,f,r.k,t.action);
     }
     closeNode.run(j.id,r.k);expanded++;
    }

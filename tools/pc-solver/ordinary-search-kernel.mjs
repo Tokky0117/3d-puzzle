@@ -30,12 +30,25 @@ export function successors(k){
   const o=new Int16Array(n*n);o.fill(-1);pieces.forEach((p,i)=>p.forEach(c=>o[c]=i));
   out.push({action:a,...settle(map[h],map[b],pieces,o)});
  }
+ // A slide changes only one piece. Reinsert its byte range by first
+ // cell instead of copying, sorting and flattening all other pieces.
+ const starts=[4];
+ for(const p of blocks)starts.push(starts.at(-1)+1+p.length);
  for(let i=0;i<blocks.length;i++)for(let d=0;d<4;d++){
   const p=blocks[i],q=p.map(c=>step[c][d]);
   if(q.some(c=>c<0||c===b||occ[c]!==-1&&occ[c]!==i))continue;
   const o=occ.slice();p.forEach(c=>o[c]=-1);q.forEach(c=>o[c]=i);
-  const pieces=blocks.slice();pieces[i]=q;pieces.sort((p,q)=>p[0]-q[0]);
-  out.push({action:2+4*p[0]+d,...settle(h,b,pieces,o)});
+  let ball=b;
+  while(ball!==h&&step[ball][2]>=0&&o[step[ball][2]]===-1)ball=step[ball][2];
+  let j=i;
+  while(j>0&&blocks[j-1][0]>q[0])j--;
+  while(j+1<blocks.length&&blocks[j+1][0]<q[0])j++;
+  const moved=String.fromCharCode(q.length,...q);
+  const head=String.fromCharCode(n,h,ball,blocks.length);
+  const body=j<i
+   ?k.slice(4,starts[j])+moved+k.slice(starts[j],starts[i])+k.slice(starts[i+1])
+   :k.slice(4,starts[i])+k.slice(starts[i+1],starts[j+1])+moved+k.slice(starts[j+1]);
+  out.push({action:2+4*p[0]+d,clear:ball===h,k:head+body});
  }
  return out;
 }
