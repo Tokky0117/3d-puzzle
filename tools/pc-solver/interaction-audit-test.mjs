@@ -14,6 +14,7 @@ for(const [i,p] of selected.entries()){
  assert(r.exits.every(e=>e.mandatory));
  assert.equal(interactionAudit(p.stage,depth,p.required,1).status,'incomplete');
 }
+assert.equal(interactionAudit(selected[1].stage,12,selected[1].required).depth,9);
 assert.equal(expected[4].effects[0].firstStep,13);
 assert.equal(expected[4].effects[0].lastFirstStep,13);
 assert.equal(expected[7].exits[1].minSlidesThroughFirst,1);
