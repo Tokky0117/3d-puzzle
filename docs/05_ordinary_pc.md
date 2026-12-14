@@ -1,0 +1,48 @@
+# 通常1層のPC生成手順
+
+## 前提
+Node.js 22.13以上（検証は22系）、Git、ローカルSSD。GitHubの本ブランチを取得する。GameFactory・Python・npm installは不要。DBはGit管理外のローカルパスに置く。DBごとに生成プロセスは1つのみ。稼働中のDBをクラウド同期しない。別プロセスから書き込まない。
+
+## Windows PowerShell
+初回のみ（既存クローンがあれば再cloneせず、対象ブランチを取得する）。
+
+```powershell
+git clone --branch python-generator-concept-cegis-v29 https://github.com/Tokky0117/3d-puzzle.git
+cd 3d-puzzle
+node --version
+$db = Join-Path $HOME "3d-puzzle-data/ordinary.sqlite"
+node tools/pc-solver/ordinary-pc.mjs init --db $db
+node tools/pc-solver/ordinary-pc.mjs generate --db $db --target 2
+node tools/pc-solver/ordinary-pc.mjs check --db $db
+node tools/pc-solver/ordinary-pc.mjs status --db $db
+```
+
+認証が必要な場合はGitHubへのアクセス権を持つアカウントで認証。既存データ122件の移行・再証明はinitで行う。初回生成前にinit出力のimported=122（新規DBの場合）、checkのintegrity=okを確認する。失敗した場合は量産に進まない。
+
+## 生成・再開
+generateは対象seed・サイズ・固定設定ごとに配置番号0からtarget-1までの未処理分を生成する。targetは追加数ではなく累計配置数。中断後は同じコマンドを再実行すれば未処理分を再開する。サイズを指定しなければ4〜12を順に生成する。既定seed34123、4〜6は4候補/配置・3000状態/20手、7〜12は2候補/配置・1024状態/12手。密度50〜75%、形状1〜4セル、積み木個数は規模別CIと同じ。成立数は配置数とは異なり、短手数も保存する。品質審査は別工程。
+
+```powershell
+node tools/pc-solver/ordinary-pc.mjs generate --db $db --size 4 --target 100
+node tools/pc-solver/ordinary-pc.mjs generate --db $db --size 12 --target 20
+node tools/pc-solver/ordinary-pc.mjs generate --db $db --target 100
+node tools/pc-solver/ordinary-pc.mjs status --db $db
+```
+
+初回の少量生成・再開・整合性確認が成功した後、少しずつtargetを増やす。上記100は操作例で長時間量産の推奨数ではない。全サイズ同数の配置を作る設定であり、同数の成立資産になるとは限らない。生成条件の変更や別seedは別の進捗となる。重複盤面はDBで除外する。
+
+未確定候補の再探索（全サイズ対象）は任意。総時間短縮は未確認で、初期蓄積を優先する場合は後回しでよい。
+
+```powershell
+node tools/pc-solver/ordinary-pc.mjs retry --db $db --retryCap 12000 --retryLimit 10
+```
+
+再探索は初期盤面から行う。同一・低いcapの再試行を避ける。上限到達を解なしとはみなさない。既定のretry上限は100件だが、大盤面を含む場合は少数から始める。
+
+## 監視・バックアップ
+statusはサイズ別の成立資産、距離レコード、未確定件数、分類数、完了配置数、DB/WAL容量をJSONで出す。生成時の各バッチ時間も記録する。必要ならPowerShellの Tee-Object でログをGit管理外に保存する。メモリとCPUの長時間計測は現時点ではOS側で確認する。プロセスの強制終了後の復旧はCIで確認したが電源断・SSD障害は未検証。
+
+バックアップは生成停止後に整合性を確認して行う。DBを開いているプロセスがなく、WAL/SHMが残っている場合はSQLiteのチェックポイントを実行できる環境で安全に処理するか、停止状態のDBと付随ファイルをまとめてコピーする。原本に上書きしない。物理や生成・分類コードの変更で版署名が変わった場合、CLIは既存DBへの生成を拒否する。DBを削除せず旧版を保管し、移行方針を別途決める。
+
+## 現状
+4〜12の基本動作と既存122資産移行・単一プロセスの強制終了復旧・未確定再探索はCIで確認済み。PC用入口スクリプト自体の新CI結果は未確認。実PCでの長時間安定性・容量増加に伴う性能・大盤面量産速度は未確認。ゲームの公開仕様やGameFactoryは変更しない。
