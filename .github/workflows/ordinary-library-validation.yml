@@ -20,7 +20,10 @@ jobs:
           node-version: '22'
       - run: node tools/pc-solver/ordinary-graph-test.mjs
       - run: node tools/pc-solver/ordinary-library-benchmark.mjs 16 ordinary-library-benchmark.json
+      - run: node tools/pc-solver/ordinary-policy-benchmark.mjs 32 ordinary-policy-benchmark.json
       - uses: actions/upload-artifact@v4
         with:
           name: ordinary-library-benchmark-${{ runner.os }}
-          path: ordinary-library-benchmark.json
+          path: |
+            ordinary-library-benchmark.json
+            ordinary-policy-benchmark.json
