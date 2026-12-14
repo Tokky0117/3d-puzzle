@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "method": "Repository JS sources executed in V8 with import/export wrappers; not a Node/Actions run",
+  "checks": [
+    {
+      "id": "joint-learning-4x4-b2-03",
+      "depth": 10,
+      "visited": 2330,
+      "layerSlides": [
+        {
+          "z": 0,
+          "minimum": 7,
+          "maximum": 7
+        }
+      ],
+      "actualWitness": [
+        7
+      ]
+    },
+    {
+      "id": "joint-learning-4x4-b2-08",
+      "depth": 15,
+      "visited": 358,
+      "layerSlides": [
+        {
+          "z": 0,
+          "minimum": 6,
+          "maximum": 6
+        }
+      ],
+      "actualWitness": [
+        6
+      ]
+    },
+    {
+      "id": "joint-learning-4x4-b2-10",
+      "depth": 17,
+      "visited": 2881,
+      "layerSlides": [
+        {
+          "z": 0,
+          "minimum": 7,
+          "maximum": 7
+        },
+        {
+          "z": 1,
+          "minimum": 3,
+          "maximum": 3
+        }
+      ],
+      "actualWitness": [
+        7,
+        3
+      ]
+    }
+  ],
+  "replayCount": 20
+}
