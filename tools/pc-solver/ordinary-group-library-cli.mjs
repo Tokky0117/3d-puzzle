@@ -7,14 +7,14 @@ import {assetSettings,generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,solveCachedOrdinary,ordinaryBinaryKey,encodeOrdinaryAsset,decodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
-const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000,memoPreload=1,importFiles=[],importCap=100000;
-if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000 --memoPreload 0|1] [--importFile FILE (repeatable) --importCap 100000] [ordinary asset options]');process.exit(0);}
+const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000,memoPreload=1,importFiles=[],importCap=100000,retryCap=null,retryLimit=100;
+if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000 --memoPreload 0|1] [--importFile FILE (repeatable) --importCap 100000] [--retryCap N --retryLimit 100] [ordinary asset options]');process.exit(0);}
 const allowed=new Set(Object.keys(assetSettings()));
 for(let i=0;i<args.length;i+=2){
  const a=args[i],v=args[i+1],name=a.replace(/^--/,'');if(!a.startsWith('--')||v===undefined||v.startsWith('--'))throw Error('expected --option value');
- if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(name==='memoPreload')memoPreload=Number(v);else if(name==='importFile')importFiles.push(v);else if(name==='importCap')importCap=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
+ if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(name==='memoPreload')memoPreload=Number(v);else if(name==='importFile')importFiles.push(v);else if(name==='importCap')importCap=Number(v);else if(name==='retryCap')retryCap=Number(v);else if(name==='retryLimit')retryLimit=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
 }
-if(!Number.isSafeInteger(importCap)||importCap<1||importFiles.length&&exportLimit!==null||![0,1].includes(memoPreload)||!Number.isSafeInteger(memoGroups)||memoGroups<0||memoGroups>64||!Number.isSafeInteger(memoLimit)||memoLimit<0||memoLimit>1000000||!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
+if(retryCap!==null&&(!Number.isSafeInteger(retryCap)||retryCap<1||importFiles.length||exportLimit!==null)||!Number.isSafeInteger(retryLimit)||retryLimit<1||retryLimit>100000||!Number.isSafeInteger(importCap)||importCap<1||importFiles.length&&exportLimit!==null||![0,1].includes(memoPreload)||!Number.isSafeInteger(memoGroups)||memoGroups<0||memoGroups>64||!Number.isSafeInteger(memoLimit)||memoLimit<0||memoLimit>1000000||!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
 const settings=assetSettings(opts);
 if(settings.qualityCap!==0)throw Error('library generation separates quality checks; use --qualityCap 0');
 const hash=createHash('sha256');for(const name of ['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])hash.update(readFileSync(new URL(name,import.meta.url)));
@@ -30,6 +30,9 @@ const db=new DatabaseSync(dbPath);db.exec(`
 `);
 const meta=db.prepare('SELECT v FROM metadata WHERE k=?'),putMeta=db.prepare('INSERT OR IGNORE INTO metadata VALUES(?,?)');
 putMeta.run('signature',signature);if(meta.get('signature').v!==signature)throw Error('library version differs; migrate or use another database');
+// Additive queue, compatible with existing v2 libraries. Old capped layouts
+// are not retroactively queued; only newly attempted candidates enter it.
+db.exec(`CREATE TABLE IF NOT EXISTS pending(g INTEGER NOT NULL,k BLOB NOT NULL,max_moves INTEGER NOT NULL,cap INTEGER NOT NULL,origin TEXT NOT NULL,PRIMARY KEY(g,k,max_moves)) WITHOUT ROWID; CREATE INDEX IF NOT EXISTS pending_cap ON pending(cap);`);
 const get=db.prepare('SELECT d,action FROM distances WHERE g=? AND k=?'),put=db.prepare('INSERT INTO distances VALUES(?,?,?,?) ON CONFLICT(g,k) DO UPDATE SET d=excluded.d,action=excluded.action');
 const blob=k=>Buffer.from(k,'latin1'),unblob=k=>Buffer.from(k).toString('latin1');
 const addClass=db.prepare('INSERT OR IGNORE INTO classes(header,example) VALUES(?,?)'),getClass=db.prepare('SELECT id FROM classes WHERE header=?');
@@ -107,6 +110,42 @@ if(importFiles.length){
  console.log(JSON.stringify({importSummary:{imported,duplicates,reproved,totalAssets:db.prepare('SELECT count(*) AS n FROM assets').get().n,totalDistances:db.prepare('SELECT count(*) AS n FROM distances').get().n}}));
  db.close();process.exit(0);
 }
+const putPending=db.prepare('INSERT INTO pending VALUES(?,?,?,?,?) ON CONFLICT(g,k,max_moves) DO UPDATE SET cap=max(cap,excluded.cap)');
+const delPending=db.prepare('DELETE FROM pending WHERE g=? AND k=? AND max_moves=?');
+const pendingCount=()=>db.prepare('SELECT count(*) AS n FROM pending').get().n;
+const getAsset=db.prepare('SELECT shortest FROM assets WHERE g=? AND k=?');
+function stageFromKey(k){
+ const n=k.charCodeAt(0),point=i=>[i%n,Math.floor(i/n)],blocks=[];
+ let p=4;for(let i=0;i<k.charCodeAt(3);i++){const size=k.charCodeAt(p++),cells=[];for(let j=0;j<size;j++)cells.push(point(k.charCodeAt(p++)));blocks.push({fixed:false,cells});}
+ if(p!==k.length)throw Error('bad pending key');
+ return {n,layers:[{holes:[point(k.charCodeAt(1))],blocks,caves:[]}],ball:{z:0,p:point(k.charCodeAt(2))},waters:[],stones:[],winds:[]};
+}
+if(retryCap!==null){
+ const game=createNaturalGame(),jobs=db.prepare('SELECT p.*,c.example FROM pending p JOIN classes c ON p.g=c.id WHERE p.cap<? ORDER BY p.cap,p.g,p.k,p.max_moves LIMIT ?').all(retryCap,retryLimit);
+ let solved=0,limited=0,noSolutionWithinDepth=0,newAssets=0,expanded=0;
+ for(const j of jobs){
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   const codec=ordinaryClassCodec(unblob(j.example)),raw=codec.decode(unblob(j.k)),stage=stageFromKey(raw),root=game.initial(stage);
+   if(ordinaryBinaryKey(root)!==raw)throw Error('pending root mismatch');
+   const p=solveCachedOrdinary(root,retryCap,{maxMoves:j.max_moves,cache:groupCache(codec,j.g),learnBounds:!!learnBounds});
+   expanded+=p.expanded;
+   if(p.status==='limit'){limited++;putPending.run(j.g,j.k,j.max_moves,retryCap,j.origin);}
+   else{
+    delPending.run(j.g,j.k,j.max_moves);
+    if(p.status==='solved'){
+     solved++;const b=encodeOrdinaryAsset(stage,p.path),old=getAsset.get(j.g,j.k);
+     if(b.key!==raw||old&&old.shortest!==p.path.length)throw Error('retry proof mismatch');
+     newAssets+=Number(putAsset.run(j.g,j.k,b.bytes,p.path.length,j.origin).changes);
+    }else if(p.status==='no-solution-within-depth')noSolutionWithinDepth++;
+    else throw Error('unexpected retry status');
+   }
+   db.exec('COMMIT');
+  }catch(e){db.exec('ROLLBACK');throw e;}
+ }
+ console.log(JSON.stringify({retrySummary:{attempted:jobs.length,solved,limited,noSolutionWithinDepth,newAssets,expanded,pending:pendingCount(),dbReads,dbWrites}}));
+ db.close();process.exit(0);
+}
 const run=JSON.stringify({settings,learnBounds});let generated=0,reused=0,newAssets=0,expanded=0,exactHits=0,boundPrunes=0;
 if(exportLimit!==null){
  for(const r of db.prepare('SELECT a.k,a.path,a.shortest,a.origin,c.example FROM assets a JOIN classes c ON a.g=c.id ORDER BY a.shortest DESC,a.g,a.k LIMIT ?').iterate(exportLimit)){
@@ -122,7 +161,15 @@ for(let i=from;i<from+count;i++){
   const existing=getLayout.get(run,i);
   if(existing){reused++;db.exec('COMMIT');continue;}
   const stats={expanded:0,exactHits:0,boundPrunes:0};
-  const row=generateLayout(i,settings,(s,cap,o)=>{const {codec,g}=groupFor(ordinaryBinaryKey(s));const p=solveCachedOrdinary(s,cap,{...o,cache:groupCache(codec,g),learnBounds:!!learnBounds});for(const k of Object.keys(stats))stats[k]+=p[k];return p;});
+  let candidate=0;
+  const row=generateLayout(i,settings,(s,cap,o)=>{
+   candidate++;const raw=ordinaryBinaryKey(s),{codec,g}=groupFor(raw),k=blob(codec.encode(raw));
+   const p=solveCachedOrdinary(s,cap,{...o,cache:groupCache(codec,g),learnBounds:!!learnBounds});
+   const origin=JSON.stringify({id:'ordinary-'+settings.n+'-'+settings.seed+'-'+i+'-'+candidate,seed:settings.seed,index:i});
+   if(p.status==='limit')putPending.run(g,k,o.maxMoves,cap,origin);
+   else delPending.run(g,k,o.maxMoves);
+   for(const k of Object.keys(stats))stats[k]+=p[k];return p;
+  });
   let added=0;
   for(const a of row.assets){const b=encodeOrdinaryAsset(a.stage,a.proof.path);const {codec,g}=groupFor(b.key);added+=Number(putAsset.run(g,blob(codec.encode(b.key)),b.bytes,a.shortest,JSON.stringify({id:a.id,seed:settings.seed,index:i})).changes);}
   const summary={status:row.status,counts:row.counts,attempted:row.attempted??0,added,...stats};
@@ -130,4 +177,4 @@ for(let i=from;i<from+count;i++){
  }catch(e){db.exec('ROLLBACK');throw e;}
 }
 const totalAssets=db.prepare('SELECT count(*) AS n FROM assets').get().n,totalDistances=db.prepare('SELECT count(*) AS n FROM distances').get().n,totalClasses=db.prepare('SELECT count(*) AS n FROM classes').get().n;
-console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes,memoHits,dbReads,dbWrites,preloadQueries,preloadRows,completeMisses,preloadOverflow}}));db.close();
+console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes,memoHits,dbReads,dbWrites,preloadQueries,preloadRows,completeMisses,preloadOverflow,pending:pendingCount()}}));db.close();
