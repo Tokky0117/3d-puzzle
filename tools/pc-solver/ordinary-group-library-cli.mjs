@@ -1,0 +1,61 @@
+// Node >=22.13: grouped binary ordinary catalogue; v2 database.
+// Run one writer per database. Each layout is committed as one transaction.
+import {DatabaseSync} from 'node:sqlite';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {assetSettings,generateLayout} from './ordinary-assets.mjs';
+import {OrdinaryCache,solveCachedOrdinary,ordinaryBinaryKey,encodeOrdinaryAsset,decodeOrdinaryAsset} from './ordinary-cache.mjs';
+import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
+const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null;
+if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [ordinary asset options]');process.exit(0);}
+const allowed=new Set(Object.keys(assetSettings()));
+for(let i=0;i<args.length;i+=2){
+ const a=args[i],v=args[i+1],name=a.replace(/^--/,'');if(!a.startsWith('--')||v===undefined||v.startsWith('--'))throw Error('expected --option value');
+ if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
+}
+if(!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
+const settings=assetSettings(opts);
+if(settings.qualityCap!==0)throw Error('library generation separates quality checks; use --qualityCap 0');
+const hash=createHash('sha256');for(const name of ['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])hash.update(readFileSync(new URL(name,import.meta.url)));
+const signature=JSON.stringify({schema:2,source:hash.digest('hex')});
+const db=new DatabaseSync(dbPath);db.exec(`
+ PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000;
+ PRAGMA cache_size=-32768;
+ CREATE TABLE IF NOT EXISTS metadata(k TEXT PRIMARY KEY,v TEXT NOT NULL) WITHOUT ROWID;
+ CREATE TABLE IF NOT EXISTS classes(id INTEGER PRIMARY KEY,header BLOB UNIQUE NOT NULL,example BLOB NOT NULL);
+ CREATE TABLE IF NOT EXISTS distances(g INTEGER NOT NULL,k BLOB NOT NULL,d INTEGER NOT NULL,action INTEGER NOT NULL,PRIMARY KEY(g,k)) WITHOUT ROWID;
+ CREATE TABLE IF NOT EXISTS assets(g INTEGER NOT NULL,k BLOB NOT NULL,path BLOB NOT NULL,shortest INTEGER NOT NULL,origin TEXT NOT NULL,PRIMARY KEY(g,k)) WITHOUT ROWID;
+ CREATE TABLE IF NOT EXISTS layouts(run TEXT NOT NULL,idx INTEGER NOT NULL,summary TEXT NOT NULL,PRIMARY KEY(run,idx)) WITHOUT ROWID;
+`);
+const meta=db.prepare('SELECT v FROM metadata WHERE k=?'),putMeta=db.prepare('INSERT OR IGNORE INTO metadata VALUES(?,?)');
+putMeta.run('signature',signature);if(meta.get('signature').v!==signature)throw Error('library version differs; migrate or use another database');
+const get=db.prepare('SELECT d,action FROM distances WHERE g=? AND k=?'),put=db.prepare('INSERT INTO distances VALUES(?,?,?,?) ON CONFLICT(g,k) DO UPDATE SET d=excluded.d,action=excluded.action');
+const blob=k=>Buffer.from(k,'latin1'),unblob=k=>Buffer.from(k).toString('latin1');
+const addClass=db.prepare('INSERT OR IGNORE INTO classes(header,example) VALUES(?,?)'),getClass=db.prepare('SELECT id FROM classes WHERE header=?');
+function groupFor(k){const codec=ordinaryClassCodec(k),h=blob(codec.header);let row=getClass.get(h);if(!row){addClass.run(h,blob(k));row=getClass.get(h);}return {codec,g:row.id};}
+function groupCache(codec,g){const cache=new OrdinaryCache(),memo=new Map();cache.records={get:k=>{if(memo.has(k))return memo.get(k);const r=get.get(g,blob(codec.encode(k)));if(memo.size<20000)memo.set(k,r);return r;},set:(k,r)=>{put.run(g,blob(codec.encode(k)),r.d,r.action);if(memo.has(k)||memo.size<20000)memo.set(k,r);}};return cache;}
+const getLayout=db.prepare('SELECT summary FROM layouts WHERE run=? AND idx=?'),putLayout=db.prepare('INSERT INTO layouts VALUES(?,?,?)'),putAsset=db.prepare('INSERT OR IGNORE INTO assets VALUES(?,?,?,?,?)');
+const run=JSON.stringify({settings,learnBounds});let generated=0,reused=0,newAssets=0,expanded=0,exactHits=0,boundPrunes=0;
+if(exportLimit!==null){
+ for(const r of db.prepare('SELECT a.k,a.path,a.shortest,a.origin,c.example FROM assets a JOIN classes c ON a.g=c.id ORDER BY a.shortest DESC,a.g,a.k LIMIT ?').iterate(exportLimit)){
+  const a=decodeOrdinaryAsset(ordinaryClassCodec(unblob(r.example)).decode(unblob(r.k)),r.path);
+  if(a.shortest!==r.shortest)throw Error('stored length mismatch');
+  console.log(JSON.stringify({...a,origin:JSON.parse(r.origin)}));
+ }
+ db.close();process.exit(0);
+}
+for(let i=from;i<from+count;i++){
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  const existing=getLayout.get(run,i);
+  if(existing){reused++;db.exec('COMMIT');continue;}
+  const stats={expanded:0,exactHits:0,boundPrunes:0};
+  const row=generateLayout(i,settings,(s,cap,o)=>{const {codec,g}=groupFor(ordinaryBinaryKey(s));const p=solveCachedOrdinary(s,cap,{...o,cache:groupCache(codec,g),learnBounds:!!learnBounds});for(const k of Object.keys(stats))stats[k]+=p[k];return p;});
+  let added=0;
+  for(const a of row.assets){const b=encodeOrdinaryAsset(a.stage,a.proof.path);const {codec,g}=groupFor(b.key);added+=Number(putAsset.run(g,blob(codec.encode(b.key)),b.bytes,a.shortest,JSON.stringify({id:a.id,seed:settings.seed,index:i})).changes);}
+  const summary={status:row.status,counts:row.counts,attempted:row.attempted??0,added,...stats};
+  putLayout.run(run,i,JSON.stringify(summary));db.exec('COMMIT');generated++;newAssets+=added;expanded+=stats.expanded;exactHits+=stats.exactHits;boundPrunes+=stats.boundPrunes;console.log(JSON.stringify({index:i,...summary}));
+ }catch(e){db.exec('ROLLBACK');throw e;}
+}
+const totalAssets=db.prepare('SELECT count(*) AS n FROM assets').get().n,totalDistances=db.prepare('SELECT count(*) AS n FROM distances').get().n,totalClasses=db.prepare('SELECT count(*) AS n FROM classes').get().n;
+console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes}}));db.close();
