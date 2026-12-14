@@ -26,7 +26,8 @@ function snapshot(path){
    classes:'SELECT id,hex(header) AS h,hex(example) AS e FROM classes ORDER BY id',
    assets:'SELECT g,hex(k) AS k,hex(path) AS path,shortest,origin FROM assets ORDER BY g,k',
    distances:'SELECT g,hex(k) AS k,d,action FROM distances ORDER BY g,k',
-   layouts:'SELECT run,idx,summary FROM layouts ORDER BY run,idx'
+   layouts:'SELECT run,idx,summary FROM layouts ORDER BY run,idx',
+   pending:'SELECT g,hex(k) AS k,max_moves,cap,origin FROM pending ORDER BY g,k,max_moves'
   };
   return Object.fromEntries(Object.entries(tables).map(([k,q])=>[k,db.prepare(q).all()]));
  }finally{db.close();}
