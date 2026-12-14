@@ -1,0 +1,138 @@
+// Persistent exact A* over ordinary canonical states. Separate sidecar DB;
+// the running v2 catalogue is never opened for writing here.
+import {DatabaseSync} from 'node:sqlite';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {generateLayout} from './ordinary-assets.mjs';
+import {OrdinaryCache,ordinaryBinaryKey,decodeOrdinaryAsset} from './ordinary-cache.mjs';
+import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
+import {successors,lowerBound,officialWitness,stageFromKey,actionCode} from './ordinary-search-kernel.mjs';
+import {createNaturalGame} from '../layered-test/natural-game.mjs';
+const game=createNaturalGame(),blob=k=>Buffer.from(k,'latin1'),str=k=>Buffer.from(k).toString('latin1');
+const signatureFiles=['./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
+function signature(files){const hash=createHash('sha256');for(const f of files)hash.update(readFileSync(new URL(f,import.meta.url)));return hash.digest('hex');}
+export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
+ if(!['pdb','zero'].includes(heuristic))throw Error('unknown heuristic');
+ if(catalogue&&resolve(catalogue)===resolve(path))throw Error('sidecar must differ from catalogue');
+ const db=new DatabaseSync(path);
+ db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000; PRAGMA cache_size=-32768;
+ CREATE TABLE IF NOT EXISTS metadata(k TEXT PRIMARY KEY,v TEXT NOT NULL) WITHOUT ROWID;
+ CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,root BLOB UNIQUE NOT NULL,status TEXT NOT NULL,expanded INTEGER NOT NULL DEFAULT 0,rounds INTEGER NOT NULL DEFAULT 0,best BLOB,shortest INTEGER,origin TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS job_queue ON jobs(status,rounds,id);
+ CREATE TABLE IF NOT EXISTS nodes(job INTEGER NOT NULL,k BLOB NOT NULL,g INTEGER NOT NULL,f INTEGER NOT NULL,parent BLOB,action INTEGER,closed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(job,k)) WITHOUT ROWID;
+ CREATE INDEX IF NOT EXISTS frontier ON nodes(job,closed,f,g DESC,k);
+ CREATE TABLE IF NOT EXISTS origins(run TEXT NOT NULL,idx INTEGER NOT NULL,PRIMARY KEY(run,idx)) WITHOUT ROWID;`);
+ const meta=JSON.stringify({schema:1,source:signature(signatureFiles),heuristic});
+ db.prepare('INSERT OR IGNORE INTO metadata VALUES(?,?)').run('signature',meta);
+ if(db.prepare('SELECT v FROM metadata WHERE k=?').get('signature').v!==meta)throw Error('sidecar version differs');
+ const old=catalogue?new DatabaseSync(catalogue,{readOnly:true}):null;
+ if(old){
+  const expected=JSON.stringify({schema:2,source:signature(['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])});
+  if(old.prepare('SELECT v FROM metadata WHERE k=?').get('signature').v!==expected)throw Error('catalogue version differs');
+ }
+ const h=k=>heuristic==='pdb'?lowerBound(k):0;
+ const insertJob=db.prepare("INSERT OR IGNORE INTO jobs(root,status,origin) VALUES(?,'queued',?)");
+ const jobByRoot=db.prepare('SELECT id,status FROM jobs WHERE root=?');
+ const addNode=db.prepare('INSERT INTO nodes(job,k,g,f,parent,action) VALUES(?,?,?,?,?,?) ON CONFLICT(job,k) DO UPDATE SET g=excluded.g,f=excluded.f,parent=excluded.parent,action=excluded.action,closed=0 WHERE excluded.g<nodes.g');
+ const getNode=db.prepare('SELECT g,parent,action,closed FROM nodes WHERE job=? AND k=?');
+ const next=db.prepare('SELECT k,g,f FROM nodes WHERE job=? AND closed=0 ORDER BY f,g DESC,k LIMIT 1');
+ const closeNode=db.prepare('UPDATE nodes SET closed=1 WHERE job=? AND k=?');
+ const selectJob=db.prepare("SELECT * FROM jobs WHERE status='queued' ORDER BY rounds,id LIMIT 1");
+ const oldGroup=old?.prepare('SELECT id FROM classes WHERE header=?'),oldRecord=old?.prepare('SELECT d,action FROM distances WHERE g=? AND k=?');
+ const oldAsset=old?.prepare('SELECT shortest FROM assets WHERE g=? AND k=?');
+ function existing(k){
+  if(!old)return false;
+  const codec=ordinaryClassCodec(k),g=oldGroup.get(blob(codec.header))?.id;
+  return g!==undefined&&!!oldAsset.get(g,blob(codec.encode(k)));
+ }
+ function oldSuffix(k){
+  if(!old)return null;
+  const codec=ordinaryClassCodec(k),g=oldGroup.get(blob(codec.header))?.id;
+  if(g===undefined)return null;
+  const cache=new OrdinaryCache();cache.records={get:raw=>oldRecord.get(g,blob(codec.encode(raw)))};
+  const r=cache.records.get(k);if(!r||r.action===65535)return null;
+  let s;
+  try{s=game.initial(stageFromKey(k));}catch{return null;}
+  const path=cache.suffix(s),codes=[];
+  for(const a of path){codes.push(actionCode(s,a));s=game.apply(s,a).state;}
+  if(codes.length!==r.d)throw Error('bad catalogue suffix');
+  return codes;
+ }
+ function enqueue(k,origin={}){
+  if(existing(k))return false;
+  const r=insertJob.run(blob(k),JSON.stringify(origin));if(!r.changes)return false;
+  addNode.run(r.lastInsertRowid,blob(k),0,h(k),null,null);return true;
+ }
+ function atomic(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}
+ function recover({limit=100,scanLimit=1000,size=null}={}){
+  if(!old)throw Error('catalogue required');
+  let scanned=0,added=0,layouts=0;
+  // Reproduce candidates from the exact historical settings, including
+  // depth-limited failures omitted by the old pending queue.
+  const seen=db.prepare('SELECT 1 FROM origins WHERE run=? AND idx=?'),mark=db.prepare('INSERT INTO origins VALUES(?,?)');
+  for(const row of old.prepare('SELECT run,idx FROM layouts ORDER BY run,idx').iterate()){
+   if(seen.get(row.run,row.idx))continue;
+   const {settings}=JSON.parse(row.run);if(size!==null&&settings.n!==size)continue;
+   if(layouts>=limit||scanned>=scanLimit)break;
+   atomic(()=>{
+    let candidate=0;
+    generateLayout(row.idx,{...settings,qualityCap:0},s=>{
+     candidate++;scanned++;if(enqueue(ordinaryBinaryKey(s),{run:row.run,index:row.idx,candidate}))added++;
+     return {status:'limit',path:[],visited:0};
+    });
+    mark.run(row.run,row.idx);layouts++;
+   });
+  }
+  return {layouts,scanned,added};
+ }
+ function addLayouts(settings,from,count){
+  let added=0,attempted=0;
+  for(let i=from;i<from+count;i++)atomic(()=>{
+   generateLayout(i,{...settings,qualityCap:0},s=>{attempted++;if(enqueue(ordinaryBinaryKey(s),{settings,index:i,candidate:attempted}))added++;return {status:'limit',path:[],visited:0};});
+  });
+  return {added,attempted};
+ }
+ function pathTo(id,k){
+  const a=[];let node=getNode.get(id,k);
+  while(node.parent!==null){a.push(node.action);node=getNode.get(id,node.parent);if(!node)throw Error('missing parent');}
+  return a.reverse();
+ }
+ function pack(a){const b=Buffer.alloc(a.length*2);a.forEach((v,i)=>b.writeUInt16LE(v,i*2));return b;}
+ function unpack(b){b=Buffer.from(b);return Array.from({length:b.length/2},(_,i)=>b.readUInt16LE(i*2));}
+ function slice(budget){
+  if(!Number.isSafeInteger(budget)||budget<1)throw Error('bad expansion budget');
+  return atomic(()=>{
+   const j=selectJob.get();if(!j)return null;
+   let expanded=0,status='queued',best=j.best===null?null:unpack(j.best);
+   function witness(a){if(best===null||a.length<best.length)best=a;}
+   while(expanded<budget){
+    const r=next.get(j.id);
+    if(!r){status=best?'solved':'unsolvable';break;}
+    if(best&&r.f>=best.length){status='solved';break;}
+    const raw=str(r.k),suffix=oldSuffix(raw);
+    if(suffix){witness([...pathTo(j.id,r.k),...suffix]);closeNode.run(j.id,r.k);expanded++;continue;}
+    for(const t of successors(raw)){
+     if(t.clear){witness([...pathTo(j.id,r.k),t.action]);continue;}
+     const g=r.g+1,f=g+h(t.k);
+     if(best&&f>=best.length)continue;
+     const k=blob(t.k),prior=getNode.get(j.id,k);
+     if(prior&&prior.g<=g)continue;
+     if(prior?.closed)throw Error('inconsistent heuristic');
+     addNode.run(j.id,k,g,f,r.k,t.action);
+    }
+    closeNode.run(j.id,r.k);expanded++;
+   }
+   // Final proof may be available exactly at a slice boundary.
+   if(status==='queued'){const r=next.get(j.id);if(!r)status=best?'solved':'unsolvable';else if(best&&r.f>=best.length)status='solved';}
+   if(status==='solved'){const v=officialWitness(str(j.root),best);if(v.shortest!==best.length)throw Error('proof mismatch');}
+   db.prepare('UPDATE jobs SET status=?,expanded=expanded+?,rounds=rounds+1,best=?,shortest=? WHERE id=?').run(status,expanded,best?pack(best):null,status==='solved'?best.length:null,j.id);
+   // Retain best witness and proof status; reclaim search space only on proof.
+   if(status!=='queued')db.prepare('DELETE FROM nodes WHERE job=?').run(j.id);
+   return {id:j.id,status:status==='queued'?(best?'witness-unproved':'incomplete'):status,expanded,totalExpanded:j.expanded+expanded,best:best?.length??null};
+  });
+ }
+ function status(){return {jobs:db.prepare('SELECT status,count(*) AS count,sum(expanded) AS expanded FROM jobs GROUP BY status').all(),witnessUnproved:db.prepare("SELECT count(*) AS n FROM jobs WHERE status='queued' AND best IS NOT NULL").get().n,nodes:db.prepare('SELECT count(*) AS n FROM nodes').get().n,frontier:db.prepare('SELECT count(*) AS n FROM nodes WHERE closed=0').get().n};}
+ function exportSolved(){return db.prepare("SELECT root,best,shortest,origin FROM jobs WHERE status='solved' ORDER BY id").all().map(r=>{const a=decodeOrdinaryAsset(str(r.root),r.best);if(a.shortest!==r.shortest)throw Error('bad proof');return {...a,origin:JSON.parse(r.origin)};});}
+ return {db,enqueue:(k,o)=>atomic(()=>enqueue(k,o)),recover,addLayouts,slice,status,exportSolved,close(){old?.close();db.close();}};
+}
