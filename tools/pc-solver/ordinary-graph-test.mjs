@@ -18,7 +18,7 @@ for(const row of expected.results){
  assert.equal(proofs.reduce((a,p)=>a+p.exactHits,0),row.baseline.hits);
  // Full replay of the concentrated sample; only bounded smoke on the random
  // sample since its full graph expands far more states than individual BFS.
- const selected=row.settings.groupSpan>1?[...classes.values()]:[[...classes.values()][0][0]];
+ const selected=row.settings.groupSpan>1?[...classes.values()]:[[[...classes.values()][0][0]]];
  let compared=0;
  for(const ids of selected){
   const g=solveOrdinaryGraph(ids.map(i=>roots[i]),{cap:12000,maxMoves:row.settings.maxMoves});
