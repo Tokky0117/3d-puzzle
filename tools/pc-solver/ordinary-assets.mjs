@@ -8,9 +8,9 @@ function rng(seed,index){let x=(seed^Math.imul(index+1,0x9e3779b9))>>>0||1;retur
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function assetSettings(options={}){
- const s={n:4,seed:34121,pairs:8,cap:5000,maxMoves:26,qualityCap:5000,qualityMin:8,minSlides:4,minEssentialMovables:2,minPieces:3,maxPieces:5,minShape:1,maxShape:4,minDensity:.5,maxDensity:.75,packAttempts:24,...options};
- for(const k of ['n','seed','pairs','cap','maxMoves','qualityCap','qualityMin','minSlides','minEssentialMovables','minPieces','maxPieces','minShape','maxShape','packAttempts'])if(!Number.isSafeInteger(s[k])||s[k]<0)throw Error('invalid '+k);
- if(s.n<2||s.n>12||s.seed>0xffffffff||s.pairs<1||s.cap<1||s.maxMoves<1||s.packAttempts<1||s.minPieces<1||s.maxPieces<s.minPieces||s.minShape<1||s.maxShape<s.minShape||s.maxShape>s.n*s.n||!(s.minDensity>0&&s.minDensity<=s.maxDensity&&s.maxDensity<1))throw Error('invalid settings');
+ const s={n:4,seed:34121,pairs:8,cap:5000,maxMoves:26,qualityCap:5000,qualityMin:8,minSlides:4,minEssentialMovables:2,minPieces:3,maxPieces:5,minShape:1,maxShape:4,minDensity:.5,maxDensity:.75,packAttempts:24,groupSpan:1,...options};
+ for(const k of ['n','seed','pairs','cap','maxMoves','qualityCap','qualityMin','minSlides','minEssentialMovables','minPieces','maxPieces','minShape','maxShape','packAttempts','groupSpan'])if(!Number.isSafeInteger(s[k])||s[k]<0)throw Error('invalid '+k);
+ if(s.n<2||s.n>12||s.seed>0xffffffff||s.pairs<1||s.cap<1||s.maxMoves<1||s.packAttempts<1||s.groupSpan<1||s.minPieces<1||s.maxPieces<s.minPieces||s.minShape<1||s.maxShape<s.minShape||s.maxShape>s.n*s.n||!(s.minDensity>0&&s.minDensity<=s.maxDensity&&s.maxDensity<1))throw Error('invalid settings');
  if(Math.max(Math.ceil(s.n*s.n*s.minDensity),s.minPieces*s.minShape)>Math.min(Math.floor(s.n*s.n*s.maxDensity),s.n*s.n-2,s.maxPieces*s.maxShape))throw Error('infeasible packing settings');
  return s;
 }
@@ -41,7 +41,7 @@ export function replayAsset(stage,path){
 }
 export function generateLayout(index,options={},solve=game.solve){
  const s=assetSettings(options);if(!Number.isSafeInteger(index)||index<0||index>0xfffffffe)throw Error('invalid layout index');
- const r=rng(s.seed,index);let layout=null;for(let i=0;i<s.packAttempts&&!layout;i++)layout=pack(s,r);
+ const r=rng(s.seed,index);let layout=null;if(s.groupSpan>1)layout=templatePack(s,index,r);else for(let i=0;i<s.packAttempts&&!layout;i++)layout=pack(s,r);
  if(!layout)return {index,status:'packing-failed',assets:[],counts:{}};
  const {blocks,free}=layout,occupied=new Set(blocks.flatMap(b=>b.cells.map(key)));
  // A stable start must have support in +y; confirm with official initial().
@@ -72,4 +72,38 @@ export function generateLayout(index,options={},solve=game.solve){
   add('quality-'+row.quality.status);assets.push(row);
  }
  return {index,status:'complete',geometryKey:geometryKey(s.n,blocks),freeCells:free.length,eligiblePairs:pairs.length,attempted,counts,searchVisited,qualityVisited,assets};
+}
+
+// Generate different placements of a fixed shape multiset. Template selection
+// and placement streams are independent so any layout index is resumable.
+function templatePack(s,index,r){
+ const group=Math.floor(index/s.groupSpan),tr=rng(s.seed,group);
+ let template=null;
+ for(let i=0;i<s.packAttempts&&!template;i++)template=pack(s,tr);
+ if(!template)return null;
+ const n=s.n;
+ function variants(b){
+  let p=b.cells.map(q=>q.slice()),out=[],seen=new Set();
+  for(let t=0;t<4;t++){
+   const x=Math.min(...p.map(q=>q[0])),y=Math.min(...p.map(q=>q[1]));
+   p=p.map(q=>[q[0]-x,q[1]-y]).sort(cmp);const k=p.map(key).join(';');
+   if(!seen.has(k)){seen.add(k);out.push(p);}
+   p=p.map(([x,y])=>[-y,x]);
+  }return out;
+ }
+ const shapes=template.blocks.map(variants).sort((a,b)=>b[0].length-a[0].length);
+ const grid=Array.from({length:n*n},(_,i)=>[i%n,Math.floor(i/n)]);
+ for(let attempt=0;attempt<s.packAttempts;attempt++){
+  const used=new Set(),blocks=[];
+  for(const shape of shapes){
+   const choices=[];
+   for(const p of shape)for(const [x,y] of grid){
+    const cells=p.map(([dx,dy])=>[x+dx,y+dy]);
+    if(cells.every(q=>q[0]<n&&q[1]<n&&!used.has(key(q))))choices.push(cells);
+   }
+   if(!choices.length)break;
+   const cells=pick(choices,r).sort(cmp);for(const p of cells)used.add(key(p));blocks.push({fixed:false,cells});
+  }
+  if(blocks.length===shapes.length){blocks.sort((a,b)=>cmp(a.cells[0],b.cells[0]));return {blocks,free:grid.filter(p=>!used.has(key(p)))};}
+ }return null;
 }
