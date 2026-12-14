@@ -39,6 +39,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  const jobByRoot=db.prepare('SELECT id,status FROM jobs WHERE root=?');
  const addNode=db.prepare('INSERT INTO nodes(job,k,g,f,parent,action) VALUES(?,?,?,?,?,?) ON CONFLICT(job,k) DO UPDATE SET g=excluded.g,f=excluded.f,parent=excluded.parent,action=excluded.action,closed=0 WHERE excluded.g<nodes.g');
  const getNode=db.prepare('SELECT g,parent,action,closed FROM nodes WHERE job=? AND k=?');
+ const priorCost=db.prepare('SELECT g,closed FROM nodes WHERE job=? AND k=?');
  const next=db.prepare('SELECT k,g,f FROM nodes WHERE job=? AND closed=0 ORDER BY f,g DESC,k LIMIT 1');
  const closeNode=db.prepare('UPDATE nodes SET closed=1 WHERE job=? AND k=?');
  const selectJob=db.prepare("SELECT * FROM jobs WHERE status='queued' ORDER BY rounds,id LIMIT 1");
@@ -104,11 +105,25 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  }
  function pack(a){const b=Buffer.alloc(a.length*2);a.forEach((v,i)=>b.writeUInt16LE(v,i*2));return b;}
  function unpack(b){b=Buffer.from(b);return Array.from({length:b.length/2},(_,i)=>b.readUInt16LE(i*2));}
- function slice(budget,{memoryNodes=0,trace=null}={}){
+ // Retain one committed search only. Never publish speculative heap
+ // changes until COMMIT succeeds, and invalidate on external writes.
+ let resident=null;
+ const version=db.prepare('PRAGMA data_version');
+ const overLimit=db.prepare('SELECT 1 FROM nodes WHERE job=? LIMIT 1 OFFSET ?');
+ function slice(budget,{memoryNodes=0,trace=null,continueJob=false}={}){
   if(!Number.isSafeInteger(memoryNodes)||memoryNodes<0)throw Error('bad memory threshold');
   if(!Number.isSafeInteger(budget)||budget<1)throw Error('bad expansion budget');
-  return atomic(()=>{
-   const j=selectJob.get();if(!j)return null;
+  let previous=resident;
+  resident=null;
+  let pending=null;
+  const result=atomic(()=>{
+   const epoch=memoryNodes?version.get().data_version:null;
+   let cached=previous&&previous.epoch===epoch&&memoryNodes?previous:null;
+   const j=(continueJob&&cached&&db.prepare("SELECT * FROM jobs WHERE id=? AND status='queued'").get(cached.id))||selectJob.get();
+   if(!j)return null;
+   previous=null;
+   const reused=!!cached&&cached.id===j.id&&cached.rounds===j.rounds&&cached.nodes.size<memoryNodes;
+   if(!reused)cached=null;
    const codec=ordinaryClassCodec(str(j.root)),g=oldGroup?.get(blob(codec.header))?.id;
    let expanded=0,status='queued',best=j.best===null?null:unpack(j.best);
    function witness(a){if(best===null||a.length<best.length)best=a;}
@@ -116,12 +131,13 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    // A soft threshold can be exceeded by one expansion. Continue on disk
    // within the same transaction, including all previously closed states.
    let ramExpanded=0;
-   if(memoryNodes&&db.prepare('SELECT count(*) n FROM nodes WHERE job=?').get(j.id).n<memoryNodes){
+   if(reused||memoryNodes&&!overLimit.get(j.id,memoryNodes-1)){
     function* restore(){
      for(const a of db.prepare('SELECT k,g,f,parent,action,closed FROM nodes WHERE job=?').iterate(j.id))
       yield {k:str(a.k),g:a.g,f:a.f,parent:a.parent===null?null:str(a.parent),action:a.action,closed:a.closed};
     }
-    function checkpoint(nodes,dirty,path){
+    function checkpoint(nodes,dirty,path,heap){
+     if(nodes.size<memoryNodes)pending={nodes,heap,id:j.id,rounds:j.rounds+1,epoch};
      best=path;
      for(const key of dirty){
       const a=nodes.get(key),k=blob(key);
@@ -131,7 +147,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
     }
     const useCache=old||db.prepare('SELECT 1 FROM exact LIMIT 1').get();
     const r=solveCompact(str(j.root),{budget,heuristic:heuristic==='zero'?false:heuristic,capacity:memoryNodes,
-     restore:restore(),initialBest:best,checkpoint,trace,lookup:useCache?k=>knownSuffix(k,codec,g):null});
+     resident:reused?cached:null,restore:restore(),initialBest:best,checkpoint,trace,lookup:useCache?k=>knownSuffix(k,codec,g):null});
     expanded=ramExpanded=r.expanded;
     if(r.status!=='incomplete'){status=r.status;best=r.codes??null;}
    }
@@ -144,10 +160,10 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
     if(suffix){witness([...pathTo(j.id,r.k),...suffix]);closeNode.run(j.id,r.k);expanded++;continue;}
     for(const t of successors(raw)){
      if(t.clear){witness([...pathTo(j.id,r.k),t.action]);continue;}
-     const g=r.g+1,f=g+h(t.k);
-     if(best&&f>=best.length)continue;
-     const k=blob(t.k),prior=getNode.get(j.id,k);
+     const g=r.g+1;
+     const k=blob(t.k),prior=priorCost.get(j.id,k);
      if(prior&&prior.g<=g)continue;
+     const f=g+h(t.k);if(best&&f>=best.length)continue;
      if(prior?.closed)throw Error('inconsistent heuristic');
      addNode.run(j.id,k,g,f,r.k,t.action);
     }
@@ -167,8 +183,10 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    db.prepare('UPDATE jobs SET status=?,expanded=expanded+?,rounds=rounds+1,best=?,shortest=? WHERE id=?').run(status,expanded,best?pack(best):null,status==='solved'?best.length:null,j.id);
    // Retain best witness and proof status; reclaim search space only on proof.
    if(status!=='queued')db.prepare('DELETE FROM nodes WHERE job=?').run(j.id);
-   return {id:j.id,ramExpanded,status:status==='queued'?(best?'witness-unproved':'incomplete'):status,expanded,totalExpanded:j.expanded+expanded,best:best?.length??null};
+   return {id:j.id,reused,ramExpanded,status:status==='queued'?(best?'witness-unproved':'incomplete'):status,expanded,totalExpanded:j.expanded+expanded,best:best?.length??null};
   });
+  if(result&&['incomplete','witness-unproved'].includes(result.status))resident=pending;
+  return result;
  }
  function status(){return {jobs:db.prepare('SELECT status,count(*) AS count,sum(expanded) AS expanded FROM jobs GROUP BY status').all(),witnessUnproved:db.prepare("SELECT count(*) AS n FROM jobs WHERE status='queued' AND best IS NOT NULL").get().n,nodes:db.prepare('SELECT count(*) AS n FROM nodes').get().n,frontier:db.prepare('SELECT count(*) AS n FROM nodes WHERE closed=0').get().n};}
  function* exportSolved(){for(const r of db.prepare("SELECT root,best,shortest,origin FROM jobs WHERE status='solved' ORDER BY id").iterate()){const a=decodeOrdinaryAsset(str(r.root),r.best);if(a.shortest!==r.shortest)throw Error('bad proof');yield {...a,origin:JSON.parse(r.origin)};}}

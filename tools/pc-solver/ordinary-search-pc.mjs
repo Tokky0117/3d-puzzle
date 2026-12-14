@@ -4,7 +4,7 @@ import {mergeProven} from './ordinary-search-merge.mjs';
 import {mkdirSync,statfsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 const [command,...args]=process.argv.slice(2),o={};
-const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count','stopped','memoryNodes','variants']);
+const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count','stopped','memoryNodes','variants','burst']);
 for(let i=0;i<args.length;i+=2){const k=args[i].slice(2),v=args[i+1];if(!args[i].startsWith('--')||!allowed.has(k)||v===undefined||v.startsWith('--'))throw Error('invalid option '+args[i]);o[k]=v;}
 if(!['recover','work','status','export','guide','generate','check','merge'].includes(command)||!o.db)throw Error('usage: ordinary-search-pc.mjs recover|work|status|export|guide|generate|check|merge --db SIDECAR [--catalogue V2_DB] [--size 4..12 --limit 100 --budget 512 --slices 100 --minFreeMB 2048]');
 const num=(k,d,min,max)=>{const v=Number(o[k]??d);if(!Number.isSafeInteger(v)||v<min||v>max)throw Error('invalid '+k);return v;};
@@ -22,10 +22,10 @@ try{
   console.log(JSON.stringify({generate:search.addLayouts({n:size,seed,minPieces,maxPieces,pairs:size>=7?2:4,qualityCap:0},num('from',0,0,0xfffffffe),num('count',100,1,100000))}));
  }
  if(command==='work'){
-  const budget=num('budget',512,1,100000),slices=num('slices',100,1,1000000),free=num('minFreeMB',2048,0,1000000);
+  const burst=num("burst",1,1,64),budget=num('budget',512,1,100000),slices=num('slices',100,1,1000000),free=num('minFreeMB',2048,0,1000000);
   for(let i=0;i<slices;i++){
    const fs=statfsSync(dirname(path));if(fs.bavail*fs.bsize<free*1048576){console.log(JSON.stringify({paused:'low disk space'}));break;}
-   const start=performance.now(),r=search.slice(budget,{memoryNodes:num('memoryNodes',0,0,500000)});if(!r)break;console.log(JSON.stringify({...r,elapsedMs:Math.round(performance.now()-start)}));
+   const start=performance.now(),r=search.slice(budget,{continueJob:i%burst!==0,memoryNodes:num('memoryNodes',0,0,500000)});if(!r)break;console.log(JSON.stringify({...r,elapsedMs:Math.round(performance.now()-start)}));
   }
  }
  if(command==='check'){const r=search.db.prepare('PRAGMA integrity_check').all();if(r.length!==1||r[0].integrity_check!=='ok')throw Error(JSON.stringify(r));console.log(JSON.stringify({integrity:'ok'}));}

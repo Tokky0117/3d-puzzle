@@ -43,13 +43,14 @@ export function successors(k){
 // along its downward ray after each move or rotation, including no motion.
 // Every real edge projects to one abstract edge. Reverse BFS gives a
 // consistent admissible lower bound, not a heuristic guess.
-const pdb=new Map();
+const distances=[];
 export function lowerBound(k){
  const n=k.charCodeAt(0),h=k.charCodeAt(1),b=k.charCodeAt(2),{rot}=geometry(n),area=n*n;
+ const index=n*144+h,hit=distances[index];
+ if(hit)return hit[b];
  let orbit=[h];for(let i=0;i<3;i++)if(!orbit.includes(rot[1][orbit.at(-1)]))orbit.push(rot[1][orbit.at(-1)]);
- orbit.sort(sort);const id=n+':'+orbit.join(',');
- let dist=pdb.get(id);
- if(!dist){
+ let dist;
+ {
   const predecessors=Array.from({length:orbit.length*area},()=>[]);
   const ix=(h,b)=>orbit.indexOf(h)*area+b;
   for(const hole of orbit)for(let ball=0;ball<area;ball++){
@@ -62,9 +63,10 @@ export function lowerBound(k){
   dist=new Int16Array(predecessors.length);dist.fill(-1);const q=[];
   for(const hole of orbit){const i=ix(hole,hole);dist[i]=0;q.push(i);}
   for(let i=0;i<q.length;i++)for(const p of predecessors[q[i]])if(dist[p]<0){dist[p]=dist[q[i]]+1;q.push(p);}
-  if(pdb.size>=128)pdb.delete(pdb.keys().next().value);pdb.set(id,dist);
+  for(let i=0;i<dist.length;i++)if(dist[i]<0)dist[i]=0;
+  for(let i=0;i<orbit.length;i++)distances[n*144+orbit[i]]=dist.subarray(i*area,(i+1)*area);
  }
- const d=dist[orbit.indexOf(h)*area+b];return d<0?0:d;
+ return distances[index][b];
 }
 export function stageFromKey(k){
  const {n,h,b,blocks}=parseKey(k),p=c=>[c%n,Math.floor(c/n)];
@@ -91,27 +93,36 @@ export function officialWitness(rootKey,codes){
 // h <= H = 1 + min h(projected successor) <= 1 + h(real successor)
 // so H remains consistent and dominates the original PDB.
 export function supportBound(k){
- const {n,h,b,blocks}=parseKey(k);
+ const n=k.charCodeAt(0),h=k.charCodeAt(1),b=k.charCodeAt(2);
  if(h===b)return 0;
- const {step,rot}=geometry(n),occ=new Int16Array(n*n).fill(-1);
- blocks.forEach((p,i)=>p.forEach(c=>occ[c]=i));
- let best=lowerBound(k);
- function consider(hole,ball){
-  best=Math.min(best,lowerBound(String.fromCharCode(n,hole,ball)));
+ const {step,rot}=geometry(n),area=n*n;
+ // Index pieces by their length byte in the key. Avoid rebuilding all
+ // piece arrays when only the piece below the ball can change its fall.
+ const occ=new Uint16Array(area);
+ for(let i=4;i<k.length;){
+  const id=i,end=i+1+k.charCodeAt(i);
+  for(i++;i<end;i++)occ[k.charCodeAt(i)]=id;
  }
+ let best=lowerBound(k);
  for(let i=0;i<2;i++){
   let c=b;
   const d=i===0?3:1;
-  while(c!==h&&step[c][d]>=0&&occ[step[c][d]]<0)c=step[c][d];
-  consider(rot[i][h],rot[i][c]);
+  while(c!==h&&step[c][d]>=0&&!occ[step[c][d]])c=step[c][d];
+  best=Math.min(best,distances[n*144+rot[i][h]][rot[i][c]]);
  }
  const id=occ[b+n];
- if(id>=0)for(let d=0;d<4;d++){
-  const q=blocks[id].map(c=>step[c][d]);
-  if(q.some(c=>c<0||c===b||occ[c]>=0&&occ[c]!==id))continue;
+ if(id&&best>0)directions:for(let d=0;d<4;d++){
+  for(let j=id+1;j<=id+k.charCodeAt(id);j++){
+   const c=step[k.charCodeAt(j)][d];
+   if(c<0||c===b||occ[c]&&occ[c]!==id)continue directions;
+  }
   let c=b;
-  while(c!==h&&c+n<n*n&&(occ[c+n]<0||occ[c+n]===id)&&!q.includes(c+n))c+=n;
-  consider(h,c);
+  while(c!==h&&c+n<area){
+   const next=c+n;
+   if(occ[next]&&occ[next]!==id||occ[step[next][d^2]]===id)break;
+   c=next;
+  }
+  best=Math.min(best,distances[n*144+h][c]);
  }
  return best+1;
 }
