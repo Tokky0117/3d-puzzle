@@ -10,15 +10,15 @@ import {assetSettings,generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,solveCachedOrdinary,ordinaryBinaryKey,encodeOrdinaryAsset,decodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
-const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000,memoPreload=1,importFiles=[],importCap=100000,retryCap=null,retryLimit=100,workers=1,workerHeapMB=384,minFreeMB=0;
-if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000 --memoPreload 0|1] [--importFile FILE (repeatable) --importCap 100000] [--retryCap N --retryLimit 100] [--workers 1..8 --workerHeapMB 384 --minFreeMB 0] [ordinary asset options]');process.exit(0);}
+const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000,memoPreload=1,importFiles=[],importCap=100000,retryCap=null,retryLimit=100,workers=1,workerHeapMB=384,minFreeMB=0,measure=0;
+if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000 --memoPreload 0|1] [--importFile FILE (repeatable) --importCap 100000] [--retryCap N --retryLimit 100] [--workers 1..8 --workerHeapMB 384 --minFreeMB 0 --measure 0|1] [ordinary asset options]');process.exit(0);}
 const allowed=new Set(Object.keys(assetSettings()));
 for(let i=0;i<args.length;i+=2){
  const a=args[i],v=args[i+1],name=a.replace(/^--/,'');if(!a.startsWith('--')||v===undefined||v.startsWith('--'))throw Error('expected --option value');
- if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(name==='memoPreload')memoPreload=Number(v);else if(name==='importFile')importFiles.push(v);else if(name==='importCap')importCap=Number(v);else if(name==='retryCap')retryCap=Number(v);else if(name==='retryLimit')retryLimit=Number(v);else if(name==='workers')workers=Number(v);else if(name==='workerHeapMB')workerHeapMB=Number(v);else if(name==='minFreeMB')minFreeMB=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
+ if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(name==='memoPreload')memoPreload=Number(v);else if(name==='importFile')importFiles.push(v);else if(name==='importCap')importCap=Number(v);else if(name==='retryCap')retryCap=Number(v);else if(name==='retryLimit')retryLimit=Number(v);else if(name==='workers')workers=Number(v);else if(name==='workerHeapMB')workerHeapMB=Number(v);else if(name==='minFreeMB')minFreeMB=Number(v);else if(name==='measure')measure=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
 }
 if(retryCap!==null&&(!Number.isSafeInteger(retryCap)||retryCap<1||importFiles.length||exportLimit!==null)||!Number.isSafeInteger(retryLimit)||retryLimit<1||retryLimit>100000||!Number.isSafeInteger(importCap)||importCap<1||importFiles.length&&exportLimit!==null||![0,1].includes(memoPreload)||!Number.isSafeInteger(memoGroups)||memoGroups<0||memoGroups>64||!Number.isSafeInteger(memoLimit)||memoLimit<0||memoLimit>1000000||!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
-if(!Number.isSafeInteger(workers)||workers<1||workers>8||!Number.isSafeInteger(workerHeapMB)||workerHeapMB<128||workerHeapMB>2048||!Number.isSafeInteger(minFreeMB)||minFreeMB<0||minFreeMB>65536)throw Error('bad worker options');
+if(![0,1].includes(measure)||!Number.isSafeInteger(workers)||workers<1||workers>8||!Number.isSafeInteger(workerHeapMB)||workerHeapMB<128||workerHeapMB>2048||!Number.isSafeInteger(minFreeMB)||minFreeMB<0||minFreeMB>65536)throw Error('bad worker options');
 if(workers>1&&(learnBounds||retryCap!==null||importFiles.length||exportLimit!==null))throw Error('parallel generation only, exact cache only');
 const settings=assetSettings(opts);
 if(settings.qualityCap!==0)throw Error('library generation separates quality checks; use --qualityCap 0');
@@ -160,6 +160,7 @@ if(exportLimit!==null){
  }
  db.close();process.exit(0);
 }
+const measuredStart=performance.now(),measuredCpu=process.cpuUsage();
 let parallelMetrics=null;
 if(workers>1){
  const pool=[],started=performance.now(),cpuStart=process.cpuUsage(),io={reads:0,preloaded:0,hits:0};
@@ -167,6 +168,7 @@ if(workers>1){
  const sample=()=>{peakRss=Math.max(peakRss,process.memoryUsage().rss);minimumFree=Math.min(minimumFree,freemem());};
  const timer=setInterval(sample,100);timer.unref();
  function task(w,index){
+  if(w.failed||w.threadId===-1)return Promise.reject(w.failed||Error('worker unavailable'));
   return new Promise((ok,fail)=>{
    const cleanup=()=>{w.off('message',done);w.off('error',error);w.off('exit',exit);};
    const done=r=>{cleanup();if(r.index!==index)fail(Error('worker index mismatch'));else ok(r);};
@@ -211,7 +213,7 @@ if(workers>1){
   for(let i=0;i<Math.min(workers,count);i++){
    const w=new Worker(new URL('./ordinary-parallel-worker.mjs',import.meta.url),{workerData:{dbPath:resolve(dbPath),memoGroups,memoLimit,memoPreload},resourceLimits:{maxOldGenerationSizeMb:workerHeapMB}});
    // Keep an error listener even between tasks; active task also rejects.
-   w.on('error',()=>{});pool.push(w);
+   w.on('error',e=>{w.failed=e;});w.on('exit',code=>{w.failed??=Error('worker exited '+code);});pool.push(w);
   }
   let i=from;
   while(i<from+count){
@@ -248,5 +250,6 @@ if(workers>1){
   putLayout.run(run,i,JSON.stringify(summary));db.exec('COMMIT');generated++;newAssets+=added;expanded+=stats.expanded;exactHits+=stats.exactHits;boundPrunes+=stats.boundPrunes;console.log(JSON.stringify({index:i,...summary}));
  }catch(e){db.exec('ROLLBACK');throw e;}
 }
+const measuredDelta=process.cpuUsage(measuredCpu),performanceMetrics=measure?{workers,elapsedMs:Math.round(performance.now()-measuredStart),cpuMs:Math.round((measuredDelta.user+measuredDelta.system)/1000),maxRssKiB:process.resourceUsage().maxRSS}:null;
 const totalAssets=db.prepare('SELECT count(*) AS n FROM assets').get().n,totalDistances=db.prepare('SELECT count(*) AS n FROM distances').get().n,totalClasses=db.prepare('SELECT count(*) AS n FROM classes').get().n;
-console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes,memoHits,dbReads,dbWrites,preloadQueries,preloadRows,completeMisses,preloadOverflow,pending:pendingCount(),...(parallelMetrics?{parallel:parallelMetrics}:{})}}));db.close();
+console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes,memoHits,dbReads,dbWrites,preloadQueries,preloadRows,completeMisses,preloadOverflow,pending:pendingCount(),...(parallelMetrics?{parallel:parallelMetrics}:{}),...(performanceMetrics?{performance:performanceMetrics}:{})}}));db.close();
