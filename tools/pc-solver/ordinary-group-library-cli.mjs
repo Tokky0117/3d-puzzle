@@ -6,14 +6,14 @@ import {readFileSync} from 'node:fs';
 import {assetSettings,generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,solveCachedOrdinary,ordinaryBinaryKey,encodeOrdinaryAsset,decodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
-const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null;
-if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [ordinary asset options]');process.exit(0);}
+const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000;
+if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000] [ordinary asset options]');process.exit(0);}
 const allowed=new Set(Object.keys(assetSettings()));
 for(let i=0;i<args.length;i+=2){
  const a=args[i],v=args[i+1],name=a.replace(/^--/,'');if(!a.startsWith('--')||v===undefined||v.startsWith('--'))throw Error('expected --option value');
- if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
+ if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
 }
-if(!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
+if(!Number.isSafeInteger(memoGroups)||memoGroups<0||memoGroups>64||!Number.isSafeInteger(memoLimit)||memoLimit<0||memoLimit>1000000||!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
 const settings=assetSettings(opts);
 if(settings.qualityCap!==0)throw Error('library generation separates quality checks; use --qualityCap 0');
 const hash=createHash('sha256');for(const name of ['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])hash.update(readFileSync(new URL(name,import.meta.url)));
@@ -33,7 +33,10 @@ const get=db.prepare('SELECT d,action FROM distances WHERE g=? AND k=?'),put=db.
 const blob=k=>Buffer.from(k,'latin1'),unblob=k=>Buffer.from(k).toString('latin1');
 const addClass=db.prepare('INSERT OR IGNORE INTO classes(header,example) VALUES(?,?)'),getClass=db.prepare('SELECT id FROM classes WHERE header=?');
 function groupFor(k){const codec=ordinaryClassCodec(k),h=blob(codec.header);let row=getClass.get(h);if(!row){addClass.run(h,blob(k));row=getClass.get(h);}return {codec,g:row.id};}
-function groupCache(codec,g){const cache=new OrdinaryCache(),memo=new Map();cache.records={get:k=>{if(memo.has(k))return memo.get(k);const r=get.get(g,blob(codec.encode(k)));if(memo.size<20000)memo.set(k,r);return r;},set:(k,r)=>{put.run(g,blob(codec.encode(k)),r.d,r.action);if(memo.has(k)||memo.size<20000)memo.set(k,r);}};return cache;}
+const hot=new Map();let memoHits=0,dbReads=0,dbWrites=0;
+function groupCache(codec,g){if(hot.has(g)){const c=hot.get(g);hot.delete(g);hot.set(g,c);return c;}const cache=new OrdinaryCache(),memo=new Map();function remember(k,r){if(!memoLimit)return;if(memo.has(k))memo.delete(k);else if(memo.size>=memoLimit)memo.delete(memo.keys().next().value);memo.set(k,r);}
+ cache.records={get:k=>{if(memo.has(k)){memoHits++;const r=memo.get(k);remember(k,r);return r;}dbReads++;const r=get.get(g,blob(codec.encode(k)));remember(k,r);return r;},set:(k,r)=>{dbWrites++;put.run(g,blob(codec.encode(k)),r.d,r.action);remember(k,r);}};
+ if(memoGroups){if(hot.size>=memoGroups)hot.delete(hot.keys().next().value);hot.set(g,cache);}return cache;}
 const getLayout=db.prepare('SELECT summary FROM layouts WHERE run=? AND idx=?'),putLayout=db.prepare('INSERT INTO layouts VALUES(?,?,?)'),putAsset=db.prepare('INSERT OR IGNORE INTO assets VALUES(?,?,?,?,?)');
 const run=JSON.stringify({settings,learnBounds});let generated=0,reused=0,newAssets=0,expanded=0,exactHits=0,boundPrunes=0;
 if(exportLimit!==null){
@@ -58,4 +61,4 @@ for(let i=from;i<from+count;i++){
  }catch(e){db.exec('ROLLBACK');throw e;}
 }
 const totalAssets=db.prepare('SELECT count(*) AS n FROM assets').get().n,totalDistances=db.prepare('SELECT count(*) AS n FROM distances').get().n,totalClasses=db.prepare('SELECT count(*) AS n FROM classes').get().n;
-console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes}}));db.close();
+console.log(JSON.stringify({summary:{generated,reused,newAssets,totalAssets,totalDistances,totalClasses,expanded,exactHits,boundPrunes,memoHits,dbReads,dbWrites}}));db.close();
