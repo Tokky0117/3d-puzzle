@@ -24,7 +24,16 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/pc-solver/ordinary-search-test.mjs ${{ matrix.size }} ordinary-search-test.json
+      - run: node tools/pc-solver/ordinary-search-kernel-benchmark.mjs ${{ matrix.size }} ordinary-kernel-benchmark.json
+      - if: matrix.size == 4
+        run: node tools/pc-solver/ordinary-search-deep-test.mjs ordinary-deep-test.json
+      - if: matrix.size == 12
+        run: node tools/pc-solver/ordinary-search-large-test.mjs ordinary-large-test.json
       - uses: actions/upload-artifact@v4
         with:
           name: ordinary-search-${{ runner.os }}-${{ matrix.size }}
-          path: ordinary-search-test.json
+          path: |
+            ordinary-search-test.json
+            ordinary-kernel-benchmark.json
+            ordinary-deep-test.json
+            ordinary-large-test.json
