@@ -10,9 +10,9 @@ import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {encodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
 const n=Number(process.argv[2]??4),count=Number(process.argv[3]??8),output=process.argv[4];
-const pieceRanges={4:[3,5],5:[4,7],6:[5,9]};
+const pieceRanges={4:[3,5],5:[4,7],6:[5,9],7:[8,12],8:[10,16],9:[13,20],10:[16,25],11:[19,31],12:[23,36]};
 if(!pieceRanges[n]||!Number.isSafeInteger(count)||count<1||count>64)throw Error('bad scale parameters');
-const [minPieces,maxPieces]=pieceRanges[n],seeds=[34121,34122],caps=[3000,12000],pairs=4,maxMoves=20;
+const [minPieces,maxPieces]=pieceRanges[n],seeds=[34121,34122],smoke=n>=7,caps=smoke?[256,1024]:[3000,12000],pairs=smoke?2:4,maxMoves=smoke?12:20;
 const dir=mkdtempSync(join(tmpdir(),'ordinary-scale-'));
 const cli=fileURLToPath(new URL('./ordinary-group-library-cli.mjs',import.meta.url));
 const game=createNaturalGame(),results=[];
@@ -54,13 +54,21 @@ try{
    const audit={confirmed:0,limited:0,visited:0};
    const samples=exported.length>1?[exported[0],exported.at(-1)]:exported;
    for(const a of samples){
-    const p=game.solve(game.initial(a.stage),24000,{maxMoves:a.shortest});
+    const p=game.solve(game.initial(a.stage),smoke?4096:24000,{maxMoves:a.shortest});
     audit.visited+=p.visited;
     if(p.status==='limit'){audit.limited++;continue;}
     assert.equal(p.status,'solved');assert.equal(p.path.length,a.shortest);audit.confirmed++;
    }
    const db=new DatabaseSync(path,{readOnly:true});
-   assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');db.close();
+   assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+   const deferred=db.prepare('SELECT p.k,p.max_moves,p.cap,c.example FROM pending p JOIN classes c ON p.g=c.id').all();
+   assert.equal(deferred.length,summary.pending);
+   for(const p of deferred){
+    const codec=ordinaryClassCodec(Buffer.from(p.example).toString('latin1')),k=Buffer.from(p.k).toString('latin1'),raw=codec.decode(k);
+    assert.equal(raw.charCodeAt(0),n);assert.equal(codec.encode(raw),k);
+    assert.equal(p.max_moves,maxMoves);assert.equal(p.cap,cap);
+   }
+   db.close();
    let comparison=null;
    if(low){
     assert.equal(attempted,low.attempted);assert.equal(packingFailed,low.packingFailed);
@@ -69,9 +77,39 @@ try{
     for(const k of assets.keys())if(!low.assets.has(k))highOnly++;
     comparison={common,lowOnly,highOnly};
    }else low={assets,attempted,packingFailed};
-   const row={n,seed,cap,elapsedMs:Math.round(first.ms),attempted,packingFailed,counts,summary,histogram,shapeCompositions:shapes.size,maxKeyBytes,dbBytes:statSync(path).size,audit,comparison,integrity:'ok'};
+   const row={n,seed,cap,elapsedMs:Math.round(first.ms),attempted,packingFailed,counts,summary,histogram,shapeCompositions:shapes.size,maxKeyBytes,pending:deferred.length,dbBytes:statSync(path).size,audit,comparison,integrity:'ok'};
    results.push(row);console.log(JSON.stringify(row));
   }
+ }
+ // Non-vacuous large-board round trip, including 2-byte class-local
+ // anchor/orientation values for asymmetric shapes on sizes >=9.
+ // A synthetic legal fixture is deliberately separate from random yield.
+ let fixture=null;
+ if(smoke){
+  const blocks=[{fixed:false,cells:[[0,0],[1,0],[0,1]]}],used=new Set(blocks[0].cells.map(String));
+  const target=Math.ceil(n*n*.6);
+  for(let y=0;y<n-1&&used.size<target;y++)for(let x=0;x<n&&used.size<target;x++){
+   if(used.has(String([x,y])))continue;
+   const cells=[[x,y]];
+   if(x+1<n&&!used.has(String([x+1,y]))&&used.size+2<=target){cells.push([x+1,y]);x++;}
+   for(const p of cells)used.add(String(p));blocks.push({fixed:false,cells});
+  }
+  const stage={n,layers:[{holes:[[n-1,n-1]],blocks,caves:[]}],ball:{z:0,p:[0,n-1]},waters:[],stones:[],winds:[]};
+  const proof=game.solve(game.initial(stage),1024,{maxMoves:1});
+  assert.equal(proof.status,'solved');assert.equal(proof.path.length,1);
+  const asset=encodeOrdinaryAsset(stage,proof.path),codec=ordinaryClassCodec(asset.key);
+  assert.equal(codec.decode(codec.encode(asset.key)),asset.key);
+  if(n>=9)assert.ok(codec.groups.some(g=>g.width===2),'wide encoding not exercised');
+  const source=join(dir,'fixture.json'),dbPath=join(dir,'fixture.sqlite');
+  writeFileSync(source,JSON.stringify({version:1,settings:{seed:0},rows:[{index:0,assets:[{id:'scale-fixture-'+n,stage,shortest:1,proof,quality:{status:'disabled'}}]}]}));
+  const first=run(['--db',dbPath,'--importFile',source]).rows[0].importSummary;
+  assert.equal(first.imported,1);assert.equal(first.reproved,1);
+  const restored=run(['--db',dbPath,'--exportLimit','1']).rows[0];
+  assert.equal(restored.shortest,1);assert.equal(encodeOrdinaryAsset(restored.stage,restored.path).key,asset.key);
+  const db=new DatabaseSync(dbPath,{readOnly:true});
+  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');db.close();
+  fixture={n,shortest:1,occupied:used.size,localKeyBytes:codec.length,wideGroups:codec.groups.filter(g=>g.width===2).length,integrity:'ok'};
+  console.log(JSON.stringify({fixture}));
  }
  const aggregate=caps.map(cap=>{
   const rows=results.filter(r=>r.cap===cap),sum=f=>rows.reduce((s,r)=>s+f(r),0);
@@ -79,5 +117,5 @@ try{
   return {n,cap,attempted,solved:sum(r=>r.counts.solved??0),limited:sum(r=>r.counts.limit??0),noSolutionWithinDepth:sum(r=>r.counts['no-solution-within-depth']??0),assets,elapsedMs,assetsPerSecond:assets*1000/elapsedMs,expanded:sum(r=>r.summary.expanded),dbReads:sum(r=>r.summary.dbReads),dbBytes:sum(r=>r.dbBytes),auditConfirmed:sum(r=>r.audit.confirmed),auditLimited:sum(r=>r.audit.limited)};
  });
  console.log(JSON.stringify({aggregate}));
- if(output)writeFileSync(output,JSON.stringify({version:1,platform:process.platform,node:process.version,n,count,pairs,maxMoves,seeds,caps,minPieces,maxPieces,scope:'Independent fresh DBs; same candidates within size/seed across caps. Generation time includes startup and writes. No quality screen. Depth-limited or capped is not global unsolvability. Official JS sample check is not independent Python proof.',results,aggregate},null,2)+'\n');
+ if(output)writeFileSync(output,JSON.stringify({version:1,platform:process.platform,node:process.version,n,count,pairs,maxMoves,seeds,caps,minPieces,maxPieces,fixture,scope:'Independent fresh DBs; same candidates within size/seed across caps. Generation time includes startup and writes. No quality screen. Depth-limited or capped is not global unsolvability. Official JS sample check is not independent Python proof.',results,aggregate},null,2)+'\n');
 }finally{rmSync(dir,{recursive:true,force:true});}
