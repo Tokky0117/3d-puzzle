@@ -1,0 +1,27 @@
+name: Ordinary scale validation
+on:
+  push:
+    branches: [python-generator-concept-cegis-v29]
+    paths:
+      - 'tools/pc-solver/ordinary-scale-benchmark.mjs'
+      - '.github/workflows/ordinary-scale-validation.yml'
+  workflow_dispatch:
+jobs:
+  scale:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        size: [4, 5, 6]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/pc-solver/ordinary-scale-benchmark.mjs ${{ matrix.size }} 8 ordinary-scale-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ordinary-scale-${{ runner.os }}-${{ matrix.size }}
+          path: ordinary-scale-benchmark.json
