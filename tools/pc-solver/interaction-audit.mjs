@@ -23,7 +23,7 @@ export function interactionAudit(stage,depth,required=[],cap=60000){
  let shortest=null,goals=[],expanded=0;
  for(let i=0;i<nodes.length;i++){
   const n=nodes[i];
-  if(n.s.clear){shortest=n.d;goals.push(i);continue;}
+  if(n.s.clear){if(shortest===null)shortest=n.d;if(n.d===shortest)goals.push(i);continue;}
   if(n.d>=depth||(shortest!==null&&n.d>=shortest))continue;
   expanded++;
   for(const a of game.actions(n.s)){
