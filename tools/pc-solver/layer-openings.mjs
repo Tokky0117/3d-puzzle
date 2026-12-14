@@ -38,7 +38,7 @@ function replay(stage,holes,path){
  }
  return {s,turns,path:used,maxReached,labels:[...labels].sort()};
 }
-function reachable(stage,branch,z,{cap,horizon,allowOpenCells,required=[]}){
+function reachable(stage,branch,z,{cap,horizon,allowOpenCells,required=[],domain=null}){
  const {s,turns,path}=branch.replay;
  const target=new Set(stage.layers[z].blocks.filter(b=>!b.fixed&&!b.ice).flatMap(b=>b.cells.map(key)));
  const forbidden=new Set(stage.layers[z].blocks.filter(b=>b.fixed||b.ice).flatMap(b=>b.cells.map(key)));
@@ -52,7 +52,7 @@ function reachable(stage,branch,z,{cap,horizon,allowOpenCells,required=[]}){
  function register(state,t,i,a,ls){
   if(state.failed||state.clear||state.ball.z!==z)return;
   const p=inv(state.ball.p,stage.n,t),cell=key(p),k=cell+(required.length?'|'+ls:'');
-  if(forbidden.has(cell)||(!allowOpenCells&&!target.has(cell))||hits.has(k))return;
+  if(forbidden.has(cell)||(!allowOpenCells&&!target.has(cell))||(domain&&!domain.has(cell))||hits.has(k))return;
   const witness=prefix(i);if(a)witness.push(a);
   hits.set(k,{p,witness,covered:target.has(cell),ls});
  }
@@ -72,9 +72,10 @@ function reachable(stage,branch,z,{cap,horizon,allowOpenCells,required=[]}){
  }
  return {visited:seen.size,expanded,limit,hits:[...hits.values()]};
 }
-export function proposeLayerOpenings(stage,{cap=2400,horizon=24,beam=3,maxGoals=2,minimum=8,allowOpenCells=false,waterPairs=false,required=[]}={}){
+export function proposeLayerOpenings(stage,{cap=2400,horizon=24,beam=3,maxGoals=2,minimum=8,allowOpenCells=false,waterPairs=false,required=[],holeDomains=null}={}){
  if(![cap,horizon,beam,maxGoals].every(x=>Number.isInteger(x)&&x>0)||stage.layers.length>3)throw Error('invalid proposal settings');
  const depth=stage.layers.length,initial=replay(stage,[],[]);
+ if(holeDomains!==null&&(!Array.isArray(holeDomains)||holeDomains.length!==depth))throw Error('invalid hole domains');
  if(!initial)return {version:'layer-openings-v1',status:'invalid-start',proposals:[],levels:[],visited:0};
  let frontier=[{holes:[],replay:initial}],visited=0,levels=[],proposals=[];
  for(let z=0;z<depth;z++){
@@ -84,7 +85,7 @@ export function proposeLayerOpenings(stage,{cap=2400,horizon=24,beam=3,maxGoals=
   const remaining=cap-visited,share=Math.floor(remaining/((depth-z)*frontier.length||1));
   if(share<1||!frontier.length)break;
   for(const b of frontier){
-   const r=reachable(stage,b,z,{cap:share,horizon,allowOpenCells,required});visited+=r.visited;
+   const r=reachable(stage,b,z,{cap:share,horizon,allowOpenCells,required,domain:holeDomains?new Set(holeDomains[z].map(key)):null});visited+=r.visited;
    record.branches.push({holes:b.holes,visited:r.visited,expanded:r.expanded,limit:r.limit,hits:r.hits.map(h=>({p:h.p,depth:h.witness.length,covered:h.covered}))});
    const options=r.hits.map(h=>({holes:[h.p],witness:h.witness,covered:+h.covered}));
    // Water can require distinct descent and ascent openings. These are proposed
