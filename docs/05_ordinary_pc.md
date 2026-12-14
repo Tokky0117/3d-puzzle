@@ -64,3 +64,15 @@ node tools/pc-solver/ordinary-pc.mjs generate --db $db --target 10000 --workers 
 ```
 
 初期設定3並列、batch64は暫定値。各バッチのsummary.performance（経過ms・CPU時間・最大RSS KiB）とsummary.parallel（並列統計）を確認する。実PCでの速度改善・長時間安定性は未確認。過熱・メモリ圧迫時は停止し、workersを2または1に変更して同targetを再開する。強制終了から欠番を補完する試験はWindows/Ubuntuで成功済み。最短証明・既存DBの互換性は維持する設計。電源断は未検証。
+
+## 未確定候補の優先探索（実験用）
+通常のPC量産は変更しない。以下は独立した実験用DBでの比較手順。旧実験DBの再開には作成時の版を使用する。既存の ordinary.sqlite は指定しない。
+
+```powershell
+$trial = Join-Path $HOME '3d-puzzle-data/priority-trial-v1.sqlite'
+node tools/pc-solver/ordinary-search-pc.mjs generate --db $trial --size 12 --seed 34131 --count 8 --heuristic support
+node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --heuristic support --schedule priority --memoryNodes 40000 --budget 128 --slices 64
+node tools/pc-solver/ordinary-search-pc.mjs status --db $trial --heuristic support
+```
+
+同じworkで再開可能。初回は各候補を最大128展開し、以降は4区間中1回を処理回数の少ない候補に配分する。既定の --schedule round と比較するときは別の新規実験DBに同条件で生成する。自動比較は node tools/pc-solver/ordinary-priority-benchmark.mjs で一時DBを使用し、終了時に削除する。

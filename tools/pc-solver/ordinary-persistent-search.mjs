@@ -9,7 +9,7 @@ import {resolve} from 'node:path';
 import {generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,ordinaryBinaryKey,decodeOrdinaryAsset} from './ordinary-cache.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
-import {successors,supportBound,lowerBound,officialWitness,stageFromKey,actionCode} from './ordinary-search-kernel.mjs';
+import {parseKey,successors,supportBound,lowerBound,officialWitness,stageFromKey,actionCode} from './ordinary-search-kernel.mjs';
 import {reverseConstruct} from './ordinary-reverse-construction.mjs';
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 const game=createNaturalGame(),blob=k=>Buffer.from(k,'latin1'),str=k=>Buffer.from(k).toString('latin1');
@@ -45,6 +45,40 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  db.exec("CREATE TEMP TRIGGER guard_closed BEFORE UPDATE OF g ON nodes WHEN OLD.closed=1 AND NEW.g<OLD.g BEGIN SELECT RAISE(ABORT,'inconsistent heuristic'); END");
  const next=db.prepare('SELECT k,g,f FROM nodes WHERE job=? AND closed=0 ORDER BY f,g DESC,k LIMIT 1');
  const closeNode=db.prepare('UPDATE nodes SET closed=1 WHERE job=? AND k=?');
+ // Scheduling never prunes a state. Store priorities separately from
+ // proof distances; the index avoids rescanning the queue on every slice.
+ db.exec(`CREATE TABLE IF NOT EXISTS priorities(id INTEGER PRIMARY KEY,difficulty INTEGER NOT NULL,score INTEGER NOT NULL);
+ CREATE INDEX IF NOT EXISTS priority_order ON priorities(score DESC,id);
+ INSERT OR IGNORE INTO metadata VALUES('priority_turn','0');`);
+ const freshJob=db.prepare("SELECT * FROM jobs WHERE status='queued' AND rounds=0 ORDER BY id LIMIT 1");
+ const priorityJob=db.prepare("SELECT jobs.* FROM priorities CROSS JOIN jobs ON jobs.id=priorities.id WHERE jobs.status='queued' ORDER BY priorities.score DESC,priorities.id LIMIT 1");
+ const turn=db.prepare("SELECT CAST(v AS INTEGER) AS n FROM metadata WHERE k='priority_turn'");
+ const tick=db.prepare("UPDATE metadata SET v=(CAST(v AS INTEGER)+1)%4 WHERE k='priority_turn'");
+ const rank=db.prepare('INSERT OR REPLACE INTO priorities(id,difficulty,score) VALUES(?,?,?)');
+ const difficultyOf=db.prepare('SELECT difficulty FROM priorities WHERE id=?');
+ // Count occupied cells on a cheapest four-neighbour route. This
+ // ignores gravity and piece motion. It is a scheduling hint only.
+ function difficulty(k){
+  const {n,b,h,blocks}=parseKey(k),area=n*n;
+  const occupied=new Uint8Array(area),cost=new Int16Array(area).fill(32767);
+  for(const piece of blocks)for(const cell of piece)occupied[cell]=1;
+  const q=[b];cost[b]=0;
+  for(let i=0;i<q.length;i++){
+   const p=q[i];
+   for(const t of [p-n,p+n,p%n?p-1:-1,p%n<n-1?p+1:-1]){
+    if(t<0||t>=area)continue;
+    const v=cost[p]+occupied[t];
+    if(v<cost[t]){cost[t]=v;q.push(t);}
+   }
+  }
+  return Math.ceil(successors(k).length/12)+4*cost[h];
+ }
+ function updatePriority(id,difficulty,lower,upper,rounds){
+  // Favor narrow trees and proven depth. Give a bonus to small proof
+  // gaps, never to the length of an unproved solution.
+  const bonus=upper===null?0:Math.max(0,6-(upper-lower));
+  rank.run(id,difficulty,2*Math.min(lower,16)-difficulty+bonus-3*rounds);
+ }
  const selectJob=db.prepare("SELECT * FROM jobs WHERE status='queued' ORDER BY rounds,id LIMIT 1");
  const oldGroup=old?.prepare('SELECT id FROM classes WHERE header=?'),oldRecord=old?.prepare('SELECT d,action FROM distances WHERE g=? AND k=?');
  const oldAsset=old?.prepare('SELECT shortest FROM assets WHERE g=? AND k=?');
@@ -69,6 +103,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   if(existing(k))return false;
   const r=insertJob.run(blob(k),JSON.stringify(origin));if(!r.changes)return false;
   addNode.run(r.lastInsertRowid,frontierCodec(ordinaryClassCodec(k)).encode(k),0,h(k),null,null);
+  updatePriority(r.lastInsertRowid,difficulty(k),h(k),witness?.length??null,0);
   if(witness){officialWitness(k,witness);db.prepare('UPDATE jobs SET best=? WHERE id=?').run(pack(witness),r.lastInsertRowid);}
   return true;
  }
@@ -113,7 +148,8 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  let resident=null;
  const version=db.prepare('PRAGMA data_version');
  const overLimit=db.prepare('SELECT 1 FROM nodes WHERE job=? LIMIT 1 OFFSET ?');
- function slice(budget,{memoryNodes=0,trace=null,continueJob=false}={}){
+ function slice(budget,{memoryNodes=0,trace=null,continueJob=false,schedule='round'}={}){
+  if(!['round','priority'].includes(schedule))throw Error('bad schedule');
   if(!Number.isSafeInteger(memoryNodes)||memoryNodes<0)throw Error('bad memory threshold');
   if(!Number.isSafeInteger(budget)||budget<1)throw Error('bad expansion budget');
   let previous=resident;
@@ -122,8 +158,16 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   const result=atomic(()=>{
    const epoch=memoryNodes?version.get().data_version:null;
    let cached=previous&&previous.epoch===epoch&&memoryNodes?previous:null;
-   const j=(continueJob&&cached&&db.prepare("SELECT * FROM jobs WHERE id=? AND status='queued'").get(cached.id))||selectJob.get();
+   const priority=schedule==='priority';
+   const fair=priority&&turn.get().n===3;
+   const j=(priority&&!fair&&freshJob.get())||(!fair&&continueJob&&cached&&db.prepare("SELECT * FROM jobs WHERE id=? AND status='queued'").get(cached.id))
+    ||(priority&&!fair&&priorityJob.get())||selectJob.get();
    if(!j)return null;
+   if(priority){
+    tick.run();
+    // Probe every untried candidate before committing a full slice.
+    if(j.rounds===0)budget=Math.min(budget,128);
+   }
    previous=null;
    const reused=!!cached&&cached.id===j.id&&cached.rounds===j.rounds&&cached.nodes.size<memoryNodes;
    if(!reused)cached=null;
@@ -183,6 +227,10 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
     }
    }
    db.prepare('UPDATE jobs SET status=?,expanded=expanded+?,rounds=rounds+1,best=?,shortest=? WHERE id=?').run(status,expanded,best?pack(best):null,status==='solved'?best.length:null,j.id);
+   if(status==='queued'){
+    const lower=next.get(j.id).f;
+    updatePriority(j.id,difficultyOf.get(j.id).difficulty,lower,best?.length??null,j.rounds+1);
+   }else db.prepare('DELETE FROM priorities WHERE id=?').run(j.id);
    // Retain best witness and proof status; reclaim search space only on proof.
    if(status!=='queued')db.prepare('DELETE FROM nodes WHERE job=?').run(j.id);
    return {id:j.id,reused,ramExpanded,status:status==='queued'?(best?'witness-unproved':'incomplete'):status,expanded,totalExpanded:j.expanded+expanded,best:best?.length??null};
