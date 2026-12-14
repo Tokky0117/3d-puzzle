@@ -24,6 +24,7 @@ jobs:
       - run: node tools/pc-solver/ordinary-memo-benchmark.mjs 32 ordinary-memo-benchmark.json
       - run: node tools/pc-solver/ordinary-import-test.mjs ordinary-import-test.json
       - run: node tools/pc-solver/ordinary-recovery-test.mjs ordinary-recovery-test.json
+      - run: node tools/pc-solver/ordinary-deferred-test.mjs ordinary-deferred-test.json
       - uses: actions/upload-artifact@v4
         with:
           name: ordinary-library-benchmark-${{ runner.os }}
@@ -33,3 +34,4 @@ jobs:
             ordinary-memo-benchmark.json
             ordinary-import-test.json
             ordinary-recovery-test.json
+            ordinary-deferred-test.json
