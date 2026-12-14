@@ -10,6 +10,7 @@ on:
       - 'tools/pc-solver/quality-audit.mjs'
       - 'tools/pc-solver/block-first-policy.mjs'
       - 'tools/pc-solver/dense-trial-test.mjs'
+      - 'tools/pc-solver/b3-trial-test.mjs'
       - 'tools/pc-solver/joint-trials/**'
       - 'tools/pc-solver/vendor/reasoning-portfolio.mjs'
       - 'tools/layered-test/learning-*.mjs'
@@ -67,6 +68,7 @@ jobs:
           node tools/layered-test/checkpoint-test.mjs
           node tools/pc-solver/joint-trial-test.mjs
           node tools/pc-solver/dense-trial-test.mjs
+          node tools/pc-solver/b3-trial-test.mjs
           python tools/python-generator/test_joint_trial.py
           node tools/layered-test/learning-feedback-test.mjs
           node tools/layered-test/natural-rules46-test.mjs
