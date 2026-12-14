@@ -7,11 +7,11 @@ import {DatabaseSync} from 'node:sqlite';
 import {assetSettings} from './ordinary-assets.mjs';
 const cli=fileURLToPath(new URL('./ordinary-group-library-cli.mjs',import.meta.url));
 const profiles={4:[3,5],5:[4,7],6:[5,9],7:[8,12],8:[10,16],9:[13,20],10:[16,25],11:[19,31],12:[23,36]};
-const command=process.argv[2],args=process.argv.slice(3),opts={size:'all',seed:'34123',target:'8',batch:'16',retryCap:'12000',retryLimit:'100'};
+const command=process.argv[2],args=process.argv.slice(3),opts={size:'all',seed:'34123',target:'8',batch:'16',retryCap:'12000',retryLimit:'100',workers:'1',workerHeapMB:'384',minFreeMB:'512'};
 if(!command||command==='--help'){
- console.log('node ordinary-pc.mjs init|generate|status|retry|check --db ABSOLUTE_OR_RELATIVE_FILE [--size all|4..12 --seed 34123 --target 8 --batch 16 --retryCap 12000 --retryLimit 100]');process.exit(0);
+ console.log('node ordinary-pc.mjs init|generate|status|retry|check --db ABSOLUTE_OR_RELATIVE_FILE [--size all|4..12 --seed 34123 --target 8 --batch 16 --retryCap 12000 --retryLimit 100 --workers 1..8 --workerHeapMB 384 --minFreeMB 512]');process.exit(0);
 }
-const allowed=new Set(['db','size','seed','target','batch','retryCap','retryLimit']);
+const allowed=new Set(['db','size','seed','target','batch','retryCap','retryLimit','workers','workerHeapMB','minFreeMB']);
 for(let i=0;i<args.length;i+=2){
  const k=args[i].slice(2),v=args[i+1];
  if(!args[i].startsWith('--')||!allowed.has(k)||v===undefined||v.startsWith('--'))throw Error('invalid option '+args[i]);
@@ -21,6 +21,7 @@ if(!opts.db||!['init','generate','status','retry','check'].includes(command))thr
 const dbPath=resolve(opts.db);
 const number=(k,min,max)=>{const v=Number(opts[k]);if(!Number.isSafeInteger(v)||v<min||v>max)throw Error('invalid '+k);return v;};
 const seed=number('seed',0,0xffffffff),target=number('target',1,10000000),batch=number('batch',1,1000),retryCap=number('retryCap',1,1000000),retryLimit=number('retryLimit',1,100000);
+const workers=number('workers',1,8),workerHeapMB=number('workerHeapMB',128,2048),minFreeMB=number('minFreeMB',0,65536);
 const sizes=opts.size==='all'?Object.keys(profiles).map(Number):[number('size',4,12)];
 function run(args){
  const start=Date.now();
@@ -72,7 +73,7 @@ if(command==='init'){
    for(const [lo,hi] of gaps)for(let from=lo;from<hi;from+=batch){
     const count=Math.min(batch,hi-from);
     console.log(JSON.stringify({generate:{n,seed,from,count,target}}));
-    run([...flags,'--from',String(from),'--count',String(count)]);
+    run([...flags,'--from',String(from),'--count',String(count),'--workers',String(workers),'--workerHeapMB',String(workerHeapMB),'--minFreeMB',String(minFreeMB)]);
    }
   }
   status();
