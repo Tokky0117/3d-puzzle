@@ -23,6 +23,7 @@ jobs:
       - run: node tools/pc-solver/ordinary-policy-benchmark.mjs 32 ordinary-policy-benchmark.json
       - run: node tools/pc-solver/ordinary-memo-benchmark.mjs 32 ordinary-memo-benchmark.json
       - run: node tools/pc-solver/ordinary-import-test.mjs ordinary-import-test.json
+      - run: node tools/pc-solver/ordinary-recovery-test.mjs ordinary-recovery-test.json
       - uses: actions/upload-artifact@v4
         with:
           name: ordinary-library-benchmark-${{ runner.os }}
@@ -31,3 +32,4 @@ jobs:
             ordinary-policy-benchmark.json
             ordinary-memo-benchmark.json
             ordinary-import-test.json
+            ordinary-recovery-test.json
