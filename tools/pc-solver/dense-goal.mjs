@@ -122,3 +122,34 @@ export function repairDeferred(row,{cap=20000,minDensity=.45,minimum=8,maximum=2
  }
  return {status:'quality-deferred',row:current,history};
 }
+
+// Fixed candidate pool for matched-order experiments. Every layout and goal
+// consumes the same seeded random stream independent of the later ranking.
+export function denseCandidatePool({n=4,depth=1,seed=7813,attempts=40,goalTrials=2,config={}}={}){
+ const R=rng(seed),candidates=[],failures=[];
+ for(let i=0;i<attempts;i++){
+  const candidate=layout(n,depth,R,config);
+  if(!candidate){failures.push({attempt:i,status:'no-stable-layout'});continue;}
+  for(const [j,goal] of candidate.choices[depth-1].slice(0,goalTrials).entries()){
+   const stage=clone(candidate.root);stage.layers[depth-1].holes=[goal];
+   try{game.initial(stage);}catch{failures.push({attempt:i,goal:j,status:'invalid-start'});continue;}
+   candidates.push({id:i+':'+j,attempt:i,goal:j,stage});
+  }
+ }
+ return {settings:{n,depth,seed,attempts,goalTrials,config},candidates,failures};
+}
+// Same acceptance logic as denseRun. A deferred candidate remains a record.
+export function evaluateDenseCandidate(candidate,{cap=8000,minimum=8,maximum=22,screen={},required=[],causal=true}={}){
+ const {stage}=candidate,base={id:candidate.id,attempt:candidate.attempt,stage};
+ const root=game.initial(stage),proof=game.solve(root,cap,{maxMoves:maximum}),d=proof.path.length;
+ if(proof.status!=='solved'||d<minimum)return {...base,status:proof.status==='solved'?'below-target':proof.status,proof};
+ if(proof.path.filter(a=>a.kind==='move').length<(screen.minSlides??4))return {...base,status:'too-few-witness-slides',proof};
+ const route=shortestRouteMetrics(stage,d,cap,{perLayer:causal});
+ if(route.status!=='solved'||route.minimumSlides<(screen.minSlides??4))return {...base,status:'route-deferred',proof,route};
+ const audit={geometry:geometryMetrics(stage),route,ablation:ablationMetrics(stage,d,cap)};
+ const review=assessBlockFirst(audit,screen);
+ if(!review.accepted)return {...base,status:'quality-deferred',proof,audit,review};
+ const effectProof=required.length?certifyRequired(stage,required,d,cap):null;
+ if(effectProof&&effectProof.status!=='certified')return {...base,status:'effect-deferred',proof,audit,review,effectProof};
+ return {...base,status:'accepted',proof,audit,review,required,effectProof,...(causal?{causal:causalRouteAudit(stage,proof.path)}:{})};
+}
