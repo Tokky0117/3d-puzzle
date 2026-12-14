@@ -59,11 +59,13 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   if(codes.length!==r.d)throw Error('bad catalogue suffix');
   return codes;
  }
- function enqueue(k,origin={}){
-  const s=game.initial(stageFromKey(k));if(ordinaryBinaryKey(s)!==k)throw Error('invalid root');
+ function enqueue(k,origin={},witness=null){
+  const s=game.initial(stageFromKey(k));if(ordinaryBinaryKey(s)!==k||s.layers[0].blocks.some(b=>b.cells.some(p=>p[0]===s.layers[0].holes[0][0]&&p[1]===s.layers[0].holes[0][1])))throw Error('invalid root');
   if(existing(k))return false;
   const r=insertJob.run(blob(k),JSON.stringify(origin));if(!r.changes)return false;
-  addNode.run(r.lastInsertRowid,blob(k),0,h(k),null,null);return true;
+  addNode.run(r.lastInsertRowid,blob(k),0,h(k),null,null);
+  if(witness){officialWitness(k,witness);db.prepare('UPDATE jobs SET best=? WHERE id=?').run(pack(witness),r.lastInsertRowid);}
+  return true;
  }
  function atomic(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}
  function recover({limit=100,scanLimit=1000,size=null}={}){
@@ -153,9 +155,9 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
    const a=rows[i],root=ordinaryClassCodec(str(a.example)).decode(str(a.k));
    const v=reverseConstruct(root,unpack(a.path),{seed:(seed+i)>>>0,steps});
    moves+=v.addedSteps;slides+=v.slides;
-   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,knownWitness:v.witness.length})))added++;
+   if(v.addedSteps&&atomic(()=>enqueue(v.root,{strategy:'reverse',seed,index:i,knownWitness:v.witness.length},v.witness)))added++;
   }
   return {seeds:rows.length,added,moves,slides};
  }
- return {db,enqueue:(k,o)=>atomic(()=>enqueue(k,o)),recover,addLayouts,guide,slice,status,exportSolved,close(){old?.close();db.close();}};
+ return {db,enqueue:(k,o,w)=>atomic(()=>enqueue(k,o,w)),recover,addLayouts,guide,slice,status,exportSolved,close(){old?.close();db.close();}};
 }
