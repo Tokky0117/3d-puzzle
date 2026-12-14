@@ -45,4 +45,22 @@ statusはサイズ別の成立資産、距離レコード、未確定件数、�
 バックアップは生成停止後に整合性を確認して行う。DBを開いているプロセスがなく、WAL/SHMが残っている場合はSQLiteのチェックポイントを実行できる環境で安全に処理するか、停止状態のDBと付随ファイルをまとめてコピーする。原本に上書きしない。物理や生成・分類コードの変更で版署名が変わった場合、CLIは既存DBへの生成を拒否する。DBを削除せず旧版を保管し、移行方針を別途決める。
 
 ## 現状
-4〜12の基本動作と既存122資産移行・単一プロセスの強制終了復旧・未確定再探索はCIで確認済み。PC用入口スクリプトもCI 49313584005でWindows/Ubuntu両方成功。実PCへの導入はこれから。実PCでの長時間安定性・容量増加に伴う性能・大盤面量産速度は未確認。ゲームの公開仕様やGameFactoryは変更しない。
+4〜12の基本動作と既存122資産移行・単一プロセスの強制終了復旧・未確定再探索はCIで確認済み。PC用入口スクリプトもCI 49313584005でWindows/Ubuntu両方成功。実PCの導入・全サイズ100配置試験蓄積・再開確認は成功済み。実PCでの長時間安定性・容量増加に伴う性能・大盤面量産速度は未確認。ゲームの公開仕様やGameFactoryは変更しない。
+
+## 並列生成への切替（CI 49410310692 成功）
+既存の逐次生成をCtrl+Cで停止し、対象のNodeプロセスが残っていないことを確認する。同じDBに別のwriterを起動しない。停止後に対象ブランチで更新する。既存DBを削除・再初期化しない。
+
+```powershell
+git pull --ff-only
+$db = Join-Path $HOME "3d-puzzle-data/ordinary.sqlite"
+node tools/pc-solver/ordinary-pc.mjs check --db $db
+node tools/pc-solver/ordinary-pc.mjs status --db $db
+```
+
+整合性が正常なら、同じ累計targetを指定して再開する。
+
+```powershell
+node tools/pc-solver/ordinary-pc.mjs generate --db $db --target 10000 --workers 3 --schedule rolling --batch 64 --measure 1
+```
+
+初期設定3並列、batch64は暫定値。各バッチのsummary.performance（経過ms・CPU時間・最大RSS KiB）とsummary.parallel（並列統計）を確認する。実PCでの速度改善・長時間安定性は未確認。過熱・メモリ圧迫時は停止し、workersを2または1に変更して同targetを再開する。強制終了から欠番を補完する試験はWindows/Ubuntuで成功済み。最短証明・既存DBの互換性は維持する設計。電源断は未検証。
