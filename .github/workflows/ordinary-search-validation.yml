@@ -1,0 +1,30 @@
+name: Ordinary unrestricted search validation
+on:
+  push:
+    branches: [python-generator-concept-cegis-v29]
+    paths:
+      - 'tools/pc-solver/ordinary-search-*.mjs'
+      - 'tools/pc-solver/ordinary-persistent-search.mjs'
+      - 'tools/pc-solver/ordinary-compact-solver.mjs'
+      - 'tools/pc-solver/ordinary-reverse-construction.mjs'
+      - '.github/workflows/ordinary-search-validation.yml'
+  workflow_dispatch:
+jobs:
+  search:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        size: [4, 6, 9, 12]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/pc-solver/ordinary-search-test.mjs ${{ matrix.size }} ordinary-search-test.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ordinary-search-${{ runner.os }}-${{ matrix.size }}
+          path: ordinary-search-test.json
