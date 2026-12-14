@@ -5,15 +5,16 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {assetSettings,generateLayout} from './ordinary-assets.mjs';
 import {OrdinaryCache,solveCachedOrdinary,ordinaryBinaryKey,encodeOrdinaryAsset,decodeOrdinaryAsset} from './ordinary-cache.mjs';
+import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
-const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000,memoPreload=0;
-if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000 --memoPreload 0|1] [ordinary asset options]');process.exit(0);}
+const args=process.argv.slice(2),opts={qualityCap:0};let dbPath='ordinary-group-assets.sqlite',from=0,count=100,learnBounds=0,exportLimit=null,memoGroups=4,memoLimit=20000,memoPreload=1,importFiles=[],importCap=100000;
+if(args.includes('--help')){console.log('node ordinary-group-library-cli.mjs --db FILE --from 0 --count 100 [--learnBounds 0|1] [--exportLimit N] [--memoGroups 4 --memoLimit 20000 --memoPreload 0|1] [--importFile FILE (repeatable) --importCap 100000] [ordinary asset options]');process.exit(0);}
 const allowed=new Set(Object.keys(assetSettings()));
 for(let i=0;i<args.length;i+=2){
  const a=args[i],v=args[i+1],name=a.replace(/^--/,'');if(!a.startsWith('--')||v===undefined||v.startsWith('--'))throw Error('expected --option value');
- if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(name==='memoPreload')memoPreload=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
+ if(name==='db')dbPath=v;else if(name==='from')from=Number(v);else if(name==='count')count=Number(v);else if(name==='learnBounds')learnBounds=Number(v);else if(name==='exportLimit')exportLimit=Number(v);else if(name==='memoGroups')memoGroups=Number(v);else if(name==='memoLimit')memoLimit=Number(v);else if(name==='memoPreload')memoPreload=Number(v);else if(name==='importFile')importFiles.push(v);else if(name==='importCap')importCap=Number(v);else if(allowed.has(name))opts[name]=Number(v);else throw Error('unknown option '+name);
 }
-if(![0,1].includes(memoPreload)||!Number.isSafeInteger(memoGroups)||memoGroups<0||memoGroups>64||!Number.isSafeInteger(memoLimit)||memoLimit<0||memoLimit>1000000||!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
+if(!Number.isSafeInteger(importCap)||importCap<1||importFiles.length&&exportLimit!==null||![0,1].includes(memoPreload)||!Number.isSafeInteger(memoGroups)||memoGroups<0||memoGroups>64||!Number.isSafeInteger(memoLimit)||memoLimit<0||memoLimit>1000000||!Number.isSafeInteger(from)||from<0||!Number.isSafeInteger(count)||count<1||from+count>0xffffffff||![0,1].includes(learnBounds)||exportLimit!==null&&(!Number.isSafeInteger(exportLimit)||exportLimit<1))throw Error('bad arguments');
 const settings=assetSettings(opts);
 if(settings.qualityCap!==0)throw Error('library generation separates quality checks; use --qualityCap 0');
 const hash=createHash('sha256');for(const name of ['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])hash.update(readFileSync(new URL(name,import.meta.url)));
@@ -65,6 +66,47 @@ function groupCache(codec,g){
  return cache;
 }
 const getLayout=db.prepare('SELECT summary FROM layouts WHERE run=? AND idx=?'),putLayout=db.prepare('INSERT INTO layouts VALUES(?,?,?)'),putAsset=db.prepare('INSERT OR IGNORE INTO assets VALUES(?,?,?,?,?)');
+// Import historical assets atomically; never trust a claimed shortest length
+// or a legal witness alone as a shortest-path proof.
+if(importFiles.length){
+ const game=createNaturalGame(),seen=new Set(),ids=new Set();let imported=0,duplicates=0,reproved=0;
+ const existingAsset=db.prepare('SELECT shortest FROM assets WHERE g=? AND k=?');
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  for(const file of importFiles){
+   const bytes=readFileSync(file),source=JSON.parse(bytes.toString('utf8')),sourceHash=createHash('sha256').update(bytes).digest('hex');
+   if(source.version!==1||!Array.isArray(source.rows))throw Error('unsupported import source');
+   for(const layout of source.rows){
+    if(!Array.isArray(layout.assets))throw Error('missing asset list');
+    for(const a of layout.assets){
+     if(typeof a.id!=='string'||!a.id||ids.has(a.id)||a.proof?.status!=='solved'||!Array.isArray(a.proof.path)||!Number.isSafeInteger(a.shortest)||a.shortest<1||a.shortest!==a.proof.path.length)throw Error('invalid historical asset');
+     ids.add(a.id);
+     const b=encodeOrdinaryAsset(a.stage,a.proof.path);
+     if(seen.has(b.key))throw Error('duplicate source board');seen.add(b.key);
+     const restored=decodeOrdinaryAsset(b.key,b.bytes);
+     if(restored.shortest!==a.shortest)throw Error('invalid historical witness');
+     const hole=a.stage.layers[0].holes[0];
+     if(a.stage.layers[0].blocks.some(p=>p.cells.some(q=>q[0]===hole[0]&&q[1]===hole[1])))throw Error('initial hole covered');
+     const root=game.initial(a.stage);
+     const proof=game.solve(root,importCap,{maxMoves:a.shortest});
+     if(proof.status!=='solved'||proof.path.length!==a.shortest)throw Error('historical shortest not confirmed: '+a.id);
+     const {codec,g}=groupFor(b.key),k=blob(codec.encode(b.key));
+     const cached=solveCachedOrdinary(root,importCap,{maxMoves:a.shortest,cache:groupCache(codec,g),learnBounds:false});
+     if(cached.status!=='solved'||cached.path.length!==a.shortest)throw Error('cache proof mismatch: '+a.id);
+     reproved++;
+     const old=existingAsset.get(g,k);
+     if(old&&old.shortest!==a.shortest)throw Error('existing shortest mismatch: '+a.id);
+     const origin={id:a.id,seed:source.settings?.seed,index:layout.index,qualityStatus:a.quality?.status,sourceSha256:sourceHash};
+     const changes=Number(putAsset.run(g,k,b.bytes,a.shortest,JSON.stringify(origin)).changes);
+     imported+=changes;duplicates+=1-changes;
+    }
+   }
+  }
+  db.exec('COMMIT');
+ }catch(e){db.exec('ROLLBACK');db.close();throw e;}
+ console.log(JSON.stringify({importSummary:{imported,duplicates,reproved,totalAssets:db.prepare('SELECT count(*) AS n FROM assets').get().n,totalDistances:db.prepare('SELECT count(*) AS n FROM distances').get().n}}));
+ db.close();process.exit(0);
+}
 const run=JSON.stringify({settings,learnBounds});let generated=0,reused=0,newAssets=0,expanded=0,exactHits=0,boundPrunes=0;
 if(exportLimit!==null){
  for(const r of db.prepare('SELECT a.k,a.path,a.shortest,a.origin,c.example FROM assets a JOIN classes c ON a.g=c.id ORDER BY a.shortest DESC,a.g,a.k LIMIT ?').iterate(exportLimit)){
