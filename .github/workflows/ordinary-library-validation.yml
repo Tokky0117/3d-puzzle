@@ -1,0 +1,26 @@
+name: Ordinary library validation
+on:
+  push:
+    branches: [python-generator-concept-cegis-v29]
+    paths:
+      - 'tools/pc-solver/ordinary-*.mjs'
+      - '.github/workflows/ordinary-library-validation.yml'
+  workflow_dispatch:
+jobs:
+  ordinary-library:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/pc-solver/ordinary-graph-test.mjs
+      - run: node tools/pc-solver/ordinary-library-benchmark.mjs 16 ordinary-library-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ordinary-library-benchmark-${{ runner.os }}
+          path: ordinary-library-benchmark.json
