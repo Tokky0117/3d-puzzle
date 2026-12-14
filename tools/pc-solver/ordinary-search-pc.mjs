@@ -16,7 +16,7 @@ if(command==='merge'){
 const size=o.size?num('size',4,4,12):null,limit=num('limit',100,1,100000),seed=num('seed',34123,0,0xffffffff),search=openSearch(path,{catalogue,heuristic:o.heuristic??'pdb'});
 try{
  if(command==='recover')console.log(JSON.stringify({recover:search.recover({limit,scanLimit:num('scanLimit',1000,1,1000000),size})}));
- if(command==='guide')console.log(JSON.stringify({guide:search.guide({size,limit,seed,steps:num('steps',12,1,1000)})}));
+ if(command==='guide')console.log(JSON.stringify({guide:search.guide({size,limit,seed,steps:num('steps',2,1,1000)})}));
  if(command==='generate'){
   if(size===null)throw Error('size required');const ranges={4:[3,5],5:[4,7],6:[5,9],7:[8,12],8:[10,16],9:[13,20],10:[16,25],11:[19,31],12:[23,36]},[minPieces,maxPieces]=ranges[size];
   console.log(JSON.stringify({generate:search.addLayouts({n:size,seed,minPieces,maxPieces,pairs:size>=7?2:4,qualityCap:0},num('from',0,0,0xfffffffe),num('count',100,1,100000))}));
