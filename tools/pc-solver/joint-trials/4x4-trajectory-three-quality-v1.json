@@ -1,0 +1,538 @@
+{
+  "schema": 1,
+  "source": "4x4-trajectory-three-reproof-v1.json, i=1",
+  "settings": {
+    "cap": 12000,
+    "minimum": 8,
+    "maximum": 11,
+    "required": []
+  },
+  "result": {
+    "id": "trajectory-three:1",
+    "stage": {
+      "n": 4,
+      "layers": [
+        {
+          "holes": [
+            [
+              1,
+              1
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              1,
+              0
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  1,
+                  0
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        },
+        {
+          "holes": [
+            [
+              3,
+              2
+            ]
+          ],
+          "blocks": [
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  2,
+                  1
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            {
+              "fixed": false,
+              "cells": [
+                [
+                  3,
+                  3
+                ]
+              ]
+            }
+          ],
+          "caves": []
+        }
+      ],
+      "ball": {
+        "z": 0,
+        "p": [
+          2,
+          0
+        ]
+      },
+      "waters": [],
+      "stones": [],
+      "winds": []
+    },
+    "status": "quality-deferred",
+    "proof": {
+      "status": "solved",
+      "path": [
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 1,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 1,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 1,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 1,
+          "i": 2,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 2,
+          "i": 3,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 2,
+          "i": 1,
+          "d": 3
+        }
+      ],
+      "visited": 3697,
+      "expanded": 3502
+    },
+    "audit": {
+      "geometry": {
+        "area": 48,
+        "movablePieces": 11,
+        "fixedPieces": 0,
+        "icePieces": 0,
+        "movableCells": 27,
+        "fixedCells": 0,
+        "iceCells": 0,
+        "movableDensity": 0.5625,
+        "fixedDensity": 0,
+        "fixedPieceFraction": 0,
+        "layers": [
+          {
+            "movableCells": 10,
+            "fixedCells": 0
+          },
+          {
+            "movableCells": 9,
+            "fixedCells": 0
+          },
+          {
+            "movableCells": 8,
+            "fixedCells": 0
+          }
+        ]
+      },
+      "route": {
+        "status": "solved",
+        "depth": 11,
+        "visited": 3697,
+        "expanded": 1671,
+        "minimumSlides": 5,
+        "maximumSlides": 5,
+        "optimalBranchStates": 8,
+        "optimalForcedStates": 14,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "layerSlides": [
+          {
+            "z": 0,
+            "minimum": 2,
+            "maximum": 2
+          },
+          {
+            "z": 1,
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "z": 2,
+            "minimum": 2,
+            "maximum": 2
+          }
+        ]
+      },
+      "ablation": {
+        "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+        "objects": [
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 0,
+            "cells": 4,
+            "deletion": {
+              "status": "unknown",
+              "visited": 12000
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 2808
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 1,
+            "cells": 3,
+            "deletion": {
+              "status": "invalid-initial"
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 9
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 0,
+            "i": 2,
+            "cells": 3,
+            "deletion": {
+              "status": "unknown",
+              "visited": 12000
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 25
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 0,
+            "cells": 4,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 5357
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 3182
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 1,
+            "cells": 4,
+            "deletion": {
+              "status": "longer-or-unsolvable",
+              "visited": 4940
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 2369
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 1,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 10,
+              "visited": 1759
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 1147
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 2,
+            "i": 0,
+            "cells": 3,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 4109
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 3633
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 2,
+            "i": 1,
+            "cells": 2,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 9,
+              "visited": 1566
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 3693
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 2,
+            "i": 2,
+            "cells": 1,
+            "deletion": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 3648
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 3619
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 2,
+            "i": 3,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 10,
+              "visited": 3525
+            },
+            "immobilized": {
+              "status": "longer-or-unsolvable",
+              "visited": 3629
+            }
+          },
+          {
+            "kind": "movable",
+            "z": 2,
+            "i": 4,
+            "cells": 1,
+            "deletion": {
+              "status": "shorter",
+              "shortest": 10,
+              "visited": 3497
+            },
+            "immobilized": {
+              "status": "same-length",
+              "shortest": 11,
+              "visited": 3663
+            }
+          }
+        ]
+      }
+    },
+    "review": {
+      "accepted": false,
+      "reasons": [
+        "movable-removal-and-immobilization-audit"
+      ],
+      "essential": 5,
+      "sameLengthFixed": 0,
+      "sameLengthSpecial": 0,
+      "unresolved": 3,
+      "unusedMovable": 3,
+      "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+    }
+  },
+  "elapsedMs": 29582
+}
