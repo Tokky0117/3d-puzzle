@@ -16,6 +16,8 @@ on:
       - 'tools/pc-solver/ordinary-layer-compose*.mjs'
       - 'tools/pc-solver/ordinary-cache*.mjs'
       - 'tools/pc-solver/ordinary-library-cli.mjs'
+      - 'tools/pc-solver/ordinary-class-codec*.mjs'
+      - 'tools/pc-solver/ordinary-group-library-cli.mjs'
       - 'tools/pc-solver/joint-trials/**'
       - 'tools/pc-solver/vendor/reasoning-portfolio.mjs'
       - 'tools/layered-test/learning-*.mjs'
@@ -77,6 +79,10 @@ jobs:
           python tools/python-generator/test_joint_trial.py
           node tools/pc-solver/ordinary-assets-test.mjs
           node tools/pc-solver/ordinary-cache-test.mjs
+          node tools/pc-solver/ordinary-class-codec-test.mjs
+          node tools/pc-solver/ordinary-group-library-cli.mjs --db "$RUNNER_TEMP/ordinary-group-library.sqlite" --count 2 --pairs 4 --learnBounds 1
+          node tools/pc-solver/ordinary-group-library-cli.mjs --db "$RUNNER_TEMP/ordinary-group-library.sqlite" --count 2 --pairs 4 --learnBounds 1
+          node tools/pc-solver/ordinary-group-library-cli.mjs --db "$RUNNER_TEMP/ordinary-group-library.sqlite" --exportLimit 2
           node tools/pc-solver/ordinary-library-cli.mjs --db "$RUNNER_TEMP/ordinary-library.sqlite" --count 2 --pairs 4 --learnBounds 1
           node tools/pc-solver/ordinary-library-cli.mjs --db "$RUNNER_TEMP/ordinary-library.sqlite" --count 2 --pairs 4 --learnBounds 1
           node tools/pc-solver/ordinary-library-cli.mjs --db "$RUNNER_TEMP/ordinary-library.sqlite" --exportLimit 2
