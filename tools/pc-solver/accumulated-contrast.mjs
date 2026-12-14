@@ -22,7 +22,7 @@ export function compareAccumulated({stage,positive,negative,required,exclude=[]}
   const replayCache=new Map();
   function replay(c,h){const k=c.id+':'+pathKey(h.path);if(!replayCache.has(k)){replayCount++;replayCache.set(k,replayEffect(c.stage,h.path));}return replayCache.get(k);}
   for(let round=0;round<budget&&tested.size<candidates.length;round++){
-   const t=Date.now(),active=mode==='latest'?history.slice(-1):history;
+   const t=Date.now(),active=mode==='latest'?history.slice(-1):history.slice();
    const ranking=candidates.filter(c=>!tested.has(c.id)).map(c=>{
     const unblocked=active.filter(h=>{const r=replay(c,h);return r.status==='clear'&&!required.every(e=>r.labels.includes(e));}).length;
     // Keep positive-witness preservation first; rank by fraction of blocked
