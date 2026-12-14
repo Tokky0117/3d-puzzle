@@ -1,13 +1,18 @@
 // Experimental PC entry point. Never writes to the v2 catalogue.
 import {openSearch} from './ordinary-persistent-search.mjs';
+import {mergeProven} from './ordinary-search-merge.mjs';
 import {mkdirSync,statfsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 const [command,...args]=process.argv.slice(2),o={};
-const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count']);
+const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count','stopped']);
 for(let i=0;i<args.length;i+=2){const k=args[i].slice(2),v=args[i+1];if(!args[i].startsWith('--')||!allowed.has(k)||v===undefined||v.startsWith('--'))throw Error('invalid option '+args[i]);o[k]=v;}
-if(!['recover','work','status','export','guide','generate','check'].includes(command)||!o.db)throw Error('usage: ordinary-search-pc.mjs recover|work|status|export|guide|generate|check --db SIDECAR [--catalogue V2_DB] [--size 4..12 --limit 100 --budget 512 --slices 100 --minFreeMB 2048]');
+if(!['recover','work','status','export','guide','generate','check','merge'].includes(command)||!o.db)throw Error('usage: ordinary-search-pc.mjs recover|work|status|export|guide|generate|check|merge --db SIDECAR [--catalogue V2_DB] [--size 4..12 --limit 100 --budget 512 --slices 100 --minFreeMB 2048]');
 const num=(k,d,min,max)=>{const v=Number(o[k]??d);if(!Number.isSafeInteger(v)||v<min||v>max)throw Error('invalid '+k);return v;};
 const path=resolve(o.db),catalogue=o.catalogue?resolve(o.catalogue):null;mkdirSync(dirname(path),{recursive:true});
+if(command==='merge'){
+ if(!catalogue||o.stopped!=='1')throw Error('merge requires --catalogue and --stopped 1, after every writer is stopped');
+ console.log(JSON.stringify({merge:mergeProven(path,catalogue,{stopped:true,heuristic:o.heuristic??'pdb'})}));process.exit(0);
+}
 const size=o.size?num('size',4,4,12):null,limit=num('limit',100,1,100000),seed=num('seed',34123,0,0xffffffff),search=openSearch(path,{catalogue,heuristic:o.heuristic??'pdb'});
 try{
  if(command==='recover')console.log(JSON.stringify({recover:search.recover({limit,scanLimit:num('scanLimit',1000,1,1000000),size})}));
