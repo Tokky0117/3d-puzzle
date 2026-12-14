@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        size: [4, 5, 6]
+        size: [7, 8, 9, 10, 11, 12]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/pc-solver/ordinary-scale-benchmark.mjs ${{ matrix.size }} 8 ordinary-scale-benchmark.json
+      - run: node tools/pc-solver/ordinary-scale-benchmark.mjs ${{ matrix.size }} 2 ordinary-scale-benchmark.json
       - uses: actions/upload-artifact@v4
         with:
           name: ordinary-scale-${{ runner.os }}-${{ matrix.size }}
