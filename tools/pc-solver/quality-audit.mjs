@@ -15,8 +15,8 @@ export function geometryMetrics(stage){
   fixedPieceFraction:fixed.length/(movable.length+fixed.length||1),
   layers:stage.layers.map(l=>({movableCells:cells(l.blocks.filter(b=>!b.fixed)),fixedCells:cells(l.blocks.filter(b=>b.fixed&&!b.ice))}))};
 }
-export function shortestRouteMetrics(stage,d,cap=60000){
- const root=game.initial(stage),queue=[{s:root,depth:0,minMoves:0,maxMoves:0,parents:[],edges:[]}],seen=new Map([[game.key(root),0]]);
+export function shortestRouteMetrics(stage,d,cap=60000,{perLayer=false}={}){
+ const root=game.initial(stage),queue=[{s:root,depth:0,minMoves:0,maxMoves:0,parents:[],edges:[],...(perLayer?{layerMin:stage.layers.map(()=>0),layerMax:stage.layers.map(()=>0)}:{})}],seen=new Map([[game.key(root),0]]);
  let goalDepth=null,goals=[],expanded=0;
  for(let i=0;i<queue.length;i++){
   const node=queue[i];if(node.s.clear){goalDepth=node.depth;goals.push(i);continue;}
@@ -26,9 +26,10 @@ export function shortestRouteMetrics(stage,d,cap=60000){
    const r=game.apply(node.s,a);if(!r||r.state.failed)continue;
    const k=game.key(r.state),dep=node.depth+1,cost=a.kind==='move'?1:0;
    let j=seen.get(k);
-   if(j===undefined){if(queue.length>=cap)return {status:'incomplete',visited:queue.length,expanded};j=queue.length;seen.set(k,j);queue.push({s:r.state,depth:dep,minMoves:Infinity,maxMoves:-Infinity,parents:[],edges:[]});}
+   if(j===undefined){if(queue.length>=cap)return {status:'incomplete',visited:queue.length,expanded};j=queue.length;seen.set(k,j);queue.push({s:r.state,depth:dep,minMoves:Infinity,maxMoves:-Infinity,parents:[],edges:[],...(perLayer?{layerMin:stage.layers.map(()=>Infinity),layerMax:stage.layers.map(()=>-Infinity)}:{})});}
    const child=queue[j];if(child.depth!==dep)continue;
    child.minMoves=Math.min(child.minMoves,node.minMoves+cost);child.maxMoves=Math.max(child.maxMoves,node.maxMoves+cost);
+   if(perLayer)for(let z=0;z<stage.layers.length;z++){const c=cost&&a.z===z?1:0;child.layerMin[z]=Math.min(child.layerMin[z],node.layerMin[z]+c);child.layerMax[z]=Math.max(child.layerMax[z],node.layerMax[z]+c);}
    child.parents.push(i);node.edges.push({to:j,action:a});
   }
  }
@@ -42,7 +43,8 @@ export function shortestRouteMetrics(stage,d,cap=60000){
   minimumSlides:Math.min(...goals.map(i=>queue[i].minMoves)),
   maximumSlides:Math.max(...goals.map(i=>queue[i].maxMoves)),
   optimalBranchStates:choices,optimalForcedStates:forced,
-  rootOptimalActions:queue[0].edges.filter(e=>optimal.has(e.to)).map(e=>e.action)};
+  rootOptimalActions:queue[0].edges.filter(e=>optimal.has(e.to)).map(e=>e.action),
+  ...(perLayer?{layerSlides:stage.layers.map((_,z)=>({z,minimum:Math.min(...goals.map(i=>queue[i].layerMin[z])),maximum:Math.max(...goals.map(i=>queue[i].layerMax[z]))}))}:{})};
 }
 function compare(variant,d,cap){
  let root;try{root=game.initial(variant);}catch{return {status:'invalid-initial'};}
