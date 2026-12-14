@@ -1,0 +1,2401 @@
+{
+  "schema": 1,
+  "scope": "One directed certified candidate per contrast case, exact quality audit",
+  "rows": [
+    {
+      "source": "3:0:v2:0",
+      "index": 0,
+      "id": 18,
+      "result": {
+        "id": "contrast:3:0:v2:0:0:18",
+        "stage": {
+          "n": 4,
+          "layers": [
+            {
+              "holes": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "blocks": [
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      0,
+                      2
+                    ]
+                  ]
+                }
+              ],
+              "caves": []
+            },
+            {
+              "holes": [
+                [
+                  2,
+                  0
+                ]
+              ],
+              "blocks": [
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      2,
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      0,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      1,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              ],
+              "caves": []
+            }
+          ],
+          "ball": {
+            "z": 0,
+            "p": [
+              0,
+              3
+            ]
+          },
+          "waters": [
+            {
+              "id": 1,
+              "z": 1,
+              "p": [
+                1,
+                1
+              ]
+            }
+          ],
+          "stones": [],
+          "winds": []
+        },
+        "status": "quality-deferred",
+        "proof": {
+          "status": "solved",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "visited": 1683,
+          "expanded": 945
+        },
+        "audit": {
+          "geometry": {
+            "area": 32,
+            "movablePieces": 7,
+            "fixedPieces": 0,
+            "icePieces": 0,
+            "movableCells": 21,
+            "fixedCells": 0,
+            "iceCells": 0,
+            "movableDensity": 0.65625,
+            "fixedDensity": 0,
+            "fixedPieceFraction": 0,
+            "layers": [
+              {
+                "movableCells": 9,
+                "fixedCells": 0
+              },
+              {
+                "movableCells": 12,
+                "fixedCells": 0
+              }
+            ]
+          },
+          "route": {
+            "status": "solved",
+            "depth": 13,
+            "visited": 1260,
+            "expanded": 735,
+            "minimumSlides": 6,
+            "maximumSlides": 8,
+            "optimalBranchStates": 35,
+            "optimalForcedStates": 32,
+            "rootOptimalActions": [
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": 1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 1,
+                "d": 0
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 1,
+                "d": 2
+              }
+            ],
+            "layerSlides": [
+              {
+                "z": 0,
+                "minimum": 5,
+                "maximum": 7
+              },
+              {
+                "z": 1,
+                "minimum": 1,
+                "maximum": 1
+              }
+            ]
+          },
+          "ablation": {
+            "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+            "objects": [
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 0,
+                "cells": 4,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 8,
+                  "visited": 2083
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 126
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 1,
+                "cells": 3,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 7,
+                  "visited": 1336
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 28
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 2,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 10,
+                  "visited": 1202
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 39
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 0,
+                "cells": 4,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 11,
+                  "visited": 2344
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 13,
+                  "visited": 1259
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 1,
+                "cells": 3,
+                "deletion": {
+                  "status": "same-length",
+                  "shortest": 13,
+                  "visited": 2096
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 13,
+                  "visited": 1260
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 2,
+                "cells": 3,
+                "deletion": {
+                  "status": "invalid-initial"
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 13,
+                  "visited": 1252
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 3,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 8,
+                  "visited": 250
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 996
+                }
+              },
+              {
+                "kind": "water",
+                "z": 1,
+                "i": 0,
+                "deletion": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 1235
+                }
+              }
+            ]
+          }
+        },
+        "review": {
+          "accepted": false,
+          "reasons": [
+            "movable-removal-and-immobilization-audit"
+          ],
+          "essential": 4,
+          "sameLengthFixed": 0,
+          "sameLengthSpecial": 0,
+          "unresolved": 1,
+          "unusedMovable": 1,
+          "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+        }
+      },
+      "elapsedMs": 4142
+    },
+    {
+      "source": "3:0:v2:0",
+      "index": 1,
+      "id": 47,
+      "result": {
+        "id": "contrast:3:0:v2:0:1:47",
+        "stage": {
+          "n": 4,
+          "layers": [
+            {
+              "holes": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "blocks": [
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      0,
+                      2
+                    ]
+                  ]
+                }
+              ],
+              "caves": []
+            },
+            {
+              "holes": [
+                [
+                  2,
+                  0
+                ]
+              ],
+              "blocks": [
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      0,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      1,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              ],
+              "caves": []
+            }
+          ],
+          "ball": {
+            "z": 0,
+            "p": [
+              0,
+              3
+            ]
+          },
+          "waters": [
+            {
+              "id": 1,
+              "z": 1,
+              "p": [
+                1,
+                1
+              ]
+            }
+          ],
+          "stones": [],
+          "winds": []
+        },
+        "status": "quality-deferred",
+        "proof": {
+          "status": "solved",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 1,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 1,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "visited": 1371,
+          "expanded": 952
+        },
+        "audit": {
+          "geometry": {
+            "area": 32,
+            "movablePieces": 7,
+            "fixedPieces": 0,
+            "icePieces": 0,
+            "movableCells": 21,
+            "fixedCells": 0,
+            "iceCells": 0,
+            "movableDensity": 0.65625,
+            "fixedDensity": 0,
+            "fixedPieceFraction": 0,
+            "layers": [
+              {
+                "movableCells": 9,
+                "fixedCells": 0
+              },
+              {
+                "movableCells": 12,
+                "fixedCells": 0
+              }
+            ]
+          },
+          "route": {
+            "status": "solved",
+            "depth": 14,
+            "visited": 1150,
+            "expanded": 798,
+            "minimumSlides": 8,
+            "maximumSlides": 8,
+            "optimalBranchStates": 22,
+            "optimalForcedStates": 15,
+            "rootOptimalActions": [
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": 1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 1,
+                "d": 0
+              }
+            ],
+            "layerSlides": [
+              {
+                "z": 0,
+                "minimum": 7,
+                "maximum": 7
+              },
+              {
+                "z": 1,
+                "minimum": 1,
+                "maximum": 1
+              }
+            ]
+          },
+          "ablation": {
+            "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+            "objects": [
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 0,
+                "cells": 4,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 9,
+                  "visited": 2329
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 126
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 1,
+                "cells": 3,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 7,
+                  "visited": 1132
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 28
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 2,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 11,
+                  "visited": 1127
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 39
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 0,
+                "cells": 4,
+                "deletion": {
+                  "status": "same-length",
+                  "shortest": 14,
+                  "visited": 2467
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 14,
+                  "visited": 1150
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 1,
+                "cells": 3,
+                "deletion": {
+                  "status": "same-length",
+                  "shortest": 14,
+                  "visited": 2196
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 14,
+                  "visited": 1149
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 2,
+                "cells": 3,
+                "deletion": {
+                  "status": "invalid-initial"
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 14,
+                  "visited": 1141
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 1,
+                "i": 3,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 13,
+                  "visited": 911
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 1046
+                }
+              },
+              {
+                "kind": "water",
+                "z": 1,
+                "i": 0,
+                "deletion": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 1139
+                }
+              }
+            ]
+          }
+        },
+        "review": {
+          "accepted": false,
+          "reasons": [
+            "movable-removal-and-immobilization-audit"
+          ],
+          "essential": 4,
+          "sameLengthFixed": 0,
+          "sameLengthSpecial": 0,
+          "unresolved": 1,
+          "unusedMovable": 2,
+          "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+        }
+      },
+      "elapsedMs": 4065
+    },
+    {
+      "source": "joint-learning-4x4-b2-08",
+      "index": 0,
+      "id": 1,
+      "result": {
+        "id": "contrast:joint-learning-4x4-b2-08:0:1",
+        "stage": {
+          "n": 4,
+          "layers": [
+            {
+              "holes": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "blocks": [
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      3,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      0,
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "fixed": true,
+                  "ice": true,
+                  "cells": [
+                    [
+                      0,
+                      0
+                    ]
+                  ]
+                }
+              ],
+              "caves": []
+            }
+          ],
+          "ball": {
+            "z": 0,
+            "p": [
+              1,
+              1
+            ]
+          },
+          "waters": [],
+          "stones": [],
+          "winds": []
+        },
+        "status": "accepted",
+        "proof": {
+          "status": "solved",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 1
+            }
+          ],
+          "visited": 371,
+          "expanded": 273
+        },
+        "audit": {
+          "geometry": {
+            "area": 16,
+            "movablePieces": 4,
+            "fixedPieces": 0,
+            "icePieces": 1,
+            "movableCells": 10,
+            "fixedCells": 0,
+            "iceCells": 1,
+            "movableDensity": 0.625,
+            "fixedDensity": 0,
+            "fixedPieceFraction": 0,
+            "layers": [
+              {
+                "movableCells": 10,
+                "fixedCells": 0
+              }
+            ]
+          },
+          "route": {
+            "status": "solved",
+            "depth": 10,
+            "visited": 306,
+            "expanded": 234,
+            "minimumSlides": 4,
+            "maximumSlides": 4,
+            "optimalBranchStates": 6,
+            "optimalForcedStates": 10,
+            "rootOptimalActions": [
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": 1
+              }
+            ],
+            "layerSlides": [
+              {
+                "z": 0,
+                "minimum": 4,
+                "maximum": 4
+              }
+            ]
+          },
+          "ablation": {
+            "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+            "objects": [
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 0,
+                "cells": 3,
+                "deletion": {
+                  "status": "invalid-initial"
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 148
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 1,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 8,
+                  "visited": 327
+                },
+                "immobilized": {
+                  "status": "same-length",
+                  "shortest": 10,
+                  "visited": 155
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 2,
+                "cells": 3,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 1,
+                  "visited": 5
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 270
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 3,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 7,
+                  "visited": 400
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 18
+                }
+              },
+              {
+                "kind": "ice",
+                "z": 0,
+                "i": 4,
+                "cells": 1,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 8,
+                  "visited": 424
+                },
+                "immobilized": null
+              }
+            ]
+          }
+        },
+        "review": {
+          "accepted": true,
+          "reasons": [],
+          "essential": 3,
+          "sameLengthFixed": 0,
+          "sameLengthSpecial": 0,
+          "unresolved": 1,
+          "unusedMovable": 0,
+          "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+        },
+        "required": [
+          "ice-break"
+        ],
+        "effectProof": {
+          "status": "certified",
+          "normal": {
+            "status": "solved",
+            "path": [
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": 1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 3,
+                "d": 0
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 0,
+                "d": 0
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 0,
+                "d": 1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 2,
+                "d": 1
+              }
+            ],
+            "visited": 306,
+            "expanded": 273
+          },
+          "avoid": {
+            "ice-break": {
+              "status": "no-solution-within-depth",
+              "path": [],
+              "visited": 193,
+              "expanded": 193
+            }
+          }
+        },
+        "causal": {
+          "version": "causal-route-v1",
+          "scope": "single legal clearing witness; swaps are local counterfactuals, not global necessity",
+          "length": 10,
+          "layers": [
+            {
+              "z": 0,
+              "moves": 4,
+              "rotations": 6,
+              "ballMotionSteps": 4,
+              "entries": 0,
+              "upperLayerActionsAfterDescent": 0
+            }
+          ],
+          "steps": [
+            {
+              "step": 1,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  1,
+                  1
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  1,
+                  2
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 2,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  1,
+                  2
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  2,
+                  3
+                ]
+              },
+              "labels": [
+                "slide"
+              ],
+              "crossings": []
+            },
+            {
+              "step": 3,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  2,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "labels": [
+                "slide"
+              ],
+              "crossings": []
+            },
+            {
+              "step": 4,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 5,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  0
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  0,
+                  3
+                ]
+              },
+              "labels": [
+                "ice-break",
+                "slide"
+              ],
+              "crossings": []
+            },
+            {
+              "step": 6,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": 1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  0,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 7,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 3,
+                "d": 0
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 8,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 0,
+                "d": 0
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 9,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 0,
+                "d": 1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 10,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 2,
+                "d": 1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  0,
+                  0
+                ]
+              },
+              "ballAfter": null,
+              "labels": [
+                "goal",
+                "slide"
+              ],
+              "crossings": []
+            }
+          ],
+          "restores": [],
+          "swaps": [
+            {
+              "steps": [
+                5,
+                6
+              ],
+              "kinds": [
+                "rotate",
+                "rotate"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "different-endpoint",
+              "effectChanged": true
+            },
+            {
+              "steps": [
+                6,
+                7
+              ],
+              "kinds": [
+                "rotate",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "same-endpoint",
+              "effectChanged": false
+            },
+            {
+              "steps": [
+                7,
+                8
+              ],
+              "kinds": [
+                "move",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "first-illegal",
+              "effectChanged": null
+            },
+            {
+              "steps": [
+                8,
+                9
+              ],
+              "kinds": [
+                "move",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "first-illegal",
+              "effectChanged": null
+            },
+            {
+              "steps": [
+                9,
+                10
+              ],
+              "kinds": [
+                "move",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "first-illegal",
+              "effectChanged": null
+            }
+          ],
+          "specialSteps": [
+            {
+              "step": 5,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "labels": [
+                "ice-break"
+              ]
+            }
+          ],
+          "metrics": {
+            "restores": 0,
+            "restoresWithPassage": 0,
+            "testedSwaps": 5,
+            "illegalSwaps": 3,
+            "changedEndpointSwaps": 1,
+            "sameEndpointSwaps": 1,
+            "specialChangedSwaps": 1,
+            "crossLayerSwaps": 0,
+            "specialSteps": 1,
+            "firstSpecialStep": 5,
+            "minimumLayerMoves": 4,
+            "minimumLayerBallMotionSteps": 4
+          }
+        }
+      },
+      "elapsedMs": 474
+    },
+    {
+      "source": "joint-learning-4x4-b2-02",
+      "index": 0,
+      "id": 21,
+      "result": {
+        "id": "contrast:joint-learning-4x4-b2-02:0:21",
+        "stage": {
+          "n": 4,
+          "layers": [
+            {
+              "holes": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "blocks": [
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      1,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "fixed": false,
+                  "cells": [
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      2,
+                      3
+                    ]
+                  ]
+                }
+              ],
+              "caves": [
+                {
+                  "cells": [
+                    {
+                      "p": [
+                        1,
+                        0
+                      ],
+                      "openings": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          -1,
+                          0
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "ball": {
+            "z": 0,
+            "p": [
+              0,
+              3
+            ]
+          },
+          "waters": [],
+          "stones": [],
+          "winds": []
+        },
+        "status": "accepted",
+        "proof": {
+          "status": "solved",
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            }
+          ],
+          "visited": 295,
+          "expanded": 248
+        },
+        "audit": {
+          "geometry": {
+            "area": 16,
+            "movablePieces": 3,
+            "fixedPieces": 0,
+            "icePieces": 0,
+            "movableCells": 9,
+            "fixedCells": 0,
+            "iceCells": 0,
+            "movableDensity": 0.5625,
+            "fixedDensity": 0,
+            "fixedPieceFraction": 0,
+            "layers": [
+              {
+                "movableCells": 9,
+                "fixedCells": 0
+              }
+            ]
+          },
+          "route": {
+            "status": "solved",
+            "depth": 9,
+            "visited": 288,
+            "expanded": 232,
+            "minimumSlides": 5,
+            "maximumSlides": 5,
+            "optimalBranchStates": 25,
+            "optimalForcedStates": 9,
+            "rootOptimalActions": [
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 2,
+                "d": 3
+              }
+            ],
+            "layerSlides": [
+              {
+                "z": 0,
+                "minimum": 5,
+                "maximum": 5
+              }
+            ]
+          },
+          "ablation": {
+            "scope": "single-object counterfactual at original shortest horizon; equal length is not behavioral equivalence",
+            "objects": [
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 0,
+                "cells": 4,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 4,
+                  "visited": 90
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 181
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 1,
+                "cells": 3,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 8,
+                  "visited": 236
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 52
+                }
+              },
+              {
+                "kind": "movable",
+                "z": 0,
+                "i": 2,
+                "cells": 2,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 7,
+                  "visited": 204
+                },
+                "immobilized": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 61
+                }
+              },
+              {
+                "kind": "cave",
+                "z": 0,
+                "i": 0,
+                "deletion": {
+                  "status": "shorter",
+                  "shortest": 8,
+                  "visited": 454
+                },
+                "ordinaryReplacement": {
+                  "status": "longer-or-unsolvable",
+                  "visited": 218
+                }
+              }
+            ]
+          }
+        },
+        "review": {
+          "accepted": true,
+          "reasons": [],
+          "essential": 3,
+          "sameLengthFixed": 0,
+          "sameLengthSpecial": 0,
+          "unresolved": 0,
+          "unusedMovable": 0,
+          "caveat": "Same-length variants are review flags; not equivalence proofs. Invalid starts are unknown."
+        },
+        "required": [
+          "cave-exit"
+        ],
+        "effectProof": {
+          "status": "certified",
+          "normal": {
+            "status": "solved",
+            "path": [
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 1,
+                "d": 0
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 2,
+                "d": 0
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 0,
+                "d": 3
+              },
+              {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 2,
+                "d": 3
+              },
+              {
+                "kind": "move",
+                "z": 0,
+                "i": 0,
+                "d": 3
+              }
+            ],
+            "visited": 288,
+            "expanded": 248
+          },
+          "avoid": {
+            "cave-exit": {
+              "status": "no-solution-within-depth",
+              "path": [],
+              "visited": 263,
+              "expanded": 263
+            }
+          }
+        },
+        "causal": {
+          "version": "causal-route-v1",
+          "scope": "single legal clearing witness; swaps are local counterfactuals, not global necessity",
+          "length": 9,
+          "layers": [
+            {
+              "z": 0,
+              "moves": 5,
+              "rotations": 4,
+              "ballMotionSteps": 4,
+              "entries": 0,
+              "upperLayerActionsAfterDescent": 0
+            }
+          ],
+          "steps": [
+            {
+              "step": 1,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  0,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 2,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "labels": [
+                "slide"
+              ],
+              "crossings": []
+            },
+            {
+              "step": 3,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  1
+                ]
+              },
+              "labels": [
+                "slide"
+              ],
+              "crossings": []
+            },
+            {
+              "step": 4,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 1,
+                "d": 3
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  1
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  1
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 5,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 2,
+                "d": 3
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  1
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  1
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 6,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 0,
+                "d": 2
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  1
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "labels": [
+                "cave-exit",
+                "slide"
+              ],
+              "crossings": []
+            },
+            {
+              "step": 7,
+              "action": {
+                "kind": "rotate",
+                "z": 0,
+                "d": -1
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  3
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 8,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 2,
+                "d": 3
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  0
+                ]
+              },
+              "ballAfter": {
+                "z": 0,
+                "p": [
+                  3,
+                  0
+                ]
+              },
+              "labels": [],
+              "crossings": []
+            },
+            {
+              "step": 9,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 0,
+                "d": 3
+              },
+              "ballBefore": {
+                "z": 0,
+                "p": [
+                  3,
+                  0
+                ]
+              },
+              "ballAfter": null,
+              "labels": [
+                "goal",
+                "slide"
+              ],
+              "crossings": []
+            }
+          ],
+          "restores": [],
+          "swaps": [
+            {
+              "steps": [
+                3,
+                4
+              ],
+              "kinds": [
+                "rotate",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "same-endpoint",
+              "effectChanged": false
+            },
+            {
+              "steps": [
+                4,
+                5
+              ],
+              "kinds": [
+                "move",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "same-endpoint",
+              "effectChanged": false
+            },
+            {
+              "steps": [
+                5,
+                6
+              ],
+              "kinds": [
+                "move",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "first-illegal",
+              "effectChanged": null
+            },
+            {
+              "steps": [
+                6,
+                7
+              ],
+              "kinds": [
+                "move",
+                "rotate"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "different-endpoint",
+              "effectChanged": true
+            },
+            {
+              "steps": [
+                7,
+                8
+              ],
+              "kinds": [
+                "rotate",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "same-endpoint",
+              "effectChanged": false
+            },
+            {
+              "steps": [
+                8,
+                9
+              ],
+              "kinds": [
+                "move",
+                "move"
+              ],
+              "layers": [
+                0,
+                0
+              ],
+              "status": "first-illegal",
+              "effectChanged": null
+            }
+          ],
+          "specialSteps": [
+            {
+              "step": 6,
+              "action": {
+                "kind": "move",
+                "z": 0,
+                "id": 0,
+                "d": 2
+              },
+              "labels": [
+                "cave-exit"
+              ]
+            }
+          ],
+          "metrics": {
+            "restores": 0,
+            "restoresWithPassage": 0,
+            "testedSwaps": 6,
+            "illegalSwaps": 2,
+            "changedEndpointSwaps": 1,
+            "sameEndpointSwaps": 3,
+            "specialChangedSwaps": 1,
+            "crossLayerSwaps": 0,
+            "specialSteps": 1,
+            "firstSpecialStep": 6,
+            "minimumLayerMoves": 5,
+            "minimumLayerBallMotionSteps": 4
+          }
+        }
+      },
+      "elapsedMs": 537
+    }
+  ]
+}
