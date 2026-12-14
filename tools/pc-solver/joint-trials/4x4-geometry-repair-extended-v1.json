@@ -1,0 +1,1019 @@
+{
+  "schema": 1,
+  "scope": "Selected unresolved variants, larger cap, not matched comparison",
+  "rows": [
+    {
+      "group": "water",
+      "id": 12,
+      "stage": {
+        "n": 4,
+        "layers": [
+          {
+            "holes": [
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          },
+          {
+            "holes": [
+              [
+                2,
+                0
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          }
+        ],
+        "ball": {
+          "z": 0,
+          "p": [
+            0,
+            3
+          ]
+        },
+        "waters": [
+          {
+            "id": 1,
+            "z": 1,
+            "p": [
+              3,
+              0
+            ]
+          }
+        ],
+        "stones": [],
+        "winds": []
+      },
+      "edit": {
+        "kind": "relocate-waters",
+        "z": 1,
+        "i": 0,
+        "cells": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "cap": 18000,
+      "proof": {
+        "status": "no-solution-within-depth",
+        "path": [],
+        "visited": 17681,
+        "expanded": 17681
+      },
+      "route": null,
+      "effect": null,
+      "full": null,
+      "elapsedMs": 6592
+    },
+    {
+      "group": "water",
+      "id": 4,
+      "stage": {
+        "n": 4,
+        "layers": [
+          {
+            "holes": [
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    0,
+                    2
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          },
+          {
+            "holes": [
+              [
+                2,
+                0
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          }
+        ],
+        "ball": {
+          "z": 0,
+          "p": [
+            0,
+            3
+          ]
+        },
+        "waters": [
+          {
+            "id": 1,
+            "z": 1,
+            "p": [
+              1,
+              1
+            ]
+          }
+        ],
+        "stones": [],
+        "winds": []
+      },
+      "edit": {
+        "kind": "reshape",
+        "z": 1,
+        "i": 1,
+        "cells": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "cap": 18000,
+      "proof": {
+        "status": "no-solution-within-depth",
+        "path": [],
+        "visited": 11831,
+        "expanded": 11831
+      },
+      "route": null,
+      "effect": null,
+      "full": null,
+      "elapsedMs": 4767
+    },
+    {
+      "group": "normal",
+      "id": 7,
+      "stage": {
+        "n": 4,
+        "layers": [
+          {
+            "holes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          },
+          {
+            "holes": [
+              [
+                3,
+                0
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          }
+        ],
+        "ball": {
+          "z": 0,
+          "p": [
+            0,
+            3
+          ]
+        },
+        "waters": [],
+        "stones": [],
+        "winds": []
+      },
+      "edit": {
+        "kind": "reshape",
+        "z": 1,
+        "i": 1,
+        "cells": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      "cap": 18000,
+      "proof": {
+        "status": "solved",
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 1,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 1,
+            "d": 1
+          }
+        ],
+        "visited": 7601,
+        "expanded": 3355
+      },
+      "route": {
+        "status": "solved",
+        "depth": 17,
+        "visited": 3414,
+        "expanded": 1422,
+        "minimumSlides": 10,
+        "maximumSlides": 10,
+        "optimalBranchStates": 18,
+        "optimalForcedStates": 18,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          }
+        ],
+        "layerSlides": [
+          {
+            "z": 0,
+            "minimum": 7,
+            "maximum": 7
+          },
+          {
+            "z": 1,
+            "minimum": 3,
+            "maximum": 3
+          }
+        ]
+      },
+      "effect": null,
+      "full": null,
+      "elapsedMs": 2158
+    },
+    {
+      "group": "normal",
+      "id": 8,
+      "stage": {
+        "n": 4,
+        "layers": [
+          {
+            "holes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          },
+          {
+            "holes": [
+              [
+                3,
+                0
+              ]
+            ],
+            "blocks": [
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "fixed": false,
+                "cells": [
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "caves": []
+          }
+        ],
+        "ball": {
+          "z": 0,
+          "p": [
+            0,
+            3
+          ]
+        },
+        "waters": [],
+        "stones": [],
+        "winds": []
+      },
+      "edit": {
+        "kind": "transfer",
+        "z": 1,
+        "i": 1,
+        "j": 2,
+        "cells": [
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "cap": 18000,
+      "proof": {
+        "status": "solved",
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 1,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 1,
+            "i": 1,
+            "d": 1
+          }
+        ],
+        "visited": 5544,
+        "expanded": 2470
+      },
+      "route": {
+        "status": "solved",
+        "depth": 17,
+        "visited": 2529,
+        "expanded": 1103,
+        "minimumSlides": 10,
+        "maximumSlides": 10,
+        "optimalBranchStates": 18,
+        "optimalForcedStates": 18,
+        "rootOptimalActions": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          }
+        ],
+        "layerSlides": [
+          {
+            "z": 0,
+            "minimum": 7,
+            "maximum": 7
+          },
+          {
+            "z": 1,
+            "minimum": 3,
+            "maximum": 3
+          }
+        ]
+      },
+      "effect": null,
+      "full": null,
+      "elapsedMs": 1517
+    }
+  ]
+}
