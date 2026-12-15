@@ -1,0 +1,3641 @@
+{
+  "seed": 34411,
+  "groups": [
+    {
+      "n": 4,
+      "poolSize": 143,
+      "candidates": [
+        {
+          "id": "ordinary-calibration-4-1",
+          "index": 264,
+          "stage": {
+            "n": 4,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                0,
+                3
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 5,
+          "audit": {
+            "status": "solved",
+            "shortest": 5,
+            "minSlides": 2,
+            "essential": [
+              2
+            ],
+            "activeWithinHorizon": 4,
+            "total": 4,
+            "visited": 263
+          },
+          "essentialRate": 0.25,
+          "witnessMoved": 2
+        },
+        {
+          "id": "ordinary-calibration-4-2",
+          "index": 224,
+          "stage": {
+            "n": 4,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    3,
+                    1
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ],
+                      [
+                        2,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                1,
+                3
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "shortest": 9,
+          "audit": {
+            "status": "solved",
+            "shortest": 9,
+            "minSlides": 5,
+            "essential": [
+              1,
+              2
+            ],
+            "activeWithinHorizon": 3,
+            "total": 3,
+            "visited": 443
+          },
+          "essentialRate": 0.6666666666666666,
+          "witnessMoved": 2
+        },
+        {
+          "id": "ordinary-calibration-4-3",
+          "index": 50,
+          "stage": {
+            "n": 4,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        2
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                1,
+                0
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 11,
+          "audit": {
+            "status": "solved",
+            "shortest": 11,
+            "minSlides": 7,
+            "essential": [
+              0,
+              2,
+              3
+            ],
+            "activeWithinHorizon": 4,
+            "total": 4,
+            "visited": 1002
+          },
+          "essentialRate": 0.75,
+          "witnessMoved": 3
+        },
+        {
+          "id": "ordinary-calibration-4-4",
+          "index": 152,
+          "stage": {
+            "n": 4,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    3,
+                    1
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                2,
+                3
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "shortest": 11,
+          "audit": {
+            "status": "solved",
+            "shortest": 11,
+            "minSlides": 9,
+            "essential": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "activeWithinHorizon": 4,
+            "total": 4,
+            "visited": 712
+          },
+          "essentialRate": 1,
+          "witnessMoved": 4
+        },
+        {
+          "id": "ordinary-calibration-4-5",
+          "index": 101,
+          "stage": {
+            "n": 4,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        3
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                0,
+                2
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 14,
+          "audit": {
+            "status": "solved",
+            "shortest": 14,
+            "minSlides": 11,
+            "essential": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "activeWithinHorizon": 5,
+            "total": 5,
+            "visited": 413
+          },
+          "essentialRate": 0.8,
+          "witnessMoved": 4
+        },
+        {
+          "id": "ordinary-calibration-4-6",
+          "index": 186,
+          "stage": {
+            "n": 4,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ],
+                      [
+                        2,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        3,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        2,
+                        3
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                3,
+                3
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "shortest": 17,
+          "audit": {
+            "status": "solved",
+            "shortest": 17,
+            "minSlides": 10,
+            "essential": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "activeWithinHorizon": 5,
+            "total": 5,
+            "visited": 2011
+          },
+          "essentialRate": 1,
+          "witnessMoved": 5
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "poolSize": 249,
+      "candidates": [
+        {
+          "id": "ordinary-calibration-5-1",
+          "index": 150,
+          "stage": {
+            "n": 5,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    4,
+                    2
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        0,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ],
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        2,
+                        4
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                2,
+                2
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "shortest": 6,
+          "audit": {
+            "status": "solved",
+            "shortest": 6,
+            "minSlides": 2,
+            "essential": [
+              1
+            ],
+            "activeWithinHorizon": 4,
+            "total": 4,
+            "visited": 92
+          },
+          "essentialRate": 0.25,
+          "witnessMoved": 1
+        },
+        {
+          "id": "ordinary-calibration-5-2",
+          "index": 204,
+          "stage": {
+            "n": 5,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        0,
+                        3
+                      ],
+                      [
+                        1,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        4,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        4
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                1,
+                4
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 5,
+          "audit": {
+            "status": "solved",
+            "shortest": 5,
+            "minSlides": 3,
+            "essential": [
+              2,
+              3,
+              4
+            ],
+            "activeWithinHorizon": 6,
+            "total": 6,
+            "visited": 539
+          },
+          "essentialRate": 0.5,
+          "witnessMoved": 3
+        },
+        {
+          "id": "ordinary-calibration-5-3",
+          "index": 156,
+          "stage": {
+            "n": 5,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    0,
+                    4
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        4,
+                        1
+                      ],
+                      [
+                        4,
+                        2
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        4,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        1,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        2,
+                        4
+                      ],
+                      [
+                        3,
+                        4
+                      ],
+                      [
+                        4,
+                        4
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                4,
+                0
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 10,
+          "audit": {
+            "status": "solved",
+            "shortest": 10,
+            "minSlides": 5,
+            "essential": [
+              0,
+              2
+            ],
+            "activeWithinHorizon": 4,
+            "total": 4,
+            "visited": 380
+          },
+          "essentialRate": 0.5,
+          "witnessMoved": 2
+        },
+        {
+          "id": "ordinary-calibration-5-4",
+          "index": 190,
+          "stage": {
+            "n": 5,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    4,
+                    4
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ],
+                      [
+                        4,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        2,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        2,
+                        4
+                      ],
+                      [
+                        3,
+                        4
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                2,
+                1
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 10,
+          "audit": {
+            "status": "solved",
+            "shortest": 10,
+            "minSlides": 6,
+            "essential": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "activeWithinHorizon": 5,
+            "total": 5,
+            "visited": 1538
+          },
+          "essentialRate": 0.8,
+          "witnessMoved": 4
+        },
+        {
+          "id": "ordinary-calibration-5-5",
+          "index": 248,
+          "stage": {
+            "n": 5,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    4,
+                    4
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ],
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        4,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        3,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        2,
+                        4
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                0,
+                2
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 1
+            }
+          ],
+          "shortest": 13,
+          "audit": {
+            "status": "solved",
+            "shortest": 13,
+            "minSlides": 10,
+            "essential": [
+              0,
+              1,
+              2,
+              3,
+              5
+            ],
+            "activeWithinHorizon": 6,
+            "total": 6,
+            "visited": 5899
+          },
+          "essentialRate": 0.8333333333333334,
+          "witnessMoved": 5
+        },
+        {
+          "id": "ordinary-calibration-5-6",
+          "index": 138,
+          "stage": {
+            "n": 5,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    4,
+                    0
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        0,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        2,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        4,
+                        3
+                      ],
+                      [
+                        3,
+                        4
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                4,
+                4
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 1
+            }
+          ],
+          "shortest": 13,
+          "audit": {
+            "status": "solved",
+            "shortest": 13,
+            "minSlides": 11,
+            "essential": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "activeWithinHorizon": 5,
+            "total": 5,
+            "visited": 682
+          },
+          "essentialRate": 1,
+          "witnessMoved": 5
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "poolSize": 231,
+      "candidates": [
+        {
+          "id": "ordinary-calibration-6-1",
+          "index": 22,
+          "stage": {
+            "n": 6,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        5,
+                        0
+                      ],
+                      [
+                        5,
+                        1
+                      ],
+                      [
+                        4,
+                        2
+                      ],
+                      [
+                        5,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        1,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        2
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        4,
+                        3
+                      ],
+                      [
+                        5,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        4
+                      ],
+                      [
+                        2,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                1,
+                5
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 0
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "shortest": 7,
+          "audit": {
+            "status": "solved",
+            "shortest": 7,
+            "minSlides": 3,
+            "essential": [
+              4
+            ],
+            "activeWithinHorizon": 6,
+            "total": 6,
+            "visited": 5172
+          },
+          "essentialRate": 0.16666666666666666,
+          "witnessMoved": 1
+        },
+        {
+          "id": "ordinary-calibration-6-2",
+          "index": 39,
+          "stage": {
+            "n": 6,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    1,
+                    5
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        5,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        5,
+                        1
+                      ],
+                      [
+                        4,
+                        2
+                      ],
+                      [
+                        5,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        1,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        4
+                      ],
+                      [
+                        2,
+                        5
+                      ],
+                      [
+                        3,
+                        5
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        4,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                3,
+                0
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 6,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 7,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 7,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 6,
+          "audit": {
+            "status": "solved",
+            "shortest": 6,
+            "minSlides": 5,
+            "essential": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "activeWithinHorizon": 9,
+            "total": 9,
+            "visited": 7887
+          },
+          "essentialRate": 0.4444444444444444,
+          "witnessMoved": 4
+        },
+        {
+          "id": "ordinary-calibration-6-3",
+          "index": 192,
+          "stage": {
+            "n": 6,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        1,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ],
+                      [
+                        5,
+                        1
+                      ],
+                      [
+                        4,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        3,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        5,
+                        2
+                      ],
+                      [
+                        5,
+                        3
+                      ],
+                      [
+                        5,
+                        4
+                      ],
+                      [
+                        5,
+                        5
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ],
+                      [
+                        1,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        2,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        4
+                      ],
+                      [
+                        3,
+                        5
+                      ],
+                      [
+                        4,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                2,
+                1
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 6,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 8,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 7,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            }
+          ],
+          "shortest": 11,
+          "audit": {
+            "status": "solved",
+            "shortest": 11,
+            "minSlides": 6,
+            "essential": [
+              2,
+              4,
+              6,
+              7
+            ],
+            "activeWithinHorizon": 9,
+            "total": 9,
+            "visited": 3426
+          },
+          "essentialRate": 0.4444444444444444,
+          "witnessMoved": 9
+        },
+        {
+          "id": "ordinary-calibration-6-4",
+          "index": 181,
+          "stage": {
+            "n": 6,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    5,
+                    0
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        4,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        3,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        4,
+                        2
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        4,
+                        3
+                      ],
+                      [
+                        4,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ],
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        2,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        5,
+                        3
+                      ],
+                      [
+                        5,
+                        4
+                      ],
+                      [
+                        4,
+                        5
+                      ],
+                      [
+                        5,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                0,
+                5
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 0
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 11,
+          "audit": {
+            "status": "solved",
+            "shortest": 11,
+            "minSlides": 8,
+            "essential": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "activeWithinHorizon": 6,
+            "total": 6,
+            "visited": 6368
+          },
+          "essentialRate": 0.6666666666666666,
+          "witnessMoved": 4
+        },
+        {
+          "id": "ordinary-calibration-6-5",
+          "index": 180,
+          "stage": {
+            "n": 6,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    2,
+                    4
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        1
+                      ],
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        3,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        5,
+                        0
+                      ],
+                      [
+                        5,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        0,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        3,
+                        4
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        3
+                      ],
+                      [
+                        0,
+                        4
+                      ],
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        1,
+                        5
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        5,
+                        3
+                      ],
+                      [
+                        5,
+                        4
+                      ],
+                      [
+                        4,
+                        5
+                      ],
+                      [
+                        5,
+                        5
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                1,
+                1
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": 1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 3
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 0,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            }
+          ],
+          "shortest": 14,
+          "audit": {
+            "status": "solved",
+            "shortest": 14,
+            "minSlides": 12,
+            "essential": [
+              0,
+              1,
+              3,
+              5
+            ],
+            "activeWithinHorizon": 7,
+            "total": 7,
+            "visited": 5134
+          },
+          "essentialRate": 0.5714285714285714,
+          "witnessMoved": 4
+        },
+        {
+          "id": "ordinary-calibration-6-6",
+          "index": 159,
+          "stage": {
+            "n": 6,
+            "layers": [
+              {
+                "holes": [
+                  [
+                    4,
+                    2
+                  ]
+                ],
+                "blocks": [
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        1,
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        5,
+                        0
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ],
+                      [
+                        2,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        1
+                      ],
+                      [
+                        3,
+                        2
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        2,
+                        3
+                      ],
+                      [
+                        3,
+                        3
+                      ],
+                      [
+                        4,
+                        3
+                      ],
+                      [
+                        5,
+                        3
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        1,
+                        4
+                      ],
+                      [
+                        2,
+                        4
+                      ],
+                      [
+                        1,
+                        5
+                      ],
+                      [
+                        2,
+                        5
+                      ]
+                    ]
+                  },
+                  {
+                    "fixed": false,
+                    "cells": [
+                      [
+                        3,
+                        4
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        5,
+                        4
+                      ],
+                      [
+                        4,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "caves": []
+              }
+            ],
+            "ball": {
+              "z": 0,
+              "p": [
+                1,
+                3
+              ]
+            },
+            "waters": [],
+            "stones": [],
+            "winds": []
+          },
+          "path": [
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 1,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 5,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 6,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 4,
+              "d": 2
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 3,
+              "d": 1
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 0
+            },
+            {
+              "kind": "move",
+              "z": 0,
+              "i": 2,
+              "d": 3
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            },
+            {
+              "kind": "rotate",
+              "z": 0,
+              "d": -1
+            }
+          ],
+          "shortest": 15,
+          "audit": {
+            "status": "solved",
+            "shortest": 15,
+            "minSlides": 12,
+            "essential": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "activeWithinHorizon": 7,
+            "total": 7,
+            "visited": 3288
+          },
+          "essentialRate": 0.8571428571428571,
+          "witnessMoved": 6
+        }
+      ]
+    }
+  ]
+}
