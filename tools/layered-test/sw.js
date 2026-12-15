@@ -1,6 +1,6 @@
 // Increment the version whenever any application shell file changes.
 const PREFIX = 'layered-test:' + self.registration.scope + ':';
-const VERSION = 'v46';
+const VERSION = 'v47';
 const CACHE = PREFIX + VERSION;
 const INDEX = new URL('index.html', self.registration.scope).href;
 const SHELL = ['index.html', 'gamefactory-motion.mjs', 'gamefactory-storage.mjs', 'gamefactory-graphics.mjs', 'vendor/gamefactory/graphics.mjs', 'vendor/gamefactory/core.mjs', 'vendor/gamefactory/grid-physics.mjs', 'engine.mjs', 'trial-stages.mjs', 'trial-progress.mjs', 'trial-levels.mjs', 'hole-discovery.mjs', 'trial-aid-targets.mjs', 'trial-aids.mjs', 'ice-stages.mjs', 'initial-water-stages.mjs', 'certified-special-stages.mjs', 'natural-trial-stages.mjs', 'learning-trial-stages.mjs', 'learning-trial-b2.mjs', 'learning-trial-b3.mjs', 'learning-trial-b4.mjs', 'vendor/gamefactory/playtest-ledger.mjs', 'vendor/gamefactory/fixed-screen.mjs', 'natural-trial.mjs', 'natural-game.mjs', 'natural-physics.mjs', 'natural-move-resolution.mjs', 'manifest.webmanifest', 'icon.svg'].map(p => new URL(p, self.registration.scope).href);
