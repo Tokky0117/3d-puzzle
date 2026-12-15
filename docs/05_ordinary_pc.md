@@ -100,3 +100,14 @@ node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --schedule priority
 ```
 
 prune の --from は親ジョブIDの下限。次の範囲は出力の next から指定する。--cap は各削除試験で保持する状態数の目安。incomplete は未確定で、同じ親IDから上限を変えて再試行できる。--extra は単独削除の後に比較する組合せの上限。最短手数に上限は設けない。
+
+## 12×12の必須積み木を増やす実験
+
+実験DBの最短確定済みジョブを親として使用する。--from は親ジョブIDの下限。--limit は処理する親の最大数。追加候補を別ジョブとして登録し、workで証明する。実験DBで使っている下界を指定する。
+
+```powershell
+node tools/pc-solver/ordinary-search-pc.mjs strengthen --db $trial --size 12 --from 1 --limit 1 --minDepth 10 --cap 32000 --heuristic support
+node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --heuristic support --schedule priority --memoryNodes 40000 --budget 128 --slices 100
+```
+
+best は親の必須個体を維持して新しい個体を必須にした選択案。追加した他の解や未確定案もキューに残す。親自体が上限で未確定なら同じ親IDから --cap を増やして再試行できる。次の親からは next の値を使う。

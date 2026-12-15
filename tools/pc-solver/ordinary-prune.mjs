@@ -4,7 +4,10 @@ import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {ordinaryBinaryKey} from './ordinary-cache.mjs';
 const game=createNaturalGame();
 export function screen(stage,depth,cap=5000,detail=false){
- if(!Number.isSafeInteger(depth)||depth<1||!Number.isSafeInteger(cap)||cap<1)throw Error("invalid screen budget");
+ const discover=depth===null;
+ if(discover)depth=Infinity;
+ else if(!Number.isSafeInteger(depth)||depth<1)throw Error('invalid depth');
+ if(!Number.isSafeInteger(cap)||cap<1)throw Error('invalid screen budget');
  const n=stage.n,l=stage.layers[0],cell=([x,y])=>y*n+x;
  if(l.blocks.some(p=>p.fixed||p.ice)||stage.layers.length!==1)throw Error('ordinary only');
  ordinaryBinaryKey(game.initial(stage));
@@ -34,6 +37,7 @@ export function screen(stage,depth,cap=5000,detail=false){
    const used=detail&&j>=0?may|ids[j]:may;
    const moves=slides+Number(j>=0),required=j<0?must:must|ids[j];
    if(p===hole){
+    if(depth===Infinity)depth=d+1;
     if(d+1<depth)return false;
     if(detail)possible|=used;
     essential=essential===null?required:essential&required;
@@ -70,9 +74,9 @@ export function screen(stage,depth,cap=5000,detail=false){
   }
   if(seen.size>cap)return {status:'incomplete'};
  }
- if(essential===null)return {status:'no-goal-within-depth'};
+ if(essential===null)return {status:discover?'unsolvable':'no-goal-within-depth'};
  const list=mask=>ids.flatMap((bit,i)=>mask&bit?[i]:[]);
- return {status:'solved',essential:list(essential),minSlides,active:list(active),...(detail?{stops:stops.size,possible:list(possible)}:{})};
+ return {status:'solved',...(discover?{shortest:depth}:{}),essential:list(essential),minSlides,active:list(active),...(detail?{stops:stops.size,possible:list(possible)}:{})};
 }
 
 // Preserve original piece IDs across successive deletions. Test the
