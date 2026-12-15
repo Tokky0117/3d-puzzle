@@ -37,14 +37,26 @@ export function createPlaytestLedger(io,allowedIds,{clock=()=>Date.now()}={}){
  function submit(payload){
   if(!visit||rating(id))return false;
   pause();
-  data.records[id].rating={...clone(payload),visit:visit.number,elapsedMs:visit.elapsedMs,blind:visit.blind};
-  record('rating-submitted');return true;
+  return saveRating({...clone(payload),visit:visit.number,elapsedMs:visit.elapsedMs,blind:visit.blind},'rating-submitted');
+ }
+ function revise(changes){
+  if(!visit||!rating(id))return false;
+  const previous=rating(id);
+  return saveRating({...previous,...clone(changes),visit:previous.visit,elapsedMs:previous.elapsedMs,blind:previous.blind},'rating-revised');
+ }
+ function saveRating(next,type){
+  const row=data.records[id],previous=row.rating;
+  row.rating=next;
+  if(record(type))return true;
+  visit.events.pop();
+  row.rating=previous;
+  return false;
  }
  function snapshot(){
   const result=clone(data);
   if(visit)result.records[id].visits[visit.number-1].elapsedMs=elapsed();
   return result;
  }
- return {start,stop,pause,resume,record,submit,rating,snapshot,elapsed,
+ return {start,stop,pause,resume,record,submit,revise,rating,snapshot,elapsed,
   get available(){return io.available;},get current(){return id;}};
 }
