@@ -1,0 +1,33 @@
+import {prune} from './ordinary-prune.mjs';
+import {auditRoute} from './ordinary-route-audit.mjs';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createNaturalGame} from '../layered-test/natural-game.mjs';
+import {ordinaryBinaryKey} from './ordinary-cache.mjs';
+import {ordinaryClassCodec} from './ordinary-class-codec.mjs';
+import {solveCompact} from './ordinary-compact-solver.mjs';
+import {officialWitness} from './ordinary-search-kernel.mjs';
+import assert from 'node:assert/strict';
+const source=JSON.parse(readFileSync(new URL('./joint-trials/route-12.json',import.meta.url),'utf8')).long;
+const game=createNaturalGame(),out=[],shapes=new Set(),layouts=new Set();
+for(const [index,a] of source.entries()){
+ const result=prune(a.stage,a.shortest);
+ assert.equal(result.status,'selected');
+ const {stage,removed,ids,attempts}=result;
+ const key=ordinaryBinaryKey(game.initial(stage));
+ const proof=solveCompact(key,{budget:20000,heuristic:'support'});
+ assert.equal(proof.shortest,a.shortest);
+ const {path}=officialWitness(key,proof.codes);
+ const audit=auditRoute(stage,a.shortest,30000);
+ assert.equal(audit.shortest,a.shortest);
+ assert.equal(audit.activeWithinHorizon,result.active);
+ assert.equal(audit.minSlides,result.minSlides);
+ assert.deepEqual(audit.essential.map(i=>ids[i]),result.essential);
+ assert(a.audit.essential.every(i=>result.essential.includes(i)));
+ assert(audit.minSlides>=a.audit.minSlides&&result.active>=a.audit.activeWithinHorizon);
+ layouts.add(key.slice(3));
+ shapes.add(JSON.stringify(ordinaryClassCodec(key).groups.map(g=>[g.k,g.count])));
+ out.push({index,mode:a.mode,origin:a.origin,removed,ids,stage,path,shortest:a.shortest,audit,attempts});
+ console.log(index,a.shortest,removed.length,a.audit.activeWithinHorizon,result.active,result.essential.length,audit.visited);
+}
+const report={source:'route-12.json',cap:5000,extra:8,layouts:layouts.size,shapes:shapes.size,rows:out};
+if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(report)+'\n',{flag:'wx'});

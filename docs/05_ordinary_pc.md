@@ -89,3 +89,14 @@ node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --schedule priority
 ```
 
 route の --probe は経路作成の展開数（既定640）。候補なしの場合もある。未確定なら同じworkで再開。比較試験の ordinary-route-benchmark.mjs 3000 は一時DBを削除する。第2引数に未使用の出力ファイル名を指定すると集計と10手以上の確定例を保存する。資産蓄積には上記CLIを使う。
+
+## 12×12の積み木削減試験
+
+上記の実験DBで最短証明が済んだ盤面を対象にする。元のジョブは残し、派生候補を登録してworkで再証明する。稼働中の量産DBは使わない。
+
+```powershell
+node tools/pc-solver/ordinary-search-pc.mjs prune --db $trial --size 12 --minDepth 10 --from 1 --limit 2 --cap 5000 --extra 8 --heuristic support
+node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --schedule priority --memoryNodes 40000 --budget 128 --slices 100 --heuristic support
+```
+
+prune の --from は親ジョブIDの下限。次の範囲は出力の next から指定する。--cap は各削除試験で保持する状態数の目安。incomplete は未確定で、同じ親IDから上限を変えて再試行できる。--extra は単独削除の後に比較する組合せの上限。最短手数に上限は設けない。

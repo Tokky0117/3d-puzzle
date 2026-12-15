@@ -5,9 +5,9 @@ import {mergeProven} from './ordinary-search-merge.mjs';
 import {mkdirSync,statfsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 const [command,...args]=process.argv.slice(2),o={};
-const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count','stopped','memoryNodes','variants','burst','schedule','probe']);
+const allowed=new Set(['db','catalogue','size','limit','scanLimit','budget','slices','minFreeMB','heuristic','steps','seed','from','count','stopped','memoryNodes','variants','burst','schedule','probe','cap','extra','minDepth']);
 for(let i=0;i<args.length;i+=2){const k=args[i].slice(2),v=args[i+1];if(!args[i].startsWith('--')||!allowed.has(k)||v===undefined||v.startsWith('--'))throw Error('invalid option '+args[i]);o[k]=v;}
-if(!['route','dense','recover','work','status','export','guide','generate','check','merge'].includes(command)||!o.db)throw Error('usage: ordinary-search-pc.mjs route|dense|recover|work|status|export|guide|generate|check|merge --db SIDECAR [--catalogue V2_DB] [--size 4..12 --limit 100 --budget 512 --slices 100 --minFreeMB 2048]');
+if(!['prune','route','dense','recover','work','status','export','guide','generate','check','merge'].includes(command)||!o.db)throw Error('usage: ordinary-search-pc.mjs prune|route|dense|recover|work|status|export|guide|generate|check|merge --db SIDECAR [--catalogue V2_DB] [--size 4..12 --limit 100 --budget 512 --slices 100 --minFreeMB 2048]');
 const num=(k,d,min,max)=>{const v=Number(o[k]??d);if(!Number.isSafeInteger(v)||v<min||v>max)throw Error('invalid '+k);return v;};
 const path=resolve(o.db),catalogue=o.catalogue?resolve(o.catalogue):null;mkdirSync(dirname(path),{recursive:true});
 if(command==='merge'){
@@ -16,6 +16,26 @@ if(command==='merge'){
 }
 const size=o.size?num('size',4,4,12):null,limit=num('limit',100,1,100000),seed=num('seed',34123,0,0xffffffff),search=openSearch(path,{catalogue,heuristic:o.heuristic??'pdb'});
 try{
+ if(command==='prune'){
+  if(size!==12)throw Error('experimental pruning requires --size 12');
+  const {prune}=await import('./ordinary-prune.mjs');
+  const {stageFromKey}=await import('./ordinary-search-kernel.mjs');
+  const {ordinaryBinaryKey}=await import('./ordinary-cache.mjs');
+  const from=num('from',1,1,Number.MAX_SAFE_INTEGER),minDepth=num('minDepth',10,1,Number.MAX_SAFE_INTEGER);
+  const cap=num('cap',5000,1,100000),extra=num('extra',8,0,144),free=num('minFreeMB',2048,0,1000000);
+  const next=search.db.prepare("SELECT id,root,shortest FROM jobs WHERE id>=? AND status='solved' AND shortest>=? AND hex(substr(root,1,1))='0C' AND coalesce(json_extract(origin,'$.strategy'),'')!='prune' ORDER BY id LIMIT 1");
+  let cursor=from;
+  for(let i=0;i<limit;i++){
+   const row=next.get(cursor,minDepth);if(!row)break;
+   const fs=statfsSync(dirname(path));
+   if(fs.bavail*fs.bsize<free*1048576){console.log(JSON.stringify({paused:'low disk space',next:cursor}));break;}
+   const stage=stageFromKey(Buffer.from(row.root).toString('latin1'));
+   const r=prune(stage,row.shortest,{cap,extra});
+   const added=r.status==='selected'&&search.enqueue(ordinaryBinaryKey(r.stage),{strategy:'prune',parent:row.id,removed:r.removed,cap,extra});
+   cursor=row.id+1;
+   console.log(JSON.stringify({parent:row.id,status:r.status,added,removed:r.removed,incomplete:r.attempts?.filter(a=>a.status==='incomplete').length,next:cursor}));
+  }
+ }
  if(command==='recover')console.log(JSON.stringify({recover:search.recover({limit,scanLimit:num('scanLimit',1000,1,1000000),size})}));
  if(command==='guide')console.log(JSON.stringify({guide:search.guide({size,limit,seed,variants:num('variants',1,1,32),steps:num('steps',2,1,1000)})}));
  if(command==='route'||command==='dense'){
