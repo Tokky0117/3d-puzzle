@@ -1,0 +1,779 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "timed": [
+    {
+      "seed": 34201,
+      "mode": "random",
+      "ms": 5000,
+      "actualMs": 5087,
+      "index": 52,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 29,
+      "solved": 23,
+      "long": 0,
+      "unknown": 0,
+      "qualified": 0,
+      "families": 0,
+      "shapes": 0,
+      "strict": 0,
+      "max": 5,
+      "maxEssential": 0,
+      "added": 0,
+      "qualifiedPaths": []
+    },
+    {
+      "seed": 34201,
+      "mode": "dense",
+      "ms": 5000,
+      "actualMs": 5014,
+      "index": 232,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 51,
+      "solved": 113,
+      "long": 1,
+      "unknown": 0,
+      "qualified": 0,
+      "families": 0,
+      "shapes": 0,
+      "strict": 0,
+      "max": 11,
+      "maxEssential": 0,
+      "added": 0,
+      "qualifiedPaths": []
+    },
+    {
+      "seed": 34201,
+      "mode": "direct",
+      "ms": 5000,
+      "actualMs": 5001,
+      "index": 235,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 1,
+      "screenLimits": 0,
+      "queued": 55,
+      "solved": 114,
+      "long": 2,
+      "unknown": 0,
+      "qualified": 1,
+      "families": 1,
+      "shapes": 1,
+      "strict": 0,
+      "max": 16,
+      "maxEssential": 3,
+      "added": 1,
+      "qualifiedPaths": [
+        {
+          "index": 112,
+          "kind": "added",
+          "shortest": 16,
+          "essential": 3,
+          "span": 6,
+          "distance": 4
+        }
+      ]
+    },
+    {
+      "seed": 34201,
+      "mode": "chain",
+      "ms": 5000,
+      "actualMs": 5001,
+      "index": 182,
+      "tried": 1,
+      "pruned": 1,
+      "variants": 0,
+      "screenLimits": 11,
+      "queued": 43,
+      "solved": 89,
+      "long": 1,
+      "unknown": 0,
+      "qualified": 0,
+      "families": 0,
+      "shapes": 0,
+      "strict": 0,
+      "max": 11,
+      "maxEssential": 0,
+      "added": 0,
+      "qualifiedPaths": []
+    },
+    {
+      "seed": 34202,
+      "mode": "dense",
+      "ms": 5000,
+      "actualMs": 5011,
+      "index": 224,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 54,
+      "solved": 96,
+      "long": 3,
+      "unknown": 0,
+      "qualified": 2,
+      "families": 2,
+      "shapes": 2,
+      "strict": 1,
+      "max": 13,
+      "maxEssential": 6,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 49,
+          "kind": "root",
+          "shortest": 12,
+          "essential": 3,
+          "span": 8,
+          "distance": 3
+        },
+        {
+          "index": 112,
+          "kind": "root",
+          "shortest": 13,
+          "essential": 6,
+          "span": 3,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "seed": 34202,
+      "mode": "direct",
+      "ms": 5000,
+      "actualMs": 5003,
+      "index": 216,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 16,
+      "screenLimits": 0,
+      "queued": 64,
+      "solved": 101,
+      "long": 11,
+      "unknown": 0,
+      "qualified": 9,
+      "families": 3,
+      "shapes": 5,
+      "strict": 4,
+      "max": 18,
+      "maxEssential": 6,
+      "added": 7,
+      "qualifiedPaths": [
+        {
+          "index": 16,
+          "kind": "added",
+          "shortest": 18,
+          "essential": 3,
+          "span": 5,
+          "distance": 2
+        },
+        {
+          "index": 16,
+          "kind": "added",
+          "shortest": 17,
+          "essential": 3,
+          "span": 5,
+          "distance": 2
+        },
+        {
+          "index": 16,
+          "kind": "added",
+          "shortest": 13,
+          "essential": 3,
+          "span": 5,
+          "distance": 2
+        },
+        {
+          "index": 49,
+          "kind": "root",
+          "shortest": 12,
+          "essential": 3,
+          "span": 8,
+          "distance": 3
+        },
+        {
+          "index": 16,
+          "kind": "added",
+          "shortest": 13,
+          "essential": 3,
+          "span": 5,
+          "distance": 2
+        },
+        {
+          "index": 49,
+          "kind": "added",
+          "shortest": 14,
+          "essential": 4,
+          "span": 8,
+          "distance": 3
+        },
+        {
+          "index": 49,
+          "kind": "added",
+          "shortest": 14,
+          "essential": 4,
+          "span": 8,
+          "distance": 3
+        },
+        {
+          "index": 49,
+          "kind": "added",
+          "shortest": 13,
+          "essential": 6,
+          "span": 8,
+          "distance": 3
+        },
+        {
+          "index": 112,
+          "kind": "root",
+          "shortest": 13,
+          "essential": 6,
+          "span": 3,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "seed": 34202,
+      "mode": "chain",
+      "ms": 5000,
+      "actualMs": 5154,
+      "index": 120,
+      "tried": 3,
+      "pruned": 3,
+      "variants": 0,
+      "screenLimits": 64,
+      "queued": 33,
+      "solved": 54,
+      "long": 3,
+      "unknown": 0,
+      "qualified": 2,
+      "families": 2,
+      "shapes": 2,
+      "strict": 1,
+      "max": 13,
+      "maxEssential": 6,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 49,
+          "kind": "root",
+          "shortest": 12,
+          "essential": 3,
+          "span": 8,
+          "distance": 3
+        },
+        {
+          "index": 112,
+          "kind": "root",
+          "shortest": 13,
+          "essential": 6,
+          "span": 3,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "seed": 34202,
+      "mode": "random",
+      "ms": 5000,
+      "actualMs": 5006,
+      "index": 72,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 50,
+      "solved": 22,
+      "long": 0,
+      "unknown": 0,
+      "qualified": 0,
+      "families": 0,
+      "shapes": 0,
+      "strict": 0,
+      "max": 5,
+      "maxEssential": 0,
+      "added": 0,
+      "qualifiedPaths": []
+    },
+    {
+      "seed": 34203,
+      "mode": "direct",
+      "ms": 5000,
+      "actualMs": 5014,
+      "index": 228,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 3,
+      "screenLimits": 0,
+      "queued": 55,
+      "solved": 116,
+      "long": 4,
+      "unknown": 0,
+      "qualified": 4,
+      "families": 1,
+      "shapes": 2,
+      "strict": 2,
+      "max": 15,
+      "maxEssential": 4,
+      "added": 3,
+      "qualifiedPaths": [
+        {
+          "index": 66,
+          "kind": "root",
+          "shortest": 12,
+          "essential": 3,
+          "span": 4,
+          "distance": 2
+        },
+        {
+          "index": 66,
+          "kind": "added",
+          "shortest": 13,
+          "essential": 4,
+          "span": 4,
+          "distance": 2
+        },
+        {
+          "index": 66,
+          "kind": "added",
+          "shortest": 15,
+          "essential": 4,
+          "span": 5,
+          "distance": 2
+        },
+        {
+          "index": 66,
+          "kind": "added",
+          "shortest": 13,
+          "essential": 3,
+          "span": 5,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "seed": 34203,
+      "mode": "chain",
+      "ms": 5000,
+      "actualMs": 5003,
+      "index": 188,
+      "tried": 1,
+      "pruned": 1,
+      "variants": 0,
+      "screenLimits": 22,
+      "queued": 51,
+      "solved": 92,
+      "long": 1,
+      "unknown": 0,
+      "qualified": 1,
+      "families": 1,
+      "shapes": 1,
+      "strict": 0,
+      "max": 12,
+      "maxEssential": 3,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 66,
+          "kind": "root",
+          "shortest": 12,
+          "essential": 3,
+          "span": 4,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "seed": 34203,
+      "mode": "random",
+      "ms": 5000,
+      "actualMs": 5020,
+      "index": 72,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 45,
+      "solved": 27,
+      "long": 0,
+      "unknown": 0,
+      "qualified": 0,
+      "families": 0,
+      "shapes": 0,
+      "strict": 0,
+      "max": 6,
+      "maxEssential": 0,
+      "added": 0,
+      "qualifiedPaths": []
+    },
+    {
+      "seed": 34203,
+      "mode": "dense",
+      "ms": 5000,
+      "actualMs": 5007,
+      "index": 232,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 55,
+      "solved": 117,
+      "long": 1,
+      "unknown": 0,
+      "qualified": 1,
+      "families": 1,
+      "shapes": 1,
+      "strict": 0,
+      "max": 12,
+      "maxEssential": 3,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 66,
+          "kind": "root",
+          "shortest": 12,
+          "essential": 3,
+          "span": 4,
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "seed": 34204,
+      "mode": "chain",
+      "ms": 5000,
+      "actualMs": 5010,
+      "index": 192,
+      "tried": 1,
+      "pruned": 1,
+      "variants": 0,
+      "screenLimits": 26,
+      "queued": 42,
+      "solved": 93,
+      "long": 1,
+      "unknown": 0,
+      "qualified": 1,
+      "families": 1,
+      "shapes": 1,
+      "strict": 1,
+      "max": 24,
+      "maxEssential": 8,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 69,
+          "kind": "root",
+          "shortest": 24,
+          "essential": 8,
+          "span": 4,
+          "distance": 3
+        }
+      ]
+    },
+    {
+      "seed": 34204,
+      "mode": "random",
+      "ms": 5000,
+      "actualMs": 5026,
+      "index": 76,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 55,
+      "solved": 21,
+      "long": 0,
+      "unknown": 0,
+      "qualified": 0,
+      "families": 0,
+      "shapes": 0,
+      "strict": 0,
+      "max": 4,
+      "maxEssential": 0,
+      "added": 0,
+      "qualifiedPaths": []
+    },
+    {
+      "seed": 34204,
+      "mode": "dense",
+      "ms": 5000,
+      "actualMs": 5000,
+      "index": 232,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 0,
+      "screenLimits": 0,
+      "queued": 50,
+      "solved": 115,
+      "long": 2,
+      "unknown": 0,
+      "qualified": 2,
+      "families": 2,
+      "shapes": 2,
+      "strict": 2,
+      "max": 24,
+      "maxEssential": 8,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 69,
+          "kind": "root",
+          "shortest": 24,
+          "essential": 8,
+          "span": 4,
+          "distance": 3
+        },
+        {
+          "index": 47,
+          "kind": "root",
+          "shortest": 14,
+          "essential": 7,
+          "span": 6,
+          "distance": 5
+        }
+      ]
+    },
+    {
+      "seed": 34204,
+      "mode": "direct",
+      "ms": 5000,
+      "actualMs": 5006,
+      "index": 236,
+      "tried": 0,
+      "pruned": 0,
+      "variants": 3,
+      "screenLimits": 0,
+      "queued": 53,
+      "solved": 119,
+      "long": 2,
+      "unknown": 0,
+      "qualified": 2,
+      "families": 2,
+      "shapes": 2,
+      "strict": 2,
+      "max": 24,
+      "maxEssential": 8,
+      "added": 0,
+      "qualifiedPaths": [
+        {
+          "index": 69,
+          "kind": "root",
+          "shortest": 24,
+          "essential": 8,
+          "span": 4,
+          "distance": 3
+        },
+        {
+          "index": 47,
+          "kind": "root",
+          "shortest": 14,
+          "essential": 7,
+          "span": 6,
+          "distance": 5
+        }
+      ]
+    }
+  ],
+  "followup": [
+    {
+      "seed": 34201,
+      "ms": 833,
+      "pruned": 1,
+      "added": 1,
+      "solved": [
+        {
+          "kind": "pruned",
+          "index": 112,
+          "d": 11,
+          "essential": 2
+        },
+        {
+          "kind": "added",
+          "index": 112,
+          "d": 16,
+          "essential": 3
+        }
+      ],
+      "status": {
+        "jobs": [
+          {
+            "status": "solved",
+            "count": 2,
+            "expanded": 7774
+          }
+        ],
+        "witnessUnproved": 0,
+        "nodes": 0,
+        "frontier": 0
+      }
+    },
+    {
+      "seed": 34202,
+      "ms": 4802,
+      "pruned": 3,
+      "added": 19,
+      "solved": [
+        {
+          "kind": "pruned",
+          "index": 16,
+          "d": 12,
+          "essential": 2
+        },
+        {
+          "kind": "pruned",
+          "index": 49,
+          "d": 12,
+          "essential": 3
+        },
+        {
+          "kind": "pruned",
+          "index": 112,
+          "d": 13,
+          "essential": 6
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 13,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 12,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 11,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 11,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 17,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 13,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 18,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 16,
+          "d": 12,
+          "essential": 2
+        }
+      ],
+      "status": {
+        "jobs": [
+          {
+            "status": "queued",
+            "count": 11,
+            "expanded": 12672
+          },
+          {
+            "status": "solved",
+            "count": 11,
+            "expanded": 23659
+          }
+        ],
+        "witnessUnproved": 0,
+        "nodes": 19728,
+        "frontier": 7056
+      }
+    },
+    {
+      "seed": 34203,
+      "ms": 836,
+      "pruned": 1,
+      "added": 3,
+      "solved": [
+        {
+          "kind": "pruned",
+          "index": 66,
+          "d": 12,
+          "essential": 3
+        },
+        {
+          "kind": "added",
+          "index": 66,
+          "d": 15,
+          "essential": 4
+        },
+        {
+          "kind": "added",
+          "index": 66,
+          "d": 13,
+          "essential": 4
+        },
+        {
+          "kind": "added",
+          "index": 66,
+          "d": 13,
+          "essential": 3
+        }
+      ],
+      "status": {
+        "jobs": [
+          {
+            "status": "solved",
+            "count": 4,
+            "expanded": 8270
+          }
+        ],
+        "witnessUnproved": 0,
+        "nodes": 0,
+        "frontier": 0
+      }
+    },
+    {
+      "seed": 34204,
+      "ms": 279,
+      "pruned": 1,
+      "added": 0,
+      "solved": [
+        {
+          "kind": "pruned",
+          "index": 69,
+          "d": 24,
+          "essential": 8
+        }
+      ],
+      "status": {
+        "jobs": [
+          {
+            "status": "solved",
+            "count": 1,
+            "expanded": 2961
+          }
+        ],
+        "witnessUnproved": 0,
+        "nodes": 0,
+        "frontier": 0
+      }
+    }
+  ]
+}

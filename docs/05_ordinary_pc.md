@@ -111,3 +111,16 @@ node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --heuristic support
 ```
 
 best は親の必須個体を維持して新しい個体を必須にした選択案。追加した他の解や未確定案もキューに残す。親自体が上限で未確定なら同じ親IDから --cap を増やして再試行できる。次の親からは next の値を使う。
+
+## 未選抜配置の比較試験
+
+開発用。既存生成を切り替える手順ではない。空き容量に余裕のあるローカルSSD上の未作成ディレクトリ名を使う。各方式ごとにSQLiteを残すため、空き容量と負荷に注意する。
+
+```powershell
+$bench = Join-Path $HOME '3d-puzzle-data/pipeline-12-run1'
+node tools/pc-solver/ordinary-pipeline-benchmark.mjs $bench 5000 34201
+node tools/pc-solver/ordinary-pipeline-check.mjs $bench
+node tools/pc-solver/ordinary-pipeline-followup.mjs $bench
+```
+
+5000 は各方式・各seedの時間予算（ミリ秒）。4方式×4seed。results.json が時間内の集計、followup/results.json は時間外の独立した再試験。未確定探索は各DBで work --heuristic support により再開可能。計測後にDBを更新すると計測時との照合に使えなくなるので、検査を先に行う。
