@@ -76,3 +76,16 @@ node tools/pc-solver/ordinary-search-pc.mjs status --db $trial --heuristic suppo
 ```
 
 同じworkで再開可能。初回は各候補を最大128展開し、以降は4区間中1回を処理回数の少ない候補に配分する。既定の --schedule round と比較するときは別の新規実験DBに同条件で生成する。自動比較は node tools/pc-solver/ordinary-priority-benchmark.mjs で一時DBを使用し、終了時に削除する。
+
+## 12×12 高密度の実験（既存PCでの切替不要）
+
+新規の実験DBに最短17手・14手の候補を登録して再証明する例。dense は穴を無作為選択する。route は経路から穴を選び、証拠解を登録する。生成後のworkで最短性を判定する。
+
+```powershell
+$trial = Join-Path $HOME '3d-puzzle-data/route-trial-12.sqlite'
+node tools/pc-solver/ordinary-search-pc.mjs dense --db $trial --size 12 --seed 34152 --from 2 --count 1 --heuristic support
+node tools/pc-solver/ordinary-search-pc.mjs route --db $trial --size 12 --seed 34152 --from 20 --count 1 --heuristic support
+node tools/pc-solver/ordinary-search-pc.mjs work --db $trial --schedule priority --memoryNodes 40000 --budget 128 --slices 100 --heuristic support
+```
+
+route の --probe は経路作成の展開数（既定640）。候補なしの場合もある。未確定なら同じworkで再開。比較試験の ordinary-route-benchmark.mjs 3000 は一時DBを削除する。第2引数に未使用の出力ファイル名を指定すると集計と10手以上の確定例を保存する。資産蓄積には上記CLIを使う。
