@@ -124,3 +124,13 @@ node tools/pc-solver/ordinary-pipeline-followup.mjs $bench
 ```
 
 5000 は各方式・各seedの時間予算（ミリ秒）。4方式×4seed。results.json が時間内の集計、followup/results.json は時間外の独立した再試験。未確定探索は各DBで work --heuristic support により再開可能。計測後にDBを更新すると計測時との照合に使えなくなるので、検査を先に行う。
+
+## 4×4～12×12のサイズ別測定
+
+通常のPC量産DBとは別に、独立した短時間の初回測定を実行する。測定データを消さずに残す場合は、workspace側の出力パスを指定する。
+
+```powershell
+node tools/pc-solver/ordinary-size-survey.mjs 1200 34301 2 tools/pc-solver/joint-trials/size-survey.json
+```
+
+引数は1サイズ・1seed当たりの時間（ms）、開始seed、seed数。各サイズ別に短時間だけ実行し、未確定をstatusへ残す。これは生成能力や品質の認定ではなく、サイズ別データ蓄積の初回値。
