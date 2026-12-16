@@ -1,0 +1,912 @@
+{
+  "batch": 5,
+  "source": "Chat export, manually transcribed ratings and rated clear paths. Comments summarized; full event log remains in chat.",
+  "rows": [
+    {
+      "id": "ordinary-order-4-1",
+      "fun": 2,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 1,
+      "elapsedMs": 24082,
+      "firstClearMoves": 9,
+      "shortest": 9,
+      "minSlides": 6,
+      "essential": 4,
+      "pieces": 5,
+      "precedencePairs": 3,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        }
+      ],
+      "noteSummary": "球がゴール方向にしか向かわず、積み木も避けるだけ。簡単な問題としては悪くない。"
+    },
+    {
+      "id": "ordinary-order-4-2",
+      "fun": 4,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 3,
+      "elapsedMs": 67812,
+      "firstClearMoves": 13,
+      "shortest": 11,
+      "minSlides": 6,
+      "essential": 3,
+      "pieces": 4,
+      "precedencePairs": 3,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-3",
+      "fun": 2,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 1,
+      "elapsedMs": 18867,
+      "firstClearMoves": 9,
+      "shortest": 9,
+      "minSlides": 7,
+      "essential": 4,
+      "pieces": 5,
+      "precedencePairs": 6,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 3
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        }
+      ],
+      "noteSummary": "簡単な問題としては悪くない。"
+    },
+    {
+      "id": "ordinary-order-4-4",
+      "fun": 2,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 1,
+      "elapsedMs": 26229,
+      "firstClearMoves": 10,
+      "shortest": 10,
+      "minSlides": 6,
+      "essential": 3,
+      "pieces": 4,
+      "precedencePairs": 1,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ],
+      "noteSummary": "一見難しそうだが一直線。"
+    },
+    {
+      "id": "ordinary-order-5-1",
+      "fun": 3,
+      "clearDifficulty": 3,
+      "optimalDifficulty": 3,
+      "elapsedMs": 40617,
+      "firstClearMoves": 11,
+      "shortest": 9,
+      "minSlides": 6,
+      "essential": 3,
+      "pieces": 4,
+      "precedencePairs": 1,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-2",
+      "fun": 2,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 1,
+      "elapsedMs": 63810,
+      "firstClearMoves": 13,
+      "shortest": 13,
+      "minSlides": 7,
+      "essential": 3,
+      "pieces": 5,
+      "precedencePairs": 3,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 3
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-3",
+      "fun": 3,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 2,
+      "elapsedMs": 95752,
+      "firstClearMoves": 11,
+      "shortest": 10,
+      "minSlides": 6,
+      "essential": 3,
+      "pieces": 4,
+      "precedencePairs": 3,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ],
+      "noteSummary": "選択肢は少ないが同じ積み木を逆方向に動かす操作にパズル感がある。"
+    },
+    {
+      "id": "ordinary-order-5-4",
+      "fun": 1,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 1,
+      "elapsedMs": 25744,
+      "firstClearMoves": 13,
+      "shortest": 13,
+      "minSlides": 7,
+      "essential": 3,
+      "pieces": 5,
+      "precedencePairs": 2,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 3
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ],
+      "noteSummary": "操作は面白いが選択肢がほぼない。"
+    },
+    {
+      "id": "ordinary-order-6-1",
+      "fun": 1,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 1,
+      "elapsedMs": 24570,
+      "firstClearMoves": 8,
+      "shortest": 8,
+      "minSlides": 6,
+      "essential": 4,
+      "pieces": 7,
+      "precedencePairs": 2,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 5,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 5,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 5,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ],
+      "noteSummary": "操作は悪くないが2列ほど使っていない。"
+    },
+    {
+      "id": "ordinary-order-6-2",
+      "fun": 3,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 3,
+      "elapsedMs": 81781,
+      "firstClearMoves": 12,
+      "shortest": 10,
+      "minSlides": 6,
+      "essential": 4,
+      "pieces": 7,
+      "precedencePairs": 5,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 5,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 3,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 5,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-3",
+      "fun": 3,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 2,
+      "elapsedMs": 49788,
+      "firstClearMoves": 9,
+      "shortest": 8,
+      "minSlides": 6,
+      "essential": 4,
+      "pieces": 7,
+      "precedencePairs": 6,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 0,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 0
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 3
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-4",
+      "fun": 3,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 2,
+      "elapsedMs": 30059,
+      "firstClearMoves": 11,
+      "shortest": 11,
+      "minSlides": 7,
+      "essential": 4,
+      "pieces": 7,
+      "precedencePairs": 3,
+      "solutionViewedBeforeRating": false,
+      "ratedClearPath": [
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 6,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 2
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 2,
+          "d": 3
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 2
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 4,
+          "d": 1
+        },
+        {
+          "kind": "move",
+          "z": 0,
+          "i": 1,
+          "d": 0
+        },
+        {
+          "kind": "rotate",
+          "z": 0,
+          "d": -1
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    [
+      "ordinary-order-4-1",
+      "ordinary-order-4-3"
+    ],
+    [
+      "ordinary-order-4-4",
+      "ordinary-order-4-2"
+    ],
+    [
+      "ordinary-order-5-1",
+      "ordinary-order-5-3"
+    ],
+    [
+      "ordinary-order-5-4",
+      "ordinary-order-5-2"
+    ],
+    [
+      "ordinary-order-6-1",
+      "ordinary-order-6-3"
+    ],
+    [
+      "ordinary-order-6-4",
+      "ordinary-order-6-2"
+    ]
+  ]
+}
