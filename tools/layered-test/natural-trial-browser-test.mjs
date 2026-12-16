@@ -3,7 +3,9 @@ import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
-import {learningTrialStages,learningTrialReveal} from './learning-trial-b3.mjs';
+import {learningTrialStages as archivedLearningStages,learningTrialReveal as archivedLearningReveal} from './learning-trial-b3.mjs';
+import {learningTrialStages,learningTrialReveal} from './learning-trial-b7.mjs';
+import {createNaturalGame} from './natural-game.mjs';
 import {makeView} from './gamefactory-graphics.mjs';
 import {stages as legacyStages,makeEngine} from './engine.mjs';
 
@@ -22,7 +24,7 @@ const server=createServer((request,response)=>{
   /\.[m]?js$/.test(file.pathname)?'text/javascript':
   file.pathname.endsWith('.webmanifest')?'application/manifest+json':'text/html; charset=utf-8';
  response.setHeader('Content-Type',mime);
- try{let body=readFileSync(file);if(simulateUpdate&&file.pathname.endsWith('/sw.js'))body=body.toString().replace("const VERSION = 'v45'","const VERSION = 'v46'");if(simulateUpdate&&file.pathname.endsWith('/index.html'))body=body.toString().replace('data-pwa-cache="v45"','data-pwa-cache="v46"').replace('試作 34','試作 35');response.end(body);}catch{response.statusCode=404;response.end();}
+ try{let body=readFileSync(file);if(simulateUpdate&&file.pathname.endsWith('/sw.js'))body=body.toString().replace(/(const VERSION = '[^']+)'/,"$1-test'");if(simulateUpdate&&file.pathname.endsWith('/index.html'))body=body.toString().replace(/(data-pwa-cache="[^"]+)"/,'$1-test"').replace(/(試作 \d+)(<\/h1>)/,'$1 更新テスト$2');response.end(body);}catch{response.statusCode=404;response.end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port+'/tools/layered-test/';
@@ -134,13 +136,45 @@ try{
  await page.goto(url);await ready();
  assert.equal(await page.locator('#stage option').count(),learningTrialStages.length);
  assert.match(await page.locator('#targetmoves').textContent(),/最短/);
- const trial=learningTrialStages[0],target=learningTrialReveal[trial.id].shortest;
- assert.equal(await page.locator('#targetmoves').textContent(),'／最短 '+target+'手');
+
+ assert.deepEqual(await page.locator('#stage optgroup').evaluateAll(groups=>groups.map(group=>[group.label,group.children.length])),
+  [['4×4',4],['5×5',4],['6×6',4]]);
+ const current=learningTrialStages[0],shortest=learningTrialReveal[current.id].shortest;
+ assert.equal(await page.locator('#targetmoves').textContent(),'／最短 '+shortest+'手');
+ assert.ok(await page.locator('#showsolution').isHidden());
+ const game=createNaturalGame(),proof=game.solve(game.initial(current),20000);
+ assert.equal(proof.status,'solved');
+ assert.equal(proof.path.length,shortest);
+ state=engine.initialFormal(current);
+ for(const a of proof.path)state=await action(state,a);
+ assert.match(await page.locator('#result').textContent(),/最短達成/);
+ const rate=async fun=>{
+  await page.locator('#trialfeedback').click();
+  await page.locator('#funrating').selectOption(fun);
+  await page.locator('#clearrating').selectOption('3');
+  await page.locator('#optimalrating').selectOption('4');
+  await page.locator('#feedbackform button[type=submit]').click();
+ };
+ await rate('4');
+ await page.reload();await ready();
+ await rate('5');
+ await page.locator('#trialexport').click();
+ const currentExport=JSON.parse(await page.locator('#exporttext').inputValue());
+ assert.deepEqual(currentExport,{
+  version:2,protocol:{shortestVisible:true,solutionVisible:false},batch:7,
+  records:{[current.id]:{
+   firstClear:{moves:shortest,path:proof.path,optimal:true},
+   rating:{fun:5,clearDifficulty:3,optimalDifficulty:4,note:'',ratingSchema:2},
+  }},
+ });
+ await page.locator('#closeexport').click();
  await page.locator('#cataloguetoggle').click();await ready();
  assert.ok(await page.locator('#stage option').count()>learningTrialStages.length);
  assert.ok(await page.locator('#targetmoves').isHidden());
  await page.locator('#cataloguetoggle').click();await ready();
  assert.equal(await page.locator('#stage option').count(),learningTrialStages.length);
+ const trial=archivedLearningStages[0],target=archivedLearningReveal[trial.id].shortest;
+ await page.goto(url+'?stage='+trial.id);await ready();
  await page.locator('#showsolution').click();
  assert.ok(await page.locator('#solutiondialog').isVisible());
  assert.equal(await page.locator('#solutionsteps li').count(),target);
@@ -148,12 +182,14 @@ try{
  assert.match(await page.locator('#solutiontitle').textContent(),new RegExp('最短解：'+target+'手'));
  await page.locator('#solutionclose').click();
  state=engine.initialFormal(trial);
- for(const a of learningTrialReveal[trial.id].path)state=await action(state,a);
+ for(const a of archivedLearningReveal[trial.id].path)state=await action(state,a);
  assert.match(await page.locator('#result').textContent(),/最短達成/);
  await page.locator('#trialfeedback').click();
  assert.ok(await page.locator('#feedbackdetails').isHidden());
- await page.locator('#funrating').selectOption('4');await page.locator('#difficultyrating').selectOption('3');
- await page.locator('#feedbackform button[type=submit]').click();
+
+ await page.locator('#feedbackclose').click();
+ await rate('4');
+ await page.locator('#trialfeedback').click();
  assert.ok(await page.locator('#feedbackdetails').isVisible());
  assert.match(await page.locator('#revealsummary').textContent(),/最短/);
  await page.locator('#feedbackclose').click();
@@ -173,15 +209,16 @@ try{
  await page.waitForFunction(()=>navigator.serviceWorker.controller);
  await page.locator('#reset').click();
  await page.locator('#savepoint').click();
+ const originalHeading=await page.locator('h1').textContent();
  simulateUpdate=true;
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
  await page.locator('#pwa-update').waitFor({state:'visible',timeout:30000});
- assert.match(await page.locator('h1').textContent(),/試作 34/);
+ assert.equal(await page.locator('h1').textContent(),originalHeading);
  await page.locator('#pwa-update').click();await ready();
- assert.match(await page.locator('h1').textContent(),/試作 35/);
+ assert.equal(await page.locator('h1').textContent(),originalHeading+' 更新テスト');
  assert.ok(await page.locator('#restorepoint').isEnabled());
  await context.setOffline(true);await page.reload();await ready();
- assert.match(await page.locator('h1').textContent(),/試作 35/);
+ assert.equal(await page.locator('h1').textContent(),originalHeading+' 更新テスト');
  await context.setOffline(false);
  assert.deepEqual(errors,[]);
  console.log('Existing path: drag, stack wheel, clear, persisted rating, checkpoint restore, reset, offline, legacy and learning catalogue verified ('+(touch?'touch':'mouse')+')');
