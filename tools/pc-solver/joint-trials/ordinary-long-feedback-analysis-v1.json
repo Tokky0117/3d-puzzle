@@ -1,0 +1,38 @@
+{
+  "batch": 6,
+  "stageSource": "priority-18.json",
+  "feedbackSource": "ordinary-long-feedback-v1.json",
+  "coverageDefinition": "Unique cells of ball travel and pre/post slide footprints in initial board coordinates; excludes unmoved block footprints.",
+  "rows": [
+    {
+      "id": "ordinary-long-6-1",
+      "shortest": 18,
+      "firstClearMoves": 23,
+      "rotations": 3,
+      "blocks": 7,
+      "essential": 6,
+      "moved": 7,
+      "ball": 9,
+      "totalCells": 36,
+      "rows": 6,
+      "columns": 6,
+      "ballRows": 6,
+      "ballColumns": 3
+    },
+    {
+      "id": "ordinary-long-6-2",
+      "shortest": 18,
+      "firstClearMoves": 23,
+      "rotations": 7,
+      "blocks": 8,
+      "essential": 3,
+      "moved": 5,
+      "ball": 9,
+      "totalCells": 25,
+      "rows": 6,
+      "columns": 6,
+      "ballRows": 6,
+      "ballColumns": 3
+    }
+  ]
+}
