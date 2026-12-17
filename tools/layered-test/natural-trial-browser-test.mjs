@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
 import {learningTrialStages as archivedLearningStages,learningTrialReveal as archivedLearningReveal} from './learning-trial-b3.mjs';
-import {learningTrialStages,learningTrialReveal} from './learning-trial-b8.mjs';
+import {learningTrialStages,learningTrialReveal} from './learning-trial-b9.mjs';
 import {createNaturalGame} from './natural-game.mjs';
 import {makeView} from './gamefactory-graphics.mjs';
 import {stages as legacyStages,makeEngine} from './engine.mjs';
@@ -138,7 +138,7 @@ try{
  assert.match(await page.locator('#targetmoves').textContent(),/最短/);
 
  assert.deepEqual(await page.locator('#stage optgroup').evaluateAll(groups=>groups.map(group=>[group.label,group.children.length])),
-  [['4×4',2],['5×5',2],['6×6',2]]);
+  [['4×4',4],['5×5',4],['6×6',4]]);
  const current=learningTrialStages[0],shortest=learningTrialReveal[current.id].shortest;
  assert.equal(await page.locator('#targetmoves').textContent(),'／最短 '+shortest+'手');
  assert.ok(await page.locator('#showsolution').isHidden());
@@ -161,7 +161,7 @@ try{
  await page.locator('#trialexport').click();
  const currentExport=JSON.parse(await page.locator('#exporttext').inputValue());
  assert.deepEqual(currentExport,{
-  version:2,protocol:{shortestVisible:true,solutionVisible:false},batch:8,
+  version:2,protocol:{shortestVisible:true,solutionVisible:false},batch:9,
   records:{[current.id]:{
    firstClear:{moves:shortest,path:proof.path,optimal:true},
    rating:{fun:5,clearDifficulty:3,optimalDifficulty:4,note:'',ratingSchema:2},
