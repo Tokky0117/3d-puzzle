@@ -1,0 +1,615 @@
+{
+  "version": 1,
+  "batch": 8,
+  "stageSource": "ordinary-precedence-trial-v1.json",
+  "feedbackSource": "ordinary-precedence-feedback-v1.json",
+  "definitions": {
+    "fixedOrderPairs": "Pairs A,B for which A first moves before B first moves in every shortest solution, including transitive pairs",
+    "cells": "Unique footprint of ball travel and moved blocks in initial board coordinates",
+    "away": "Actions increasing ball-to-hole Manhattan distance between settled states"
+  },
+  "rows": [
+    {
+      "id": "ordinary-precedence-4-1",
+      "size": 4,
+      "shortest": 9,
+      "firstClearMoves": 9,
+      "firstClearOptimal": true,
+      "fun": 3,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 2,
+      "note": "",
+      "ratingSchema": 2,
+      "requiredBlocks": 4,
+      "fixedOrderPairs": 4,
+      "firstClearMetrics": {
+        "total": 4,
+        "moved": 4,
+        "cells": 16,
+        "ballCells": 4,
+        "rotations": 2,
+        "away": 0
+      },
+      "representativeShortestMetrics": {
+        "total": 4,
+        "moved": 4,
+        "cells": 16,
+        "ballCells": 4,
+        "rotations": 2,
+        "away": 0
+      },
+      "firstClearTrace": {
+        "ballMovingRotations": 2,
+        "ballMovingSlides": 0,
+        "releasePieces": [],
+        "supportingPieces": [],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 1,
+          "reversedIllegal": 2,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 5,
+            "action": "rotate",
+            "travel": 2,
+            "support": "wall"
+          },
+          {
+            "move": 9,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      },
+      "representativeShortestTrace": {
+        "ballMovingRotations": 1,
+        "ballMovingSlides": 1,
+        "releasePieces": [
+          0
+        ],
+        "supportingPieces": [],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 0,
+          "reversedIllegal": 3,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 4,
+            "action": "rotate",
+            "travel": 2,
+            "support": "wall"
+          },
+          {
+            "move": 9,
+            "action": "move",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinary-precedence-4-2",
+      "size": 4,
+      "shortest": 9,
+      "firstClearMoves": 10,
+      "firstClearOptimal": false,
+      "fun": 4,
+      "clearDifficulty": 1,
+      "optimalDifficulty": 2,
+      "note": "",
+      "ratingSchema": 2,
+      "requiredBlocks": 4,
+      "fixedOrderPairs": 6,
+      "firstClearMetrics": {
+        "total": 4,
+        "moved": 4,
+        "cells": 16,
+        "ballCells": 6,
+        "rotations": 4,
+        "away": 1
+      },
+      "representativeShortestMetrics": {
+        "total": 4,
+        "moved": 4,
+        "cells": 16,
+        "ballCells": 4,
+        "rotations": 2,
+        "away": 0
+      },
+      "firstClearTrace": {
+        "ballMovingRotations": 3,
+        "ballMovingSlides": 1,
+        "releasePieces": [
+          2
+        ],
+        "supportingPieces": [
+          2
+        ],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 1,
+          "reversedIllegal": 2,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 3,
+            "action": "rotate",
+            "travel": 1,
+            "support": 2
+          },
+          {
+            "move": 5,
+            "action": "move",
+            "travel": 1,
+            "support": 2
+          },
+          {
+            "move": 7,
+            "action": "rotate",
+            "travel": 2,
+            "support": "wall"
+          },
+          {
+            "move": 10,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      },
+      "representativeShortestTrace": {
+        "ballMovingRotations": 1,
+        "ballMovingSlides": 2,
+        "releasePieces": [
+          0,
+          3
+        ],
+        "supportingPieces": [
+          0
+        ],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 0,
+          "reversedIllegal": 5,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 1,
+            "action": "rotate",
+            "travel": 1,
+            "support": "wall"
+          },
+          {
+            "move": 6,
+            "action": "move",
+            "travel": 1,
+            "support": 0
+          },
+          {
+            "move": 9,
+            "action": "move",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinary-precedence-5-1",
+      "size": 5,
+      "shortest": 12,
+      "firstClearMoves": 12,
+      "firstClearOptimal": true,
+      "fun": 4,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 3,
+      "note": "",
+      "ratingSchema": 2,
+      "requiredBlocks": 5,
+      "fixedOrderPairs": 10,
+      "firstClearMetrics": {
+        "total": 5,
+        "moved": 5,
+        "cells": 25,
+        "ballCells": 6,
+        "rotations": 1,
+        "away": 0
+      },
+      "representativeShortestMetrics": {
+        "total": 5,
+        "moved": 5,
+        "cells": 24,
+        "ballCells": 6,
+        "rotations": 1,
+        "away": 0
+      },
+      "firstClearTrace": {
+        "ballMovingRotations": 1,
+        "ballMovingSlides": 1,
+        "releasePieces": [
+          2
+        ],
+        "supportingPieces": [],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 0,
+          "reversedIllegal": 8,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 6,
+            "action": "move",
+            "travel": 4,
+            "support": "wall"
+          },
+          {
+            "move": 12,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      },
+      "representativeShortestTrace": {
+        "ballMovingRotations": 0,
+        "ballMovingSlides": 2,
+        "releasePieces": [
+          2,
+          4
+        ],
+        "supportingPieces": [],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 0,
+          "reversedIllegal": 8,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 6,
+            "action": "move",
+            "travel": 4,
+            "support": "wall"
+          },
+          {
+            "move": 12,
+            "action": "move",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinary-precedence-5-2",
+      "size": 5,
+      "shortest": 12,
+      "firstClearMoves": 12,
+      "firstClearOptimal": true,
+      "fun": 5,
+      "clearDifficulty": 3,
+      "optimalDifficulty": 4,
+      "note": "",
+      "ratingSchema": 2,
+      "requiredBlocks": 5,
+      "fixedOrderPairs": 6,
+      "firstClearMetrics": {
+        "total": 5,
+        "moved": 5,
+        "cells": 24,
+        "ballCells": 4,
+        "rotations": 1,
+        "away": 0
+      },
+      "representativeShortestMetrics": {
+        "total": 5,
+        "moved": 5,
+        "cells": 24,
+        "ballCells": 4,
+        "rotations": 1,
+        "away": 0
+      },
+      "firstClearTrace": {
+        "ballMovingRotations": 0,
+        "ballMovingSlides": 2,
+        "releasePieces": [
+          1
+        ],
+        "supportingPieces": [
+          1
+        ],
+        "wallStops": 0,
+        "adjacentSlides": {
+          "commute": 1,
+          "reversedIllegal": 5,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 10,
+            "action": "move",
+            "travel": 1,
+            "support": 1
+          },
+          {
+            "move": 12,
+            "action": "move",
+            "travel": 2,
+            "support": null
+          }
+        ]
+      },
+      "representativeShortestTrace": {
+        "ballMovingRotations": 0,
+        "ballMovingSlides": 2,
+        "releasePieces": [
+          1
+        ],
+        "supportingPieces": [
+          1
+        ],
+        "wallStops": 0,
+        "adjacentSlides": {
+          "commute": 2,
+          "reversedIllegal": 6,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 10,
+            "action": "move",
+            "travel": 1,
+            "support": 1
+          },
+          {
+            "move": 12,
+            "action": "move",
+            "travel": 2,
+            "support": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinary-precedence-6-1",
+      "size": 6,
+      "shortest": 15,
+      "firstClearMoves": 15,
+      "firstClearOptimal": true,
+      "fun": 4,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 2,
+      "note": "",
+      "ratingSchema": 2,
+      "requiredBlocks": 6,
+      "fixedOrderPairs": 6,
+      "firstClearMetrics": {
+        "total": 8,
+        "moved": 6,
+        "cells": 28,
+        "ballCells": 9,
+        "rotations": 4,
+        "away": 1
+      },
+      "representativeShortestMetrics": {
+        "total": 8,
+        "moved": 6,
+        "cells": 28,
+        "ballCells": 9,
+        "rotations": 4,
+        "away": 1
+      },
+      "firstClearTrace": {
+        "ballMovingRotations": 3,
+        "ballMovingSlides": 1,
+        "releasePieces": [
+          1
+        ],
+        "supportingPieces": [
+          1,
+          3
+        ],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 2,
+          "reversedIllegal": 6,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 2,
+            "action": "rotate",
+            "travel": 2,
+            "support": 1
+          },
+          {
+            "move": 6,
+            "action": "move",
+            "travel": 1,
+            "support": "wall"
+          },
+          {
+            "move": 14,
+            "action": "rotate",
+            "travel": 4,
+            "support": 3
+          },
+          {
+            "move": 15,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      },
+      "representativeShortestTrace": {
+        "ballMovingRotations": 2,
+        "ballMovingSlides": 2,
+        "releasePieces": [
+          1
+        ],
+        "supportingPieces": [
+          1,
+          3
+        ],
+        "wallStops": 1,
+        "adjacentSlides": {
+          "commute": 2,
+          "reversedIllegal": 4,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 5,
+            "action": "rotate",
+            "travel": 2,
+            "support": 1
+          },
+          {
+            "move": 6,
+            "action": "move",
+            "travel": 1,
+            "support": "wall"
+          },
+          {
+            "move": 14,
+            "action": "move",
+            "travel": 4,
+            "support": 3
+          },
+          {
+            "move": 15,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "ordinary-precedence-6-2",
+      "size": 6,
+      "shortest": 15,
+      "firstClearMoves": 15,
+      "firstClearOptimal": true,
+      "fun": 4,
+      "clearDifficulty": 2,
+      "optimalDifficulty": 2,
+      "note": "",
+      "ratingSchema": 2,
+      "requiredBlocks": 6,
+      "fixedOrderPairs": 10,
+      "firstClearMetrics": {
+        "total": 8,
+        "moved": 6,
+        "cells": 28,
+        "ballCells": 9,
+        "rotations": 4,
+        "away": 1
+      },
+      "representativeShortestMetrics": {
+        "total": 8,
+        "moved": 6,
+        "cells": 28,
+        "ballCells": 9,
+        "rotations": 4,
+        "away": 1
+      },
+      "firstClearTrace": {
+        "ballMovingRotations": 4,
+        "ballMovingSlides": 0,
+        "releasePieces": [],
+        "supportingPieces": [
+          2,
+          4,
+          5
+        ],
+        "wallStops": 0,
+        "adjacentSlides": {
+          "commute": 3,
+          "reversedIllegal": 4,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 3,
+            "action": "rotate",
+            "travel": 2,
+            "support": 5
+          },
+          {
+            "move": 8,
+            "action": "rotate",
+            "travel": 3,
+            "support": 2
+          },
+          {
+            "move": 14,
+            "action": "rotate",
+            "travel": 2,
+            "support": 4
+          },
+          {
+            "move": 15,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      },
+      "representativeShortestTrace": {
+        "ballMovingRotations": 3,
+        "ballMovingSlides": 1,
+        "releasePieces": [
+          6
+        ],
+        "supportingPieces": [
+          2,
+          4,
+          5
+        ],
+        "wallStops": 0,
+        "adjacentSlides": {
+          "commute": 4,
+          "reversedIllegal": 3,
+          "differentState": 0
+        },
+        "ballMoves": [
+          {
+            "move": 3,
+            "action": "rotate",
+            "travel": 2,
+            "support": 5
+          },
+          {
+            "move": 9,
+            "action": "rotate",
+            "travel": 3,
+            "support": 2
+          },
+          {
+            "move": 14,
+            "action": "move",
+            "travel": 2,
+            "support": 4
+          },
+          {
+            "move": 15,
+            "action": "rotate",
+            "travel": 1,
+            "support": null
+          }
+        ]
+      }
+    }
+  ]
+}

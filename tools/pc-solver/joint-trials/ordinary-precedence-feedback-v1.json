@@ -1,0 +1,522 @@
+{
+  "version": 2,
+  "protocol": {
+    "shortestVisible": true,
+    "solutionVisible": false
+  },
+  "records": {
+    "ordinary-precedence-4-1": {
+      "firstClear": {
+        "moves": 9,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 3,
+        "clearDifficulty": 1,
+        "optimalDifficulty": 2,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-precedence-4-2": {
+      "firstClear": {
+        "moves": 10,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 4,
+        "clearDifficulty": 1,
+        "optimalDifficulty": 2,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-precedence-5-1": {
+      "firstClear": {
+        "moves": 12,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 4,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 3,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-precedence-5-2": {
+      "firstClear": {
+        "moves": 12,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 3,
+        "optimalDifficulty": 4,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-precedence-6-1": {
+      "firstClear": {
+        "moves": 15,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 7,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 7,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 4,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 2,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-precedence-6-2": {
+      "firstClear": {
+        "moves": 15,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 7,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 7,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 7,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 4,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 2,
+        "note": "",
+        "ratingSchema": 2
+      }
+    }
+  },
+  "batch": 8
+}
