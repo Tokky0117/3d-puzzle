@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
 import {learningTrialStages as archivedLearningStages,learningTrialReveal as archivedLearningReveal} from './learning-trial-b3.mjs';
-import {learningTrialStages,learningTrialReveal} from './learning-trial-b10.mjs';
+import {learningTrialStages,learningTrialReveal} from './learning-trial-b11.mjs';
 import {createNaturalGame} from './natural-game.mjs';
 import {makeView} from './gamefactory-graphics.mjs';
 import {stages as legacyStages,makeEngine} from './engine.mjs';
@@ -161,7 +161,7 @@ try{
  await page.locator('#trialexport').click();
  const currentExport=JSON.parse(await page.locator('#exporttext').inputValue());
  assert.deepEqual(currentExport,{
-  version:2,protocol:{shortestVisible:true,solutionVisible:false},batch:10,
+  version:2,protocol:{shortestVisible:true,solutionVisible:false},batch:11,
   records:{[current.id]:{
    firstClear:{moves:shortest,path:proof.path,optimal:true},
    rating:{fun:5,clearDifficulty:3,optimalDifficulty:4,note:'',ratingSchema:2},
