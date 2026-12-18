@@ -1,0 +1,1179 @@
+{
+  "version": 2,
+  "protocol": {
+    "shortestVisible": true,
+    "solutionVisible": false
+  },
+  "records": {
+    "ordinary-setup-4-1": {
+      "firstClear": {
+        "moves": 9,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 4,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 2,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-4-2": {
+      "firstClear": {
+        "moves": 9,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 4,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 2,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-4-3": {
+      "firstClear": {
+        "moves": 14,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 3,
+        "optimalDifficulty": 5,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-4-4": {
+      "firstClear": {
+        "moves": 15,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 5,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-5-1": {
+      "firstClear": {
+        "moves": 16,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 5,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-5-2": {
+      "firstClear": {
+        "moves": 15,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 3,
+        "optimalDifficulty": 4,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-5-3": {
+      "firstClear": {
+        "moves": 15,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 3,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 3,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-5-4": {
+      "firstClear": {
+        "moves": 19,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 2
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 3,
+        "optimalDifficulty": 4,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-6-1": {
+      "firstClear": {
+        "moves": 12,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 3,
+        "clearDifficulty": 2,
+        "optimalDifficulty": 3,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-6-2": {
+      "firstClear": {
+        "moves": 11,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 4,
+        "optimalDifficulty": 3,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-6-3": {
+      "firstClear": {
+        "moves": 20,
+        "path": [
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 3
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 6,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 5,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": -1
+          }
+        ],
+        "optimal": false
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 3,
+        "optimalDifficulty": 5,
+        "note": "",
+        "ratingSchema": 2
+      }
+    },
+    "ordinary-setup-6-4": {
+      "firstClear": {
+        "moves": 16,
+        "path": [
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 2
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 4,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 2,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 0
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 1,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 3
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 0,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          },
+          {
+            "kind": "move",
+            "z": 0,
+            "i": 3,
+            "d": 0
+          },
+          {
+            "kind": "rotate",
+            "z": 0,
+            "d": 1
+          }
+        ],
+        "optimal": true
+      },
+      "rating": {
+        "fun": 5,
+        "clearDifficulty": 5,
+        "optimalDifficulty": 5,
+        "note": "",
+        "ratingSchema": 2
+      }
+    }
+  },
+  "batch": 10
+}
