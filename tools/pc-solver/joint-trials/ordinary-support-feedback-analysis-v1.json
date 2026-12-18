@@ -1,0 +1,513 @@
+{
+  "version": 1,
+  "batch": 9,
+  "stageSource": "ordinary-support-trial-v1.json",
+  "feedbackSource": "ordinary-support-feedback-v1.json",
+  "definitions": {
+    "stops": "After a fall, ball stops short of the exit on a block above the floor",
+    "returns": "Slides returning a block to any previous position in the initial board frame",
+    "movedSupports": "Stops on a block moved earlier or in the same action",
+    "away": "Actions increasing the settled ball-to-hole Manhattan distance",
+    "cells": "Unique footprint of ball travel and moved blocks in initial board coordinates"
+  },
+  "pairs": [
+    {
+      "size": 4,
+      "shortest": 9,
+      "funDifference": 0,
+      "rows": [
+        {
+          "id": "ordinary-support-4-1",
+          "comparison": "clearance",
+          "shortest": 9,
+          "firstClearMoves": 9,
+          "firstClearOptimal": true,
+          "fun": 4,
+          "clearDifficulty": 2,
+          "optimalDifficulty": 2,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 0,
+            "max": 1
+          },
+          "firstClearMetrics": {
+            "total": 4,
+            "moved": 3,
+            "cells": 13,
+            "ballCells": 7,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 1,
+            "movedSupports": 0
+          },
+          "representativeShortestMetrics": {
+            "total": 4,
+            "moved": 3,
+            "cells": 13,
+            "ballCells": 7,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          }
+        },
+        {
+          "id": "ordinary-support-4-2",
+          "comparison": "support",
+          "shortest": 9,
+          "firstClearMoves": 12,
+          "firstClearOptimal": false,
+          "fun": 4,
+          "clearDifficulty": 2,
+          "optimalDifficulty": 5,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 1,
+            "max": 1
+          },
+          "firstClearMetrics": {
+            "total": 5,
+            "moved": 4,
+            "cells": 14,
+            "ballCells": 6,
+            "rotations": 1,
+            "away": 0,
+            "returns": 2,
+            "stops": 2,
+            "movedSupports": 0
+          },
+          "representativeShortestMetrics": {
+            "total": 5,
+            "moved": 4,
+            "cells": 14,
+            "ballCells": 6,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 1,
+            "movedSupports": 1
+          }
+        }
+      ]
+    },
+    {
+      "size": 4,
+      "shortest": 13,
+      "funDifference": 2,
+      "rows": [
+        {
+          "id": "ordinary-support-4-3",
+          "comparison": "support",
+          "shortest": 13,
+          "firstClearMoves": 13,
+          "firstClearOptimal": true,
+          "fun": 5,
+          "clearDifficulty": 5,
+          "optimalDifficulty": 4,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 3,
+            "max": 3
+          },
+          "firstClearMetrics": {
+            "total": 5,
+            "moved": 5,
+            "cells": 16,
+            "ballCells": 7,
+            "rotations": 1,
+            "away": 0,
+            "returns": 0,
+            "stops": 3,
+            "movedSupports": 3
+          },
+          "representativeShortestMetrics": {
+            "total": 5,
+            "moved": 5,
+            "cells": 16,
+            "ballCells": 7,
+            "rotations": 1,
+            "away": 0,
+            "returns": 0,
+            "stops": 3,
+            "movedSupports": 3
+          }
+        },
+        {
+          "id": "ordinary-support-4-4",
+          "comparison": "clearance",
+          "shortest": 13,
+          "firstClearMoves": 13,
+          "firstClearOptimal": true,
+          "fun": 3,
+          "clearDifficulty": 2,
+          "optimalDifficulty": 2,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 0,
+            "max": 1
+          },
+          "firstClearMetrics": {
+            "total": 5,
+            "moved": 5,
+            "cells": 16,
+            "ballCells": 4,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          },
+          "representativeShortestMetrics": {
+            "total": 5,
+            "moved": 5,
+            "cells": 16,
+            "ballCells": 4,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          }
+        }
+      ]
+    },
+    {
+      "size": 5,
+      "shortest": 15,
+      "funDifference": 0,
+      "rows": [
+        {
+          "id": "ordinary-support-5-1",
+          "comparison": "support",
+          "shortest": 15,
+          "firstClearMoves": 37,
+          "firstClearOptimal": false,
+          "fun": 5,
+          "clearDifficulty": 3,
+          "optimalDifficulty": 5,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 2,
+            "max": 3
+          },
+          "firstClearMetrics": {
+            "total": 6,
+            "moved": 5,
+            "cells": 21,
+            "ballCells": 7,
+            "rotations": 2,
+            "away": 0,
+            "returns": 17,
+            "stops": 1,
+            "movedSupports": 1
+          },
+          "representativeShortestMetrics": {
+            "total": 6,
+            "moved": 5,
+            "cells": 21,
+            "ballCells": 7,
+            "rotations": 4,
+            "away": 0,
+            "returns": 3,
+            "stops": 2,
+            "movedSupports": 1
+          }
+        },
+        {
+          "id": "ordinary-support-5-2",
+          "comparison": "clearance",
+          "shortest": 15,
+          "firstClearMoves": 19,
+          "firstClearOptimal": false,
+          "fun": 5,
+          "clearDifficulty": 3,
+          "optimalDifficulty": 5,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 0,
+            "max": 1
+          },
+          "firstClearMetrics": {
+            "total": 6,
+            "moved": 5,
+            "cells": 22,
+            "ballCells": 8,
+            "rotations": 7,
+            "away": 1,
+            "returns": 2,
+            "stops": 4,
+            "movedSupports": 4
+          },
+          "representativeShortestMetrics": {
+            "total": 6,
+            "moved": 5,
+            "cells": 22,
+            "ballCells": 8,
+            "rotations": 3,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          }
+        }
+      ]
+    },
+    {
+      "size": 5,
+      "shortest": 12,
+      "funDifference": 1,
+      "rows": [
+        {
+          "id": "ordinary-support-5-3",
+          "comparison": "clearance",
+          "shortest": 12,
+          "firstClearMoves": 12,
+          "firstClearOptimal": true,
+          "fun": 4,
+          "clearDifficulty": 2,
+          "optimalDifficulty": 3,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 0,
+            "max": 3
+          },
+          "firstClearMetrics": {
+            "total": 7,
+            "moved": 5,
+            "cells": 20,
+            "ballCells": 7,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 1,
+            "movedSupports": 1
+          },
+          "representativeShortestMetrics": {
+            "total": 7,
+            "moved": 5,
+            "cells": 20,
+            "ballCells": 7,
+            "rotations": 2,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          }
+        },
+        {
+          "id": "ordinary-support-5-4",
+          "comparison": "support",
+          "shortest": 12,
+          "firstClearMoves": 13,
+          "firstClearOptimal": false,
+          "fun": 5,
+          "clearDifficulty": 3,
+          "optimalDifficulty": 5,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 2,
+            "max": 3
+          },
+          "firstClearMetrics": {
+            "total": 7,
+            "moved": 6,
+            "cells": 21,
+            "ballCells": 6,
+            "rotations": 2,
+            "away": 0,
+            "returns": 1,
+            "stops": 0,
+            "movedSupports": 0
+          },
+          "representativeShortestMetrics": {
+            "total": 7,
+            "moved": 6,
+            "cells": 22,
+            "ballCells": 8,
+            "rotations": 3,
+            "away": 1,
+            "returns": 1,
+            "stops": 2,
+            "movedSupports": 1
+          }
+        }
+      ]
+    },
+    {
+      "size": 6,
+      "shortest": 14,
+      "funDifference": 1,
+      "rows": [
+        {
+          "id": "ordinary-support-6-1",
+          "comparison": "clearance",
+          "shortest": 14,
+          "firstClearMoves": 14,
+          "firstClearOptimal": true,
+          "fun": 4,
+          "clearDifficulty": 3,
+          "optimalDifficulty": 3,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 0,
+            "max": 2
+          },
+          "firstClearMetrics": {
+            "total": 6,
+            "moved": 4,
+            "cells": 26,
+            "ballCells": 11,
+            "rotations": 3,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          },
+          "representativeShortestMetrics": {
+            "total": 6,
+            "moved": 4,
+            "cells": 27,
+            "ballCells": 11,
+            "rotations": 3,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          }
+        },
+        {
+          "id": "ordinary-support-6-2",
+          "comparison": "support",
+          "shortest": 14,
+          "firstClearMoves": 14,
+          "firstClearOptimal": true,
+          "fun": 5,
+          "clearDifficulty": 3,
+          "optimalDifficulty": 3,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 1,
+            "max": 4
+          },
+          "firstClearMetrics": {
+            "total": 6,
+            "moved": 4,
+            "cells": 27,
+            "ballCells": 13,
+            "rotations": 3,
+            "away": 1,
+            "returns": 2,
+            "stops": 2,
+            "movedSupports": 1
+          },
+          "representativeShortestMetrics": {
+            "total": 6,
+            "moved": 4,
+            "cells": 27,
+            "ballCells": 13,
+            "rotations": 3,
+            "away": 1,
+            "returns": 2,
+            "stops": 2,
+            "movedSupports": 1
+          }
+        }
+      ]
+    },
+    {
+      "size": 6,
+      "shortest": 14,
+      "funDifference": 1,
+      "rows": [
+        {
+          "id": "ordinary-support-6-3",
+          "comparison": "support",
+          "shortest": 14,
+          "firstClearMoves": 14,
+          "firstClearOptimal": true,
+          "fun": 5,
+          "clearDifficulty": 4,
+          "optimalDifficulty": 5,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 2,
+            "max": 4
+          },
+          "firstClearMetrics": {
+            "total": 7,
+            "moved": 6,
+            "cells": 31,
+            "ballCells": 7,
+            "rotations": 3,
+            "away": 1,
+            "returns": 0,
+            "stops": 2,
+            "movedSupports": 2
+          },
+          "representativeShortestMetrics": {
+            "total": 7,
+            "moved": 6,
+            "cells": 31,
+            "ballCells": 7,
+            "rotations": 3,
+            "away": 1,
+            "returns": 0,
+            "stops": 2,
+            "movedSupports": 2
+          }
+        },
+        {
+          "id": "ordinary-support-6-4",
+          "comparison": "clearance",
+          "shortest": 14,
+          "firstClearMoves": 14,
+          "firstClearOptimal": true,
+          "fun": 4,
+          "clearDifficulty": 2,
+          "optimalDifficulty": 2,
+          "note": "",
+          "ratingSchema": 2,
+          "shortestStopRange": {
+            "min": 0,
+            "max": 2
+          },
+          "firstClearMetrics": {
+            "total": 6,
+            "moved": 4,
+            "cells": 26,
+            "ballCells": 9,
+            "rotations": 5,
+            "away": 0,
+            "returns": 0,
+            "stops": 1,
+            "movedSupports": 1
+          },
+          "representativeShortestMetrics": {
+            "total": 6,
+            "moved": 5,
+            "cells": 30,
+            "ballCells": 9,
+            "rotations": 3,
+            "away": 0,
+            "returns": 0,
+            "stops": 0,
+            "movedSupports": 0
+          }
+        }
+      ]
+    }
+  ]
+}
