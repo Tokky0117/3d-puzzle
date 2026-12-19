@@ -1,0 +1,3791 @@
+{
+  "version": 3,
+  "method": "For each rotation in each recorded representative shortest path, swap it successively with the adjoining slide in each direction. Keep the same block and initial-board slide direction. The official state after the swapped pair must equal the original state at that point, with each block identity preserved. Stop at a failed swap, another rotation, or the path boundary.",
+  "metrics": "available counts slides until the next rotation or path boundary, passed counts slides the rotation could cross by successful adjacent swaps. The blocked fraction is (available-passed)/available; later slides beyond the first failed swap count as unreachable, not independently failed.",
+  "models": [
+    {
+      "sample": "qualified",
+      "boards": 63,
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.65383,
+      "ranking": 0.70263,
+      "matched": [
+        0,
+        0,
+        0
+      ],
+      "coef": [
+        0.13272,
+        0.17226
+      ],
+      "positiveFolds": [
+        8
+      ]
+    },
+    {
+      "sample": "qualified",
+      "boards": 63,
+      "predictors": [
+        "shortest",
+        "blocked"
+      ],
+      "mae": 0.69363,
+      "ranking": 0.67105,
+      "matched": [
+        12,
+        4,
+        0
+      ],
+      "coef": [
+        0.10019,
+        0.16652,
+        0.25811
+      ],
+      "positiveFolds": [
+        8,
+        7
+      ]
+    },
+    {
+      "sample": "all",
+      "boards": 80,
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.57326,
+      "ranking": 0.73913,
+      "matched": [
+        0,
+        0,
+        0
+      ],
+      "coef": [
+        -0.03688,
+        0.18247
+      ],
+      "positiveFolds": [
+        8
+      ]
+    },
+    {
+      "sample": "all",
+      "boards": 80,
+      "predictors": [
+        "shortest",
+        "blocked"
+      ],
+      "mae": 0.59469,
+      "ranking": 0.7332,
+      "matched": [
+        13,
+        5,
+        0
+      ],
+      "coef": [
+        -0.06463,
+        0.17886,
+        0.17837
+      ],
+      "positiveFolds": [
+        8,
+        7
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": "ordinary-calibration-4-1",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-2",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-3",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 4,
+            "passed": 3,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-4",
+      "shifts": [
+        {
+          "index": 9,
+          "earlier": {
+            "available": 9,
+            "passed": 9,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-5",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-6",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        },
+        {
+          "index": 16,
+          "earlier": {
+            "available": 3,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-1",
+      "shifts": [
+        {
+          "index": 1,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-2",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-3",
+      "shifts": [
+        {
+          "index": 1,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 1,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-5",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 7,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-6",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 10,
+            "passed": 10,
+            "failure": null
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 10,
+            "passed": 10,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-1",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-2",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-3",
+      "shifts": [
+        {
+          "index": 10,
+          "earlier": {
+            "available": 10,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 3,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 6,
+            "passed": 2,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-5",
+      "shifts": [
+        {
+          "index": 6,
+          "earlier": {
+            "available": 6,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-6",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 12,
+            "passed": 6,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 12,
+            "passed": 12,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-1",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-2",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 4,
+            "passed": 3,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-3",
+      "shifts": [
+        {
+          "index": 1,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 5,
+            "passed": 4,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-1",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 3,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-2",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 3,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 4,
+            "passed": 1,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-3",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 4,
+            "passed": 2,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-1",
+      "shifts": [
+        {
+          "index": 1,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-2",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-3",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 3,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-long-6-1",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-long-6-2",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 17,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-1",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-2",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 3,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-3",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 7,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 7,
+            "passed": 6,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-4",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-1",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 3,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 3,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 5,
+            "passed": 2,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-2",
+      "shifts": [
+        {
+          "index": 8,
+          "earlier": {
+            "available": 8,
+            "passed": 4,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-3",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 13,
+            "passed": 7,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 13,
+            "passed": 2,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 15,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-1",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 5,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 5,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-2",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 3,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 2,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 4,
+            "passed": 2,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-3",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 1,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 20,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 22,
+          "earlier": {
+            "available": 20,
+            "passed": 20,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 23,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 7,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 7,
+            "passed": 6,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 14,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 23,
+          "earlier": {
+            "available": 14,
+            "passed": 7,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-4-1",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-4-2",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 1,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-5-1",
+      "shifts": [
+        {
+          "index": 6,
+          "earlier": {
+            "available": 6,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-5-2",
+      "shifts": [
+        {
+          "index": 10,
+          "earlier": {
+            "available": 10,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-6-1",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 7,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-6-2",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 3,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-1",
+      "shifts": [
+        {
+          "index": 7,
+          "earlier": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-2",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-3",
+      "shifts": [
+        {
+          "index": 6,
+          "earlier": {
+            "available": 6,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 6,
+            "passed": 2,
+            "failure": "illegal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-4",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 8,
+            "passed": 8,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-1",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 1,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 7,
+            "passed": 3,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 7,
+            "passed": 3,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-2",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 8,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 8,
+            "passed": 8,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-3",
+      "shifts": [
+        {
+          "index": 7,
+          "earlier": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 8,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 11,
+          "earlier": {
+            "available": 5,
+            "passed": 2,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-1",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 7,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 7,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-2",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 1,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 8,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 8,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 3,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-3",
+      "shifts": [
+        {
+          "index": 11,
+          "earlier": {
+            "available": 11,
+            "passed": 4,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-4",
+      "shifts": [
+        {
+          "index": 11,
+          "earlier": {
+            "available": 11,
+            "passed": 11,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 13,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-1",
+      "shifts": [
+        {
+          "index": 1,
+          "earlier": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-2",
+      "shifts": [
+        {
+          "index": 1,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 2,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-3",
+      "shifts": [
+        {
+          "index": 7,
+          "earlier": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 0,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-4",
+      "shifts": [
+        {
+          "index": 8,
+          "earlier": {
+            "available": 8,
+            "passed": 8,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-1",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 1,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 4,
+            "passed": 1,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 1,
+            "passed": 1,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-2",
+      "shifts": [
+        {
+          "index": 9,
+          "earlier": {
+            "available": 9,
+            "passed": 9,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-3",
+      "shifts": [
+        {
+          "index": 14,
+          "earlier": {
+            "available": 14,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-4",
+      "shifts": [
+        {
+          "index": 13,
+          "earlier": {
+            "available": 13,
+            "passed": 6,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-1",
+      "shifts": [
+        {
+          "index": 9,
+          "earlier": {
+            "available": 9,
+            "passed": 9,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 10,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-2",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-3",
+      "shifts": [
+        {
+          "index": 7,
+          "earlier": {
+            "available": 7,
+            "passed": 7,
+            "failure": null
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 1,
+            "passed": 0,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 2,
+            "passed": 1,
+            "failure": "illegal"
+          }
+        },
+        {
+          "index": 12,
+          "earlier": {
+            "available": 2,
+            "passed": 1,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        },
+        {
+          "index": 15,
+          "earlier": {
+            "available": 2,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-4",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 8,
+            "passed": 8,
+            "failure": null
+          }
+        },
+        {
+          "index": 9,
+          "earlier": {
+            "available": 8,
+            "passed": 8,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        },
+        {
+          "index": 14,
+          "earlier": {
+            "available": 4,
+            "passed": 2,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 15,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-1",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-2",
+      "shifts": [
+        {
+          "index": 3,
+          "earlier": {
+            "available": 3,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 4,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-3",
+      "shifts": [
+        {
+          "index": 2,
+          "earlier": {
+            "available": 2,
+            "passed": 2,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 3,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 3,
+            "passed": 3,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 3,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-4",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 4,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-1",
+      "shifts": []
+    },
+    {
+      "id": "ordinary-short-5-2",
+      "shifts": [
+        {
+          "index": 5,
+          "earlier": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-3",
+      "shifts": [
+        {
+          "index": 6,
+          "earlier": {
+            "available": 6,
+            "passed": 1,
+            "failure": "illegal"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-4",
+      "shifts": [
+        {
+          "index": 6,
+          "earlier": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-1",
+      "shifts": [
+        {
+          "index": 6,
+          "earlier": {
+            "available": 6,
+            "passed": 6,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 7,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-2",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 5,
+            "passed": 5,
+            "failure": null
+          }
+        },
+        {
+          "index": 6,
+          "earlier": {
+            "available": 5,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 1,
+            "passed": 0,
+            "failure": "different-state"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-3",
+      "shifts": [
+        {
+          "index": 0,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 4,
+            "passed": 0,
+            "failure": "different-state"
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-4",
+      "shifts": [
+        {
+          "index": 4,
+          "earlier": {
+            "available": 4,
+            "passed": 4,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        },
+        {
+          "index": 5,
+          "earlier": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          },
+          "later": {
+            "available": 0,
+            "passed": 0,
+            "failure": null
+          }
+        }
+      ]
+    }
+  ]
+}
