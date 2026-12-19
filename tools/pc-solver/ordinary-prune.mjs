@@ -4,12 +4,13 @@ import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {ordinaryBinaryKey} from './ordinary-cache.mjs';
 import {supportBound} from './ordinary-search-kernel.mjs';
 const game=createNaturalGame();
-export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap=cap}={}){
+export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap=cap,levelMetrics=false}={}){
  const discover=depth===null;
  if(discover)depth=Infinity;
  else if(!Number.isSafeInteger(depth)||depth<1)throw Error('invalid depth');
  if(!Number.isSafeInteger(cap)||cap<1)throw Error('invalid screen budget');
  if(distinct&&(discover||!Number.isSafeInteger(maskCap)||maskCap<1))throw Error('distinct audit needs a proven depth and a positive mask budget');
+ if(levelMetrics&&!distinct)throw Error('level metrics require a distinct audit');
  const n=stage.n,l=stage.layers[0],cell=([x,y])=>y*n+x;
  if(l.blocks.some(p=>p.fixed||p.ice)||stage.layers.length!==1)throw Error('ordinary only');
  ordinaryBinaryKey(game.initial(stage));
@@ -23,6 +24,8 @@ export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap
  const queue=[{key:start,d:0,may:0n,must:0n,slides:0}],seen=new Map([[start,queue[0]]]);
  const goals=[];
  if(distinct)queue[0].parents=[];
+ if(levelMetrics)queue[0].costs=[0,0,0,0,0];
+ const goalCosts=[Infinity,Infinity,Infinity,Infinity,Infinity];
  // Rotate absolute cells from the fixed frame into the kernel's +y gravity frame.
  const rotations=distinct?[0,1,2,3].map(dir=>Array.from({length:n*n},(_,p)=>{
   for(let i=dir;i!==2;i=(i+1)%4)p=p%n*n+n-1-Math.floor(p/n);
@@ -46,17 +49,22 @@ export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap
    const anchor=key.charCodeAt(j+2);
    for(const offset of parts[j])occ[anchor+offset]=j;
   }
-  function visit(dir,j,anchor){
+  function visit(dir,j,anchor,slideDir=-1){
    let p=b;
    while(p!==hole&&step[p][dir]>=0&&occ[step[p][dir]]<0)p=step[p][dir];
    if(detail)stops.add(p);
    const used=detail&&j>=0?may|ids[j]:may;
    const moves=slides+Number(j>=0),required=j<0?must:must|ids[j];
+   function updateCosts(costs){
+    for(let i=0;i<4;i++)costs[i]=Math.min(costs[i],node.costs[i]+Number(slideDir===i));
+    costs[4]=Math.min(costs[4],node.costs[4]+Number(p!==b));
+   }
    if(p===hole){
     if(depth===Infinity)depth=d+1;
     if(d+1<depth)return false;
     if(detail)possible|=used;
     essential=essential===null?required:essential&required;
+    if(levelMetrics)updateCosts(goalCosts);
     minSlides=Math.min(minSlides,moves);
     if(distinct)goals.push([node,j<0?0n:ids[j]]);
     return true;
@@ -67,9 +75,11 @@ export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap
    if(!old){
     if(distinct&&d+1+bound(dir,p,next)>depth)return true;
     const child={key:next,d:d+1,may:used,must:required,slides:moves};
+    if(levelMetrics){child.costs=[Infinity,Infinity,Infinity,Infinity,Infinity];updateCosts(child.costs);}
     if(distinct)child.parents=[[node,j<0?0n:ids[j]]];
     seen.set(next,child);queue.push(child);
    }else if(old.d===d+1){
+    if(levelMetrics)updateCosts(old.costs);
     if(detail)old.may|=used;
     if(distinct)old.parents.push([node,j<0?0n:ids[j]]);
     old.must&=required;old.slides=Math.min(old.slides,moves);
@@ -88,7 +98,7 @@ export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap
     for(const o of part)occ[a+o]=-1;
     for(const o of part)occ[next+o]=j;
     active|=ids[j];
-    if(!visit(g,j,next))return {status:'shorter'};
+    if(!visit(g,j,next,dir))return {status:'shorter'};
     for(const o of part)occ[next+o]=-1;
     for(const o of part)occ[a+o]=j;
    }
@@ -100,7 +110,7 @@ export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap
  if(distinct){
   const minDistinct=minimumDistinct(queue,goals,maskCap),visited=seen.size;
   if(minDistinct===null)return {status:'incomplete',reason:'mask-limit',visited};
-  return {status:'solved',minDistinct,visited};
+  return {status:'solved',minDistinct,visited,...(levelMetrics?{minDirectionalMoves:Math.min(...goalCosts.slice(0,4)),minBallMovingMoves:goalCosts[4]}:{})};
  }
  return {status:'solved',...(discover?{shortest:depth}:{}),essential:list(essential),minSlides,active:list(active),...(detail?{stops:stops.size,possible:list(possible)}:{})};
 }
