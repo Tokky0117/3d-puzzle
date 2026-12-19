@@ -74,6 +74,7 @@ node "$pipeline/02-search/run.mjs" --dir $data --catalogue $legacy --slices 1000
 
 - `--budget` は1区間の展開数、`--slices` は1回の起動で処理する区間数。手数上限を設けず、次回は同じDBの探索途中から再開する。`--memoryNodes` を超える探索は既存のディスク探索で継続する。
 - 最短が列数×2−1以上、全最短解での最少使用積み木数が全積み木の半数以上なら `passed`。7×7以上はこの条件を比較用に適用する。結果は `below-moves`、`below-usage`、`passed`、`audit-pending` に分かれる。探索途中の `queued` と証明済みの `unsolvable` も区別する。
+- 最短が確定済みで最低手数に届かない盤面は、サイズごとに一括して手数不足と記録する。積み木使用率・Lv指標の監査枠（`--limit`）は、最低手数を満たす盤面に使う。5×5・6×6を優先する。一括判定件数は `audit.belowMovesBatched`、個別監査件数は `audit.audited` に出る。`--limit 0` ではどちらの判定も行わない。
 - 算出に必要な全最短解の監査が上限で止まれば `audit-pending`。状態数・比較用マスク数の上限 `--auditCap` を前回より増やして再監査する。監査自体は対象盤面の初期位置から行う。`--slices 0` は監査だけ、`--limit 0` は探索だけを実行する。
 - 確定した最短操作列を表示するには `02-search/run.mjs --dir DIR --show BOARD_ID` を使う。`BOARD_ID` は出力NDJSONの `id`。
 - 表示Lvは `ceil(最短手数 + 最少方向の移動回数 + 0.5 × 球が移動する手数 − 7)`。2つの最小値は全最短解で別々に求める。Lv出力は開発用で、手数・指標も含む。アプリへ載せる際は表示Lvと盤面を取り出す。

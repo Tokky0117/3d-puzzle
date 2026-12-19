@@ -78,10 +78,40 @@ runProgress(log=>{
     return {...basic,...result,status:result.minDistinct<minimumUsed?'below-usage':'passed'};
   }
 
+  function rejectShortProofs(){
+    db.function('ordinary_piece_count',root=>BigInt(root[3]));
+    const reject=db.prepare(`
+      INSERT OR IGNORE INTO pipeline_audit (root,status,result,cap)
+      SELECT p.root,'below-moves',json_object(
+        'shortest',p.shortest,'pieces',ordinary_piece_count(p.root),
+        'minimumMoves',?,'minimumUsed',(ordinary_piece_count(p.root)+1)/2,
+        'status','below-moves'),0
+      FROM pipeline_proofs p
+      WHERE p.root>=? AND p.root<? AND p.shortest<?
+        AND NOT EXISTS (SELECT 1 FROM pipeline_audit a WHERE a.root=p.root)
+    `);
+    let rejected=0;
+    for(let size=4;size<=12;size++){
+      log.context(`${size}×${size} の手数不足を一括判定中`);
+      const minimumMoves=2*size-1;
+      const result=reject.run(minimumMoves,Buffer.from([size]),Buffer.from([size+1]),minimumMoves);
+      const count=Number(result.changes);
+      if(count)log.step(`${size}×${size} の手数不足 ${count} 盤面`);
+      rejected+=count;
+    }
+    log.step(`手数不足 ${rejected} 盤面を一括判定`);
+    return rejected;
+  }
+
   function auditBatch(){
-    log.step('対象盤面を取得中');
+    const belowMovesBatched=limit?rejectShortProofs():0;
+    log.step('手数条件を満たした盤面を取得中');
+    db.function('ordinary_size',root=>root[0]);
     const pending=db.prepare(`SELECT p.root,p.best,p.shortest FROM pipeline_proofs p LEFT JOIN pipeline_audit a ON a.root=p.root
-      WHERE a.root IS NULL OR (a.status='audit-pending' AND a.cap<?)
+      WHERE (a.root IS NULL OR (a.status='audit-pending' AND a.cap<?))
+        AND p.shortest>=2*ordinary_size(p.root)-1
+      ORDER BY CASE WHEN ordinary_size(p.root) IN (5,6) THEN 0 ELSE 1 END,
+        a.root IS NOT NULL,p.root
       LIMIT ?`).all(auditCap,limit);
     const write=db.prepare(`INSERT INTO pipeline_audit VALUES(?,?,?,?)
       ON CONFLICT(root) DO UPDATE SET status=excluded.status,result=excluded.result,cap=excluded.cap
@@ -94,10 +124,10 @@ runProgress(log=>{
       const done=index+1;
       if(done%10===0||done===pending.length)log.step(`${done} / ${pending.length} 完了`);
     }
-    return pending.length;
+    return {audited:pending.length,belowMovesBatched};
   }
 
-  function summary(audited){
+  function summary(audit){
     log.step('監査結果を集計中');
     const audits=db.prepare('SELECT status,count(*) AS count FROM pipeline_audit GROUP BY status').all();
     log.step('探索ジョブを集計中');
@@ -106,7 +136,7 @@ runProgress(log=>{
     log.step('探索状態数を集計中');
     const nodes=db.prepare('SELECT count(*) AS n FROM nodes').get().n;
     const frontier=db.prepare('SELECT count(*) AS n FROM nodes WHERE closed=0').get().n;
-    return {audit:{audited,audits},status:{jobs,witnessUnproved,nodes,frontier}};
+    return {audit:{...audit,audits},status:{jobs,witnessUnproved,nodes,frontier}};
   }
 
   try{

@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 
 import {createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
 import {createTrialEngine} from '../../layered-test/natural-trial.mjs';
 
 const scratch=mkdtempSync(join(process.cwd(),'ordinary-pipeline-'));
@@ -39,6 +40,23 @@ try{
   assert.equal(pipeline('01-generate/run.mjs','--size','4','--seed','34123','--target','6').at(-1).attempted,0);
   const overlap=pipeline('01-generate/run.mjs','--size','4','--seed','34121','--target','1').at(-1);
   assert(overlap.added>0);
+  const searchOnly=pipeline('02-search/run.mjs','--slices','0','--limit','0','--minFreeMB','0').at(-1);
+  assert.equal(searchOnly.audit.belowMovesBatched,0);
+  assert.equal(searchOnly.audit.audits.length,0);
+  const batch=pipeline('02-search/run.mjs','--slices','0','--limit','1','--auditCap','1','--minFreeMB','0').at(-1);
+  assert(batch.audit.belowMovesBatched>1);
+  assert.equal(batch.audit.audited,1);
+  const rejected=batch.audit.audits.find(row=>row.status==='below-moves');
+  assert.equal(rejected.count,batch.audit.belowMovesBatched);
+  const checkDb=new DatabaseSync(join(dir,'boards.sqlite'),{readOnly:true});
+  try{
+    for(const row of checkDb.prepare("SELECT root,result FROM pipeline_audit WHERE status='below-moves'").iterate()){
+      const result=JSON.parse(row.result);
+      assert.equal(result.pieces,row.root[3]);
+      assert.equal(result.minimumUsed,Math.ceil(result.pieces/2));
+      assert(result.shortest<result.minimumMoves);
+    }
+  }finally{checkDb.close();}
   const partial=pipeline('02-search/run.mjs','--slices','1','--budget','1','--minFreeMB','0','--auditCap','1').at(-1);
   assert(partial.status.frontier>0);
   assert(partial.audit.audits.some(row=>row.status==='audit-pending'));
