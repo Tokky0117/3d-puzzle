@@ -1,0 +1,867 @@
+{
+  "method": "Count distinct slide directions on the original board axes, summing neither repeated slides nor rotations. For each board, audit all shortest solutions in the compact state graph, retaining initial-board orientation and all shortest-prefix direction masks. Report the minimum and maximum possible counts and the recorded shortest solution count. Clear difficulty and validation follow ordinary-clear-difficulty-v1.json.",
+  "models": [
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.65383,
+      "rankAgreement": 0.70263,
+      "coefficients": [
+        0.13272,
+        0.17226
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        8
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "minimum"
+      ],
+      "mae": 0.81167,
+      "rankAgreement": 0.57368,
+      "coefficients": [
+        0.81217,
+        0.38889
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        8
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative"
+      ],
+      "mae": 0.66025,
+      "rankAgreement": 0.69737,
+      "coefficients": [
+        -0.02705,
+        0.16966,
+        0.05202
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        7
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        8
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "minimum"
+      ],
+      "mae": 0.66428,
+      "rankAgreement": 0.69474,
+      "coefficients": [
+        -0.15726,
+        0.16796,
+        0.0934
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        7
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        8
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.56729,
+      "rankAgreement": 0.74118,
+      "coefficients": [
+        -0.04063,
+        0.18274
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        10
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "minimum"
+      ],
+      "mae": 0.78176,
+      "rankAgreement": 0.62353,
+      "coefficients": [
+        0.06323,
+        0.55985
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        10
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "representative"
+      ],
+      "mae": 0.56795,
+      "rankAgreement": 0.73922,
+      "coefficients": [
+        -0.18181,
+        0.17751,
+        0.05683
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        7
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        10
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "minimum"
+      ],
+      "mae": 0.56631,
+      "rankAgreement": 0.75686,
+      "coefficients": [
+        -0.30899,
+        0.1724,
+        0.11043
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        7,
+        1,
+        10
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": "ordinary-calibration-4-1",
+      "representative": 2,
+      "status": "solved",
+      "visited": 42,
+      "minimum": 2,
+      "maximum": 2
+    },
+    {
+      "id": "ordinary-calibration-4-2",
+      "representative": 3,
+      "status": "solved",
+      "visited": 172,
+      "minimum": 3,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-4-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 624,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-4-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 297,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-calibration-4-5",
+      "representative": 4,
+      "status": "solved",
+      "visited": 219,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-4-6",
+      "representative": 4,
+      "status": "solved",
+      "visited": 852,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-5-1",
+      "representative": 2,
+      "status": "solved",
+      "visited": 37,
+      "minimum": 2,
+      "maximum": 2
+    },
+    {
+      "id": "ordinary-calibration-5-2",
+      "representative": 2,
+      "status": "solved",
+      "visited": 85,
+      "minimum": 2,
+      "maximum": 2
+    },
+    {
+      "id": "ordinary-calibration-5-3",
+      "representative": 3,
+      "status": "solved",
+      "visited": 213,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-calibration-5-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 525,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-calibration-5-5",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2437,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-5-6",
+      "representative": 4,
+      "status": "solved",
+      "visited": 389,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-6-1",
+      "representative": 1,
+      "status": "solved",
+      "visited": 760,
+      "minimum": 1,
+      "maximum": 1
+    },
+    {
+      "id": "ordinary-calibration-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 246,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-6-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 962,
+      "minimum": 3,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-6-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 2338,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-calibration-6-5",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2855,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-calibration-6-6",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2311,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-4-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 377,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-4-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 375,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-4-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 53,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-4-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 685,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-order-5-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 734,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-order-5-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 493,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-5-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 366,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-5-4",
+      "representative": 2,
+      "status": "solved",
+      "visited": 341,
+      "minimum": 2,
+      "maximum": 2
+    },
+    {
+      "id": "ordinary-order-6-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 235,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-order-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 900,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-order-6-3",
+      "representative": 3,
+      "status": "solved",
+      "visited": 346,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-order-6-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1090,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-long-6-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1136,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-long-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1084,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-4-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 185,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-coverage-4-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 633,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-4-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 357,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-4-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 89,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-5-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 563,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-coverage-5-2",
+      "representative": 2,
+      "status": "solved",
+      "visited": 2600,
+      "minimum": 2,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-coverage-5-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 6798,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-5-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 4546,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-6-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 3563,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2641,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-6-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 5165,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-coverage-6-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 5678,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-precedence-4-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 446,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-precedence-4-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 91,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-precedence-5-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 504,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-precedence-5-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1049,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-precedence-6-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1081,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-precedence-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1645,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-4-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 605,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-support-4-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 862,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-4-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 378,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-4-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 742,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-5-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1186,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-5-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2368,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-5-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 4226,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-5-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1511,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-6-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 1835,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-support-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1922,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-6-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2077,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-support-6-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 347,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-setup-4-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 157,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-setup-4-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 219,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-4-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 285,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-4-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 503,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-5-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2104,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-5-2",
+      "representative": 3,
+      "status": "solved",
+      "visited": 629,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-setup-5-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2921,
+      "minimum": 3,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-5-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1061,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-6-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 312,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-setup-6-2",
+      "representative": 4,
+      "status": "solved",
+      "visited": 303,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-6-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 1158,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-setup-6-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 2100,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-short-4-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 258,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-4-2",
+      "representative": 3,
+      "status": "solved",
+      "visited": 292,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-4-3",
+      "representative": 4,
+      "status": "solved",
+      "visited": 421,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-short-4-4",
+      "representative": 4,
+      "status": "solved",
+      "visited": 294,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-short-5-1",
+      "representative": 4,
+      "status": "solved",
+      "visited": 37,
+      "minimum": 4,
+      "maximum": 4
+    },
+    {
+      "id": "ordinary-short-5-2",
+      "representative": 2,
+      "status": "solved",
+      "visited": 46,
+      "minimum": 2,
+      "maximum": 2
+    },
+    {
+      "id": "ordinary-short-5-3",
+      "representative": 3,
+      "status": "solved",
+      "visited": 724,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-5-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 681,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-6-1",
+      "representative": 3,
+      "status": "solved",
+      "visited": 771,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-6-2",
+      "representative": 3,
+      "status": "solved",
+      "visited": 626,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-6-3",
+      "representative": 3,
+      "status": "solved",
+      "visited": 451,
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "id": "ordinary-short-6-4",
+      "representative": 3,
+      "status": "solved",
+      "visited": 364,
+      "minimum": 2,
+      "maximum": 3
+    }
+  ]
+}
