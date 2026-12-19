@@ -13,6 +13,14 @@ Node.js 22.13以上で、リポジトリ直下から実行する。対象は4×4
 - `ordinary-pipeline-data/boards.sqlite` に候補、探索途中、証明と判定を保存する。
 - `ordinary-pipeline-data/03-level/stages.ndjson` にLv付き盤面を出力する。
 
+## VS CodeからPythonで実行
+
+VS Codeで `C:\Users\Tokunaka\Documents\3d-puzzle` を開き、Python拡張でリポジトリ直下の `pc_pipeline.py` を「ターミナルで Python ファイルを実行」で起動する。Python 3.10以上と Node.js 22.13以上が必要。メニューの1が盤面生成、2が最短探索・足切り、3がLv算出。Pythonは実行入口となり、各工程は既存のNode.jsコードを呼ぶ。
+
+WindowsでTokunakaアカウントを使う場合の既定の保存先は `C:\Users\Tokunaka\Documents\3d-puzzle\pc-data`。このフォルダの `boards.sqlite` を3工程で共有し、Lv付き盤面は `pc-data/03-level/stages.ndjson` に出力する。
+
+引き継ぎ済みの `boards.sqlite` が別の場所にある場合は、最初にメニューの4を選び、現在使っているファイルを指定する。SQLiteのバックアップ機能で進捗ごとコピーする。保存先に `boards.sqlite` があればコピーを拒否する。すでに既定の保存先にDBがあれば、メニューの1〜3でそのまま続行できる。既存の4×4をもう一度生成する必要はなく、①で次に処理するサイズを選ぶ。
+
 ## Windows PowerShell
 
 ```powershell
