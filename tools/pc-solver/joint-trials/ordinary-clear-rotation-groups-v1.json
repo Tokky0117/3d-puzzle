@@ -1,0 +1,999 @@
+{
+  "method": "Start from the recorded representative shortest solution. Enumerate orders reachable by swapping adjacent rotation and slide only when the official state immediately after those two operations is identical. Preserve slide block identity, slide direction in the initial board frame, and order within rotations and within slides. Count consecutive rotations as one group and take the minimum across reachable orders. R is rotate, M is slide. Use clear-difficulty ratings and the same exclusions, qualification and whole-batch holdout as ordinary-clear-difficulty-v1.json. Ranking gives half credit for a predicted tie.",
+  "models": [
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.65383,
+      "rankAgreement": 0.70263,
+      "coefficients": [
+        0.13272,
+        0.17226
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        3,
+        5
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "minGroups"
+      ],
+      "mae": 0.80093,
+      "rankAgreement": 0.65789,
+      "coefficients": [
+        1.54297,
+        0.43793
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        3,
+        5
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "rawRotations"
+      ],
+      "mae": 0.66439,
+      "rankAgreement": 0.67105,
+      "coefficients": [
+        0.32347,
+        0.18197,
+        -0.10208
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        3,
+        5
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "initialGroups"
+      ],
+      "mae": 0.66381,
+      "rankAgreement": 0.68684,
+      "coefficients": [
+        0.25059,
+        0.18347,
+        -0.12544
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        3,
+        5
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "minGroups"
+      ],
+      "mae": 0.64905,
+      "rankAgreement": 0.72368,
+      "coefficients": [
+        -0.02661,
+        0.16273,
+        0.17374
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        3,
+        5
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.56729,
+      "rankAgreement": 0.74118,
+      "coefficients": [
+        -0.04063,
+        0.18274
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        4,
+        6
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "minGroups"
+      ],
+      "mae": 0.81789,
+      "rankAgreement": 0.67647,
+      "coefficients": [
+        1.0624,
+        0.63591
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        4,
+        6
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "rawRotations"
+      ],
+      "mae": 0.58112,
+      "rankAgreement": 0.72353,
+      "coefficients": [
+        0.03737,
+        0.19106,
+        -0.05938
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        4,
+        6
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "initialGroups"
+      ],
+      "mae": 0.57698,
+      "rankAgreement": 0.72745,
+      "coefficients": [
+        0.02545,
+        0.19158,
+        -0.08701
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        4,
+        6
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "minGroups"
+      ],
+      "mae": 0.56117,
+      "rankAgreement": 0.7549,
+      "coefficients": [
+        -0.14407,
+        0.16922,
+        0.17087
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        8,
+        4,
+        6
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": "ordinary-calibration-4-1",
+      "original": "RMRMR",
+      "best": "MRRRM",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 1,
+      "reachableOrders": 7
+    },
+    {
+      "id": "ordinary-calibration-4-2",
+      "original": "RMMMRMMRR",
+      "best": "RMMMMMRRR",
+      "rawRotations": 4,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 65
+    },
+    {
+      "id": "ordinary-calibration-4-3",
+      "original": "RMRMMRMMMMR",
+      "best": "RMMMRRMMMMR",
+      "rawRotations": 4,
+      "initialGroups": 4,
+      "minGroups": 3,
+      "reachableOrders": 24
+    },
+    {
+      "id": "ordinary-calibration-4-4",
+      "original": "MMMMMMMMMRR",
+      "best": "MMMMMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 52
+    },
+    {
+      "id": "ordinary-calibration-4-5",
+      "original": "MMMMMRMMMMRMMR",
+      "best": "MMMMMMMMMMRRRM",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 1,
+      "reachableOrders": 29
+    },
+    {
+      "id": "ordinary-calibration-4-6",
+      "original": "MMMMRRRMRMMRRMMMR",
+      "best": "MMMMRRRMMMRRRMMMR",
+      "rawRotations": 7,
+      "initialGroups": 4,
+      "minGroups": 3,
+      "reachableOrders": 480
+    },
+    {
+      "id": "ordinary-calibration-5-1",
+      "original": "MRRMRR",
+      "best": "MRRRRM",
+      "rawRotations": 4,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 6
+    },
+    {
+      "id": "ordinary-calibration-5-2",
+      "original": "MMMRR",
+      "best": "MMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 10
+    },
+    {
+      "id": "ordinary-calibration-5-3",
+      "original": "MRRMMMMRRR",
+      "best": "MRRMMMMRRR",
+      "rawRotations": 5,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 13
+    },
+    {
+      "id": "ordinary-calibration-5-4",
+      "original": "RRMMMMMMRR",
+      "best": "RRMMMMMMRR",
+      "rawRotations": 4,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 18
+    },
+    {
+      "id": "ordinary-calibration-5-5",
+      "original": "RMMMMMMMRRMMM",
+      "best": "RMMMMMMMRRMMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 60
+    },
+    {
+      "id": "ordinary-calibration-5-6",
+      "original": "RMMMMMMMMMMRM",
+      "best": "MMMMMMMMMMRRM",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 66
+    },
+    {
+      "id": "ordinary-calibration-6-1",
+      "original": "MMMRRRR",
+      "best": "MMMRRRR",
+      "rawRotations": 4,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 10
+    },
+    {
+      "id": "ordinary-calibration-6-2",
+      "original": "MMMMMR",
+      "best": "MMMMMR",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 1
+    },
+    {
+      "id": "ordinary-calibration-6-3",
+      "original": "MMMMMMMMMMR",
+      "best": "MMMMMMMMMMR",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 1
+    },
+    {
+      "id": "ordinary-calibration-6-4",
+      "original": "RMMRMMMMMMR",
+      "best": "MMRRMMMMMMR",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 18
+    },
+    {
+      "id": "ordinary-calibration-6-5",
+      "original": "MMMMMMRRMMMMMM",
+      "best": "MMMMMMRRMMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 1
+    },
+    {
+      "id": "ordinary-calibration-6-6",
+      "original": "RMMMMMMMMMMMMRR",
+      "best": "MMMMMMRRRMMMMMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 395
+    },
+    {
+      "id": "ordinary-order-4-1",
+      "original": "MMMMRRMMR",
+      "best": "MMMMRRRMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 10
+    },
+    {
+      "id": "ordinary-order-4-2",
+      "original": "RMMMMRRRMMR",
+      "best": "RMMMMRRRMMR",
+      "rawRotations": 5,
+      "initialGroups": 3,
+      "minGroups": 3,
+      "reachableOrders": 40
+    },
+    {
+      "id": "ordinary-order-4-3",
+      "original": "MRMMMMMRM",
+      "best": "MRMMMMMRM",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 4
+    },
+    {
+      "id": "ordinary-order-4-4",
+      "original": "RMRMMMMMRR",
+      "best": "MRRMMMMMRR",
+      "rawRotations": 4,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 72
+    },
+    {
+      "id": "ordinary-order-5-1",
+      "original": "RMMRRMMMM",
+      "best": "MMRRRMMMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 42
+    },
+    {
+      "id": "ordinary-order-5-2",
+      "original": "MMMRRMMMMRRRR",
+      "best": "MMMRRMMMMRRRR",
+      "rawRotations": 6,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 8
+    },
+    {
+      "id": "ordinary-order-5-3",
+      "original": "MMMRMMRRRM",
+      "best": "MMMRMMRRRM",
+      "rawRotations": 4,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 28
+    },
+    {
+      "id": "ordinary-order-5-4",
+      "original": "RMRMMRMMMMRRR",
+      "best": "MRRMMMMMMRRRR",
+      "rawRotations": 6,
+      "initialGroups": 4,
+      "minGroups": 2,
+      "reachableOrders": 36
+    },
+    {
+      "id": "ordinary-order-6-1",
+      "original": "MRRMMMMM",
+      "best": "MRRMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 17
+    },
+    {
+      "id": "ordinary-order-6-2",
+      "original": "MMRMMMMRRR",
+      "best": "MMRMMMMRRR",
+      "rawRotations": 4,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 45
+    },
+    {
+      "id": "ordinary-order-6-3",
+      "original": "MMMMRMMR",
+      "best": "MMMMRMMR",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 5
+    },
+    {
+      "id": "ordinary-order-6-4",
+      "original": "RMMMRMRMMMR",
+      "best": "MMMRRMRRMMM",
+      "rawRotations": 4,
+      "initialGroups": 4,
+      "minGroups": 2,
+      "reachableOrders": 40
+    },
+    {
+      "id": "ordinary-long-6-1",
+      "original": "MMMMMRMMMMMMRRMMMM",
+      "best": "MMMMMRMMMMMMRRMMMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 285
+    },
+    {
+      "id": "ordinary-long-6-2",
+      "original": "MMMMMRRRMMMMRRRMMR",
+      "best": "MMMMMRRRMMMMRRRMMR",
+      "rawRotations": 7,
+      "initialGroups": 3,
+      "minGroups": 3,
+      "reachableOrders": 525
+    },
+    {
+      "id": "ordinary-coverage-4-1",
+      "original": "MMMMRRMMM",
+      "best": "MMMMRRMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 20
+    },
+    {
+      "id": "ordinary-coverage-4-2",
+      "original": "MMRRMMMMM",
+      "best": "MMRRMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 6
+    },
+    {
+      "id": "ordinary-coverage-4-3",
+      "original": "RMMMMMMMRRMR",
+      "best": "RMMMMMMMMRRR",
+      "rawRotations": 4,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 30
+    },
+    {
+      "id": "ordinary-coverage-4-4",
+      "original": "MMMRRMMRRMMM",
+      "best": "MMMMMRRRRMMM",
+      "rawRotations": 4,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 24
+    },
+    {
+      "id": "ordinary-coverage-5-1",
+      "original": "RMRRMMMMMRR",
+      "best": "MRRRMMMMMRR",
+      "rawRotations": 5,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 60
+    },
+    {
+      "id": "ordinary-coverage-5-2",
+      "original": "MMMMMMMMRRR",
+      "best": "MMMMMMMMRRR",
+      "rawRotations": 3,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 5
+    },
+    {
+      "id": "ordinary-coverage-5-3",
+      "original": "MMMRMMMMMMRRMMMM",
+      "best": "MMMRMMMMMMRRMMMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 140
+    },
+    {
+      "id": "ordinary-coverage-5-4",
+      "original": "RMMMMMMMMMMMMMRR",
+      "best": "RMMMMMMMMMMMMMRR",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 40
+    },
+    {
+      "id": "ordinary-coverage-6-1",
+      "original": "MMRMMRMMMMMRRR",
+      "best": "MMMMRRMMMMMRRR",
+      "rawRotations": 5,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 9
+    },
+    {
+      "id": "ordinary-coverage-6-2",
+      "original": "MMRRMMMRRMMMMR",
+      "best": "MMRRMMMMMRRRMM",
+      "rawRotations": 5,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 144
+    },
+    {
+      "id": "ordinary-coverage-6-3",
+      "original": "RRMMMMMMMMMMMMMMMMMMMMRR",
+      "best": "RRMMMMMMMMMMMMMMMMMMMMRR",
+      "rawRotations": 4,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 60
+    },
+    {
+      "id": "ordinary-coverage-6-4",
+      "original": "RMMMMMMMRMMMMMMMMMMMMMMR",
+      "best": "MRRMMMMMMMMMMMMMMMMMMMMR",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 112
+    },
+    {
+      "id": "ordinary-precedence-4-1",
+      "original": "MMMRRMMMM",
+      "best": "MMMRRMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 27
+    },
+    {
+      "id": "ordinary-precedence-4-2",
+      "original": "RRMMMMMMM",
+      "best": "RRMMMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 30
+    },
+    {
+      "id": "ordinary-precedence-5-1",
+      "original": "MMMMMMRMMMMM",
+      "best": "MMMMMMRMMMMM",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 6
+    },
+    {
+      "id": "ordinary-precedence-5-2",
+      "original": "MMMMMMMMMMRM",
+      "best": "MMMMMMMMMMRM",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 1
+    },
+    {
+      "id": "ordinary-precedence-6-1",
+      "original": "RMMMRMRMMMMMMMR",
+      "best": "MMMMRRRMMMMMMMR",
+      "rawRotations": 4,
+      "initialGroups": 4,
+      "minGroups": 2,
+      "reachableOrders": 120
+    },
+    {
+      "id": "ordinary-precedence-6-2",
+      "original": "MMRMMMMMRMRMMMR",
+      "best": "MMRRMMMMMMMMMRR",
+      "rawRotations": 4,
+      "initialGroups": 4,
+      "minGroups": 2,
+      "reachableOrders": 105
+    },
+    {
+      "id": "ordinary-support-4-1",
+      "original": "MMMMMMMRR",
+      "best": "MMMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 21
+    },
+    {
+      "id": "ordinary-support-4-2",
+      "original": "MMRMMMMMR",
+      "best": "MMRMMMMMR",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 3
+    },
+    {
+      "id": "ordinary-support-4-3",
+      "original": "MMMMMMRMMMMMM",
+      "best": "MMMMMMRMMMMMM",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 3
+    },
+    {
+      "id": "ordinary-support-4-4",
+      "original": "MMMRRMMMMMMMM",
+      "best": "MMMRRMMMMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 36
+    },
+    {
+      "id": "ordinary-support-5-1",
+      "original": "RRMMMMMMMRMRMMM",
+      "best": "RRMMMMMMMRMRMMM",
+      "rawRotations": 4,
+      "initialGroups": 3,
+      "minGroups": 3,
+      "reachableOrders": 160
+    },
+    {
+      "id": "ordinary-support-5-2",
+      "original": "MMMMRMMMMMMMMRR",
+      "best": "MMMMRMMMMMMMMRR",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 93
+    },
+    {
+      "id": "ordinary-support-5-3",
+      "original": "MMMMMMMRRMMM",
+      "best": "MMMMMMMRRMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 35
+    },
+    {
+      "id": "ordinary-support-5-4",
+      "original": "RMMMMRMMMMMR",
+      "best": "MMMMRRMMMMMR",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 45
+    },
+    {
+      "id": "ordinary-support-6-1",
+      "original": "RMMMMRMMMMMMMR",
+      "best": "MMMMRRMMMMMMMR",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 30
+    },
+    {
+      "id": "ordinary-support-6-2",
+      "original": "RRMMMMMMMMRMMM",
+      "best": "RRMMMMMMMMRMMM",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 1
+    },
+    {
+      "id": "ordinary-support-6-3",
+      "original": "MMMMMMMMMMMRRR",
+      "best": "MMMMMMMMMMMRRR",
+      "rawRotations": 3,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 15
+    },
+    {
+      "id": "ordinary-support-6-4",
+      "original": "MMMMMMMMMMMRRR",
+      "best": "MMMMMMMMMMMRRR",
+      "rawRotations": 3,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 23
+    },
+    {
+      "id": "ordinary-setup-4-1",
+      "original": "MRRMMMMMM",
+      "best": "MRRMMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 14
+    },
+    {
+      "id": "ordinary-setup-4-2",
+      "original": "MRRMMMMMM",
+      "best": "MRRMMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 7
+    },
+    {
+      "id": "ordinary-setup-4-3",
+      "original": "MMMMMMMRMMRMR",
+      "best": "MMMMMMMRMMMRR",
+      "rawRotations": 3,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 16
+    },
+    {
+      "id": "ordinary-setup-4-4",
+      "original": "MMMMMMMMRRMMM",
+      "best": "MMMMMMMMRRMMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 36
+    },
+    {
+      "id": "ordinary-setup-5-1",
+      "original": "MMMMRMMMMRM",
+      "best": "MMMMRMMMMRM",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 6
+    },
+    {
+      "id": "ordinary-setup-5-2",
+      "original": "MMMMMMMMMRR",
+      "best": "MMMMMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 45
+    },
+    {
+      "id": "ordinary-setup-5-3",
+      "original": "MMMMMMMMMMMMMMR",
+      "best": "MMMMMMMMMMMMMMR",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 2
+    },
+    {
+      "id": "ordinary-setup-5-4",
+      "original": "MMMMMMMMMMMMMRR",
+      "best": "MMMMMMMMMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 7
+    },
+    {
+      "id": "ordinary-setup-6-1",
+      "original": "MMMMMMMMMRR",
+      "best": "MMMMMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 55
+    },
+    {
+      "id": "ordinary-setup-6-2",
+      "original": "MMRMRMMMMMM",
+      "best": "MMRMRMMMMMM",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 21
+    },
+    {
+      "id": "ordinary-setup-6-3",
+      "original": "MMMMMMMRMRMMRMMR",
+      "best": "MMMMMMMRMMRRMMMR",
+      "rawRotations": 4,
+      "initialGroups": 4,
+      "minGroups": 3,
+      "reachableOrders": 64
+    },
+    {
+      "id": "ordinary-setup-6-4",
+      "original": "RMMMMMMMMRMMMMRR",
+      "best": "MMMMMMMMRRMMMMRR",
+      "rawRotations": 4,
+      "initialGroups": 3,
+      "minGroups": 2,
+      "reachableOrders": 225
+    },
+    {
+      "id": "ordinary-short-4-1",
+      "original": "MMMMMRR",
+      "best": "MMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 18
+    },
+    {
+      "id": "ordinary-short-4-2",
+      "original": "MMMRRMM",
+      "best": "MMMRRMM",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 3
+    },
+    {
+      "id": "ordinary-short-4-3",
+      "original": "MMRRMMMR",
+      "best": "MMRRMMMR",
+      "rawRotations": 3,
+      "initialGroups": 2,
+      "minGroups": 2,
+      "reachableOrders": 12
+    },
+    {
+      "id": "ordinary-short-4-4",
+      "original": "MMMMMRRR",
+      "best": "MMMMMRRR",
+      "rawRotations": 3,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 15
+    },
+    {
+      "id": "ordinary-short-5-1",
+      "original": "MMMMMM",
+      "best": "MMMMMM",
+      "rawRotations": 0,
+      "initialGroups": 0,
+      "minGroups": 0,
+      "reachableOrders": 1
+    },
+    {
+      "id": "ordinary-short-5-2",
+      "original": "MMMMMR",
+      "best": "MMMMMR",
+      "rawRotations": 1,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 6
+    },
+    {
+      "id": "ordinary-short-5-3",
+      "original": "MMMMMMRR",
+      "best": "MMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 2
+    },
+    {
+      "id": "ordinary-short-5-4",
+      "original": "MMMMMMRR",
+      "best": "MMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 7
+    },
+    {
+      "id": "ordinary-short-6-1",
+      "original": "MMMMMMRR",
+      "best": "MMMMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 28
+    },
+    {
+      "id": "ordinary-short-6-2",
+      "original": "RMMMMMRM",
+      "best": "MMMMMRRM",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 6
+    },
+    {
+      "id": "ordinary-short-6-3",
+      "original": "RMMMMR",
+      "best": "MMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 2,
+      "minGroups": 1,
+      "reachableOrders": 5
+    },
+    {
+      "id": "ordinary-short-6-4",
+      "original": "MMMMRR",
+      "best": "MMMMRR",
+      "rawRotations": 2,
+      "initialGroups": 1,
+      "minGroups": 1,
+      "reachableOrders": 15
+    }
+  ]
+}
