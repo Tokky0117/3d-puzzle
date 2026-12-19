@@ -1,102 +1,105 @@
 {
   "version": 3,
-  "method": "For each rotation in each recorded representative shortest path, swap it successively with the adjoining slide in each direction. Keep the same block and initial-board slide direction. The official state after the swapped pair must equal the original state at that point, with each block identity preserved. Stop at a failed swap, another rotation, or the path boundary.",
-  "metrics": "available counts slides until the next rotation or path boundary, passed counts slides the rotation could cross by successful adjacent swaps. The blocked fraction is (available-passed)/available; later slides beyond the first failed swap count as unreachable, not independently failed.",
-  "models": [
-    {
-      "sample": "qualified",
-      "boards": 63,
-      "predictors": [
-        "shortest"
-      ],
-      "mae": 0.65383,
-      "ranking": 0.70263,
-      "matched": [
-        0,
-        0,
-        0
-      ],
-      "coef": [
-        0.13272,
-        0.17226
-      ],
-      "positiveFolds": [
-        8
-      ]
-    },
-    {
-      "sample": "qualified",
-      "boards": 63,
-      "predictors": [
-        "shortest",
-        "blocked"
-      ],
-      "mae": 0.69363,
-      "ranking": 0.67105,
-      "matched": [
-        12,
-        4,
-        0
-      ],
-      "coef": [
-        0.10019,
-        0.16652,
-        0.25811
-      ],
-      "positiveFolds": [
-        8,
-        7
-      ]
-    },
-    {
-      "sample": "all",
-      "boards": 80,
-      "predictors": [
-        "shortest"
-      ],
-      "mae": 0.57326,
-      "ranking": 0.73913,
-      "matched": [
-        0,
-        0,
-        0
-      ],
-      "coef": [
-        -0.03688,
-        0.18247
-      ],
-      "positiveFolds": [
-        8
-      ]
-    },
-    {
-      "sample": "all",
-      "boards": 80,
-      "predictors": [
-        "shortest",
-        "blocked"
-      ],
-      "mae": 0.59469,
-      "ranking": 0.7332,
-      "matched": [
-        13,
-        5,
-        0
-      ],
-      "coef": [
-        -0.06463,
-        0.17886,
-        0.17837
-      ],
-      "positiveFolds": [
-        8,
-        7
-      ]
-    }
-  ],
+  "method": "For each rotation in the recorded representative shortest path, swap successively with the adjoining slide in each direction. Preserve block identity and initial-board slide direction. The official state after the swapped pair must equal the original state at that point. Stop at failure, another rotation, or the path boundary.",
+  "countAnalysis": {
+    "definition": "Sum the successful adjacent swaps independently earlier and later for each rotation, counting one per slide crossed. Sum over rotations for the board total.",
+    "models": [
+      {
+        "sample": "qualified",
+        "boards": 63,
+        "predictors": [
+          "shortest"
+        ],
+        "mae": 0.65383,
+        "ranking": 0.70263,
+        "matched": [
+          0,
+          0,
+          0
+        ],
+        "coef": [
+          0.13272,
+          0.17226
+        ],
+        "positiveFolds": [
+          8
+        ]
+      },
+      {
+        "sample": "qualified",
+        "boards": 63,
+        "predictors": [
+          "shortest",
+          "successfulSwaps"
+        ],
+        "mae": 0.66901,
+        "ranking": 0.7,
+        "matched": [
+          5,
+          10,
+          1
+        ],
+        "coef": [
+          0.06021,
+          0.20701,
+          -0.04672
+        ],
+        "positiveFolds": [
+          8,
+          0
+        ]
+      },
+      {
+        "sample": "all",
+        "boards": 81,
+        "predictors": [
+          "shortest"
+        ],
+        "mae": 0.56729,
+        "ranking": 0.74118,
+        "matched": [
+          0,
+          0,
+          0
+        ],
+        "coef": [
+          -0.04063,
+          0.18274
+        ],
+        "positiveFolds": [
+          8
+        ]
+      },
+      {
+        "sample": "all",
+        "boards": 81,
+        "predictors": [
+          "shortest",
+          "successfulSwaps"
+        ],
+        "mae": 0.57324,
+        "ranking": 0.74314,
+        "matched": [
+          6,
+          11,
+          1
+        ],
+        "coef": [
+          -0.10455,
+          0.21156,
+          -0.03862
+        ],
+        "positiveFolds": [
+          8,
+          0
+        ]
+      }
+    ]
+  },
   "boards": [
     {
       "id": "ordinary-calibration-4-1",
+      "successfulSwaps": 3,
       "shifts": [
         {
           "index": 0,
@@ -141,6 +144,7 @@
     },
     {
       "id": "ordinary-calibration-4-2",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 0,
@@ -198,6 +202,7 @@
     },
     {
       "id": "ordinary-calibration-4-3",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 0,
@@ -255,6 +260,7 @@
     },
     {
       "id": "ordinary-calibration-4-4",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 9,
@@ -286,6 +292,7 @@
     },
     {
       "id": "ordinary-calibration-4-5",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 5,
@@ -330,6 +337,7 @@
     },
     {
       "id": "ordinary-calibration-4-6",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 4,
@@ -426,6 +434,7 @@
     },
     {
       "id": "ordinary-calibration-5-1",
+      "successfulSwaps": 2,
       "shifts": [
         {
           "index": 1,
@@ -483,6 +492,7 @@
     },
     {
       "id": "ordinary-calibration-5-2",
+      "successfulSwaps": 3,
       "shifts": [
         {
           "index": 3,
@@ -514,6 +524,7 @@
     },
     {
       "id": "ordinary-calibration-5-3",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 1,
@@ -584,6 +595,7 @@
     },
     {
       "id": "ordinary-calibration-5-4",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 0,
@@ -641,6 +653,7 @@
     },
     {
       "id": "ordinary-calibration-5-5",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 0,
@@ -685,6 +698,7 @@
     },
     {
       "id": "ordinary-calibration-5-6",
+      "successfulSwaps": 20,
       "shifts": [
         {
           "index": 0,
@@ -716,6 +730,7 @@
     },
     {
       "id": "ordinary-calibration-6-1",
+      "successfulSwaps": 3,
       "shifts": [
         {
           "index": 3,
@@ -773,6 +788,7 @@
     },
     {
       "id": "ordinary-calibration-6-2",
+      "successfulSwaps": 0,
       "shifts": [
         {
           "index": 5,
@@ -791,6 +807,7 @@
     },
     {
       "id": "ordinary-calibration-6-3",
+      "successfulSwaps": 0,
       "shifts": [
         {
           "index": 10,
@@ -809,6 +826,7 @@
     },
     {
       "id": "ordinary-calibration-6-4",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 0,
@@ -853,6 +871,7 @@
     },
     {
       "id": "ordinary-calibration-6-5",
+      "successfulSwaps": 0,
       "shifts": [
         {
           "index": 6,
@@ -884,6 +903,7 @@
     },
     {
       "id": "ordinary-calibration-6-6",
+      "successfulSwaps": 18,
       "shifts": [
         {
           "index": 0,
@@ -928,6 +948,7 @@
     },
     {
       "id": "ordinary-order-4-1",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 4,
@@ -972,6 +993,7 @@
     },
     {
       "id": "ordinary-order-4-2",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 0,
@@ -1042,6 +1064,7 @@
     },
     {
       "id": "ordinary-order-4-3",
+      "successfulSwaps": 2,
       "shifts": [
         {
           "index": 1,
@@ -1073,6 +1096,7 @@
     },
     {
       "id": "ordinary-order-4-4",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 0,
@@ -1130,6 +1154,7 @@
     },
     {
       "id": "ordinary-order-5-1",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 0,
@@ -1174,6 +1199,7 @@
     },
     {
       "id": "ordinary-order-5-2",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 3,
@@ -1257,6 +1283,7 @@
     },
     {
       "id": "ordinary-order-5-3",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 3,
@@ -1314,6 +1341,7 @@
     },
     {
       "id": "ordinary-order-5-4",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 0,
@@ -1397,6 +1425,7 @@
     },
     {
       "id": "ordinary-order-6-1",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 1,
@@ -1428,6 +1457,7 @@
     },
     {
       "id": "ordinary-order-6-2",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 2,
@@ -1485,6 +1515,7 @@
     },
     {
       "id": "ordinary-order-6-3",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 4,
@@ -1516,6 +1547,7 @@
     },
     {
       "id": "ordinary-order-6-4",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 0,
@@ -1573,6 +1605,7 @@
     },
     {
       "id": "ordinary-long-6-1",
+      "successfulSwaps": 15,
       "shifts": [
         {
           "index": 5,
@@ -1617,6 +1650,7 @@
     },
     {
       "id": "ordinary-long-6-2",
+      "successfulSwaps": 12,
       "shifts": [
         {
           "index": 5,
@@ -1713,6 +1747,7 @@
     },
     {
       "id": "ordinary-coverage-4-1",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 4,
@@ -1744,6 +1779,7 @@
     },
     {
       "id": "ordinary-coverage-4-2",
+      "successfulSwaps": 2,
       "shifts": [
         {
           "index": 2,
@@ -1775,6 +1811,7 @@
     },
     {
       "id": "ordinary-coverage-4-3",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 0,
@@ -1832,6 +1869,7 @@
     },
     {
       "id": "ordinary-coverage-4-4",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 3,
@@ -1889,6 +1927,7 @@
     },
     {
       "id": "ordinary-coverage-5-1",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 0,
@@ -1959,6 +1998,7 @@
     },
     {
       "id": "ordinary-coverage-5-2",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 8,
@@ -2003,6 +2043,7 @@
     },
     {
       "id": "ordinary-coverage-5-3",
+      "successfulSwaps": 13,
       "shifts": [
         {
           "index": 3,
@@ -2047,6 +2088,7 @@
     },
     {
       "id": "ordinary-coverage-5-4",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 0,
@@ -2091,6 +2133,7 @@
     },
     {
       "id": "ordinary-coverage-6-1",
+      "successfulSwaps": 3,
       "shifts": [
         {
           "index": 2,
@@ -2161,6 +2204,7 @@
     },
     {
       "id": "ordinary-coverage-6-2",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 2,
@@ -2231,6 +2275,7 @@
     },
     {
       "id": "ordinary-coverage-6-3",
+      "successfulSwaps": 20,
       "shifts": [
         {
           "index": 0,
@@ -2288,6 +2333,7 @@
     },
     {
       "id": "ordinary-coverage-6-4",
+      "successfulSwaps": 14,
       "shifts": [
         {
           "index": 0,
@@ -2332,6 +2378,7 @@
     },
     {
       "id": "ordinary-precedence-4-1",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 3,
@@ -2363,6 +2410,7 @@
     },
     {
       "id": "ordinary-precedence-4-2",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 0,
@@ -2394,6 +2442,7 @@
     },
     {
       "id": "ordinary-precedence-5-1",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 6,
@@ -2412,6 +2461,7 @@
     },
     {
       "id": "ordinary-precedence-5-2",
+      "successfulSwaps": 0,
       "shifts": [
         {
           "index": 10,
@@ -2430,6 +2480,7 @@
     },
     {
       "id": "ordinary-precedence-6-1",
+      "successfulSwaps": 14,
       "shifts": [
         {
           "index": 0,
@@ -2487,6 +2538,7 @@
     },
     {
       "id": "ordinary-precedence-6-2",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 2,
@@ -2544,6 +2596,7 @@
     },
     {
       "id": "ordinary-support-4-1",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 7,
@@ -2575,6 +2628,7 @@
     },
     {
       "id": "ordinary-support-4-2",
+      "successfulSwaps": 2,
       "shifts": [
         {
           "index": 2,
@@ -2606,6 +2660,7 @@
     },
     {
       "id": "ordinary-support-4-3",
+      "successfulSwaps": 2,
       "shifts": [
         {
           "index": 6,
@@ -2624,6 +2679,7 @@
     },
     {
       "id": "ordinary-support-4-4",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 3,
@@ -2655,6 +2711,7 @@
     },
     {
       "id": "ordinary-support-5-1",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 0,
@@ -2712,6 +2769,7 @@
     },
     {
       "id": "ordinary-support-5-2",
+      "successfulSwaps": 12,
       "shifts": [
         {
           "index": 4,
@@ -2756,6 +2814,7 @@
     },
     {
       "id": "ordinary-support-5-3",
+      "successfulSwaps": 10,
       "shifts": [
         {
           "index": 7,
@@ -2787,6 +2846,7 @@
     },
     {
       "id": "ordinary-support-5-4",
+      "successfulSwaps": 10,
       "shifts": [
         {
           "index": 0,
@@ -2831,6 +2891,7 @@
     },
     {
       "id": "ordinary-support-6-1",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 0,
@@ -2875,6 +2936,7 @@
     },
     {
       "id": "ordinary-support-6-2",
+      "successfulSwaps": 0,
       "shifts": [
         {
           "index": 0,
@@ -2919,6 +2981,7 @@
     },
     {
       "id": "ordinary-support-6-3",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 11,
@@ -2963,6 +3026,7 @@
     },
     {
       "id": "ordinary-support-6-4",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 11,
@@ -3007,6 +3071,7 @@
     },
     {
       "id": "ordinary-setup-4-1",
+      "successfulSwaps": 7,
       "shifts": [
         {
           "index": 1,
@@ -3038,6 +3103,7 @@
     },
     {
       "id": "ordinary-setup-4-2",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 1,
@@ -3069,6 +3135,7 @@
     },
     {
       "id": "ordinary-setup-4-3",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 7,
@@ -3113,6 +3180,7 @@
     },
     {
       "id": "ordinary-setup-4-4",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 8,
@@ -3144,6 +3212,7 @@
     },
     {
       "id": "ordinary-setup-5-1",
+      "successfulSwaps": 3,
       "shifts": [
         {
           "index": 4,
@@ -3175,6 +3244,7 @@
     },
     {
       "id": "ordinary-setup-5-2",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 9,
@@ -3206,6 +3276,7 @@
     },
     {
       "id": "ordinary-setup-5-3",
+      "successfulSwaps": 1,
       "shifts": [
         {
           "index": 14,
@@ -3224,6 +3295,7 @@
     },
     {
       "id": "ordinary-setup-5-4",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 13,
@@ -3255,6 +3327,7 @@
     },
     {
       "id": "ordinary-setup-6-1",
+      "successfulSwaps": 9,
       "shifts": [
         {
           "index": 9,
@@ -3286,6 +3359,7 @@
     },
     {
       "id": "ordinary-setup-6-2",
+      "successfulSwaps": 8,
       "shifts": [
         {
           "index": 2,
@@ -3317,6 +3391,7 @@
     },
     {
       "id": "ordinary-setup-6-3",
+      "successfulSwaps": 11,
       "shifts": [
         {
           "index": 7,
@@ -3374,6 +3449,7 @@
     },
     {
       "id": "ordinary-setup-6-4",
+      "successfulSwaps": 18,
       "shifts": [
         {
           "index": 0,
@@ -3431,6 +3507,7 @@
     },
     {
       "id": "ordinary-short-4-1",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 5,
@@ -3462,6 +3539,7 @@
     },
     {
       "id": "ordinary-short-4-2",
+      "successfulSwaps": 2,
       "shifts": [
         {
           "index": 3,
@@ -3493,6 +3571,7 @@
     },
     {
       "id": "ordinary-short-4-3",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 2,
@@ -3537,6 +3616,7 @@
     },
     {
       "id": "ordinary-short-4-4",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 5,
@@ -3581,10 +3661,12 @@
     },
     {
       "id": "ordinary-short-5-1",
+      "successfulSwaps": 0,
       "shifts": []
     },
     {
       "id": "ordinary-short-5-2",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 5,
@@ -3603,6 +3685,7 @@
     },
     {
       "id": "ordinary-short-5-3",
+      "successfulSwaps": 1,
       "shifts": [
         {
           "index": 6,
@@ -3634,6 +3717,7 @@
     },
     {
       "id": "ordinary-short-5-4",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 6,
@@ -3665,6 +3749,7 @@
     },
     {
       "id": "ordinary-short-6-1",
+      "successfulSwaps": 6,
       "shifts": [
         {
           "index": 6,
@@ -3696,6 +3781,7 @@
     },
     {
       "id": "ordinary-short-6-2",
+      "successfulSwaps": 5,
       "shifts": [
         {
           "index": 0,
@@ -3727,6 +3813,7 @@
     },
     {
       "id": "ordinary-short-6-3",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 0,
@@ -3758,6 +3845,7 @@
     },
     {
       "id": "ordinary-short-6-4",
+      "successfulSwaps": 4,
       "shifts": [
         {
           "index": 4,
