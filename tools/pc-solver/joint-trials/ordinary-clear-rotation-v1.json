@@ -1,0 +1,5035 @@
+{
+  "version": 1,
+  "baseAnalysis": "ordinary-clear-difficulty-v1.json",
+  "definitions": {
+    "rotation": "R, encoded as 1 in pattern first and last",
+    "blockSlide": "M, encoded as 0",
+    "runs": "Number of contiguous groups of actions of the same type; changes of type = runs minus one",
+    "before": "Occurs as a subsequence, with any number of steps between; necessary means every shortest path satisfies the pattern",
+    "evaluation": "Clear difficulty only; same exclusions and qualification as base analysis. Whole-batch holdout with linear least squares; MAE on predictions clipped to [1,5]. Ranking gives half credit for ties among pairs in the same holdout batch with different observed ratings.",
+    "matchedPairsHighLowTied": "Among pairs of unequal observed clear difficulty in the same batch, size and shortest length, count whether the board with the higher value of the named feature had higher or lower clear difficulty, or the feature values tied.",
+    "audit": "Enumerates all shortest paths in the ordinary compact state graph using the proven depth and admissible supportBound. Summarizes counts and action-type runs by merging all same-depth prefixes for each state. Cap 250000 states per puzzle."
+  },
+  "models": [
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest"
+      ],
+      "n": 81,
+      "counts": {},
+      "mae": 0.567285,
+      "roundedExact": 0.530864,
+      "coef": [
+        -0.04063,
+        0.18274
+      ],
+      "positiveFolds": [
+        8
+      ],
+      "withinBatchRanking": 0.741176,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": null
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "rotations"
+      ],
+      "n": 81,
+      "counts": {
+        "3": 20,
+        "4": 14,
+        "2": 30,
+        "7": 2,
+        "5": 5,
+        "1": 7,
+        "6": 2,
+        "0": 1
+      },
+      "mae": 0.581118,
+      "roundedExact": 0.530864,
+      "coef": [
+        0.03737,
+        0.19106,
+        -0.05938
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.723529,
+      "withinBatchSameSizeAndShortestRanking": 0.472222,
+      "matchedPairsHighLowTied": [
+        4,
+        3,
+        11
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "minimumRotations"
+      ],
+      "n": 81,
+      "counts": {
+        "3": 18,
+        "4": 14,
+        "2": 30,
+        "5": 6,
+        "1": 9,
+        "6": 2,
+        "7": 1,
+        "0": 1
+      },
+      "mae": 0.576051,
+      "roundedExact": 0.54321,
+      "coef": [
+        0.0518,
+        0.19172,
+        -0.06868
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.723529,
+      "withinBatchSameSizeAndShortestRanking": 0.444444,
+      "matchedPairsHighLowTied": [
+        4,
+        2,
+        12
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "maximumRotations"
+      ],
+      "n": 81,
+      "counts": {
+        "3": 18,
+        "4": 15,
+        "2": 29,
+        "7": 2,
+        "5": 8,
+        "1": 6,
+        "6": 2,
+        "0": 1
+      },
+      "mae": 0.577446,
+      "roundedExact": 0.530864,
+      "coef": [
+        0.07652,
+        0.1961,
+        -0.08873
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.741176,
+      "withinBatchSameSizeAndShortestRanking": 0.611111,
+      "matchedPairsHighLowTied": [
+        3,
+        7,
+        8
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "minimumSwitches"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 30,
+        "2": 36,
+        "3": 11,
+        "4": 2,
+        "5": 1,
+        "0": 1
+      },
+      "mae": 0.575231,
+      "roundedExact": 0.481481,
+      "coef": [
+        -0.10347,
+        0.17436,
+        0.0859
+      ],
+      "positiveFolds": [
+        8,
+        7
+      ],
+      "withinBatchRanking": 0.756863,
+      "withinBatchSameSizeAndShortestRanking": 0.666667,
+      "matchedPairsHighLowTied": [
+        10,
+        4,
+        4
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_firstRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 24,
+        "0": 57
+      },
+      "mae": 0.574178,
+      "roundedExact": 0.54321,
+      "coef": [
+        -0.03881,
+        0.18662,
+        -0.1534
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.72549,
+      "withinBatchSameSizeAndShortestRanking": 0.472222,
+      "matchedPairsHighLowTied": [
+        4,
+        3,
+        11
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_lastRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 54,
+        "0": 27
+      },
+      "mae": 0.567138,
+      "roundedExact": 0.506173,
+      "coef": [
+        0.05871,
+        0.18383,
+        -0.16749
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.729412,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        4,
+        4,
+        10
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_switches"
+      ],
+      "n": 81,
+      "counts": {
+        "4": 17,
+        "6": 4,
+        "1": 21,
+        "5": 6,
+        "7": 2,
+        "3": 13,
+        "2": 17,
+        "0": 1
+      },
+      "mae": 0.581182,
+      "roundedExact": 0.506173,
+      "coef": [
+        -0.01115,
+        0.18827,
+        -0.03225
+      ],
+      "positiveFolds": [
+        8,
+        1
+      ],
+      "withinBatchRanking": 0.723529,
+      "withinBatchSameSizeAndShortestRanking": 0.416667,
+      "matchedPairsHighLowTied": [
+        8,
+        5,
+        5
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_rotateBeforeMove"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 60,
+        "0": 21
+      },
+      "mae": 0.573926,
+      "roundedExact": 0.506173,
+      "coef": [
+        -0.01956,
+        0.18483,
+        -0.06012
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.733333,
+      "withinBatchSameSizeAndShortestRanking": 0.444444,
+      "matchedPairsHighLowTied": [
+        5,
+        3,
+        10
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_moveBeforeRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 79,
+        "0": 2
+      },
+      "mae": 0.567557,
+      "roundedExact": 0.530864,
+      "coef": [
+        -0.35318,
+        0.18042,
+        0.34711
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.741176,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_moveRotateMove"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 55,
+        "0": 26
+      },
+      "mae": 0.569985,
+      "roundedExact": 0.518519,
+      "coef": [
+        -0.059,
+        0.18178,
+        0.04297
+      ],
+      "positiveFolds": [
+        8,
+        7
+      ],
+      "withinBatchRanking": 0.741176,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        5,
+        3,
+        10
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "representative_rotateMoveRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 46,
+        "0": 35
+      },
+      "mae": 0.571405,
+      "roundedExact": 0.506173,
+      "coef": [
+        -0.03781,
+        0.1857,
+        -0.06355
+      ],
+      "positiveFolds": [
+        8,
+        2
+      ],
+      "withinBatchRanking": 0.733333,
+      "withinBatchSameSizeAndShortestRanking": 0.444444,
+      "matchedPairsHighLowTied": [
+        7,
+        3,
+        8
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "necessary_firstRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "0": 80,
+        "1": 1
+      },
+      "mae": 0.564934,
+      "roundedExact": 0.530864,
+      "coef": [
+        -0.08801,
+        0.18741,
+        -0.40971
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.741176,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "necessary_lastRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "0": 62,
+        "1": 19
+      },
+      "mae": 0.574144,
+      "roundedExact": 0.493827,
+      "coef": [
+        -0.0088,
+        0.18247,
+        -0.12283
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.715686,
+      "withinBatchSameSizeAndShortestRanking": 0.444444,
+      "matchedPairsHighLowTied": [
+        4,
+        2,
+        12
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "necessary_rotateBeforeMove"
+      ],
+      "n": 81,
+      "counts": {
+        "0": 29,
+        "1": 52
+      },
+      "mae": 0.561494,
+      "roundedExact": 0.493827,
+      "coef": [
+        -0.07696,
+        0.1752,
+        0.18845
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.758824,
+      "withinBatchSameSizeAndShortestRanking": 0.666667,
+      "matchedPairsHighLowTied": [
+        9,
+        3,
+        6
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "necessary_moveBeforeRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "1": 71,
+        "0": 10
+      },
+      "mae": 0.551552,
+      "roundedExact": 0.555556,
+      "coef": [
+        -0.32279,
+        0.17304,
+        0.44614
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.762745,
+      "withinBatchSameSizeAndShortestRanking": 0.555556,
+      "matchedPairsHighLowTied": [
+        2,
+        0,
+        16
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "necessary_moveRotateMove"
+      ],
+      "n": 81,
+      "counts": {
+        "0": 60,
+        "1": 21
+      },
+      "mae": 0.585093,
+      "roundedExact": 0.45679,
+      "coef": [
+        -0.03753,
+        0.17659,
+        0.25456
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.754902,
+      "withinBatchSameSizeAndShortestRanking": 0.555556,
+      "matchedPairsHighLowTied": [
+        4,
+        2,
+        12
+      ]
+    },
+    {
+      "sample": "allUnassisted",
+      "predictors": [
+        "shortest",
+        "necessary_rotateMoveRotate"
+      ],
+      "n": 81,
+      "counts": {
+        "0": 45,
+        "1": 36
+      },
+      "mae": 0.565797,
+      "roundedExact": 0.506173,
+      "coef": [
+        -0.00831,
+        0.17437,
+        0.13879
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.752941,
+      "withinBatchSameSizeAndShortestRanking": 0.638889,
+      "matchedPairsHighLowTied": [
+        8,
+        3,
+        7
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest"
+      ],
+      "n": 63,
+      "counts": {},
+      "mae": 0.653835,
+      "roundedExact": 0.460317,
+      "coef": [
+        0.13272,
+        0.17226
+      ],
+      "positiveFolds": [
+        8
+      ],
+      "withinBatchRanking": 0.702632,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": null
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "rotations"
+      ],
+      "n": 63,
+      "counts": {
+        "4": 11,
+        "2": 21,
+        "3": 19,
+        "7": 1,
+        "5": 5,
+        "6": 2,
+        "1": 4
+      },
+      "mae": 0.664393,
+      "roundedExact": 0.460317,
+      "coef": [
+        0.32347,
+        0.18197,
+        -0.10208
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.671053,
+      "withinBatchSameSizeAndShortestRanking": 0.4375,
+      "matchedPairsHighLowTied": [
+        4,
+        2,
+        10
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "minimumRotations"
+      ],
+      "n": 63,
+      "counts": {
+        "4": 11,
+        "2": 21,
+        "3": 17,
+        "5": 6,
+        "6": 2,
+        "1": 6
+      },
+      "mae": 0.65713,
+      "roundedExact": 0.47619,
+      "coef": [
+        0.34446,
+        0.18234,
+        -0.11407
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.676316,
+      "withinBatchSameSizeAndShortestRanking": 0.40625,
+      "matchedPairsHighLowTied": [
+        4,
+        1,
+        11
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "maximumRotations"
+      ],
+      "n": 63,
+      "counts": {
+        "4": 12,
+        "2": 20,
+        "3": 17,
+        "7": 1,
+        "5": 7,
+        "6": 2,
+        "1": 4
+      },
+      "mae": 0.667169,
+      "roundedExact": 0.460317,
+      "coef": [
+        0.321,
+        0.18295,
+        -0.10202
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.689474,
+      "withinBatchSameSizeAndShortestRanking": 0.59375,
+      "matchedPairsHighLowTied": [
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "minimumSwitches"
+      ],
+      "n": 63,
+      "counts": {
+        "2": 31,
+        "3": 11,
+        "1": 19,
+        "4": 2
+      },
+      "mae": 0.669318,
+      "roundedExact": 0.428571,
+      "coef": [
+        -0.01165,
+        0.16671,
+        0.10958
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.731579,
+      "withinBatchSameSizeAndShortestRanking": 0.71875,
+      "matchedPairsHighLowTied": [
+        10,
+        3,
+        3
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_firstRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 21,
+        "0": 42
+      },
+      "mae": 0.665975,
+      "roundedExact": 0.412698,
+      "coef": [
+        0.11923,
+        0.17921,
+        -0.21445
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.684211,
+      "withinBatchSameSizeAndShortestRanking": 0.46875,
+      "matchedPairsHighLowTied": [
+        4,
+        3,
+        9
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_lastRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 39,
+        "0": 24
+      },
+      "mae": 0.663224,
+      "roundedExact": 0.47619,
+      "coef": [
+        0.18317,
+        0.17739,
+        -0.18275
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.697368,
+      "withinBatchSameSizeAndShortestRanking": 0.46875,
+      "matchedPairsHighLowTied": [
+        4,
+        3,
+        9
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_switches"
+      ],
+      "n": 63,
+      "counts": {
+        "4": 16,
+        "6": 4,
+        "1": 12,
+        "5": 5,
+        "7": 2,
+        "3": 9,
+        "2": 15
+      },
+      "mae": 0.66889,
+      "roundedExact": 0.412698,
+      "coef": [
+        0.22524,
+        0.17882,
+        -0.05553
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.684211,
+      "withinBatchSameSizeAndShortestRanking": 0.375,
+      "matchedPairsHighLowTied": [
+        8,
+        4,
+        4
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_rotateBeforeMove"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 52,
+        "0": 11
+      },
+      "mae": 0.660093,
+      "roundedExact": 0.412698,
+      "coef": [
+        0.27088,
+        0.17476,
+        -0.2045
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.692105,
+      "withinBatchSameSizeAndShortestRanking": 0.4375,
+      "matchedPairsHighLowTied": [
+        5,
+        3,
+        8
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_moveBeforeRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 62,
+        "0": 1
+      },
+      "mae": 0.651745,
+      "roundedExact": 0.460317,
+      "coef": [
+        -0.52065,
+        0.16896,
+        0.70485
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.702632,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_moveRotateMove"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 48,
+        "0": 15
+      },
+      "mae": 0.65763,
+      "roundedExact": 0.460317,
+      "coef": [
+        0.15442,
+        0.17202,
+        -0.02466
+      ],
+      "positiveFolds": [
+        8,
+        3
+      ],
+      "withinBatchRanking": 0.697368,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        5,
+        3,
+        8
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "representative_rotateMoveRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 39,
+        "0": 24
+      },
+      "mae": 0.665773,
+      "roundedExact": 0.412698,
+      "coef": [
+        0.14063,
+        0.17796,
+        -0.12531
+      ],
+      "positiveFolds": [
+        8,
+        1
+      ],
+      "withinBatchRanking": 0.676316,
+      "withinBatchSameSizeAndShortestRanking": 0.375,
+      "matchedPairsHighLowTied": [
+        7,
+        3,
+        6
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "necessary_firstRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "0": 62,
+        "1": 1
+      },
+      "mae": 0.654209,
+      "roundedExact": 0.460317,
+      "coef": [
+        0.06688,
+        0.17809,
+        -0.34099
+      ],
+      "positiveFolds": [
+        8,
+        0
+      ],
+      "withinBatchRanking": 0.702632,
+      "withinBatchSameSizeAndShortestRanking": 0.5,
+      "matchedPairsHighLowTied": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "necessary_lastRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "0": 50,
+        "1": 13
+      },
+      "mae": 0.664097,
+      "roundedExact": 0.412698,
+      "coef": [
+        0.15479,
+        0.17228,
+        -0.10801
+      ],
+      "positiveFolds": [
+        8,
+        1
+      ],
+      "withinBatchRanking": 0.692105,
+      "withinBatchSameSizeAndShortestRanking": 0.4375,
+      "matchedPairsHighLowTied": [
+        4,
+        2,
+        10
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "necessary_rotateBeforeMove"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 46,
+        "0": 17
+      },
+      "mae": 0.657855,
+      "roundedExact": 0.428571,
+      "coef": [
+        0.01431,
+        0.16963,
+        0.20613
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.726316,
+      "withinBatchSameSizeAndShortestRanking": 0.6875,
+      "matchedPairsHighLowTied": [
+        9,
+        3,
+        4
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "necessary_moveBeforeRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 58,
+        "0": 5
+      },
+      "mae": 0.635647,
+      "roundedExact": 0.460317,
+      "coef": [
+        -0.512,
+        0.16772,
+        0.76055
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.742105,
+      "withinBatchSameSizeAndShortestRanking": 0.5625,
+      "matchedPairsHighLowTied": [
+        2,
+        0,
+        14
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "necessary_moveRotateMove"
+      ],
+      "n": 63,
+      "counts": {
+        "0": 45,
+        "1": 18
+      },
+      "mae": 0.681177,
+      "roundedExact": 0.365079,
+      "coef": [
+        0.10545,
+        0.16745,
+        0.30118
+      ],
+      "positiveFolds": [
+        8,
+        8
+      ],
+      "withinBatchRanking": 0.710526,
+      "withinBatchSameSizeAndShortestRanking": 0.59375,
+      "matchedPairsHighLowTied": [
+        4,
+        1,
+        11
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "necessary_rotateMoveRotate"
+      ],
+      "n": 63,
+      "counts": {
+        "1": 33,
+        "0": 30
+      },
+      "mae": 0.653339,
+      "roundedExact": 0.412698,
+      "coef": [
+        0.13869,
+        0.16718,
+        0.10701
+      ],
+      "positiveFolds": [
+        8,
+        7
+      ],
+      "withinBatchRanking": 0.718421,
+      "withinBatchSameSizeAndShortestRanking": 0.65625,
+      "matchedPairsHighLowTied": [
+        8,
+        3,
+        5
+      ]
+    }
+  ],
+  "patternsByStage": [
+    {
+      "id": "ordinary-calibration-4-1",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 42,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-2",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 172,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-3",
+      "representative": {
+        "runs": 7,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 624,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-4",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 297,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-5",
+      "representative": {
+        "runs": 6,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 219,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-6",
+      "representative": {
+        "runs": 8,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 852,
+      "minRotations": 5,
+      "maxRotations": 7,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 11,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 11,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 12,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 12,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 13,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 13,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 14,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 14,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 15,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-1",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 37,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-2",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 85,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-3",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 213,
+      "minRotations": 5,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-4",
+      "representative": {
+        "runs": 3,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 525,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-5",
+      "representative": {
+        "runs": 4,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 2437,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-6",
+      "representative": {
+        "runs": 4,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 389,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-1",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 760,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-2",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 246,
+      "minRotations": 1,
+      "maxRotations": 1,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-3",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 962,
+      "minRotations": 1,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-4",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2338,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-5",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 2855,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-6",
+      "representative": {
+        "runs": 3,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2311,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-1",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 377,
+      "minRotations": 2,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-2",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 375,
+      "minRotations": 5,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-3",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 53,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-4",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 685,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-1",
+      "representative": {
+        "runs": 4,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 734,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-2",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 493,
+      "minRotations": 6,
+      "maxRotations": 6,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-3",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 366,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-4",
+      "representative": {
+        "runs": 7,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 341,
+      "minRotations": 6,
+      "maxRotations": 6,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-1",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 235,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-2",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 900,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-3",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 346,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-4",
+      "representative": {
+        "runs": 7,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1090,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-long-6-1",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 1136,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-long-6-2",
+      "representative": {
+        "runs": 6,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1084,
+      "minRotations": 7,
+      "maxRotations": 7,
+      "patterns": [
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 11,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 11,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 12,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 12,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 13,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 13,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 14,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-1",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 185,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-2",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 633,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-3",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 357,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-4",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 89,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-1",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 563,
+      "minRotations": 5,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 1,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-2",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2600,
+      "minRotations": 1,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-3",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 6798,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-4",
+      "representative": {
+        "runs": 3,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 4546,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-1",
+      "representative": {
+        "runs": 6,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 3563,
+      "minRotations": 5,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 11,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-2",
+      "representative": {
+        "runs": 6,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2641,
+      "minRotations": 5,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 11,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-3",
+      "representative": {
+        "runs": 3,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 5165,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-4",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 5678,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-4-1",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 446,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-4-2",
+      "representative": {
+        "runs": 2,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 91,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-5-1",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 504,
+      "minRotations": 1,
+      "maxRotations": 1,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-5-2",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 1049,
+      "minRotations": 1,
+      "maxRotations": 1,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-6-1",
+      "representative": {
+        "runs": 7,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1081,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-6-2",
+      "representative": {
+        "runs": 8,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1645,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-1",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 605,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-2",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 862,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-3",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 378,
+      "minRotations": 1,
+      "maxRotations": 1,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-4",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 742,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-1",
+      "representative": {
+        "runs": 6,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 1186,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-2",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2368,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-3",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 4226,
+      "minRotations": 2,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-4",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1511,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-1",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1835,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-2",
+      "representative": {
+        "runs": 4,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 1922,
+      "minRotations": 3,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 1,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-3",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2077,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-4",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 347,
+      "minRotations": 3,
+      "maxRotations": 5,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 10,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-1",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 157,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-2",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 219,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-3",
+      "representative": {
+        "runs": 6,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 285,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-4",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 503,
+      "minRotations": 1,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-1",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 2104,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-2",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 629,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-3",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2921,
+      "minRotations": 1,
+      "maxRotations": 1,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-4",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1061,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-1",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 312,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-2",
+      "representative": {
+        "runs": 5,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 303,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-3",
+      "representative": {
+        "runs": 8,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 1158,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-4",
+      "representative": {
+        "runs": 5,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 2100,
+      "minRotations": 4,
+      "maxRotations": 4,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 7,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 7,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 8,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 8,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 9,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-1",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 258,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-2",
+      "representative": {
+        "runs": 3,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 292,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-3",
+      "representative": {
+        "runs": 4,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 421,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-4",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 294,
+      "minRotations": 3,
+      "maxRotations": 3,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 6,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-1",
+      "representative": {
+        "runs": 1,
+        "first": 0,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 37,
+      "minRotations": 0,
+      "maxRotations": 0,
+      "patterns": [
+        {
+          "runs": 1,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-2",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 46,
+      "minRotations": 1,
+      "maxRotations": 1,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-3",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 724,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-4",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 681,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-1",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 771,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-2",
+      "representative": {
+        "runs": 4,
+        "first": 1,
+        "last": 0
+      },
+      "status": "solved",
+      "visited": 626,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-3",
+      "representative": {
+        "runs": 3,
+        "first": 1,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 451,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-4",
+      "representative": {
+        "runs": 2,
+        "first": 0,
+        "last": 1
+      },
+      "status": "solved",
+      "visited": 364,
+      "minRotations": 2,
+      "maxRotations": 2,
+      "patterns": [
+        {
+          "runs": 2,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 2,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 3,
+          "first": 0,
+          "last": 0
+        },
+        {
+          "runs": 3,
+          "first": 1,
+          "last": 1
+        },
+        {
+          "runs": 4,
+          "first": 1,
+          "last": 0
+        },
+        {
+          "runs": 4,
+          "first": 0,
+          "last": 1
+        },
+        {
+          "runs": 5,
+          "first": 0,
+          "last": 0
+        }
+      ]
+    }
+  ]
+}
