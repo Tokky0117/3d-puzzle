@@ -8,6 +8,8 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+from threading import Event, Thread
+from time import monotonic
 from tempfile import NamedTemporaryFile
 
 PROJECT = Path(__file__).resolve().parent
@@ -115,7 +117,14 @@ def choose(args):
     return True
 
 
-def copy_database(source_path, data_dir):
+def log_step(label, text, start=None):
+    if start is not None:
+        seconds = int(monotonic() - start)
+        text += f"（経過 {seconds // 3600}時間{seconds // 60 % 60}分{seconds % 60}秒）"
+    print(f"[{label}] {text}", file=sys.stderr, flush=True)
+
+
+def copy_database(source_path, data_dir, report):
     if source_path is None:
         raise ValueError("コピー元の boards.sqlite を指定してください。")
     source_path = absolute(source_path)
@@ -125,10 +134,12 @@ def copy_database(source_path, data_dir):
     if destination.exists():
         raise FileExistsError(f"保存先に既存のDBがあります: {destination}")
 
+    report("DB", "コピー先を準備中")
     data_dir.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=data_dir, prefix=".boards-", suffix=".sqlite", delete=False) as temp:
         temporary = Path(temp.name)
     try:
+        report("DB", "コピー元を読み取り専用で開く")
         with closing(sqlite3.connect(source_path.as_uri() + "?mode=ro", uri=True)) as source:
             tables = {
                 row[0] for row in source.execute("SELECT name FROM sqlite_master WHERE type='table'")
@@ -136,13 +147,28 @@ def copy_database(source_path, data_dir):
             if not {"jobs", "pipeline_audit", "pipeline_generation"} <= tables:
                 raise ValueError("コピー元は3工程用の boards.sqlite を指定してください。")
             with closing(sqlite3.connect(temporary)) as target:
-                source.backup(target)
+                report("DBコピー", "SQLiteのバックアップを開始")
+                last_bucket = -1
+
+                def progress(_status, remaining, total):
+                    nonlocal last_bucket
+                    if total:
+                        done = total - remaining
+                        bucket = 10 * done // total
+                        if bucket > last_bucket:
+                            report("DBコピー", f"{done} / {total} ページ完了")
+                            last_bucket = bucket
+
+                source.backup(target, pages=256, progress=progress)
+                report("DB", "コピーの整合性を確認中")
                 if target.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                     raise ValueError("コピーしたDBの整合性を確認できませんでした。")
+        report("DB", "コピー先を確定中")
         # Publish the completed backup without replacing an existing database.
         os.link(temporary, destination)
     finally:
         temporary.unlink(missing_ok=True)
+    report("DB", "終了処理完了")
     print(f"保存先: {destination}")
 
 
@@ -174,17 +200,47 @@ def run_stage(args):
     return subprocess.run(command, cwd=PROJECT, check=False).returncode
 
 
+def run_copy(args):
+    started = monotonic()
+    stopped = Event()
+    current = ("DBコピー", "入力を確認中")
+
+    def report(label, detail):
+        nonlocal current
+        current = (label, detail)
+        log_step(label, detail, started)
+
+    def heartbeat():
+        while not stopped.wait(30):
+            label, detail = current
+            log_step(label, f"{detail}・処理中", started)
+
+    thread = Thread(target=heartbeat, daemon=True)
+    thread.start()
+    try:
+        report("DBコピー", "開始")
+        copy_database(args.source_db, absolute(args.data_dir), report)
+    except (OSError, ValueError, sqlite3.Error) as error:
+        label, detail = current
+        log_step("エラー", f"{label}・{detail} — {error}", started)
+        return 1
+    finally:
+        stopped.set()
+        thread.join()
+    log_step("完了", "DBコピーの処理時間", started)
+    return 0
+
+
 def main():
     args = parse_args()
     try:
         if args.stage is None and not choose(args):
             return 0
         if args.stage == "copy-db":
-            copy_database(args.source_db, absolute(args.data_dir))
-            return 0
+            return run_copy(args)
         return run_stage(args)
     except (OSError, ValueError, sqlite3.Error) as error:
-        print(error, file=sys.stderr)
+        log_step("エラー", f"起動準備 — {error}")
         return 1
     except (KeyboardInterrupt, EOFError):
         return 130

@@ -12,6 +12,13 @@ const catalogue=join(scratch,'legacy.sqlite'), dir=join(scratch,'new');
 function run(relative,...args){
   const target=fileURLToPath(new URL(relative,import.meta.url));
   const r=spawnSync(process.execPath,[target,...args],{encoding:'utf8'});
+  if(!relative.startsWith('../'))assert.match(r.stderr,/\[完了\] 処理時間/);
+  if(relative==='02-search/run.mjs'&&!args.includes('--show')){
+    for(const label of ['探索','監査','集計'])assert(r.stderr.includes(`[${label}] 開始`));
+    assert.match(r.stderr,/\[監査\] 対象 \d+ 盤面/);
+    assert.match(r.stderr,/\[探索\] 累計展開数/);
+    assert.match(r.stderr,/\[DB\] 終了処理完了/);
+  }
   assert.equal(r.status,0,r.stderr+'\n'+r.stdout);
   if(r.stdout.startsWith('{'+String.fromCharCode(10)))return [JSON.parse(r.stdout)];
   return r.stdout.trim().split('\n').map(line=>JSON.parse(line));
@@ -104,8 +111,19 @@ try{
     const r=spawnSync(process.execPath,[fileURLToPath(new URL('05-app/run.mjs',import.meta.url)),'--dir',dir],{encoding:'utf8'});
     assert.notEqual(r.status,0);
     assert.match(r.stderr,message);
+    assert.match(r.stderr,/\[エラー\] アプリ用出力/);
     assert.equal(readFileSync(app.output,'utf8'),payload);
   }
   assert.deepEqual(readFileSync(join(dir,'boards.sqlite')),before);
+  const heartbeat=spawnSync(process.execPath,['--eval',`
+    import(${JSON.stringify(new URL('progress.mjs',import.meta.url).href)}).then(({runProgress})=>
+      runProgress(log=>log.phase('監査',()=>{
+        log.step('同期処理テスト');
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1000);
+      }),{heartbeatMs:50}));
+  `],{encoding:'utf8'});
+  assert.equal(heartbeat.status,0,heartbeat.stderr);
+  assert.match(heartbeat.stderr,/\[監査\] 同期処理テスト・処理中/);
+  assert.equal(heartbeat.stdout,'');
   console.log('Generation, import, search resume, thresholds, level export, statistics, selection, and app playback passed.');
 }finally{rmSync(scratch,{recursive:true,force:true});}

@@ -3,17 +3,23 @@ import {dirname,join,resolve} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {decodeOrdinaryAsset} from '../ordinary-cache.mjs';
 
-export function readCatalogue(directory,read){
+export function readCatalogue(directory,log,read){
   const dir=resolve(directory), path=join(dir,'boards.sqlite');
-  const db=new DatabaseSync(path,{readOnly:true});
+  const db=log.phase('DB',()=>{
+    log.step('カタログを読み取り専用で開く');
+    return new DatabaseSync(path,{readOnly:true});
+  });
   try{
-    const signature=JSON.parse(db.prepare("SELECT v FROM metadata WHERE k='signature'").get()?.v??'null');
-    if(signature?.schema!==2||signature.heuristic!=='support')throw Error('incompatible boards.sqlite');
-    db.exec('PRAGMA query_only=ON; PRAGMA busy_timeout=5000; BEGIN');
+    log.phase('DB',()=>{
+      log.step('DB形式を確認し、読み取りを開始');
+      const signature=JSON.parse(db.prepare("SELECT v FROM metadata WHERE k='signature'").get()?.v??'null');
+      if(signature?.schema!==2||signature.heuristic!=='support')throw Error('incompatible boards.sqlite');
+      db.exec('PRAGMA query_only=ON; PRAGMA busy_timeout=5000; BEGIN');
+    });
     const result=read(db,dir,path);
-    db.exec('COMMIT');
+    log.phase('DB',()=>db.exec('COMMIT'),{start:'読み取り終了処理中',end:'読み取り終了処理完了'});
     return result;
-  }finally{db.close();}
+  }finally{log.phase('DB',()=>db.close(),{start:'終了処理中',end:'終了処理完了'});}
 }
 
 export function writeExport(path,write){
@@ -63,8 +69,9 @@ function empty(size){
     levels:{},shortestMoves:{},passRate:null,passRateDenominator:0};
 }
 function increment(bin,key,count){bin[key]=(bin[key]??0)+count;}
-export function progress(db,path){
+export function progress(db,path,log){
   const sizes=Array.from({length:9},(_,i)=>empty(i+4)), bySize=new Map(sizes.map(row=>[row.size,row])), total=empty('all');
+  log.step('新規・復元配置数を集計中');
   for(const [sql,key] of [
     ["SELECT json_extract(settings,'$.n') AS size,sum(next_index) AS count FROM pipeline_generation GROUP BY 1",'generatedLayouts'],
     ["SELECT json_extract(run,'$.settings.n') AS size,count(*) AS count FROM origins GROUP BY 1",'recoveredLayouts']
@@ -73,6 +80,7 @@ export function progress(db,path){
     bySize.get(row.size)[key]=row.count;
     total[key]+=row.count;
   }
+  log.step('探索・監査の状態とLv／手数分布を集計中');
   const groups=db.prepare(`
     WITH boards AS (
       SELECT root, 'solved' AS status, 0 AS rounds, shortest FROM pipeline_imported
@@ -108,6 +116,7 @@ export function progress(db,path){
     bin.passRateDenominator=bin.passed+bin.belowMoves+bin.belowUsage;
     if(bin.passRateDenominator)bin.passRate=bin.passed/bin.passRateDenominator;
   }
+  log.step('DB容量を確認中');
   return {version:1,total,sizes,database:storageSize(path),
     scope:'通常1層4×4〜12×12。生成済み配置は処理済み配置番号（充填失敗を含む）。新規と旧配置復元を別集計し、異なる設定間の配置は合算。盤面は同じIDを1回だけ数え、取り込み済み証明を優先。',
     proofScope:'最短証明済みは監査待ち・監査未完了・手数不足・積み木使用率不足・合格の小計。最短手数分布は証明済み、Lv分布は合格盤面のみ。',
