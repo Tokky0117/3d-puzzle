@@ -1,6 +1,7 @@
 import {closeSync,mkdirSync,openSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {stageFromKey} from '../../ordinary-search-kernel.mjs';
+import {calculateLevel} from '../export-data.mjs';
 import {keyString,openPipeline,options} from '../database.mjs';
 
 const args=process.argv.slice(2);
@@ -19,7 +20,7 @@ try{
     const {shortest,minDirectionalMoves,minBallMovingMoves,minDistinct,pieces}=JSON.parse(row.result);
     if(![shortest,minDirectionalMoves,minBallMovingMoves,minDistinct,pieces].every(Number.isSafeInteger))
       throw Error('missing proven metrics');
-    const level=Math.ceil(shortest+minDirectionalMoves+0.5*minBallMovingMoves-7);
+    const level=calculateLevel(shortest,minDirectionalMoves,minBallMovingMoves);
     const record={id:Buffer.from(row.root).toString('hex'),stage:stageFromKey(keyString(row.root)),
       level,levelVersion:1,shortest,minDirectionalMoves,minBallMovingMoves,minDistinct,pieces};
     writeFileSync(fd,JSON.stringify(record)+'\n');

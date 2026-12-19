@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+
+import {createHash} from 'node:crypto';
+import {createTrialEngine} from '../../layered-test/natural-trial.mjs';
 
 const scratch=mkdtempSync(join(process.cwd(),'ordinary-pipeline-'));
 const catalogue=join(scratch,'legacy.sqlite'), dir=join(scratch,'new');
@@ -27,6 +30,8 @@ try{
   const fresh=pipeline('01-generate/run.mjs','--size','4','--seed','34123','--target','6').at(-1);
   assert.equal(fresh.attempted,24);
   assert.equal(pipeline('01-generate/run.mjs','--size','4','--seed','34123','--target','6').at(-1).attempted,0);
+  const overlap=pipeline('01-generate/run.mjs','--size','4','--seed','34121','--target','1').at(-1);
+  assert(overlap.added>0);
   const partial=pipeline('02-search/run.mjs','--slices','1','--budget','1','--minFreeMB','0','--auditCap','1').at(-1);
   assert(partial.status.frontier>0);
   assert(partial.audit.audits.some(row=>row.status==='audit-pending'));
@@ -47,5 +52,60 @@ try{
   const [proof]=pipeline('02-search/run.mjs','--show',records[0].id);
   assert.equal(proof.path.length,proof.shortest);
   assert.equal(proof.audit.status,'passed');
-  console.log('Generation, import, search resume, thresholds, and level export passed.');
+  const before=readFileSync(join(dir,'boards.sqlite'));
+  const [status]=run('04-selection/run.mjs','status','--dir',dir);
+  assert.equal(status.total.boards,next.status.jobs.reduce((n,g)=>n+(g.status==='imported'?0:g.count),first.imported));
+  assert(next.status.jobs.some(g=>g.status==='imported'));
+  assert.equal(status.total.passed,levels.stages);
+  assert.equal(status.total.proven,status.total.awaitingAudit+status.total.auditPending+
+    status.total.belowMoves+status.total.belowUsage+status.total.passed);
+  assert.equal(status.total.passRateDenominator,status.total.passed+status.total.belowMoves+status.total.belowUsage);
+  const select=(...args)=>run('04-selection/run.mjs','export','--dir',dir,'--size','4',...args)[0];
+  const page=select('--limit','2');
+  const pageText=readFileSync(page.output,'utf8');
+  const candidates=pageText.trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(candidates.length,2);
+  const metadata=JSON.parse(readFileSync(page.summary,'utf8'));
+  assert.equal(metadata.selection.sha256,createHash('sha256').update(pageText).digest('hex'));
+  assert(page.hasMore);
+  const nextPage=select('--limit','2','--after',page.nextAfter);
+  assert(readFileSync(nextPage.output,'utf8').split('\n').filter(Boolean).every(line=>
+    JSON.parse(line).id>page.nextAfter));
+  const filtered=select('--minLv',String(candidates[0].level),'--maxLv',String(candidates[0].level),'--maxBytes','2048');
+  assert.equal(filtered.count,1);
+  assert(filtered.bytes<=2048);
+  assert.equal(JSON.parse(readFileSync(filtered.output,'utf8')).level,candidates[0].level);
+  const [empty]=run('04-selection/run.mjs','export','--dir',dir,'--size','12');
+  assert.equal(empty.count,0);
+  assert.equal(readFileSync(empty.output,'utf8'),'');
+  const selection=join(dir,'04-selection','selected.json');
+  const ids=candidates.map(v=>v.id).reverse();
+  writeFileSync(selection,JSON.stringify({ids}));
+  const [app]=pipeline('05-app/run.mjs');
+  const payload=readFileSync(app.output,'utf8');
+  const stages=JSON.parse(payload);
+  assert.deepEqual(stages.map(v=>v.id),ids);
+  assert.deepEqual((await import(pathToFileURL(app.module))).ordinarySelectedStages,stages);
+  const engine=createTrialEngine();
+  for(const stage of stages){
+    assert.equal(stage.natural,true);
+    assert(!Object.hasOwn(stage,'path'));
+    let state=engine.initialFormal(stage);
+    for(const action of candidates.find(c=>c.id===stage.id).path){
+      const result=engine.tryAct(state,action);
+      assert.equal(result.status,'ok');
+      state=result.state;
+    }
+    assert(state.clear);
+  }
+  assert.equal(readFileSync(pipeline('05-app/run.mjs')[0].output,'utf8'),payload);
+  for(const [badIds, message] of [[[ids[0], ids[0].toUpperCase()],/duplicate/],[['04000000'],/unknown/]]){
+    writeFileSync(selection,JSON.stringify({ids:badIds}));
+    const r=spawnSync(process.execPath,[fileURLToPath(new URL('05-app/run.mjs',import.meta.url)),'--dir',dir],{encoding:'utf8'});
+    assert.notEqual(r.status,0);
+    assert.match(r.stderr,message);
+    assert.equal(readFileSync(app.output,'utf8'),payload);
+  }
+  assert.deepEqual(readFileSync(join(dir,'boards.sqlite')),before);
+  console.log('Generation, import, search resume, thresholds, level export, statistics, selection, and app playback passed.');
 }finally{rmSync(scratch,{recursive:true,force:true});}

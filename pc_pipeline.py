@@ -18,12 +18,14 @@ STAGE_FILES = {
     "search": "02-search",
     "level": "03-level",
 }
-MENU = {"1": "generate", "2": "search", "3": "level", "4": "copy-db"}
+MENU = {"1": "generate", "2": "search", "3": "level", "4": "copy-db",
+        "5": "status", "6": "selection", "7": "app"}
+EXTRA_FILES = {"status": "04-selection", "selection": "04-selection", "app": "05-app"}
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description="通常1層ステージの生成・探索・Lv算出")
-    parser.add_argument("stage", nargs="?", choices=(*STAGE_FILES, "copy-db"))
+    parser.add_argument("stage", nargs="?", choices=(*STAGE_FILES, *EXTRA_FILES, "copy-db"))
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--size", choices=[str(n) for n in range(4, 13)] + ["all"])
     parser.add_argument("--target", type=int)
@@ -32,6 +34,11 @@ def parse_args():
     parser.add_argument("--audit-cap", type=int)
     parser.add_argument("--catalogue", type=Path, help="既存の ordinary.sqlite")
     parser.add_argument("--source-db", type=Path, help="引き継ぎ済みの boards.sqlite")
+    parser.add_argument("--min-lv", type=int)
+    parser.add_argument("--max-lv", type=int)
+    parser.add_argument("--max-bytes", type=int)
+    parser.add_argument("--after", help="選定用出力の次ページ開始ID")
+    parser.add_argument("--selected", type=Path, help="採用順の selected.json")
     return parser.parse_args()
 
 
@@ -68,12 +75,13 @@ def choose(args):
     else:
         print(f"既定の保存先: {args.data_dir}")
         print("4×4などの完了済みデータが別の場所にあれば、4でコピーして続行できます。")
-    print("\n1 盤面生成\n2 最短探索・足切り\n3 Lv算出\n4 既存の boards.sqlite をコピー\n0 終了")
+    print("\n1 盤面生成\n2 最短探索・足切り\n3 Lv算出\n4 既存の boards.sqlite をコピー"
+          "\n5 蓄積状況・進捗確認\n6 ChatGPT選定用出力\n7 採用ステージのアプリ用出力\n0 終了")
     choice = input("実行する処理 > ").strip()
     if choice == "0":
         return False
     if choice not in MENU:
-        raise ValueError("0〜4を選んでください。")
+        raise ValueError("0〜7を選んでください。")
 
     args.stage = MENU[choice]
     args.data_dir = prompt_path("データフォルダ", args.data_dir)
@@ -88,6 +96,22 @@ def choose(args):
         args.slices = prompt_int("今回の探索区間数", 100, 0)
     elif args.stage == "copy-db":
         args.source_db = prompt_path("今まで使っていた boards.sqlite のパス")
+    elif args.stage == "selection":
+        while True:
+            args.size = input("対象サイズ (4〜12、未入力は全サイズ) > ").strip() or "all"
+            if args.size == "all" or args.size in {str(n) for n in range(4, 13)}:
+                break
+            print("4〜12の数字か all を入力してください。")
+        args.min_lv = prompt_int("最小Lv", 1, 1)
+        maximum = input("最大Lv (未入力なら上限なし) > ").strip()
+        if maximum:
+            args.max_lv = int(maximum)
+            if args.max_lv < args.min_lv:
+                raise ValueError("最大Lvは最小Lv以上を指定してください。")
+        args.limit = prompt_int("最大出力件数", 1000, 1)
+        args.after = input("次ページの開始ID (初回は未入力) > ").strip() or None
+    elif args.stage == "app":
+        args.selected = prompt_path("採用IDのJSON", args.data_dir / "04-selection" / "selected.json")
     return True
 
 
@@ -129,16 +153,22 @@ def run_stage(args):
     data_dir = absolute(args.data_dir)
     if args.stage != "generate" and not (data_dir / "boards.sqlite").is_file():
         raise FileNotFoundError(f"boards.sqlite がありません: {data_dir}\n既存DBのフォルダを選ぶか、先に生成してください。")
-    script = PIPELINE / STAGE_FILES[args.stage] / "run.mjs"
-    command = [node, str(script), "--dir", str(data_dir)]
+    folder = STAGE_FILES.get(args.stage) or EXTRA_FILES[args.stage]
+    script = PIPELINE / folder / "run.mjs"
+    mode = {"status": ["status"], "selection": ["export"]}.get(args.stage, [])
+    command = [node, str(script), *mode, "--dir", str(data_dir)]
     selections = {
         "generate": (("size", "size"), ("target", "target"), ("catalogue", "catalogue"), ("limit", "limit")),
         "search": (("slices", "slices"), ("limit", "limit"), ("audit_cap", "auditCap"), ("catalogue", "catalogue")),
         "level": (),
+        "status": (),
+        "selection": (("size", "size"), ("min_lv", "minLv"), ("max_lv", "maxLv"),
+                      ("limit", "limit"), ("max_bytes", "maxBytes"), ("after", "after")),
+        "app": (("selected", "selected"),),
     }
     for field, option in selections[args.stage]:
         value = getattr(args, field)
-        if value is not None:
+        if value is not None and not (args.stage == "selection" and field == "size" and value == "all"):
             command.extend((f"--{option}", str(absolute(value) if isinstance(value, Path) else value)))
     print(f"保存先: {data_dir}", flush=True)
     return subprocess.run(command, cwd=PROJECT, check=False).returncode
