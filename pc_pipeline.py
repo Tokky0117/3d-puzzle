@@ -197,7 +197,14 @@ def run_stage(args):
         if value is not None and not (args.stage == "selection" and field == "size" and value == "all"):
             command.extend((f"--{option}", str(absolute(value) if isinstance(value, Path) else value)))
     print(f"保存先: {data_dir}", flush=True)
-    return subprocess.run(command, cwd=PROJECT, check=False).returncode
+    # Node workers write UTF-8 directly to stderr so synchronous SQLite
+    # cannot delay heartbeats. Let Python render the decoded text on Windows.
+    with subprocess.Popen(
+        command, cwd=PROJECT, stderr=subprocess.PIPE, encoding="utf-8", errors="replace"
+    ) as process:
+        for line in process.stderr:
+            print(line, end="", file=sys.stderr, flush=True)
+        return process.wait()
 
 
 def run_copy(args):
