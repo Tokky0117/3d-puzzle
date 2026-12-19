@@ -1,0 +1,2464 @@
+{
+  "method": "Each rotation on the representative shortest path, before and after official settling. Gravity is +y. Signed angle is atan2(hole.x-ball.x, hole.y-ball.y) in degrees, positive towards screen right. Use absolute angles. cross90: below 90 to 90 or above. farther90: starts at 90 or above and strictly increases. Clearing rotation excluded if ball-to-hole vector is zero. Whole-batch holdout and qualification as in ordinary-clear-difficulty-v1.json. Matched comparisons are for the last predictor listed.",
+  "models": [
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.65383,
+      "rankAgreement": 0.70263,
+      "coefficients": [
+        0.13272,
+        0.17226
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "cross90"
+      ],
+      "mae": 0.82781,
+      "rankAgreement": 0.42105,
+      "coefficients": [
+        2.19192,
+        0.12121
+      ],
+      "positiveCoefficientFolds": [
+        6
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        3,
+        4,
+        9
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "farther90"
+      ],
+      "mae": 0.84755,
+      "rankAgreement": 0.45263,
+      "coefficients": [
+        2.2402,
+        -0.01471
+      ],
+      "positiveCoefficientFolds": [
+        5
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        1,
+        1,
+        14
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "cross90"
+      ],
+      "mae": 0.68139,
+      "rankAgreement": 0.67895,
+      "coefficients": [
+        0.13502,
+        0.17277,
+        -0.02232
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        5
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        3,
+        4,
+        9
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "farther90"
+      ],
+      "mae": 0.67155,
+      "rankAgreement": 0.68684,
+      "coefficients": [
+        0.12975,
+        0.17456,
+        -0.17643
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        1,
+        1,
+        14
+      ]
+    },
+    {
+      "sample": "qualified",
+      "predictors": [
+        "shortest",
+        "cross90",
+        "farther90"
+      ],
+      "mae": 0.69507,
+      "rankAgreement": 0.66842,
+      "coefficients": [
+        0.1336,
+        0.17552,
+        -0.03848,
+        -0.18298
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        3,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        1,
+        1,
+        14
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest"
+      ],
+      "mae": 0.56729,
+      "rankAgreement": 0.74118,
+      "coefficients": [
+        -0.04063,
+        0.18274
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "cross90"
+      ],
+      "mae": 0.86533,
+      "rankAgreement": 0.58824,
+      "coefficients": [
+        1.90929,
+        0.29812
+      ],
+      "positiveCoefficientFolds": [
+        8
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        3,
+        5,
+        10
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "farther90"
+      ],
+      "mae": 0.86372,
+      "rankAgreement": 0.47451,
+      "coefficients": [
+        1.99034,
+        0.16202
+      ],
+      "positiveCoefficientFolds": [
+        7
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        1,
+        2,
+        15
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "cross90"
+      ],
+      "mae": 0.58456,
+      "rankAgreement": 0.71961,
+      "coefficients": [
+        -0.04055,
+        0.18247,
+        0.00847
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        6
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        3,
+        5,
+        10
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "farther90"
+      ],
+      "mae": 0.58187,
+      "rankAgreement": 0.73137,
+      "coefficients": [
+        -0.04718,
+        0.18494,
+        -0.13405
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        0
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        1,
+        2,
+        15
+      ]
+    },
+    {
+      "sample": "all",
+      "predictors": [
+        "shortest",
+        "cross90",
+        "farther90"
+      ],
+      "mae": 0.59846,
+      "rankAgreement": 0.72353,
+      "coefficients": [
+        -0.04719,
+        0.18495,
+        -0.00029,
+        -0.13408
+      ],
+      "positiveCoefficientFolds": [
+        8,
+        5,
+        1
+      ],
+      "matchedPairsMoreFewerEqualGroups": [
+        1,
+        2,
+        15
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": "ordinary-calibration-4-1",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 116.56505117707799,
+          "after": -153.43494882292202,
+          "type": 2
+        },
+        {
+          "step": 3,
+          "before": -153.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-2",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 135,
+          "after": -146.30993247402023,
+          "type": 2
+        },
+        {
+          "step": 5,
+          "before": -146.30993247402023,
+          "after": 123.6900675259798,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": 123.6900675259798,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-3",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 18.43494882292201,
+          "after": 123.6900675259798,
+          "type": 1
+        },
+        {
+          "step": 3,
+          "before": 123.6900675259798,
+          "after": 33.690067525979785,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": 33.690067525979785,
+          "after": -56.309932474020215,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-4",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 10,
+          "before": 153.43494882292202,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-5",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 6,
+          "before": 116.56505117707799,
+          "after": 26.56505117707799,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 45,
+          "after": -45,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-4-6",
+      "cross90": 2,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 5,
+          "before": -135,
+          "after": -63.43494882292201,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": -63.43494882292201,
+          "after": 135,
+          "type": 1
+        },
+        {
+          "step": 7,
+          "before": 135,
+          "after": -135,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -153.43494882292202,
+          "after": -63.43494882292201,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -63.43494882292201,
+          "after": 135,
+          "type": 1
+        },
+        {
+          "step": 13,
+          "before": 135,
+          "after": 45,
+          "type": null
+        },
+        {
+          "step": 17,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 2,
+          "before": 90,
+          "after": 0,
+          "type": null
+        },
+        {
+          "step": 3,
+          "before": 0,
+          "after": 153.43494882292202,
+          "type": 1
+        },
+        {
+          "step": 5,
+          "before": 153.43494882292202,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 4,
+          "before": -161.56505117707798,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-3",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 2,
+          "before": -45,
+          "after": 53.13010235415598,
+          "type": null
+        },
+        {
+          "step": 3,
+          "before": 53.13010235415598,
+          "after": -56.309932474020215,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": -56.309932474020215,
+          "after": 63.43494882292201,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": 63.43494882292201,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 10,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-4",
+      "cross90": 1,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 33.690067525979785,
+          "after": 123.6900675259798,
+          "type": 1
+        },
+        {
+          "step": 2,
+          "before": 123.6900675259798,
+          "after": -153.43494882292202,
+          "type": 2
+        },
+        {
+          "step": 9,
+          "before": -153.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-5",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 63.43494882292201,
+          "after": -33.690067525979785,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -33.690067525979785,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 10,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-5-6",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 180,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 4,
+          "before": 180,
+          "after": -104.0362434679265,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": -104.0362434679265,
+          "after": -45,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": -45,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 7,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 6,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 11,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-4",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 135,
+          "after": -135,
+          "type": null
+        },
+        {
+          "step": 4,
+          "before": -135,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-5",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 7,
+          "before": 18.43494882292201,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 8,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-calibration-6-6",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 108.43494882292202,
+          "after": -165.96375653207352,
+          "type": 2
+        },
+        {
+          "step": 14,
+          "before": -165.96375653207352,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 15,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 5,
+          "before": -63.43494882292201,
+          "after": 45,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": 45,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 9,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-2",
+      "cross90": 1,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 18.43494882292201,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 6,
+          "before": -108.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": -90,
+          "after": 180,
+          "type": 2
+        },
+        {
+          "step": 8,
+          "before": 180,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 2,
+          "before": -63.43494882292201,
+          "after": 45,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-4-4",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 108.43494882292202,
+          "after": -161.56505117707798,
+          "type": 2
+        },
+        {
+          "step": 3,
+          "before": -161.56505117707798,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -123.6900675259798,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 36.86989764584402,
+          "after": 135,
+          "type": 1
+        },
+        {
+          "step": 4,
+          "before": 135,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-2",
+      "cross90": 2,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 4,
+          "before": 116.56505117707799,
+          "after": 45,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": 45,
+          "after": 135,
+          "type": 1
+        },
+        {
+          "step": 10,
+          "before": 161.56505117707798,
+          "after": 71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 71.56505117707799,
+          "after": -26.56505117707799,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -26.56505117707799,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 13,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 4,
+          "before": -161.56505117707798,
+          "after": -123.6900675259798,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": -123.6900675259798,
+          "after": -116.56505117707799,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": -116.56505117707799,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-5-4",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -135,
+          "after": 135,
+          "type": null
+        },
+        {
+          "step": 3,
+          "before": 135,
+          "after": 63.43494882292201,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": 90,
+          "after": 180,
+          "type": 2
+        },
+        {
+          "step": 11,
+          "before": 180,
+          "after": -135,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -135,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 13,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 2,
+          "before": -146.30993247402023,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 3,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-2",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 3,
+          "before": -90,
+          "after": 0,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": 0,
+          "after": -135,
+          "type": 1
+        },
+        {
+          "step": 9,
+          "before": -135,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 5,
+          "before": 71.56505117707799,
+          "after": -18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-order-6-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -168.6900675259798,
+          "after": -78.69006752597979,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": -78.69006752597979,
+          "after": 11.309932474020213,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": 18.43494882292201,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 11,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-long-6-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 6,
+          "before": 168.6900675259798,
+          "after": 101.30993247402021,
+          "type": null
+        },
+        {
+          "step": 13,
+          "before": 101.30993247402021,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-long-6-2",
+      "cross90": 1,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 6,
+          "before": 180,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": -90,
+          "after": 0,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": 0,
+          "after": -108.43494882292202,
+          "type": 1
+        },
+        {
+          "step": 13,
+          "before": -108.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": -90,
+          "after": 180,
+          "type": 2
+        },
+        {
+          "step": 15,
+          "before": 180,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 18,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 5,
+          "before": -123.6900675259798,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 3,
+          "before": 180,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 4,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -18.43494882292201,
+          "after": 71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": 108.43494882292202,
+          "after": 45,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": 45,
+          "after": -45,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-4-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 4,
+          "before": 63.43494882292201,
+          "after": -45,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": -45,
+          "after": -135,
+          "type": 1
+        },
+        {
+          "step": 8,
+          "before": -153.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-1",
+      "cross90": 0,
+      "farther90": 2,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -123.6900675259798,
+          "after": 146.30993247402023,
+          "type": 2
+        },
+        {
+          "step": 3,
+          "before": 146.30993247402023,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 4,
+          "before": 90,
+          "after": 180,
+          "type": 2
+        },
+        {
+          "step": 10,
+          "before": 180,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-2",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 9,
+          "before": 45,
+          "after": -63.43494882292201,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": -63.43494882292201,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 11,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 4,
+          "before": 165.96375653207352,
+          "after": -126.86989764584402,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": -126.86989764584402,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-5-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 0,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 15,
+          "before": -104.0362434679265,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 16,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 3,
+          "before": 18.43494882292201,
+          "after": -71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": -90,
+          "after": 0,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": 0,
+          "after": -116.56505117707799,
+          "type": 1
+        },
+        {
+          "step": 13,
+          "before": -116.56505117707799,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-2",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 3,
+          "before": -90,
+          "after": 0,
+          "type": null
+        },
+        {
+          "step": 4,
+          "before": 0,
+          "after": -104.0362434679265,
+          "type": 1
+        },
+        {
+          "step": 8,
+          "before": -104.0362434679265,
+          "after": -18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -18.43494882292201,
+          "after": 71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-3",
+      "cross90": 1,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -45,
+          "after": -135,
+          "type": 1
+        },
+        {
+          "step": 2,
+          "before": -135,
+          "after": 161.56505117707798,
+          "type": 2
+        },
+        {
+          "step": 23,
+          "before": 161.56505117707798,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 24,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-coverage-6-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -53.13010235415598,
+          "after": -143.13010235415598,
+          "type": 1
+        },
+        {
+          "step": 9,
+          "before": -149.03624346792648,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 24,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-4-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 4,
+          "before": -63.43494882292201,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 5,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-4-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 153.43494882292202,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 2,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-5-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 7,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-5-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 11,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-6-1",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -116.56505117707799,
+          "after": 153.43494882292202,
+          "type": 2
+        },
+        {
+          "step": 5,
+          "before": 153.43494882292202,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": 104.0362434679265,
+          "after": 14.036243467926477,
+          "type": null
+        },
+        {
+          "step": 15,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-precedence-6-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 3,
+          "before": 180,
+          "after": 135,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": 135,
+          "after": 116.56505117707799,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 116.56505117707799,
+          "after": 26.56505117707799,
+          "type": null
+        },
+        {
+          "step": 15,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 8,
+          "before": 135,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 3,
+          "before": 56.309932474020215,
+          "after": -33.690067525979785,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 7,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-4-4",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 4,
+          "before": 116.56505117707799,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -63.43494882292201,
+          "after": 33.690067525979785,
+          "type": null
+        },
+        {
+          "step": 2,
+          "before": 33.690067525979785,
+          "after": -56.309932474020215,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": -71.56505117707799,
+          "after": 18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 5,
+          "before": -165.96375653207352,
+          "after": -104.0362434679265,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": -104.0362434679265,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 15,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 8,
+          "before": 135,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 9,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-5-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -14.036243467926477,
+          "after": -116.56505117707799,
+          "type": 1
+        },
+        {
+          "step": 6,
+          "before": -116.56505117707799,
+          "after": -33.690067525979785,
+          "type": null
+        },
+        {
+          "step": 12,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 135,
+          "after": -135,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": -135,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -149.03624346792648,
+          "after": 135,
+          "type": null
+        },
+        {
+          "step": 2,
+          "before": 135,
+          "after": 59.03624346792648,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 12,
+          "before": 180,
+          "after": -104.0362434679265,
+          "type": null
+        },
+        {
+          "step": 13,
+          "before": -104.0362434679265,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-support-6-4",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 12,
+          "before": 168.6900675259798,
+          "after": 101.30993247402021,
+          "type": null
+        },
+        {
+          "step": 13,
+          "before": 101.30993247402021,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 14,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-1",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 2,
+          "before": -63.43494882292201,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 3,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 2,
+          "before": 153.43494882292202,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 3,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 8,
+          "before": 135,
+          "after": 116.56505117707799,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": 116.56505117707799,
+          "after": 26.56505117707799,
+          "type": null
+        },
+        {
+          "step": 13,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-4-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 9,
+          "before": -45,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 10,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 5,
+          "before": 108.43494882292202,
+          "after": 18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 10,
+          "before": -146.30993247402023,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 15,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-5-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 14,
+          "before": 75.96375653207353,
+          "after": -90,
+          "type": 1
+        },
+        {
+          "step": 15,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 10,
+          "before": 180,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 11,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 3,
+          "before": -146.30993247402023,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 5,
+          "before": -90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 8,
+          "before": -101.30993247402021,
+          "after": -18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 10,
+          "before": -18.43494882292201,
+          "after": 71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 13,
+          "before": 108.43494882292202,
+          "after": 18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 16,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-setup-6-4",
+      "cross90": 0,
+      "farther90": 1,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": -111.80140948635182,
+          "after": 158.19859051364818,
+          "type": 2
+        },
+        {
+          "step": 10,
+          "before": 158.19859051364818,
+          "after": 101.30993247402021,
+          "type": null
+        },
+        {
+          "step": 15,
+          "before": 101.30993247402021,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 16,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 6,
+          "before": -153.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-2",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 4,
+          "before": -45,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 5,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 3,
+          "before": -33.690067525979785,
+          "after": 71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 4,
+          "before": 71.56505117707799,
+          "after": -18.43494882292201,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-4-4",
+      "cross90": 1,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 6,
+          "before": -161.56505117707798,
+          "after": -71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": -71.56505117707799,
+          "after": 90,
+          "type": 1
+        },
+        {
+          "step": 8,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": []
+    },
+    {
+      "id": "ordinary-short-5-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 6,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 7,
+          "before": -108.43494882292202,
+          "after": -90,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-5-4",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 7,
+          "before": 108.43494882292202,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-1",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 7,
+          "before": 180,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 8,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-2",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 0,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 104.0362434679265,
+          "after": 14.036243467926477,
+          "type": null
+        },
+        {
+          "step": 7,
+          "before": 90,
+          "after": 0,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-3",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 1,
+          "before": 33.690067525979785,
+          "after": -71.56505117707799,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": -90,
+          "after": null,
+          "type": null
+        }
+      ]
+    },
+    {
+      "id": "ordinary-short-6-4",
+      "cross90": 0,
+      "farther90": 0,
+      "excluded": 1,
+      "rotations": [
+        {
+          "step": 5,
+          "before": 180,
+          "after": 90,
+          "type": null
+        },
+        {
+          "step": 6,
+          "before": 90,
+          "after": null,
+          "type": null
+        }
+      ]
+    }
+  ]
+}
