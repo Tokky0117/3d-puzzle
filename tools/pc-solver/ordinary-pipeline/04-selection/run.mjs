@@ -7,7 +7,7 @@ import {certifiedStage,levelMetrics,progress,readCatalogue,writeExport} from '..
 runProgress(log=>{
   const [mode,...args]=process.argv.slice(2);
   if(!['status','export'].includes(mode))throw Error('expected status or export');
-  const o=options(args,mode==='status'?['dir']:['dir','size','minLv','maxLv','limit','maxBytes','after']);
+  const o=options(args,mode==='status'?['dir','save']:['dir','size','minLv','maxLv','limit','maxBytes','after']);
   function family(stage){
     let best=null;
     for(const mirror of [false,true]){
@@ -65,7 +65,19 @@ runProgress(log=>{
     log.phase('概要出力',()=>writeExport(summary,append=>append(JSON.stringify(report,null,2)+'\n')));
     console.log(JSON.stringify({output,summary,count,bytes,hasMore,nextAfter:report.selection.nextAfter}));
   }
-  readCatalogue(o.dir,log,(db,dir,path)=>mode==='status'
-    ?console.log(JSON.stringify(log.phase('集計',()=>progress(db,path,log)),null,2))
-    :exportCandidates(db,dir,path));
+  function reportStatus(db,dir,path){
+    const report=log.phase('集計',()=>progress(db,path,log));
+    if(!integer(o,'save',0,0,1)){
+      console.log(JSON.stringify(report,null,2));
+      return;
+    }
+    const file=join(dir,'status','status.json');
+    log.phase('進捗保存',()=>writeExport(file,append=>append(JSON.stringify(report,null,2)+'\n')));
+    const {boards,waiting,inProgress,awaitingAudit,auditPending,passed}=report.total;
+    const display=n=>n.toLocaleString('ja-JP');
+    console.log(`盤面 ${display(boards)} 件・探索待ち／途中 ${display(waiting+inProgress)} 件・監査待ち／未完了 ${display(awaitingAudit+auditPending)} 件・合格 ${display(passed)} 件`);
+    console.log(`詳細JSONの保存先 ${file}`);
+  }
+
+  readCatalogue(o.dir,log,mode==='status'?reportStatus:exportCandidates);
 });

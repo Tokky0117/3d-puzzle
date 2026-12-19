@@ -181,7 +181,7 @@ def run_stage(args):
         raise FileNotFoundError(f"boards.sqlite がありません: {data_dir}\n既存DBのフォルダを選ぶか、先に生成してください。")
     folder = STAGE_FILES.get(args.stage) or EXTRA_FILES[args.stage]
     script = PIPELINE / folder / "run.mjs"
-    mode = {"status": ["status"], "selection": ["export"]}.get(args.stage, [])
+    mode = {"status": ["status", "--save", "1"], "selection": ["export"]}.get(args.stage, [])
     command = [node, str(script), *mode, "--dir", str(data_dir)]
     selections = {
         "generate": (("size", "size"), ("target", "target"), ("catalogue", "catalogue"), ("limit", "limit")),
