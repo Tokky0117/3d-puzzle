@@ -39,7 +39,7 @@ export function replayAsset(stage,path){
  if(!state.clear)throw Error('replay did not clear');
  return {exitWorld:state.ball.p.slice(),quarterTurns:turns};
 }
-export function generateLayout(index,options={},solve=game.solve){
+export function generateLayout(index,options={},solve=game.solve,{rankPair}={}){
  const s=assetSettings(options);if(!Number.isSafeInteger(index)||index<0||index>0xfffffffe)throw Error('invalid layout index');
  const r=rng(s.seed,index);let layout=null;if(s.groupSpan>1)layout=templatePack(s,index,r);else for(let i=0;i<s.packAttempts&&!layout;i++)layout=pack(s,r);
  if(!layout)return {index,status:'packing-failed',assets:[],counts:{}};
@@ -47,6 +47,11 @@ export function generateLayout(index,options={},solve=game.solve){
  // A stable start must have support in +y; confirm with official initial().
  const starts=free.filter(([x,y])=>y===s.n-1||occupied.has(key([x,y+1])));
  const pairs=shuffle(starts.flatMap(p=>free.filter(h=>key(h)!==key(p)).map(h=>[p,h])),r);
+ if(rankPair){
+  const ranked=pairs.map(pair=>({pair,score:rankPair(blocks,...pair)}));
+  ranked.sort((a,b)=>b.score-a.score);
+  pairs.splice(0,pairs.length,...ranked.map(row=>row.pair));
+ }
  const assets=[],counts={};let attempted=0,searchVisited=0,qualityVisited=0;
  const add=k=>counts[k]=(counts[k]??0)+1;
  for(const [p,h] of pairs){

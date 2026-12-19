@@ -2,12 +2,14 @@
 // rotate gravity instead. Track each piece by the position of its first cell.
 import {createNaturalGame} from '../layered-test/natural-game.mjs';
 import {ordinaryBinaryKey} from './ordinary-cache.mjs';
+import {supportBound} from './ordinary-search-kernel.mjs';
 const game=createNaturalGame();
-export function screen(stage,depth,cap=5000,detail=false){
+export function screen(stage,depth,cap=5000,detail=false,{distinct=false,maskCap=cap}={}){
  const discover=depth===null;
  if(discover)depth=Infinity;
  else if(!Number.isSafeInteger(depth)||depth<1)throw Error('invalid depth');
  if(!Number.isSafeInteger(cap)||cap<1)throw Error('invalid screen budget');
+ if(distinct&&(discover||!Number.isSafeInteger(maskCap)||maskCap<1))throw Error('distinct audit needs a proven depth and a positive mask budget');
  const n=stage.n,l=stage.layers[0],cell=([x,y])=>y*n+x;
  if(l.blocks.some(p=>p.fixed||p.ice)||stage.layers.length!==1)throw Error('ordinary only');
  ordinaryBinaryKey(game.initial(stage));
@@ -19,10 +21,24 @@ export function screen(stage,depth,cap=5000,detail=false){
  const occ=new Int16Array(n*n);
  const start=String.fromCharCode(2,ball,...l.blocks.map(p=>cell(p.cells[0])));
  const queue=[{key:start,d:0,may:0n,must:0n,slides:0}],seen=new Map([[start,queue[0]]]);
+ const goals=[];
+ if(distinct)queue[0].parents=[];
+ // Rotate absolute cells from the fixed frame into the kernel's +y gravity frame.
+ const rotations=distinct?[0,1,2,3].map(dir=>Array.from({length:n*n},(_,p)=>{
+  for(let i=dir;i!==2;i=(i+1)%4)p=p%n*n+n-1-Math.floor(p/n);
+  return p;
+ })):null;
+ function bound(dir,b,anchors){
+  const map=rotations[dir],pieces=parts.map((offsets,i)=>
+   offsets.map(offset=>map[anchors.charCodeAt(i+2)+offset]).sort((a,b)=>a-b));
+  pieces.sort((a,b)=>a[0]-b[0]);
+  return supportBound(String.fromCharCode(n,map[hole],map[b],pieces.length,
+   ...pieces.flatMap(piece=>[piece.length,...piece])));
+ }
  const stops=detail?new Set([ball]):null;
  let possible=0n,active=0n,essential=null,minSlides=Infinity;
  for(let i=0;i<queue.length;i++){
-  const {key,d,must,slides,may}=queue[i];
+  const node=queue[i],{key,d,must,slides,may}=node;
   if(d>=depth)break;
   const g=key.charCodeAt(0),b=key.charCodeAt(1);
   occ.fill(-1);
@@ -41,16 +57,21 @@ export function screen(stage,depth,cap=5000,detail=false){
     if(d+1<depth)return false;
     if(detail)possible|=used;
     essential=essential===null?required:essential&required;
-    minSlides=Math.min(minSlides,moves);return true;
+    minSlides=Math.min(minSlides,moves);
+    if(distinct)goals.push([node,j<0?0n:ids[j]]);
+    return true;
    }
    if(d+1===depth)return true;
    const next=String.fromCharCode(dir,p)+(j<0?key.slice(2):key.slice(2,j+2)+String.fromCharCode(anchor)+key.slice(j+3));
    const old=seen.get(next);
    if(!old){
-    const node={key:next,d:d+1,may:used,must:required,slides:moves};
-    seen.set(next,node);queue.push(node);
+    if(distinct&&d+1+bound(dir,p,next)>depth)return true;
+    const child={key:next,d:d+1,may:used,must:required,slides:moves};
+    if(distinct)child.parents=[[node,j<0?0n:ids[j]]];
+    seen.set(next,child);queue.push(child);
    }else if(old.d===d+1){
     if(detail)old.may|=used;
+    if(distinct)old.parents.push([node,j<0?0n:ids[j]]);
     old.must&=required;old.slides=Math.min(old.slides,moves);
    }
    return true;
@@ -72,11 +93,46 @@ export function screen(stage,depth,cap=5000,detail=false){
     for(const o of part)occ[a+o]=j;
    }
   }
-  if(seen.size>cap)return {status:'incomplete'};
+  if(seen.size>cap)return distinct?{status:'incomplete',reason:'state-limit',visited:seen.size}:{status:'incomplete'};
  }
  if(essential===null)return {status:discover?'unsolvable':'no-goal-within-depth'};
  const list=mask=>ids.flatMap((bit,i)=>mask&bit?[i]:[]);
+ if(distinct){
+  const minDistinct=minimumDistinct(queue,goals,maskCap),visited=seen.size;
+  if(minDistinct===null)return {status:'incomplete',reason:'mask-limit',visited};
+  return {status:'solved',minDistinct,visited};
+ }
  return {status:'solved',...(discover?{shortest:depth}:{}),essential:list(essential),minSlides,active:list(active),...(detail?{stops:stops.size,possible:list(possible)}:{})};
+}
+
+// Walk backwards through the shortest-path DAG. For two suffixes from the
+// same state, a subset of moved IDs is at least as good for every prefix.
+function minimumDistinct(queue,goals,cap){
+ let retained=0;
+ function add(node,mask){
+  const masks=node.masks??=new Set();
+  for(const old of masks)if((mask&old)===old)return true;
+  for(const old of masks)if((mask&old)===mask){masks.delete(old);retained--;}
+  masks.add(mask);
+  return ++retained<=cap;
+ }
+ for(const [node,mask] of goals)if(!add(node,mask))return null;
+ for(let i=queue.length-1;i>0;i--){
+  const node=queue[i];
+  if(!node.masks)continue;
+  retained-=node.masks.size;
+  for(const [parent,bit] of node.parents){
+   for(const mask of node.masks)if(!add(parent,mask|bit))return null;
+  }
+  delete node.masks;
+ }
+ let minimum=Infinity;
+ for(let mask of queue[0].masks){
+  let count=0;
+  while(mask){mask&=mask-1n;count++;}
+  minimum=Math.min(minimum,count);
+ }
+ return minimum;
 }
 
 // Preserve original piece IDs across successive deletions. Test the
