@@ -1,0 +1,1487 @@
+{
+  "version": 2,
+  "singleRotation": {
+    "definition": "Shift each single rotation to every position, preserving all other operations in order. Preserve rotation direction and each slide’s block ID and initial-board direction. Require crossing at least one slide; deduplicate identical sequences and classify their span by the shortest shift that produces them. Replay the entire path with official rules. This analysis uses the recorded representative shortest path.",
+    "models": [
+      {
+        "sample": "qualified",
+        "boards": 63,
+        "predictors": [
+          "shortest"
+        ],
+        "mae": 0.65383,
+        "ranking": 0.70263,
+        "matched": [
+          0,
+          0,
+          0
+        ],
+        "coef": [
+          0.13272,
+          0.17226
+        ],
+        "positiveFolds": [
+          8
+        ]
+      },
+      {
+        "sample": "qualified",
+        "boards": 63,
+        "predictors": [
+          "shortest",
+          "blocked"
+        ],
+        "mae": 0.67389,
+        "ranking": 0.69211,
+        "matched": [
+          11,
+          5,
+          0
+        ],
+        "coef": [
+          0.02908,
+          0.16925,
+          0.25003
+        ],
+        "positiveFolds": [
+          8,
+          7
+        ]
+      },
+      {
+        "sample": "all",
+        "boards": 80,
+        "predictors": [
+          "shortest"
+        ],
+        "mae": 0.57326,
+        "ranking": 0.73913,
+        "matched": [
+          0,
+          0,
+          0
+        ],
+        "coef": [
+          -0.03688,
+          0.18247
+        ],
+        "positiveFolds": [
+          8
+        ]
+      },
+      {
+        "sample": "all",
+        "boards": 80,
+        "predictors": [
+          "shortest",
+          "blocked"
+        ],
+        "mae": 0.58021,
+        "ranking": 0.75296,
+        "matched": [
+          12,
+          6,
+          0
+        ],
+        "coef": [
+          -0.10278,
+          0.17846,
+          0.20579
+        ],
+        "positiveFolds": [
+          8,
+          8
+        ]
+      }
+    ],
+    "boards": [
+      {
+        "id": "ordinary-calibration-4-1",
+        "tried": 6,
+        "legal": 4,
+        "clear": 4,
+        "triedBeyond3": 2,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-calibration-4-2",
+        "tried": 20,
+        "legal": 11,
+        "clear": 11,
+        "triedBeyond3": 12,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-calibration-4-3",
+        "tried": 36,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 24,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-calibration-4-4",
+        "tried": 9,
+        "legal": 9,
+        "clear": 9,
+        "triedBeyond3": 7,
+        "clearBeyond3": 7
+      },
+      {
+        "id": "ordinary-calibration-4-5",
+        "tried": 37,
+        "legal": 26,
+        "clear": 9,
+        "triedBeyond3": 27,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-calibration-4-6",
+        "tried": 64,
+        "legal": 53,
+        "clear": 13,
+        "triedBeyond3": 50,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-calibration-5-1",
+        "tried": 9,
+        "legal": 4,
+        "clear": 2,
+        "triedBeyond3": 2,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-calibration-5-2",
+        "tried": 3,
+        "legal": 3,
+        "clear": 3,
+        "triedBeyond3": 1,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-calibration-5-3",
+        "tried": 31,
+        "legal": 13,
+        "clear": 5,
+        "triedBeyond3": 23,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-calibration-5-4",
+        "tried": 12,
+        "legal": 6,
+        "clear": 6,
+        "triedBeyond3": 8,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-calibration-5-5",
+        "tried": 32,
+        "legal": 11,
+        "clear": 11,
+        "triedBeyond3": 24,
+        "clearBeyond3": 6
+      },
+      {
+        "id": "ordinary-calibration-5-6",
+        "tried": 22,
+        "legal": 22,
+        "clear": 20,
+        "triedBeyond3": 17,
+        "clearBeyond3": 16
+      },
+      {
+        "id": "ordinary-calibration-6-1",
+        "tried": 6,
+        "legal": 6,
+        "clear": 3,
+        "triedBeyond3": 4,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-calibration-6-2",
+        "tried": 5,
+        "legal": 5,
+        "clear": 0,
+        "triedBeyond3": 3,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-calibration-6-3",
+        "tried": 10,
+        "legal": 10,
+        "clear": 0,
+        "triedBeyond3": 8,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-calibration-6-4",
+        "tried": 24,
+        "legal": 16,
+        "clear": 6,
+        "triedBeyond3": 16,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-calibration-6-5",
+        "tried": 24,
+        "legal": 12,
+        "clear": 0,
+        "triedBeyond3": 18,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-calibration-6-6",
+        "tried": 24,
+        "legal": 18,
+        "clear": 18,
+        "triedBeyond3": 20,
+        "clearBeyond3": 14
+      },
+      {
+        "id": "ordinary-order-4-1",
+        "tried": 20,
+        "legal": 13,
+        "clear": 4,
+        "triedBeyond3": 12,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-order-4-2",
+        "tried": 28,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 19,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-order-4-3",
+        "tried": 16,
+        "legal": 6,
+        "clear": 2,
+        "triedBeyond3": 10,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-order-4-4",
+        "tried": 18,
+        "legal": 8,
+        "clear": 8,
+        "triedBeyond3": 12,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-order-5-1",
+        "tried": 15,
+        "legal": 15,
+        "clear": 8,
+        "triedBeyond3": 9,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-order-5-2",
+        "tried": 42,
+        "legal": 6,
+        "clear": 4,
+        "triedBeyond3": 34,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-order-5-3",
+        "tried": 12,
+        "legal": 5,
+        "clear": 5,
+        "triedBeyond3": 5,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-order-5-4",
+        "tried": 40,
+        "legal": 8,
+        "clear": 8,
+        "triedBeyond3": 30,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-order-6-1",
+        "tried": 6,
+        "legal": 6,
+        "clear": 6,
+        "triedBeyond3": 3,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-order-6-2",
+        "tried": 20,
+        "legal": 17,
+        "clear": 6,
+        "triedBeyond3": 13,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-order-6-3",
+        "tried": 14,
+        "legal": 9,
+        "clear": 4,
+        "triedBeyond3": 8,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-order-6-4",
+        "tried": 34,
+        "legal": 29,
+        "clear": 9,
+        "triedBeyond3": 22,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-long-6-1",
+        "tried": 30,
+        "legal": 20,
+        "clear": 20,
+        "triedBeyond3": 22,
+        "clearBeyond3": 14
+      },
+      {
+        "id": "ordinary-long-6-2",
+        "tried": 66,
+        "legal": 40,
+        "clear": 12,
+        "triedBeyond3": 54,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-coverage-4-1",
+        "tried": 7,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 3,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-coverage-4-2",
+        "tried": 7,
+        "legal": 2,
+        "clear": 2,
+        "triedBeyond3": 3,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-coverage-4-3",
+        "tried": 30,
+        "legal": 18,
+        "clear": 8,
+        "triedBeyond3": 22,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-coverage-4-4",
+        "tried": 20,
+        "legal": 5,
+        "clear": 5,
+        "triedBeyond3": 12,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-coverage-5-1",
+        "tried": 32,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 24,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-coverage-5-2",
+        "tried": 24,
+        "legal": 24,
+        "clear": 4,
+        "triedBeyond3": 21,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-coverage-5-3",
+        "tried": 26,
+        "legal": 26,
+        "clear": 16,
+        "triedBeyond3": 18,
+        "clearBeyond3": 10
+      },
+      {
+        "id": "ordinary-coverage-5-4",
+        "tried": 29,
+        "legal": 9,
+        "clear": 9,
+        "triedBeyond3": 25,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-coverage-6-1",
+        "tried": 43,
+        "legal": 12,
+        "clear": 3,
+        "triedBeyond3": 32,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-coverage-6-2",
+        "tried": 44,
+        "legal": 13,
+        "clear": 8,
+        "triedBeyond3": 32,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-coverage-6-3",
+        "tried": 40,
+        "legal": 20,
+        "clear": 20,
+        "triedBeyond3": 36,
+        "clearBeyond3": 18
+      },
+      {
+        "id": "ordinary-coverage-6-4",
+        "tried": 67,
+        "legal": 14,
+        "clear": 14,
+        "triedBeyond3": 59,
+        "clearBeyond3": 9
+      },
+      {
+        "id": "ordinary-precedence-4-1",
+        "tried": 14,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 8,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-precedence-4-2",
+        "tried": 7,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 5,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-precedence-5-1",
+        "tried": 11,
+        "legal": 5,
+        "clear": 5,
+        "triedBeyond3": 7,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-precedence-5-2",
+        "tried": 11,
+        "legal": 7,
+        "clear": 0,
+        "triedBeyond3": 8,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-precedence-6-1",
+        "tried": 44,
+        "legal": 34,
+        "clear": 29,
+        "triedBeyond3": 34,
+        "clearBeyond3": 22
+      },
+      {
+        "id": "ordinary-precedence-6-2",
+        "tried": 44,
+        "legal": 31,
+        "clear": 20,
+        "triedBeyond3": 32,
+        "clearBeyond3": 13
+      },
+      {
+        "id": "ordinary-support-4-1",
+        "tried": 7,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 5,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-support-4-2",
+        "tried": 16,
+        "legal": 6,
+        "clear": 2,
+        "triedBeyond3": 10,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-support-4-3",
+        "tried": 12,
+        "legal": 2,
+        "clear": 2,
+        "triedBeyond3": 8,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-support-4-4",
+        "tried": 11,
+        "legal": 11,
+        "clear": 11,
+        "triedBeyond3": 7,
+        "clearBeyond3": 7
+      },
+      {
+        "id": "ordinary-support-5-1",
+        "tried": 50,
+        "legal": 26,
+        "clear": 9,
+        "triedBeyond3": 39,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-support-5-2",
+        "tried": 24,
+        "legal": 16,
+        "clear": 16,
+        "triedBeyond3": 18,
+        "clearBeyond3": 12
+      },
+      {
+        "id": "ordinary-support-5-3",
+        "tried": 10,
+        "legal": 10,
+        "clear": 10,
+        "triedBeyond3": 6,
+        "clearBeyond3": 6
+      },
+      {
+        "id": "ordinary-support-5-4",
+        "tried": 31,
+        "legal": 26,
+        "clear": 10,
+        "triedBeyond3": 23,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-support-6-1",
+        "tried": 33,
+        "legal": 9,
+        "clear": 9,
+        "triedBeyond3": 25,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-support-6-2",
+        "tried": 22,
+        "legal": 0,
+        "clear": 0,
+        "triedBeyond3": 16,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-support-6-3",
+        "tried": 11,
+        "legal": 4,
+        "clear": 4,
+        "triedBeyond3": 9,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-support-6-4",
+        "tried": 11,
+        "legal": 11,
+        "clear": 11,
+        "triedBeyond3": 9,
+        "clearBeyond3": 9
+      },
+      {
+        "id": "ordinary-setup-4-1",
+        "tried": 14,
+        "legal": 7,
+        "clear": 7,
+        "triedBeyond3": 9,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-setup-4-2",
+        "tried": 7,
+        "legal": 6,
+        "clear": 6,
+        "triedBeyond3": 4,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-setup-4-3",
+        "tried": 30,
+        "legal": 9,
+        "clear": 8,
+        "triedBeyond3": 22,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-setup-4-4",
+        "tried": 22,
+        "legal": 22,
+        "clear": 11,
+        "triedBeyond3": 16,
+        "clearBeyond3": 7
+      },
+      {
+        "id": "ordinary-setup-5-1",
+        "tried": 18,
+        "legal": 11,
+        "clear": 3,
+        "triedBeyond3": 11,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-setup-5-2",
+        "tried": 9,
+        "legal": 9,
+        "clear": 9,
+        "triedBeyond3": 7,
+        "clearBeyond3": 7
+      },
+      {
+        "id": "ordinary-setup-5-3",
+        "tried": 14,
+        "legal": 1,
+        "clear": 1,
+        "triedBeyond3": 12,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-setup-5-4",
+        "tried": 26,
+        "legal": 12,
+        "clear": 6,
+        "triedBeyond3": 23,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-setup-6-1",
+        "tried": 9,
+        "legal": 9,
+        "clear": 9,
+        "triedBeyond3": 7,
+        "clearBeyond3": 7
+      },
+      {
+        "id": "ordinary-setup-6-2",
+        "tried": 18,
+        "legal": 14,
+        "clear": 8,
+        "triedBeyond3": 12,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-setup-6-3",
+        "tried": 56,
+        "legal": 14,
+        "clear": 11,
+        "triedBeyond3": 44,
+        "clearBeyond3": 5
+      },
+      {
+        "id": "ordinary-setup-6-4",
+        "tried": 36,
+        "legal": 26,
+        "clear": 18,
+        "triedBeyond3": 28,
+        "clearBeyond3": 12
+      },
+      {
+        "id": "ordinary-short-4-1",
+        "tried": 5,
+        "legal": 5,
+        "clear": 5,
+        "triedBeyond3": 3,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-short-4-2",
+        "tried": 10,
+        "legal": 2,
+        "clear": 2,
+        "triedBeyond3": 4,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-short-4-3",
+        "tried": 17,
+        "legal": 12,
+        "clear": 5,
+        "triedBeyond3": 9,
+        "clearBeyond3": 1
+      },
+      {
+        "id": "ordinary-short-4-4",
+        "tried": 10,
+        "legal": 9,
+        "clear": 4,
+        "triedBeyond3": 8,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-short-5-1",
+        "tried": 0,
+        "legal": 0,
+        "clear": 0,
+        "triedBeyond3": 0,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-short-5-2",
+        "tried": 5,
+        "legal": 5,
+        "clear": 5,
+        "triedBeyond3": 3,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-short-5-3",
+        "tried": 6,
+        "legal": 1,
+        "clear": 1,
+        "triedBeyond3": 4,
+        "clearBeyond3": 0
+      },
+      {
+        "id": "ordinary-short-5-4",
+        "tried": 6,
+        "legal": 6,
+        "clear": 6,
+        "triedBeyond3": 4,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-short-6-1",
+        "tried": 6,
+        "legal": 6,
+        "clear": 6,
+        "triedBeyond3": 4,
+        "clearBeyond3": 4
+      },
+      {
+        "id": "ordinary-short-6-2",
+        "tried": 12,
+        "legal": 12,
+        "clear": 5,
+        "triedBeyond3": 7,
+        "clearBeyond3": 3
+      },
+      {
+        "id": "ordinary-short-6-3",
+        "tried": 10,
+        "legal": 10,
+        "clear": 4,
+        "triedBeyond3": 6,
+        "clearBeyond3": 2
+      },
+      {
+        "id": "ordinary-short-6-4",
+        "tried": 4,
+        "legal": 4,
+        "clear": 4,
+        "triedBeyond3": 2,
+        "clearBeyond3": 2
+      }
+    ]
+  },
+  "allInterleavings": {
+    "definition": "Take the operations of the recorded representative shortest solution. Keep the order within the rotations and within the block slides. Count all ways to interleave those two lists across the full solution. Use physical block IDs and slide directions in the initial board frame. Count optimal clears by official rule transitions and prefix-state dynamic programming.",
+    "models": [
+      {
+        "sample": "qualified",
+        "boards": 63,
+        "predictors": [
+          "shortest"
+        ],
+        "mae": 0.65383,
+        "ranking": 0.70263,
+        "matched": [
+          0,
+          0,
+          0
+        ],
+        "coef": [
+          0.13272,
+          0.17226
+        ],
+        "positiveFolds": [
+          8
+        ]
+      },
+      {
+        "sample": "qualified",
+        "boards": 63,
+        "predictors": [
+          "shortest",
+          "blocked"
+        ],
+        "mae": 0.67185,
+        "ranking": 0.7,
+        "matched": [
+          12,
+          4,
+          0
+        ],
+        "coef": [
+          0.10502,
+          0.17044,
+          0.06809
+        ],
+        "positiveFolds": [
+          8,
+          5
+        ]
+      },
+      {
+        "sample": "all",
+        "boards": 81,
+        "predictors": [
+          "shortest"
+        ],
+        "mae": 0.56729,
+        "ranking": 0.74118,
+        "matched": [
+          0,
+          0,
+          0
+        ],
+        "coef": [
+          -0.04063,
+          0.18274
+        ],
+        "positiveFolds": [
+          8
+        ]
+      },
+      {
+        "sample": "all",
+        "boards": 81,
+        "predictors": [
+          "shortest",
+          "blocked"
+        ],
+        "mae": 0.57463,
+        "ranking": 0.71961,
+        "matched": [
+          13,
+          5,
+          0
+        ],
+        "coef": [
+          -0.05624,
+          0.18059,
+          0.05794
+        ],
+        "positiveFolds": [
+          8,
+          4
+        ]
+      }
+    ],
+    "boards": [
+      {
+        "id": "ordinary-calibration-4-1",
+        "tried": 10,
+        "clear": 7,
+        "nr": 3,
+        "nm": 2
+      },
+      {
+        "id": "ordinary-calibration-4-2",
+        "tried": 126,
+        "clear": 65,
+        "nr": 4,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-calibration-4-3",
+        "tried": 330,
+        "clear": 24,
+        "nr": 4,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-calibration-4-4",
+        "tried": 55,
+        "clear": 52,
+        "nr": 2,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-calibration-4-5",
+        "tried": 364,
+        "clear": 29,
+        "nr": 3,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-calibration-4-6",
+        "tried": 19448,
+        "clear": 480,
+        "nr": 7,
+        "nm": 10
+      },
+      {
+        "id": "ordinary-calibration-5-1",
+        "tried": 15,
+        "clear": 6,
+        "nr": 4,
+        "nm": 2
+      },
+      {
+        "id": "ordinary-calibration-5-2",
+        "tried": 10,
+        "clear": 10,
+        "nr": 2,
+        "nm": 3
+      },
+      {
+        "id": "ordinary-calibration-5-3",
+        "tried": 252,
+        "clear": 13,
+        "nr": 5,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-calibration-5-4",
+        "tried": 210,
+        "clear": 18,
+        "nr": 4,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-calibration-5-5",
+        "tried": 286,
+        "clear": 60,
+        "nr": 3,
+        "nm": 10
+      },
+      {
+        "id": "ordinary-calibration-5-6",
+        "tried": 78,
+        "clear": 66,
+        "nr": 2,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-calibration-6-1",
+        "tried": 35,
+        "clear": 10,
+        "nr": 4,
+        "nm": 3
+      },
+      {
+        "id": "ordinary-calibration-6-2",
+        "tried": 6,
+        "clear": 1,
+        "nr": 1,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-calibration-6-3",
+        "tried": 11,
+        "clear": 1,
+        "nr": 1,
+        "nm": 10
+      },
+      {
+        "id": "ordinary-calibration-6-4",
+        "tried": 165,
+        "clear": 18,
+        "nr": 3,
+        "nm": 8
+      },
+      {
+        "id": "ordinary-calibration-6-5",
+        "tried": 91,
+        "clear": 10,
+        "nr": 2,
+        "nm": 12
+      },
+      {
+        "id": "ordinary-calibration-6-6",
+        "tried": 455,
+        "clear": 395,
+        "nr": 3,
+        "nm": 12
+      },
+      {
+        "id": "ordinary-order-4-1",
+        "tried": 84,
+        "clear": 10,
+        "nr": 3,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-4-2",
+        "tried": 462,
+        "clear": 40,
+        "nr": 5,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-4-3",
+        "tried": 36,
+        "clear": 4,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-order-4-4",
+        "tried": 210,
+        "clear": 72,
+        "nr": 4,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-5-1",
+        "tried": 84,
+        "clear": 46,
+        "nr": 3,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-5-2",
+        "tried": 1716,
+        "clear": 8,
+        "nr": 6,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-order-5-3",
+        "tried": 210,
+        "clear": 28,
+        "nr": 4,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-5-4",
+        "tried": 1716,
+        "clear": 36,
+        "nr": 6,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-order-6-1",
+        "tried": 28,
+        "clear": 17,
+        "nr": 2,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-6-2",
+        "tried": 210,
+        "clear": 45,
+        "nr": 4,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-6-3",
+        "tried": 28,
+        "clear": 5,
+        "nr": 2,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-order-6-4",
+        "tried": 330,
+        "clear": 40,
+        "nr": 4,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-long-6-1",
+        "tried": 816,
+        "clear": 285,
+        "nr": 3,
+        "nm": 15
+      },
+      {
+        "id": "ordinary-long-6-2",
+        "tried": 31824,
+        "clear": 525,
+        "nr": 7,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-coverage-4-1",
+        "tried": 36,
+        "clear": 20,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-coverage-4-2",
+        "tried": 36,
+        "clear": 6,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-coverage-4-3",
+        "tried": 495,
+        "clear": 30,
+        "nr": 4,
+        "nm": 8
+      },
+      {
+        "id": "ordinary-coverage-4-4",
+        "tried": 495,
+        "clear": 24,
+        "nr": 4,
+        "nm": 8
+      },
+      {
+        "id": "ordinary-coverage-5-1",
+        "tried": 462,
+        "clear": 60,
+        "nr": 5,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-coverage-5-2",
+        "tried": 165,
+        "clear": 5,
+        "nr": 3,
+        "nm": 8
+      },
+      {
+        "id": "ordinary-coverage-5-3",
+        "tried": 560,
+        "clear": 140,
+        "nr": 3,
+        "nm": 13
+      },
+      {
+        "id": "ordinary-coverage-5-4",
+        "tried": 560,
+        "clear": 40,
+        "nr": 3,
+        "nm": 13
+      },
+      {
+        "id": "ordinary-coverage-6-1",
+        "tried": 2002,
+        "clear": 27,
+        "nr": 5,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-coverage-6-2",
+        "tried": 2002,
+        "clear": 144,
+        "nr": 5,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-coverage-6-3",
+        "tried": 10626,
+        "clear": 60,
+        "nr": 4,
+        "nm": 20
+      },
+      {
+        "id": "ordinary-coverage-6-4",
+        "tried": 2024,
+        "clear": 112,
+        "nr": 3,
+        "nm": 21
+      },
+      {
+        "id": "ordinary-precedence-4-1",
+        "tried": 36,
+        "clear": 27,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-precedence-4-2",
+        "tried": 36,
+        "clear": 30,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-precedence-5-1",
+        "tried": 12,
+        "clear": 6,
+        "nr": 1,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-precedence-5-2",
+        "tried": 12,
+        "clear": 1,
+        "nr": 1,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-precedence-6-1",
+        "tried": 1365,
+        "clear": 120,
+        "nr": 4,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-precedence-6-2",
+        "tried": 1365,
+        "clear": 105,
+        "nr": 4,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-support-4-1",
+        "tried": 36,
+        "clear": 21,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-support-4-2",
+        "tried": 36,
+        "clear": 3,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-support-4-3",
+        "tried": 13,
+        "clear": 3,
+        "nr": 1,
+        "nm": 12
+      },
+      {
+        "id": "ordinary-support-4-4",
+        "tried": 78,
+        "clear": 36,
+        "nr": 2,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-support-5-1",
+        "tried": 1365,
+        "clear": 172,
+        "nr": 4,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-support-5-2",
+        "tried": 455,
+        "clear": 93,
+        "nr": 3,
+        "nm": 12
+      },
+      {
+        "id": "ordinary-support-5-3",
+        "tried": 66,
+        "clear": 35,
+        "nr": 2,
+        "nm": 10
+      },
+      {
+        "id": "ordinary-support-5-4",
+        "tried": 220,
+        "clear": 45,
+        "nr": 3,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-support-6-1",
+        "tried": 364,
+        "clear": 30,
+        "nr": 3,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-support-6-2",
+        "tried": 364,
+        "clear": 1,
+        "nr": 3,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-support-6-3",
+        "tried": 364,
+        "clear": 15,
+        "nr": 3,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-support-6-4",
+        "tried": 364,
+        "clear": 23,
+        "nr": 3,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-setup-4-1",
+        "tried": 36,
+        "clear": 14,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-setup-4-2",
+        "tried": 36,
+        "clear": 7,
+        "nr": 2,
+        "nm": 7
+      },
+      {
+        "id": "ordinary-setup-4-3",
+        "tried": 286,
+        "clear": 16,
+        "nr": 3,
+        "nm": 10
+      },
+      {
+        "id": "ordinary-setup-4-4",
+        "tried": 78,
+        "clear": 36,
+        "nr": 2,
+        "nm": 11
+      },
+      {
+        "id": "ordinary-setup-5-1",
+        "tried": 55,
+        "clear": 6,
+        "nr": 2,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-setup-5-2",
+        "tried": 55,
+        "clear": 45,
+        "nr": 2,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-setup-5-3",
+        "tried": 15,
+        "clear": 2,
+        "nr": 1,
+        "nm": 14
+      },
+      {
+        "id": "ordinary-setup-5-4",
+        "tried": 105,
+        "clear": 7,
+        "nr": 2,
+        "nm": 13
+      },
+      {
+        "id": "ordinary-setup-6-1",
+        "tried": 55,
+        "clear": 55,
+        "nr": 2,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-setup-6-2",
+        "tried": 55,
+        "clear": 21,
+        "nr": 2,
+        "nm": 9
+      },
+      {
+        "id": "ordinary-setup-6-3",
+        "tried": 1820,
+        "clear": 64,
+        "nr": 4,
+        "nm": 12
+      },
+      {
+        "id": "ordinary-setup-6-4",
+        "tried": 1820,
+        "clear": 225,
+        "nr": 4,
+        "nm": 12
+      },
+      {
+        "id": "ordinary-short-4-1",
+        "tried": 21,
+        "clear": 18,
+        "nr": 2,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-short-4-2",
+        "tried": 21,
+        "clear": 3,
+        "nr": 2,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-short-4-3",
+        "tried": 56,
+        "clear": 12,
+        "nr": 3,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-short-4-4",
+        "tried": 56,
+        "clear": 15,
+        "nr": 3,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-short-5-1",
+        "tried": 1,
+        "clear": 1,
+        "nr": 0,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-short-5-2",
+        "tried": 6,
+        "clear": 6,
+        "nr": 1,
+        "nm": 5
+      },
+      {
+        "id": "ordinary-short-5-3",
+        "tried": 28,
+        "clear": 2,
+        "nr": 2,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-short-5-4",
+        "tried": 28,
+        "clear": 7,
+        "nr": 2,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-short-6-1",
+        "tried": 28,
+        "clear": 28,
+        "nr": 2,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-short-6-2",
+        "tried": 28,
+        "clear": 6,
+        "nr": 2,
+        "nm": 6
+      },
+      {
+        "id": "ordinary-short-6-3",
+        "tried": 15,
+        "clear": 5,
+        "nr": 2,
+        "nm": 4
+      },
+      {
+        "id": "ordinary-short-6-4",
+        "tried": 15,
+        "clear": 15,
+        "nr": 2,
+        "nm": 4
+      }
+    ]
+  }
+}
