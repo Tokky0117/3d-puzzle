@@ -5,6 +5,7 @@ import {createTrialEngine} from './natural-trial.mjs';
 import {naturalTrialStages} from './natural-trial-stages.mjs';
 import {learningTrialStages as archivedLearningStages,learningTrialReveal as archivedLearningReveal} from './learning-trial-b3.mjs';
 import {learningTrialStages,learningTrialReveal} from './learning-trial-b11.mjs';
+import {ordinarySelectedStages} from './ordinary-selected-stages.mjs';
 import {createNaturalGame} from './natural-game.mjs';
 import {makeView} from './gamefactory-graphics.mjs';
 import {stages as legacyStages,makeEngine} from './engine.mjs';
@@ -134,12 +135,14 @@ try{
  for(const a of legacy.solve(state).path)state=await action(state,a);
  assert.match(await page.locator('#result').textContent(),/クリア/);
  await page.goto(url);await ready();
- assert.equal(await page.locator('#stage option').count(),learningTrialStages.length);
- assert.match(await page.locator('#targetmoves').textContent(),/最短/);
+ assert.equal(await page.locator('#stage option').count(),ordinarySelectedStages.length);
+ assert.match(await page.locator('#stage option:checked').textContent(),/Lv\.28/);
+ assert.ok(await page.locator('#targetmoves').isHidden());
+ assert.equal(await page.locator('#stage optgroup').getAttribute('label'),'採用ステージ');
 
- assert.deepEqual(await page.locator('#stage optgroup').evaluateAll(groups=>groups.map(group=>[group.label,group.children.length])),
-  [['4×4',4],['5×5',4],['6×6',4]]);
  const current=learningTrialStages[0],shortest=learningTrialReveal[current.id].shortest;
+ await page.goto(url+'?stage='+current.id);await ready();
+ assert.equal(await page.locator('#stage optgroup[label="通常4×4〜6×6（第11回）"] option').count(),learningTrialStages.length);
  assert.equal(await page.locator('#targetmoves').textContent(),'／最短 '+shortest+'手');
  assert.ok(await page.locator('#showsolution').isHidden());
  const game=createNaturalGame(),proof=game.solve(game.initial(current),20000);
@@ -169,10 +172,10 @@ try{
  });
  await page.locator('#closeexport').click();
  await page.locator('#cataloguetoggle').click();await ready();
- assert.ok(await page.locator('#stage option').count()>learningTrialStages.length);
+ assert.equal(await page.locator('#stage option').count(),ordinarySelectedStages.length);
  assert.ok(await page.locator('#targetmoves').isHidden());
  await page.locator('#cataloguetoggle').click();await ready();
- assert.equal(await page.locator('#stage option').count(),learningTrialStages.length);
+ assert.equal(await page.locator('#targetmoves').textContent(),'／最短 '+shortest+'手');
  const trial=archivedLearningStages[0],target=archivedLearningReveal[trial.id].shortest;
  await page.goto(url+'?stage='+trial.id);await ready();
  await page.locator('#showsolution').click();
