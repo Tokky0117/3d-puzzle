@@ -7,17 +7,20 @@ import {integer,keyString,openPipeline,options} from '../database.mjs';
 
 const args=process.argv.slice(2);
 if(args.includes('--help')){
-  console.log('node 02-search/run.mjs --dir DIR [--catalogue FILE --slices 100 --budget 1024 --memoryNodes 40000 --auditCap 70000 --limit 100 --minFreeMB 1024]\nnode 02-search/run.mjs --dir DIR --show ROOT_HEX');
+  console.log('node 02-search/run.mjs --dir DIR [--size 4..12|all --catalogue FILE --slices 100 --budget 1024 --memoryNodes 40000 --auditCap 70000 --limit 100 --minFreeMB 1024]\nnode 02-search/run.mjs --dir DIR --show ROOT_HEX');
   process.exit(0);
 }
 runProgress(log=>{
-  const o=options(args,['dir','catalogue','slices','budget','memoryNodes','auditCap','limit','minFreeMB','show']);
+  const o=options(args,['dir','size','catalogue','slices','budget','memoryNodes','auditCap','limit','minFreeMB','show']);
+  const size=o.size&&o.size!=='all'?integer(o,'size',4,4,12):null;
+  const selectedSizes=size===null?[4,5,6,7,8,9,10,11,12]:[size];
+  const sizeFilter=size===null?'':` AND root>=X'${size.toString(16).padStart(2,'0')}' AND root<X'${(size+1).toString(16).padStart(2,'0')}'`;
   const slices=integer(o,'slices',100,0,1000000), budget=integer(o,'budget',1024,1,1000000);
   const memoryNodes=integer(o,'memoryNodes',40000,0,1000000), auditCap=integer(o,'auditCap',70000,1,5000000);
   const limit=integer(o,'limit',100,0,100000), minFreeMB=integer(o,'minFreeMB',1024,0);
   const {search,dir}=log.phase('DB',()=>{
     log.step('探索DBを開く');
-    return openPipeline(o,{useCatalogue:true});
+    return openPipeline(o,{useCatalogue:true,size});
   });
   const db=search.db;
 
@@ -42,13 +45,13 @@ runProgress(log=>{
     log.step('取り込み済み盤面を整理中');
     db.exec('BEGIN IMMEDIATE');
     try{
-      db.exec(`UPDATE jobs SET status='imported' WHERE status='queued' AND root IN (SELECT root FROM pipeline_imported);
-        DELETE FROM nodes WHERE job IN (SELECT id FROM jobs WHERE status='imported');
-        DELETE FROM priorities WHERE id IN (SELECT id FROM jobs WHERE status='imported');`);
+      db.exec(`UPDATE jobs SET status='imported' WHERE status='queued' AND root IN (SELECT root FROM pipeline_imported)${sizeFilter};
+        DELETE FROM nodes WHERE job IN (SELECT id FROM jobs WHERE status='imported'${sizeFilter});
+        DELETE FROM priorities WHERE id IN (SELECT id FROM jobs WHERE status='imported'${sizeFilter});`);
       db.exec('COMMIT');
     }catch(e){db.exec('ROLLBACK');throw e;}
     let ran=0,expanded=0,paused=null;
-    log.step(`対象区間の上限 ${slices}`);
+    log.step(`対象 ${size===null?'全サイズ':size+'×'+size}・区間上限 ${slices}`);
     for(;ran<slices;ran++){
       const disk=statfsSync(dir);
       if(disk.bavail*disk.bsize<minFreeMB*1048576){paused='low-disk-space';break;}
@@ -60,7 +63,7 @@ runProgress(log=>{
     log.step(`${ran} / ${slices} 区間完了`);
     log.step(`累計展開数 ${expanded}`);
     if(paused)log.step('空き容量の下限に達したため次の区間は保留');
-    return {slices:ran,expanded,paused};
+    return {size:size??'all',slices:ran,expanded,paused};
   }
 
   function auditProof(row){
@@ -91,7 +94,7 @@ runProgress(log=>{
         AND NOT EXISTS (SELECT 1 FROM pipeline_audit a WHERE a.root=p.root)
     `);
     let rejected=0;
-    for(let size=4;size<=12;size++){
+    for(const size of selectedSizes){
       log.context(`${size}×${size} の手数不足を一括判定中`);
       const minimumMoves=2*size-1;
       const result=reject.run(minimumMoves,Buffer.from([size]),Buffer.from([size+1]),minimumMoves);
@@ -110,9 +113,10 @@ runProgress(log=>{
     const pending=db.prepare(`SELECT p.root,p.best,p.shortest FROM pipeline_proofs p LEFT JOIN pipeline_audit a ON a.root=p.root
       WHERE (a.root IS NULL OR (a.status='audit-pending' AND a.cap<?))
         AND p.shortest>=2*ordinary_size(p.root)-1
+        AND p.root>=? AND p.root<?
       ORDER BY CASE WHEN ordinary_size(p.root) IN (5,6) THEN 0 ELSE 1 END,
         a.root IS NOT NULL,p.root
-      LIMIT ?`).all(auditCap,limit);
+      LIMIT ?`).all(auditCap,Buffer.from([size??4]),Buffer.from([(size??12)+1]),limit);
     const write=db.prepare(`INSERT INTO pipeline_audit VALUES(?,?,?,?)
       ON CONFLICT(root) DO UPDATE SET status=excluded.status,result=excluded.result,cap=excluded.cap
       WHERE pipeline_audit.status='audit-pending' AND pipeline_audit.cap<excluded.cap`);

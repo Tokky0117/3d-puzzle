@@ -15,7 +15,24 @@ import {createNaturalGame} from '../layered-test/natural-game.mjs';
 const game=createNaturalGame(),blob=k=>Buffer.from(k,'latin1'),str=k=>Buffer.from(k).toString('latin1');
 const signatureFiles=['./ordinary-frontier-codec.mjs','./ordinary-compact-solver.mjs','./ordinary-search-kernel.mjs','./ordinary-persistent-search.mjs','./ordinary-reverse-construction.mjs','./ordinary-assets.mjs','./ordinary-cache.mjs','./ordinary-class-codec.mjs','../layered-test/natural-game.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-move-resolution.mjs'];
 function signature(files){const hash=createHash('sha256');for(const f of files)hash.update(readFileSync(new URL(f,import.meta.url)));return hash.digest('hex');}
-export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
+// Size selection changes scheduling only. Recognize the previous persisted
+// signature (LF or CRLF) while the other proof and codec sources still match.
+const previousSources=new Set([
+ '483a4d24ffa754f7c1cf70693d0f77f63b001212c34eb15010c147685a44f6df',
+ '3ff7e74ceec47a86c4c2a505fceb630ac2682c13af82e5f8c010794ea6c67db6'
+]);
+function compatibleSource(stored,expected,heuristic){
+ if(stored===expected)return true;
+ const meta=JSON.parse(stored);
+ if(meta.schema!==2||meta.heuristic!==heuristic||!previousSources.has(meta.source))return false;
+ const rest=createHash('sha256');
+ for(const f of signatureFiles)if(f!=='./ordinary-persistent-search.mjs')
+  rest.update(readFileSync(new URL(f,import.meta.url),'utf8').replace(/\r\n/g,'\n'));
+ return rest.digest('hex')==='f0b5c67cfadffc800b06f2245075f8eabd65fc9ad1220622cecc68ad4b5c76f7';
+}
+export function openSearch(path,{catalogue=null,heuristic='pdb',size=null}={}){
+ if(size!==null&&(!Number.isSafeInteger(size)||size<4||size>12))throw Error('invalid search size');
+ const sizeFilter=size===null?'':` AND jobs.root>=X'${size.toString(16).padStart(2,'0')}' AND jobs.root<X'${(size+1).toString(16).padStart(2,'0')}'`;
  if(!['pdb','zero','support'].includes(heuristic))throw Error('unknown heuristic');
  if(catalogue&&resolve(catalogue)===resolve(path))throw Error('sidecar must differ from catalogue');
  const db=new DatabaseSync(path);
@@ -29,7 +46,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  CREATE TABLE IF NOT EXISTS origins(run TEXT NOT NULL,idx INTEGER NOT NULL,PRIMARY KEY(run,idx)) WITHOUT ROWID;`);
  const meta=JSON.stringify({schema:2,source:signature(signatureFiles),heuristic});
  db.prepare('INSERT OR IGNORE INTO metadata VALUES(?,?)').run('signature',meta);
- if(db.prepare('SELECT v FROM metadata WHERE k=?').get('signature').v!==meta)throw Error('sidecar version differs');
+ if(!compatibleSource(db.prepare('SELECT v FROM metadata WHERE k=?').get('signature').v,meta,heuristic))throw Error('sidecar version differs');
  const old=catalogue?new DatabaseSync(catalogue,{readOnly:true}):null;
  if(old){
   const expected=JSON.stringify({schema:2,source:signature(['../layered-test/natural-move-resolution.mjs','../layered-test/natural-physics.mjs','../layered-test/natural-game.mjs','./ordinary-cache.mjs','./ordinary-assets.mjs','./ordinary-class-codec.mjs'])});
@@ -50,8 +67,8 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
  db.exec(`CREATE TABLE IF NOT EXISTS priorities(id INTEGER PRIMARY KEY,difficulty INTEGER NOT NULL,score INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS priority_order ON priorities(score DESC,id);
  INSERT OR IGNORE INTO metadata VALUES('priority_turn','0');`);
- const freshJob=db.prepare("SELECT * FROM jobs WHERE status='queued' AND rounds=0 ORDER BY id LIMIT 1");
- const priorityJob=db.prepare("SELECT jobs.* FROM priorities CROSS JOIN jobs ON jobs.id=priorities.id WHERE jobs.status='queued' ORDER BY priorities.score DESC,priorities.id LIMIT 1");
+ const freshJob=db.prepare(`SELECT * FROM jobs WHERE status='queued' AND rounds=0${sizeFilter} ORDER BY id LIMIT 1`);
+ const priorityJob=db.prepare(`SELECT jobs.* FROM priorities CROSS JOIN jobs ON jobs.id=priorities.id WHERE jobs.status='queued'${sizeFilter} ORDER BY priorities.score DESC,priorities.id LIMIT 1`);
  const turn=db.prepare("SELECT CAST(v AS INTEGER) AS n FROM metadata WHERE k='priority_turn'");
  const tick=db.prepare("UPDATE metadata SET v=(CAST(v AS INTEGER)+1)%4 WHERE k='priority_turn'");
  const rank=db.prepare('INSERT OR REPLACE INTO priorities(id,difficulty,score) VALUES(?,?,?)');
@@ -79,7 +96,7 @@ export function openSearch(path,{catalogue=null,heuristic='pdb'}={}){
   const bonus=upper===null?0:Math.max(0,6-(upper-lower));
   rank.run(id,difficulty,2*Math.min(lower,16)-difficulty+bonus-3*rounds);
  }
- const selectJob=db.prepare("SELECT * FROM jobs WHERE status='queued' ORDER BY rounds,id LIMIT 1");
+ const selectJob=db.prepare(`SELECT * FROM jobs WHERE status='queued'${sizeFilter} ORDER BY rounds,id LIMIT 1`);
  const oldGroup=old?.prepare('SELECT id FROM classes WHERE header=?'),oldRecord=old?.prepare('SELECT d,action FROM distances WHERE g=? AND k=?');
  const oldAsset=old?.prepare('SELECT shortest FROM assets WHERE g=? AND k=?');
  function existing(k){

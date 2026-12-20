@@ -72,6 +72,14 @@ node "$pipeline/02-search/run.mjs" --dir $data --catalogue $legacy --slices 1000
 
 ## 探索・判定・出力
 
+①盤面生成、②最短探索・足切りとも、メニューで4〜12のサイズを選べる。未入力または `all` は全サイズ。②でサイズを選んだ場合、そのサイズだけ探索・手数の一括判定・個別監査を進める。最後に出る集計はDB全体。既存の `boards.sqlite` と探索途中の状態を引き継げる。
+
+```powershell
+py pc_pipeline.py generate --size 6 --target 1000
+py pc_pipeline.py search --size 6 --slices 1000 --limit 1000
+```
+
+
 - `--budget` は1区間の展開数、`--slices` は1回の起動で処理する区間数。手数上限を設けず、次回は同じDBの探索途中から再開する。`--memoryNodes` を超える探索は既存のディスク探索で継続する。
 - 最短が列数×2−1以上、全最短解での最少使用積み木数が全積み木の半数以上なら `passed`。7×7以上はこの条件を比較用に適用する。結果は `below-moves`、`below-usage`、`passed`、`audit-pending` に分かれる。探索途中の `queued` と証明済みの `unsolvable` も区別する。
 - 最短が確定済みで最低手数に届かない盤面は、サイズごとに一括して手数不足と記録する。積み木使用率・Lv指標の監査枠（`--limit`）は、最低手数を満たす盤面に使う。5×5・6×6を優先する。一括判定件数は `audit.belowMovesBatched`、個別監査件数は `audit.audited` に出る。`--limit 0` ではどちらの判定も行わない。

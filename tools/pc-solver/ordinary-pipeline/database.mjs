@@ -24,7 +24,7 @@ export function integer(opts,name,fallback,min,max=Number.MAX_SAFE_INTEGER){
   return value;
 }
 
-export function openPipeline(opts,{create=false,useCatalogue=false}={}){
+export function openPipeline(opts,{create=false,useCatalogue=false,size=null}={}){
   const dir=resolve(opts.dir), path=join(dir,'boards.sqlite');
   if(create)mkdirSync(dir,{recursive:true});
   else if(!existsSync(path))throw Error('run 01-generate first');
@@ -38,7 +38,7 @@ export function openPipeline(opts,{create=false,useCatalogue=false}={}){
         throw Error('boards.sqlite must be a support search database; import an existing catalogue with --catalogue');
     }finally{check.close();}
   }
-  const search=openSearch(path,{catalogue,heuristic:'support'});
+  const search=openSearch(path,{catalogue,heuristic:'support',size});
   try{
     search.db.exec(`
       CREATE TABLE IF NOT EXISTS pipeline_generation (

@@ -87,23 +87,19 @@ def choose(args):
 
     args.stage = MENU[choice]
     args.data_dir = prompt_path("データフォルダ", args.data_dir)
-    if args.stage == "generate":
+    if args.stage in {"generate", "search", "selection"}:
         while True:
-            args.size = input("盤面サイズ (4〜12、全サイズは all) > ").strip()
+            args.size = input("対象サイズ (4〜12、未入力は全サイズ) > ").strip() or "all"
             if args.size in {"all", *(str(n) for n in range(4, 13))}:
                 break
             print("4〜12の数字か all を入力してください。")
+    if args.stage == "generate":
         args.target = prompt_int("累計配置数", 100, 1)
     elif args.stage == "search":
         args.slices = prompt_int("今回の探索区間数", 100, 0)
     elif args.stage == "copy-db":
         args.source_db = prompt_path("今まで使っていた boards.sqlite のパス")
     elif args.stage == "selection":
-        while True:
-            args.size = input("対象サイズ (4〜12、未入力は全サイズ) > ").strip() or "all"
-            if args.size == "all" or args.size in {str(n) for n in range(4, 13)}:
-                break
-            print("4〜12の数字か all を入力してください。")
         args.min_lv = prompt_int("最小Lv", 1, 1)
         maximum = input("最大Lv (未入力なら上限なし) > ").strip()
         if maximum:
@@ -185,7 +181,7 @@ def run_stage(args):
     command = [node, str(script), *mode, "--dir", str(data_dir)]
     selections = {
         "generate": (("size", "size"), ("target", "target"), ("catalogue", "catalogue"), ("limit", "limit")),
-        "search": (("slices", "slices"), ("limit", "limit"), ("audit_cap", "auditCap"), ("catalogue", "catalogue")),
+        "search": (("size", "size"), ("slices", "slices"), ("limit", "limit"), ("audit_cap", "auditCap"), ("catalogue", "catalogue")),
         "level": (),
         "status": (),
         "selection": (("size", "size"), ("min_lv", "minLv"), ("max_lv", "maxLv"),

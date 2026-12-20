@@ -133,6 +133,31 @@ try{
     assert.equal(readFileSync(app.output,'utf8'),payload);
   }
   assert.deepEqual(readFileSync(join(dir,'boards.sqlite')),before);
+  pipeline('01-generate/run.mjs','--size','6','--target','3');
+  // Use the previous Windows signature to check that migration does not
+  // replace metadata or introduce a new database.
+  const oldSignature=JSON.stringify({schema:2,source:'3ff7e74ceec47a86c4c2a505fceb630ac2682c13af82e5f8c010794ea6c67db6',heuristic:'support'});
+  const file=join(dir,'boards.sqlite');
+  const writeDb=new DatabaseSync(file);
+  try{writeDb.prepare("UPDATE metadata SET v=? WHERE k='signature'").run(oldSignature);}
+  finally{writeDb.close();}
+  function snapshot(){
+    const db=new DatabaseSync(file,{readOnly:true});
+    try{return {
+      other:db.prepare("SELECT id,status,rounds,expanded,shortest FROM jobs WHERE substr(root,1,1)<>X'06' ORDER BY id").all(),
+      otherAudit:db.prepare("SELECT hex(root) AS id,status,result FROM pipeline_audit WHERE substr(root,1,1)<>X'06' ORDER BY root").all(),
+      six:db.prepare("SELECT sum(expanded) AS n FROM jobs WHERE substr(root,1,1)=X'06'").get().n,
+      signature:db.prepare("SELECT v FROM metadata WHERE k='signature'").get().v
+    };}finally{db.close();}
+  }
+  const beforeSix=snapshot();
+  const sixRun=pipeline('02-search/run.mjs','--size','6','--slices','20','--budget','16','--limit','10','--minFreeMB','0').at(-1);
+  const afterSix=snapshot();
+  assert.equal(sixRun.search.size,6);
+  assert(afterSix.six>beforeSix.six);
+  assert.deepEqual(afterSix.other,beforeSix.other);
+  assert.deepEqual(afterSix.otherAudit,beforeSix.otherAudit);
+  assert.equal(afterSix.signature,oldSignature);
   const heartbeat=spawnSync(process.execPath,['--eval',`
     import(${JSON.stringify(new URL('progress.mjs',import.meta.url).href)}).then(({runProgress})=>
       runProgress(log=>log.phase('監査',()=>{
