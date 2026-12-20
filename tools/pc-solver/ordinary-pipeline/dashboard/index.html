@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="local-token" content="__LOCAL_TOKEN__">
+<title>積み木パズル｜ステージ管理</title>
+<style>
+:root{color-scheme:light;--paper:#f4f3ed;--ink:#1c2822;--sub:#526158;--line:#d9dfd6;--green:#1c583f;--soft:#e9f3e8;font-family:"BIZ UDPGothic","Yu Gothic UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}main{max-width:1120px;margin:auto;padding:36px 24px 72px}
+header,.section-head,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.035em}h2{font-size:20px}
+a{color:var(--green);text-underline-offset:3px}section{background:white;border:1px solid var(--line);border-radius:14px;margin-top:22px;padding:22px}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer}
+button.primary{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #4db38a;outline-offset:3px}.muted{color:var(--sub);font-size:13px}
+#notice:not(:empty){margin-top:15px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#notice.error{background:#fff0ec;color:#792d24}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:16px 0}
+.metric{border-radius:8px;padding:12px;background:#f1f5f0;font-size:13px;color:var(--sub)}
+.metric strong{display:block;color:var(--ink);font-size:24px;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:9px 11px;text-align:right;border-bottom:1px solid #e8ede7;font-size:14px}th{background:#f7f9f6;color:var(--sub);font-weight:600}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}
+#levels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(31px,1fr);overflow:auto;align-items:end;gap:6px;min-height:120px;margin-top:14px}
+.bar-col{display:grid;align-items:end;grid-template-rows:auto 70px auto;text-align:center;gap:4px;font-size:11px;color:var(--sub)}.bar{background:#4d8d6e;border-radius:3px 3px 0 0;min-height:2px}
+form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:16px 0}label{display:grid;gap:6px;font-size:13px}
+input,select{width:120px;padding:8px;border:1px solid #bbc9be;border-radius:7px;background:white;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:12px 0;max-height:440px;overflow:auto}
+.card{border:1px solid var(--line);padding:10px;border-radius:9px;font-size:13px}
+.board{display:grid;aspect-ratio:1;margin:8px 0 0;gap:1px;background:#d1d9ce;border:1px solid #d1d9ce;border-radius:3px;overflow:hidden}.cell{display:grid;place-items:center;background:#f9f8ed;font-size:12px}.cell.goal{color:#233a30;background:#aebdad}.cell.ball{color:#971f26}
+@media(max-width:560px){main{padding:20px 12px}section{padding:14px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>積み木パズル ステージ管理</h1><button id="refresh">状況を更新</button></header>
+<div id="notice" role="status" aria-live="polite"></div>
+<section aria-labelledby="inventory-title">
+ <div class="section-head"><h2 id="inventory-title">PCの蓄積状況</h2><p id="capacity" class="muted"></p></div>
+ <div id="metrics" class="metrics"></div>
+ <div class="scroll"><table><thead><tr><th>サイズ</th><th>盤面</th><th>探索待ち・途中</th><th>監査待ち・未完了</th><th>合格</th></tr></thead><tbody id="sizes"></tbody></table></div>
+ <details><summary>合格盤面のLv分布</summary><div id="levels"></div></details>
+</section>
+<section aria-labelledby="picker-title">
+ <h2 id="picker-title">Lvを指定して抽選</h2>
+ <form id="draw">
+  <label>Lv<input id="level" type="number" required min="1" value="1"></label>
+  <label>サイズ<select id="size"><option value="">すべて</option></select></label>
+  <label>個数<input id="count" type="number" required min="1" max="1000" value="1"></label>
+  <button class="primary" type="submit">抽選する</button>
+ </form>
+ <p id="draw-result" class="muted"></p>
+ <div id="draft" class="cards"></div>
+ <div class="actions">
+  <button id="publish" class="primary" disabled>確認した盤面を公開</button>
+  <a id="commit" hidden>公開コミットを確認</a>
+ </div>
+</section>
+<section aria-labelledby="public-title">
+ <div class="section-head"><h2 id="public-title">アプリで公開中の通常ステージ</h2><a id="open-app" target="_blank" rel="noopener" href="https://tokky0117.github.io/3d-puzzle/tools/layered-test/">公開アプリを開く</a></div>
+ <p id="published-count" class="muted" role="status"></p>
+ <div class="scroll"><table><thead><tr><th>ステージ</th><th>サイズ</th><th>Lv</th><th></th></tr></thead><tbody id="published"></tbody></table></div>
+</section>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const number=new Intl.NumberFormat('ja-JP');
+const token=document.querySelector('meta[name="local-token"]').content;
+let draftToken=null,busy=false;
+function element(tag,value){
+ const node=document.createElement(tag);
+ if(value!==undefined)node.textContent=value;
+ return node;
+}
+function message(text,error=false){
+ $('notice').classList.toggle('error',error);
+ $('notice').textContent=text;
+}
+async function api(path,data){
+ const options=data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Local-Token':token},body:JSON.stringify(data)};
+ const response=await fetch('/api/'+path,options),body=await response.json();
+ if(!response.ok)throw Error(body.error);
+ return body;
+}
+async function operate(work){
+ if(busy)return;
+ busy=true;
+ $('refresh').disabled=true;for(const field of $('draw').elements)field.disabled=true;$('publish').disabled=true;
+ try{await work();}catch(error){message(error.message,true);}
+ finally{
+  busy=false;$('refresh').disabled=false;for(const field of $('draw').elements)field.disabled=false;$('publish').disabled=!draftToken;
+ }
+}
+function row(values){
+ const tr=element('tr');for(const value of values)tr.append(element('td',value));
+ return tr;
+}
+function inventory(data){
+ const {total,sizes,database}=data;
+ $('capacity').textContent='DB '+(database.totalBytes/1e9).toFixed(2)+' GB';
+ $('metrics').replaceChildren();
+ for(const [label,value] of [['蓄積盤面',total.boards],['最短証明済み',total.proven],['監査待ち・未完了',total.awaitingAudit+total.auditPending],['足切り合格',total.passed]]){
+  const metric=element('div',label);metric.className='metric';metric.prepend(element('strong',number.format(value)));$('metrics').append(metric);
+ }
+ $('sizes').replaceChildren(...sizes.map(s=>row([s.size+'×'+s.size,...[s.boards,s.waiting+s.inProgress,s.awaitingAudit+s.auditPending,s.passed].map(k=>number.format(k))])));
+ $('levels').replaceChildren();
+ const highs=Object.values(total.levels),max=Math.max(1,...highs);
+ for(const [level,count] of Object.entries(total.levels)){
+  const col=element('div');col.className='bar-col';
+  const bar=element('div');bar.className='bar';bar.style.height=(70*count/max)+'px';
+  col.title='Lv.'+level+' は '+count+'問';col.append(element('span',count),bar,element('span',level));$('levels').append(col);
+ }
+}
+function published(result){
+ $('published').replaceChildren();
+ if(!result.stages){$('published-count').textContent='公開一覧を取得できませんでした。 '+result.error;return;}
+ $('published-count').textContent=number.format(result.stages.length)+'問';
+ for(const stage of result.stages){
+  const line=row([stage.name,stage.n+'×'+stage.n,'Lv.'+stage.level]);
+  const td=element('td'),link=element('a','開く'),url=new URL(result.url);
+  url.searchParams.set('stage',stage.id);link.href=url;link.target='_blank';link.rel='noopener';td.append(link);line.append(td);$('published').append(line);
+ }
+}
+function preview(stage){
+ const palette=['#bdd6b9','#dcb9a4','#aec9db','#e1ce92','#c9bcd9','#c7d0a8'];
+ const card=element('div');card.className='card';card.append(element('strong',stage.n+'×'+stage.n+'・Lv.'+stage.level));
+ const board=element('div');board.className='board';board.style.gridTemplateColumns='repeat('+stage.n+',1fr)';
+ const layer=stage.layers[0], shades=new Map();
+ layer.blocks.forEach((b,i)=>b.cells.forEach(p=>shades.set(String(p),palette[i%palette.length])));
+ for(let y=0;y<stage.n;y++)for(let x=0;x<stage.n;x++){
+  const key=x+','+y,cell=element('div');cell.className='cell';
+  if(shades.has(key))cell.style.background=shades.get(key);
+  if(key===String(layer.holes[0])){cell.classList.add('goal');cell.textContent='◎';}
+  if(key===String(stage.ball.p)){cell.classList.add('ball');cell.textContent='●';}
+  board.append(cell);
+ }
+ card.append(board);return card;
+}
+async function refresh(){
+ message('PCの蓄積と公開一覧を確認中');
+ const results=await Promise.allSettled([api('status').then(inventory),api('published').then(published)]);
+ const failed=results.find(r=>r.status==='rejected');
+ if(failed)throw failed.reason;
+ message(draftToken?'抽選結果を確認して公開できます。':'');
+}
+for(let n=4;n<=12;n++){
+ const option=element('option',n+'×'+n);option.value=String(n);$('size').append(option);
+}
+$('refresh').onclick=()=>operate(refresh);
+$('draw').onsubmit=event=>{
+ event.preventDefault();
+ operate(async()=>{
+  draftToken=null;$('draft').replaceChildren();$('draw-result').textContent='';
+  message('公開ブランチを確認して抽選中');
+  const result=await api('draw',{level:Number($('level').value),count:Number($('count').value),size:Number($('size').value)||null});
+  draftToken=result.token;
+  $('draft').replaceChildren(...result.stages.map(preview));
+  $('draw-result').textContent='対象 '+number.format(result.available)+'問から '+result.stages.length+'問を抽選';
+  message('盤面を確認してから公開してください。');
+ });
+};
+$('draw').oninput=()=>{draftToken=null;$('publish').disabled=true;$('draft').replaceChildren();$('draw-result').textContent='';};
+$('publish').onclick=()=>operate(async()=>{
+ message('GitHubへ公開データを送信中');
+ const result=await api('publish',{token:draftToken});
+ draftToken=null;
+ const link=$('commit');link.href='https://github.com/Tokky0117/3d-puzzle/commit/'+result.commit;link.target='_blank';link.rel='noopener';link.hidden=false;
+ message(result.count+'問を公開ブランチに追加しました。Pagesの反映後に「状況を更新」で確認できます。');
+});
+operate(refresh);
+</script>
+</body>
+</html>

@@ -13,6 +13,15 @@ Node.js 22.13以上で、リポジトリ直下から実行する。対象は4×4
 - `ordinary-pipeline-data/boards.sqlite` に候補、探索途中、証明と判定を保存する。
 - `ordinary-pipeline-data/03-level/stages.ndjson` にLv付き盤面を出力する。
 
+## ローカルHTMLアプリで選定・公開
+
+VS CodeのPowerShellターミナルで、リポジトリ直下から `py pc_dashboard.py` を実行する。既存の `pc-data/boards.sqlite` を読み、ブラウザーをローカルの127.0.0.1に開く。既定の保存先とは違う場合は `--data-dir` で指定できる。Python・Node.jsに加え、GitとGitHubへの書き込み権限が必要。
+
+- **PCの蓄積状況**でサイズ別の盤面数、探索・監査の進捗、合格盤面のLv分布を確認できる。
+- **Lvを指定して抽選**では、指定したLvと個数、必要ならサイズを指定する。合格・証明済みの未公開盤面から重複なしで抽選し、盤面を表示する。件数不足のときは指定した件数を変更する。
+- **確認した盤面を公開**を押すと、抽選結果を既存の公開ステージ一覧に追加し、`prototype` へpushする。開発ブランチの作業ファイルやDBは触らない。Gitの作業ツリーは一時ディレクトリに作成する。別の公開が先に進んだ場合は再抽選する。
+- **アプリで公開中の通常ステージ**はGitHub Pagesが配信している採用ステージの一覧。push後にPagesの配信が更新されたら「状況を更新」で確認できる。各行から該当ステージを直接開ける。
+
 ## VS CodeからPythonで実行
 
 VS Codeで `C:\Users\Tokunaka\Documents\3d-puzzle` を開き、PowerShellターミナルで `py pc_pipeline.py` を実行する。Python 3.10以上と Node.js 22.13以上が必要。Pythonは実行入口となり、各工程は既存のNode.jsコードを呼ぶ。
